@@ -51,3 +51,4 @@ __pycache__/
 *.p12
 .env
 .env.*
+artifacts/
