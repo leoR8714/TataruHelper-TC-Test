@@ -5,16 +5,18 @@ using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P7DragonKing;
 
 // Mogu part 6. Movement reads the same live snapshots as the casting helpers.
-public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
+public sealed class DragonsongP7MoguAi : IDragonsongP7Ai
 {
     public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private const float ExplosionClear = 7f;
-    internal Func<PartyRole> FirstTank { get; init; } = () => PartyRole.MainTank;
+    public Func<PartyRole> FirstTank { get; init; } = () => PartyRole.MainTank;
     private static readonly string[] SeatNames = ["MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"];
 
     private static readonly PartyRole[] All = Enum.GetValues<PartyRole>();
@@ -24,7 +26,7 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
     private PartyRole[] catchers = DragonsongP7State.Catchers;
     private static readonly string[] Directions = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
 
-    internal PartyRole[] SwordOrder { get; private set; } = [];
+    public PartyRole[] SwordOrder { get; private set; } = [];
 
     internal static string SwordInstruction(int rank, Vector3[] spots)
     {
@@ -35,7 +37,7 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
         return rank < 3 ? $"第一輪進{direction}塔。" : $"先留場中，第一輪結算後進第二輪{direction}塔。";
     }
 
-    internal void PositionForSwords(SimWorld world, Vector3[] spots)
+    public void PositionForSwords(SimWorld world, Vector3[] spots)
     {
         // Mogu part 6, 15:14–15:21. Assignments stay fixed even when a seat is dead.
         // Only actual occupants of each sword are sacrificed.
@@ -62,7 +64,7 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
         secondSwordPosition = () => Position(1);
     }
     private Action? secondSwordPosition;
-    internal void AdvanceSwords() => secondSwordPosition?.Invoke();
+    public void AdvanceSwords() => secondSwordPosition?.Invoke();
 
     public void Run(DragonsongP7State state, SimWorld world)
     {
@@ -106,7 +108,7 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
         }
     }
 
-    internal void Provoke(SimWorld world, PartyRole next, Func<SimEnemy?> boss)
+    public void Provoke(SimWorld world, PartyRole next, Func<SimEnemy?> boss)
     {
         var seat = world.Party.SwapJobSeat(next);
         if (DragonsongFight.AutomaticPartyMember(world, seat) != null)

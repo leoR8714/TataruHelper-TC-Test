@@ -41,25 +41,21 @@ internal static class PracticeStrategyRuntime
     internal static string Label(string dutyId, string phaseId, string current)
     {
         if (!Alternate(dutyId)) return PracticeStrategies.Shown(dutyId, Selected(dutyId), current, false);
-        if (dutyId == "dragonsong" && phaseId is "DragonsongRun" or "DragonsongRun.ResumePractice")
-            return PracticeStrategies.DragonsongRunLabel;
-        if (dutyId == "fru" && PracticeStrategies.FruAlternateMoves(phaseId))
-            return PracticeStrategies.FruRunLabel;
-        var moves = dutyId == "dragonsong" ? PracticeStrategies.DragonsongAlternateMoves(phaseId) : false;
-        return PracticeStrategies.Shown(dutyId, Selected(dutyId), current, moves);
+        return PracticeStrategies.Shown(dutyId, Selected(dutyId), current, true);
     }
 
     internal static int DragonsongAi(IScenario scenario)
     {
         if (!Alternate("dragonsong")) return 0;
-        var opening = scenario is DragonsongRun run ? run.Opening : scenario;
-        return opening is DragonsongP1KnightsScenario or DragonsongP1PureOfHeartScenario or DragonsongP45RescueScenario ? 1 : 0;
+        return 1;
     }
 
     internal static int FruAi(IScenario scenario)
     {
         if (!Alternate("fru")) return 0;
-        return scenario is FruEncounterScenario { StartingPhase: EdenPhase.Fatebreaker } ? 1 : 0;
+        // Darklit keeps its two current baits at 0 and 1. 日野 is the third strat.
+        if (scenario is AnoMech.Scenarios.Fru.P4DarklitDragonsong.FruP4DarklitDragonsongScenario) return 2;
+        return 1;
     }
 
     internal static int RoomAi(string dutyId, IScenario scenario)

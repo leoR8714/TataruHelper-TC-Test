@@ -11,6 +11,8 @@ using static AnoMech.Scenarios.Fru.FruConstants;
 using static AnoMech.Scenarios.Fru.P5ParadiseRegained.FruP5ParadiseRegainedState;
 using Actions = AnoMech.Scenarios.Fru.FruActions;
 
+using AnoMech.Scenarios.Fru;
+
 namespace AnoMech.Scenarios.Fru.P5ParadiseRegained;
 
 // Owned by the encounter that accepts the original Provoke release on Pandora.
@@ -24,7 +26,7 @@ public sealed class FruP5ParadiseRegainedScenario : IScenario
     public string Name => "Paradise Regained";
     public IPhase Phase => FruZone.P5;
 
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruP5ParadiseRegainedAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruP5ParadiseRegainedAi(), new FruP5ParadiseRegainedHinoAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -64,7 +66,7 @@ public sealed class FruP5ParadiseRegainedScenario : IScenario
         var firstCleaveAt = encounterWings && !second ? 15.52f : TowerHitAt(0);
         var secondCleaveAt = encounterWings && !second ? 19.26f : 19.4f;
         if (selectedAi is { } idx && idx < AiStrats.Count)
-            ((FruP5ParadiseRegainedAi)AiStrats[idx]).Run(state, world, lineShift,
+            ((IFruParadiseAi)AiStrats[idx]).Run(state, world, lineShift,
                 encounterWings ? () => (firstCleaveTarget?.Actor as ISimPartyMember)?.Role : null, firstCleaveAt);
 
         world.Events.Add(0f, () => SpawnActors(existingBoss));

@@ -37,7 +37,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
     internal PartyRole MightTank => world != null && DragonsongFight.Of(world)?.HeelMightHolder is { } holder ? holder : PartyRole.OffTank;
     public float BgmSecondsAtStart => FromIntermission ? 0 : 8.6f - IntroLead;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2StrengthOfTheWardMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2StrengthOfTheWardMoguAi(), new DragonsongP2StrengthOfTheWardTuufAi()];
 
     // Tower spots around Thordan's bearing, at 12y.
     public static readonly float[] TowerOffsets = [0f, 45f, 90f, 180f, 270f, 315f];
@@ -131,7 +131,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
 
     internal void StageOpening(int? selectedAi)
     {
-        if (selectedAi != 0 || world.Events.Elapsed >= openingEndsAt || thordan is not { IsActive: true } ||
+        if (selectedAi is not (0 or 1) || world.Events.Elapsed >= openingEndsAt || thordan is not { IsActive: true } ||
             DragonsongFight.Of(world) is not { SourceOwnsActions: true, SourceOwnsP1Support: true } fight) return;
         var current = fight.Holder(thordan);
         var holder = current is ISimPartyMember tank && current.IsAlive()
@@ -147,7 +147,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
     {
         var intro = FromIntermission ? 8.6f : IntroLead;
         openingEndsAt = world.Events.Elapsed + intro;
-        if (selectedAi == 0 && DragonsongFight.Of(world) is { SourceOwnsActions: true })
+        if (selectedAi is 0 or 1 && DragonsongFight.Of(world) is { SourceOwnsActions: true })
             DragonsongFight.Plan(world, 0, PartyRole.MainTank, DragonsongFight.Move.Provoke, () => thordan, patience: 3f);
         if (FromIntermission)
         {
@@ -165,7 +165,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
         }
         else world.Events.Add(0.1f, () =>
         {
-            if (selectedAi == 0 && DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true } &&
+            if (selectedAi is 0 or 1 && DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true } &&
                 world.Party.Player is { } player && world.Party.IsBotDriven(player)) return;
             PlacePlayerBehindThordan();
         });

@@ -77,7 +77,7 @@ internal sealed class FruFatebreakerOpening : IDisposable
         float first = (image ? 7f : 6.5f) + .62f;
         bool onDps = rng.NextBool();
         world.Teaching.Explain(0, first + 6.2f, "氣旋破 · 連續扇形", pairs ? "火屬性雙人分攤。" : "雷屬性八人分散。", role =>
-            FruPositioning.CyclonicInstruction(role, pairs, image, onDps));
+            FruPositioning.CyclonicInstruction(role, pairs, image, onDps, movement is { } placed && placed.Hino));
         float firstSnapshot = world.Events.Elapsed + first;
         void Assign(int wave, float deadline)
         {

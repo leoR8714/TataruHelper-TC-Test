@@ -10,6 +10,8 @@ using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P5DeathOfTheHeavens.DragonsongP5DeathOfTheHeavensState;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P5DeathOfTheHeavens;
 
 // Death of the Heavens on the FFLogs P5 timeline with BossMod's P5DeathOfTheHeavens rules (see the
@@ -28,7 +30,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
     // P5 80s, on Wrath's music clock.
     public float BgmSecondsAtStart => 80f + P5WrathOfTheHeavens.DragonsongP5WrathOfTheHeavensScenario.MusicLead;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP5DeathOfTheHeavensAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP5DeathOfTheHeavensAi(), new DragonsongP5DeathOfTheHeavensTuufAi()];
 
     public object SettingsOverrides => overrides;
     private readonly DragonsongP5DeathOfTheHeavensStateOverrides overrides = new();
@@ -62,7 +64,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
     private bool meteorsFailed;
     private bool returned;
     private byte? activeEyeSlot;
-    private DragonsongP5DeathOfTheHeavensAi? selectedStrategy;
+    private IDragonsongDeathAi? selectedStrategy;
     public bool CanComplete => !healthGated;
 
     public static Vector3 Guerrique(DragonsongP5DeathOfTheHeavensState s) => s.Orient(new(s.GuerriqueSide * GuerriqueOffset, 0, 0));
@@ -84,7 +86,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         twisterEffects.Clear(); cleanseEffects.Clear();
         if (selectedAi is { } idx && idx < AiStrats.Count)
         {
-            selectedStrategy = (DragonsongP5DeathOfTheHeavensAi)AiStrats[idx];
+            selectedStrategy = (IDragonsongDeathAi)AiStrats[idx];
             selectedStrategy.Run(state, world);
         }
         else world.Teaching.Explain(DoomAt, DoomExpiresAt - DoomAt, "死刻 · 死亡宣告", "四人有宣告，四人無宣告。", role => state.Dooms.Contains(role)

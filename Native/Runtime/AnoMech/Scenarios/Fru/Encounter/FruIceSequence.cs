@@ -41,7 +41,11 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
     private readonly Dictionary<Guid, ActionResolved> pendingSnapshots = [];
     private static readonly EnemyAction Ray = new(40257) { Effects = [Damage()], Timing = new() { DamageDelay = .4f } };
     // MMW/Mogu P2 at 34:25. Each diagonal bait helps the next clockwise light.
-    private static readonly int[] Clocks = [0, 2, 5, 3, 6, 4, 7, 1];
+    private static readonly int[] CurrentClocks = [0, 2, 5, 3, 6, 4, 7, 1];
+    // Lilydoll spread: D3 MT D4 / H1 H2 / D1 ST D2.
+    private static readonly int[] HinoClockSpread = [0, 4, 6, 2, 5, 3, 7, 1];
+    internal static bool HinoSpread { get; private set; }
+    private static int[] Clocks => HinoSpread ? HinoClockSpread : CurrentClocks;
     private readonly FruPositioning? movement;
     private readonly bool freshUsurper;
     private readonly SimWorld world;
@@ -62,16 +66,18 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
     private static bool AtOrigin(SimCharacter target, Vector3 origin)
         => Vector2.DistanceSquared(new(target.Position.X, target.Position.Z), new(origin.X, origin.Z)) < 1e-6f;
 
-    internal static void StageFrost(SimWorld world, float deadline)
+    internal static void StageFrost(SimWorld world, float deadline, bool hino = false)
     {
+        HinoSpread = hino;
         world.Teaching.Explain(0, MathF.Max(0, deadline - world.Events.Elapsed), "冰晶擊退", "靠近場中，按八方站位吃擊退。",
             role => $"站在中心偏{FruConstants.OctantName(Clocks[(int)role])}約 3 米處，向外擊退。");
         new FruPositioning(world).Move(FrostSpot, arriveBy: deadline);
     }
 
-    internal FruIceSequence(SimWorld world, FruEncounterRules rules, bool moveParty = false, float sinceZeroRelease = 0f, bool freshUsurper = false, SimEnemy? original = null)
+    internal FruIceSequence(SimWorld world, FruEncounterRules rules, bool moveParty = false, float sinceZeroRelease = 0f, bool freshUsurper = false, SimEnemy? original = null, bool hino = false)
     {
-        movement = moveParty ? new(world) : null;
+        HinoSpread = hino;
+        movement = moveParty ? new(world, hino) : null;
         this.world = world;
         this.freshUsurper = freshUsurper;
         this.rules = rules;

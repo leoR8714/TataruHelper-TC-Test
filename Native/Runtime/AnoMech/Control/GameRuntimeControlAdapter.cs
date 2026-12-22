@@ -443,7 +443,8 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 if (!PracticeStrategies.Choices(command.dutyId).Contains(command.strategy))
                     throw new InvalidOperationException("所選攻略不適用於這個副本。");
                 PracticeStrategyRuntime.Save(command.dutyId, command.strategy);
-                if (command.dutyId == "dragonsong" && game.Zone == AnoMech.Scenarios.Dragonsong.DragonsongZone.Instance)
+                if (command.dutyId == "dragonsong" && game.Zone == AnoMech.Scenarios.Dragonsong.DragonsongZone.Instance ||
+                    command.dutyId == "fru" && game.Zone == AnoMech.Scenarios.Fru.FruZone.Instance)
                     game.World.Waymarks.ReplaceForStrategy();
                 Revision++;
                 callback(new(true, "已選擇攻略 " + command.strategy + "。"));

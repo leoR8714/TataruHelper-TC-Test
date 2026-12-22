@@ -135,7 +135,7 @@ internal sealed class FruPandoraSequence : IWorldEventListener, IDisposable
         Talk(34);
         actors.At(5f, () => Talk(38));
         if (ai.HasValue && pandora.Casting.ActionId == Box.ActionId)
-            new FruPositioning(world).Move(role => BoxPositions[(int)role], arriveBy: world.Events.Elapsed + pandora.Casting.Total);
+            new FruPositioning(world, ai == 1).Move(role => BoxPositions[(int)role], arriveBy: world.Events.Elapsed + pandora.Casting.Total);
     }
 
     private void FulgentBlade()

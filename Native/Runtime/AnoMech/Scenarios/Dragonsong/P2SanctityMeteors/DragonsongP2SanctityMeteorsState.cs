@@ -34,8 +34,11 @@ public sealed class DragonsongP2SanctityMeteorsState
     public bool PreyOnSupports { get; }
     public IReadOnlyList<PartyRole> Prey { get; }
 
-    public DragonsongP2SanctityMeteorsState(Rng rng, Moniqi.Control.Protocol.DragonsongTargetPlan? targets = null)
+    public bool Tuuf { get; }
+
+    public DragonsongP2SanctityMeteorsState(Rng rng, Moniqi.Control.Protocol.DragonsongTargetPlan? targets = null, bool tuuf = false)
     {
+        Tuuf = tuuf;
         var doubledCount = rng.NextBool() ? 1 : 2;
         var doubled = Enumerable.Range(0, 4).OrderBy(_ => rng.Next(int.MaxValue)).Take(doubledCount).ToHashSet();
         var outer = new List<float>();
@@ -62,5 +65,5 @@ public sealed class DragonsongP2SanctityMeteorsState
     public bool StormTarget(PartyRole role) => IsSupport(role) != PreyOnSupports;
 
     public IReadOnlyDictionary<PartyRole, int> Quadrants()
-        => DragonsongP2SanctityMeteorsMoguAi.MeteorGroups(Prey);
+        => Tuuf ? DragonsongP2SanctityMeteorsTuufAi.MeteorGroups(Prey) : DragonsongP2SanctityMeteorsMoguAi.MeteorGroups(Prey);
 }

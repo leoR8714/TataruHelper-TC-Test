@@ -10,6 +10,8 @@ using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard.DragonsongP2SanctityOfTheWardState;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard;
 
 // Sanctity of the Ward's first half on cactbot's phase 2 timeline (0 = 634.7), geometry per BossMod
@@ -27,7 +29,7 @@ public sealed class DragonsongP2SanctityOfTheWardScenario : IScenario
     public IPhase Phase => DragonsongZone.Thordan;
     public float BgmSecondsAtStart => 93.42f;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2SanctityOfTheWardMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2SanctityOfTheWardMoguAi(), new DragonsongP2SanctityOfTheWardTuufAi()];
 
     private const float RimRadius = 21f;
     private const float KnightOffset = 5f;
@@ -61,9 +63,9 @@ public sealed class DragonsongP2SanctityOfTheWardScenario : IScenario
         others.Clear();
         zephirin = null;
         knights[0] = knights[1] = null;
-        state = new DragonsongP2SanctityOfTheWardState(world.Rng, DragonsongTargets.For(world));
+        state = new DragonsongP2SanctityOfTheWardState(world.Rng, DragonsongTargets.For(world), selectedAi == 1);
         var strategy = selectedAi is { } idx && idx < AiStrats.Count
-            ? (DragonsongP2SanctityOfTheWardMoguAi)AiStrats[idx] : null;
+            ? (IDragonsongSanctityAi)AiStrats[idx] : null;
         strategy?.Run(state, world);
 
         world.Events.Add(0f, Spawn);
@@ -183,7 +185,7 @@ public sealed class DragonsongP2SanctityOfTheWardScenario : IScenario
         world.Party.Get(state.SecondSever)?.AttachLockonVfx(LockonId.SacredSeverSecond, "第二刀");
     }
 
-    private void Gazes(DragonsongP2SanctityOfTheWardMoguAi? strategy)
+    private void Gazes(IDragonsongSanctityAi? strategy)
     {
         // A targeted release can turn a managed actor during the 0.6 s after the initial turn.
         if (DragonsongFight.Of(world) is { Phase: "P2", SourceOwnsActions: true, SourceOwnsP1Support: true })

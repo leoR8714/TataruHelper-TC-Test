@@ -9,9 +9,11 @@ using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P2UltimateEnd;
 
-public sealed class DragonsongP2UltimateEndMoguAi : IScenarioAi<DragonsongP2UltimateEndState>
+public sealed class DragonsongP2UltimateEndMoguAi : IDragonsongUltimateEndAi
 {
     public string Name => "國服 · 莫古力";
     public string Group => "CN";

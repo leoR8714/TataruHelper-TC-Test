@@ -30,8 +30,11 @@ public sealed class DragonsongP2SanctityOfTheWardState
     public PartyRole FirstSever { get; }
     public PartyRole SecondSever { get; }
 
-    public DragonsongP2SanctityOfTheWardState(Rng rng, Moniqi.Control.Protocol.DragonsongTargetPlan? targets = null)
+    public bool Tuuf { get; }
+
+    public DragonsongP2SanctityOfTheWardState(Rng rng, Moniqi.Control.Protocol.DragonsongTargetPlan? targets = null, bool tuuf = false)
     {
+        Tuuf = tuuf;
         Clockwise = rng.NextBool();
         EyeBearing = rng.Next(8) * 45f;
         ZephirinBearing = 45f + rng.Next(4) * 90f;
@@ -54,7 +57,9 @@ public sealed class DragonsongP2SanctityOfTheWardState
     }
 
     public IReadOnlyDictionary<PartyRole, bool> EastGroup()
-        => DragonsongP2SanctityOfTheWardMoguAi.SeverSides(FirstSever, SecondSever, ZephirinBearing < 180f);
+        => Tuuf
+            ? DragonsongP2SanctityOfTheWardTuufAi.SeverSides(FirstSever, SecondSever, ZephirinBearing < 180f)
+            : DragonsongP2SanctityOfTheWardMoguAi.SeverSides(FirstSever, SecondSever, ZephirinBearing < 180f);
 
     // BossMod's P2SanctityOfTheWard1Hints: each half waits off Ser Zephirin's diagonal, turned the way
     // the charges turn, then moves on once the 3rd (or, when the charges come late, the 5th) sphere has

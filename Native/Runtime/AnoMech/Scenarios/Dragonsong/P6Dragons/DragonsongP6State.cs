@@ -191,7 +191,7 @@ public sealed class DragonsongP6State
     public bool Tail2 { get; }
 
     public DragonsongP6State(Rng rng, DragonsongP6StateOverrides? overrides = null,
-        Moniqi.Control.Protocol.DragonsongTargetPlan? targets = null)
+        Moniqi.Control.Protocol.DragonsongTargetPlan? targets = null, bool tuuf = false)
     {
         overrides ??= new();
         var nonTanks = Enum.GetValues<PartyRole>().Where(r => r is not (PartyRole.MainTank or PartyRole.OffTank)).ToArray();
@@ -207,9 +207,19 @@ public sealed class DragonsongP6State
         VowFirst = overrides.VowFirst ?? dps[rng.Next(4)];
         if (targets?.Has("p6.vow") == true) VowFirst = targets.One("p6.vow");
         // The first giver's 100s Atonement ends before the last pass, but after the third.
-        var d2First = VowFirst == PartyRole.MeleeDpsA;
-        VowChain = [VowFirst, PartyRole.MainTank, PartyRole.OffTank,
-            d2First ? PartyRole.MeleeDpsB : PartyRole.MeleeDpsA, d2First ? PartyRole.MeleeDpsA : PartyRole.MeleeDpsB];
+        // TUUF DTTMR: DPS, MT, ST, D1 unless D1 held the first vow, then D2, and the last pass is D3.
+        // The current strat keeps its melee finish.
+        if (tuuf)
+        {
+            var third = VowFirst == PartyRole.MeleeDpsA ? PartyRole.MeleeDpsB : PartyRole.MeleeDpsA;
+            VowChain = [VowFirst, PartyRole.MainTank, PartyRole.OffTank, third, PartyRole.PhysRangedDps];
+        }
+        else
+        {
+            var d2First = VowFirst == PartyRole.MeleeDpsA;
+            VowChain = [VowFirst, PartyRole.MainTank, PartyRole.OffTank,
+                d2First ? PartyRole.MeleeDpsB : PartyRole.MeleeDpsA, d2First ? PartyRole.MeleeDpsA : PartyRole.MeleeDpsB];
+        }
         // Both healer pairings, including a reversal between the two casts, occur
         // in incoming.tsv. Keep the separate healer rolls off the layout stream.
         PartyRole DarkHealer(string id) => targets?.Has(id) == true ? targets.One(id, "dark")

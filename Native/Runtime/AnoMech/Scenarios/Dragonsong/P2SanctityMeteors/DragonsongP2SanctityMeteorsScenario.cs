@@ -15,6 +15,8 @@ using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P2SanctityMeteors.DragonsongP2SanctityMeteorsState;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P2SanctityMeteors;
 
 // Sanctity of the Ward's meteor half on the FFLogs timeline (see the state). UNVERIFIED: the knights
@@ -26,7 +28,7 @@ public sealed class DragonsongP2SanctityMeteorsScenario : IScenario
     public IPhase Phase => DragonsongZone.Thordan;
     public float BgmSecondsAtStart => 120.03f;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2SanctityMeteorsMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2SanctityMeteorsMoguAi(), new DragonsongP2SanctityMeteorsTuufAi()];
 
     private const float VoidzoneRadius = 7f;
     private const float TowerSize = 3f;
@@ -63,7 +65,7 @@ public sealed class DragonsongP2SanctityMeteorsScenario : IScenario
     private readonly Dictionary<(int Drop, PartyRole Role), SimEnemy> cometActors = [];
     private readonly HashSet<SimCharacter> burnt = [];
     private bool zonesUp;
-    private DragonsongP2SanctityMeteorsMoguAi? selectedStrategy;
+    private IDragonsongMeteorsAi? selectedStrategy;
 
     public static IEnumerable<Vector3> FirstTowerSpots(DragonsongP2SanctityMeteorsState s)
         => s.OuterTowers.Select(b => Bearing(b, OuterTower)).Concat(s.InnerTowers.Select(b => Bearing(b, InnerTower)));
@@ -72,12 +74,12 @@ public sealed class DragonsongP2SanctityMeteorsScenario : IScenario
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
-        state = new DragonsongP2SanctityMeteorsState(world.Rng, DragonsongTargets.For(world));
+        state = new DragonsongP2SanctityMeteorsState(world.Rng, DragonsongTargets.For(world), selectedAi == 1);
         fire.Clear(); ice.Clear(); comets.Clear(); burnt.Clear(); zonesUp = false;
         ClearComets();
         zoneEffects.Clear();
         selectedStrategy?.End();
-        selectedStrategy = selectedAi is 0 ? new DragonsongP2SanctityMeteorsMoguAi() : null;
+        selectedStrategy = selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count ? (IDragonsongMeteorsAi)AiStrats[idx] : null;
         selectedStrategy?.Run(state, world);
 
         world.Events.Add(0f, () => helpers.Spawn(world, 24));

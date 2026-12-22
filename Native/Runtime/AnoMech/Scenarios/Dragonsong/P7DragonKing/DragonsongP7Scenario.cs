@@ -10,6 +10,8 @@ using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P7DragonKing;
 
 // The Dragon-king on the FFLogs P7 timeline with BossMod's P7 rules (see the state): Exaflare's Edge
@@ -26,7 +28,7 @@ public sealed class DragonsongP7Scenario : IScenario
     // starts 2.1s after P7 0, so the block opens on silence.
     public float BgmSecondsAtStart => -2.1f;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP7MoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP7MoguAi(), new DragonsongP7TuufAi()];
 
     internal bool UnsafeExaflareJump(float clock, SimCharacter player, SimEnemy target)
         => target == thordan && state.Cycles.Any(cycle =>
@@ -47,7 +49,7 @@ public sealed class DragonsongP7Scenario : IScenario
     private PartyRole mechanicsHolder;
     private bool firstSwordClean;
     private Dictionary<PartyRole, SimCharacter> assignedPlayers = [];
-    private DragonsongP7MoguAi? strategy;
+    private IDragonsongP7Ai? strategy;
     private readonly SimEnemy?[] swords = new SimEnemy?[3];
     private bool swordCastReleased;
     private int firstSwordMask;
@@ -64,7 +66,12 @@ public sealed class DragonsongP7Scenario : IScenario
         Array.Clear(swords);
         firstSwordMask = 0;
         swordCastReleased = false;
-        strategy = selectedAi == 0 ? new DragonsongP7MoguAi { FirstTank = () => FirstTank } : null;
+        strategy = selectedAi switch
+        {
+            0 => new DragonsongP7MoguAi { FirstTank = () => FirstTank },
+            1 => new DragonsongP7TuufAi { FirstTank = () => FirstTank },
+            _ => null,
+        };
         world.Events.Add(0f, () =>
         {
             thordan = DragonsongPhaseActors.Spawn(world, new EnemySpawnConfig(BNpcBaseId.DragonKingThordan, NameId: BNpcNameId.DragonKingThordan, Level: Level,

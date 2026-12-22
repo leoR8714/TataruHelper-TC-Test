@@ -10,9 +10,11 @@ using AnoMech.Scenarios.Dragonsong.P2UltimateEnd;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P2SanctityMeteors.DragonsongP2SanctityMeteorsState;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P2SanctityMeteors;
 
-public sealed class DragonsongP2SanctityMeteorsMoguAi : IScenarioAi<DragonsongP2SanctityMeteorsState>
+public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
 {
     public string Name => "國服 · 莫古力";
     public string Group => "CN";
@@ -34,7 +36,7 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IScenarioAi<DragonsongP2
     private float zonesEnd;
     private float firstTowerCastEnd;
 
-    internal void FinishFinalTowers() => finalTowersDone = true;
+    public void FinishFinalTowers() => finalTowersDone = true;
     private SimEnemy? resistanceCaster;
     private long resistanceRevision;
 

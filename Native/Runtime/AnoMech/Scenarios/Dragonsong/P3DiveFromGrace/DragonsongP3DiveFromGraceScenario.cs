@@ -11,6 +11,8 @@ using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P3DiveFromGrace.DragonsongP3DiveFromGraceState;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P3DiveFromGrace;
 
 // Nidhogg on the FFLogs P3 timeline (BossMod P3DiveFromGrace for the rules: a High Jump leaves its
@@ -23,7 +25,7 @@ public sealed class DragonsongP3DiveFromGraceScenario : IScenario
     public IPhase Phase => DragonsongZone.Nidhogg;
     public float BgmSecondsAtStart => 2.3f;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP3DiveFromGraceMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP3DiveFromGraceMoguAi(), new DragonsongP3DiveFromGraceTuufAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -52,7 +54,7 @@ public sealed class DragonsongP3DiveFromGraceScenario : IScenario
     private readonly List<SimEnemy> drakes = [];
     private readonly List<(SimEnemy Drake, Vector3 Tower, float Rotation)>[] waves = [[], [], []];
     private readonly List<SimTether> tethers = [];
-    private DragonsongP3DiveFromGraceMoguAi? selectedStrategy;
+    private IDragonsongP3Ai? selectedStrategy;
     private sealed record DrakeDeparture(Guid ExecutionId, long CastRevision, long Life, DamageEventContext Context);
     private readonly Dictionary<SimEnemy, DrakeDeparture> departures = [];
 
@@ -65,7 +67,7 @@ public sealed class DragonsongP3DiveFromGraceScenario : IScenario
         tethers.Clear();
         departures.Clear();
         selectedStrategy?.End();
-        selectedStrategy = selectedAi is 0 ? new DragonsongP3DiveFromGraceMoguAi() : null;
+        selectedStrategy = selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count ? (IDragonsongP3Ai)AiStrats[idx] : null;
         selectedStrategy?.Run(state, world);
 
         world.Events.Add(0f, Spawn);

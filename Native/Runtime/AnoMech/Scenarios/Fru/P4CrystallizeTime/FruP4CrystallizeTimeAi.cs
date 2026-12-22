@@ -9,11 +9,13 @@ using static AnoMech.Scenarios.Fru.FruConstants;
 using static AnoMech.Scenarios.Fru.P4CrystallizeTime.FruP4CrystallizeTimeRoutes;
 using static AnoMech.Scenarios.Fru.P4CrystallizeTime.FruP4CrystallizeTimeState;
 
+using AnoMech.Scenarios.Fru;
+
 namespace AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 internal enum CrystallizeTimeAssignment { AeroWest, IceWest, Eruption, Ice, Darkness, Water, AeroEast, IceEast }
 
-public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeState>
+public sealed class FruP4CrystallizeTimeAi : IFruCrystallizeAi
 {
     public string Name => "國服 · 17Y（Y 字擊退、死亡輪迴一七）";
     public string Group => "CN";
@@ -41,7 +43,7 @@ public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeSta
     public void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam)
         => Run(stateParam, worldParam, encounterReturn: false);
 
-    internal void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
+    public void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
     {
         state = stateParam;
         world = worldParam;

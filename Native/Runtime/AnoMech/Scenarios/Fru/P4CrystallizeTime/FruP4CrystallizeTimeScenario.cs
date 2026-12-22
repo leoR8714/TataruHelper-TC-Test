@@ -12,6 +12,8 @@ using static AnoMech.Scenarios.Fru.FruConstants;
 using static AnoMech.Scenarios.Fru.P4CrystallizeTime.FruP4CrystallizeTimeState;
 using Actions = AnoMech.Scenarios.Fru.FruActions;
 
+using AnoMech.Scenarios.Fru;
+
 namespace AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 public sealed class FruP4CrystallizeTimeScenario : IScenario
@@ -21,7 +23,7 @@ public sealed class FruP4CrystallizeTimeScenario : IScenario
     public IPhase Phase => FruZone.P4;
 
     public IReadOnlyList<IScenarioAi> AiStrats => strats;
-    private readonly IReadOnlyList<IScenarioAi> strats = [new FruP4CrystallizeTimeAi()];
+    private readonly IReadOnlyList<IScenarioAi> strats = [new FruP4CrystallizeTimeAi(), new FruP4CrystallizeTimeHinoAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -51,7 +53,7 @@ public sealed class FruP4CrystallizeTimeScenario : IScenario
 
     private SimWorld world = null!;
     private FruP4CrystallizeTimeState state = null!;
-    private FruP4CrystallizeTimeAi? ai;
+    private IFruCrystallizeAi? ai;
     private SimEnemy? usurper, oracle, fragment, edgeHelper;
     private readonly SimEnemy?[] hourglasses = new SimEnemy?[6];
     private readonly SimEnemy?[] dragons = new SimEnemy?[2];
@@ -93,7 +95,7 @@ public sealed class FruP4CrystallizeTimeScenario : IScenario
         puddles.Clear();
         carriers = new(world.Party);
         returns.Clear();
-        ai = selectedAi is { } idx && idx < AiStrats.Count ? (FruP4CrystallizeTimeAi)AiStrats[idx] : null;
+        ai = selectedAi is { } idx && idx < AiStrats.Count ? (IFruCrystallizeAi)AiStrats[idx] : null;
         ai?.Run(state, world, sharedActors);
 
         world.Events.Add(0f, SpawnActors);

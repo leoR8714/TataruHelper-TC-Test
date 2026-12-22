@@ -75,7 +75,7 @@ internal sealed class FruOracleSequence : IWorldEventListener, IDisposable
         openingStarted = world.Events.Elapsed;
         if (ai != null)
         {
-            openingMovement = new FruPositioning(world);
+            openingMovement = new FruPositioning(world, ai == 1);
             openingMovement.Move(role => OpeningParty[(int)role], arriveBy: openingStarted + 4f);
         }
         actors.At(.09f, () => oracle.Cast(Judgment));

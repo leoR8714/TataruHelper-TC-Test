@@ -12,6 +12,8 @@ namespace AnoMech.Scenarios.Fru.Encounter;
 // Navigation requests only. The attack still snapshots actual positions, including the human seat.
 internal sealed class FruPositioning(SimWorld world, bool hino = false)
 {
+    internal bool Hino => hino;
+
     internal static bool CanTimePartyCast(SimWorld world, SimCharacter member) => !member.MovementLocked &&
         (member is SimPartyNpc { NavigationEnabled: true } || member is SimPlayer { PlanSteeredArrival: true } && world.Party.IsBotDriven(member)) &&
         member.Proxy is { } actor && (actor.ClassJob is 34 or 39 || CombatJobCatalog.Find(actor.ClassJob)?.Role is "caster" or "healer");
@@ -140,18 +142,23 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     internal void EngagePandora() => Move(role => PandoraOpeningPositions[(int)role], arriveBy: world.Events.Elapsed + 3.8f);
 
     // MMW/Moogle Part 1, 04:30 and 11:00. Both casters use the same eight clock spots.
-    private static readonly int[] CyclonicClock = [0, 2, 6, 4, 5, 3, 7, 1];
-    private static float CyclonicGap(PartyRole role) =>
+    private static readonly int[] CurrentCyclonicClock = [0, 2, 6, 4, 5, 3, 7, 1];
+    // Lilydoll: D3 MT D4 / H1 H2 / D1 ST D2. TH counter-clockwise, DPS clockwise, spread clockwise.
+    private static readonly int[] HinoCyclonicClock = [0, 4, 6, 2, 5, 3, 7, 1];
+    private int[] CyclonicClock => hino ? HinoCyclonicClock : CurrentCyclonicClock;
+    private float CyclonicGap(PartyRole role) =>
         (CyclonicClock[(int)role] + (role.IsDps() ? .5f : -.5f) + 8) % 8;
 
     private static bool CyclonicInner(PartyRole role) =>
         role.IsTank() || role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB;
 
-    internal static string CyclonicInstruction(PartyRole role, bool pairs, bool image, bool onDps)
+    internal static string CyclonicInstruction(PartyRole role, bool pairs, bool image, bool onDps, bool hino = false)
     {
-        int clock = CyclonicClock[(int)role];
+        var clocks = hino ? HinoCyclonicClock : CurrentCyclonicClock;
+        int clock = clocks[(int)role];
+        float Gap(PartyRole seat) => (clocks[(int)seat] + (seat.IsDps() ? .5f : -.5f) + 8) % 8;
         var partner = FruConstants.SeatName(Enum.GetValues<PartyRole>().Single(other =>
-            other != role && CyclonicGap(other) == CyclonicGap(role)));
+            other != role && Gap(other) == Gap(role)));
         var turn = role.IsDps() ? "順" : "逆";
         string start = $"先在{(image ? "分身" : "首領")}{FruConstants.OctantName(clock)}側引扇，鎖定後{turn}時針挪半格。後兩輪各順時針轉半格。";
         if (!pairs) return start + $"雷屬性八人分散，和 {partner} 錯開內外，你走{(CyclonicInner(role) ? "內" : "外")}圈。";
@@ -181,11 +188,14 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
         new(-9.47f, 0, 9.94f), new(8.21f, 0, 8.23f), new(-3.70f, 0, -3.47f), new(10.31f, 0, -.01f) ];
     // ST exchanges clock spots with D4. A small inward adjustment towards the other
     // tank keeps the two tanks nearest each other but outside the 10y explosions.
-    private static readonly int[] FogClock = [0, 1, 6, 4, 5, 3, 7, 2];
-    private static Vector3 FogSpot(PartyRole role) => role switch
+    private static readonly int[] CurrentFogClock = [0, 1, 6, 4, 5, 3, 7, 2];
+    // ST swaps with D4 from the Lilydoll spread, so ST stands north-east and D4 south.
+    private static readonly int[] HinoFogClock = [0, 1, 6, 2, 5, 3, 7, 4];
+    private int[] FogClock => hino ? HinoFogClock : CurrentFogClock;
+    private Vector3 FogSpot(PartyRole role) => role switch
     {
         PartyRole.MainTank => new(1.03f, 0, -18.23f),
-        PartyRole.OffTank => new(12.05f, 0, -13.41f),
+        PartyRole.OffTank => hino ? new(12.05f, 0, -13.41f) : new(12.05f, 0, -13.41f),
         _ => Clock(FogClock[(int)role], 18)
     };
 

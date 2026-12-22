@@ -174,8 +174,8 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
     private void StartPullCountdown()
     {
         pullAt = PullCountdown.Start(world, At);
-        if (StartingPhase == EdenPhase.Fatebreaker && selectedAi != null) At(1, () => new FruPositioning(world).PrepareFatebreaker(pullAt));
-        if (StartingPhase == EdenPhase.Ice && selectedAi != null) At(1, () => FruIceSequence.StageFrost(world, pullAt));
+        if (StartingPhase == EdenPhase.Fatebreaker && selectedAi != null) At(1, () => new FruPositioning(world, selectedAi == 1).PrepareFatebreaker(pullAt));
+        if (StartingPhase == EdenPhase.Ice && selectedAi != null) At(1, () => FruIceSequence.StageFrost(world, pullAt, selectedAi == 1));
         At(pullAt - world.Events.Elapsed, () =>
         {
             PartyPreparation = false;
@@ -189,7 +189,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
             Begin(StartingPhase);
             CountdownTarget = null;
             world.Announce("戰鬥開始！");
-            if (StartingPhase == EdenPhase.Fatebreaker && selectedAi != null) At(.22f, () => new FruPositioning(world).ApproachFatebreaker());
+            if (StartingPhase == EdenPhase.Fatebreaker && selectedAi != null) At(.22f, () => new FruPositioning(world, selectedAi == 1).ApproachFatebreaker());
         });
     }
 
@@ -503,7 +503,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
                 break;
             case EdenPhase.Ice:
                 var ice = new FruIceSequence(world, rules, selectedAi != null, sinceZeroRelease, freshUsurper: StartingPhase is EdenPhase.Ice or EdenPhase.Usurper,
-                    original: frozenOriginal);
+                    original: frozenOriginal, hino: selectedAi == 1);
                 sequence = ice; receipts = ice.Receipts;
                 break;
             case EdenPhase.Oracle:
@@ -547,8 +547,8 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
                 sequence = pandora; receipts = pandora.Receipts;
                 if (selectedAi.HasValue)
                 {
-                    if (StartingPhase == EdenPhase.Pandora) stageActors.At(.22f, () => new FruPositioning(world).EngagePandora());
-                    else new FruPositioning(world).EngagePandora();
+                    if (StartingPhase == EdenPhase.Pandora) stageActors.At(.22f, () => new FruPositioning(world, selectedAi == 1).EngagePandora());
+                    else new FruPositioning(world, selectedAi == 1).EngagePandora();
                 }
                 break;
         }

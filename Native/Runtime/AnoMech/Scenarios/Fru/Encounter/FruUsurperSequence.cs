@@ -71,7 +71,7 @@ internal sealed class FruUsurperSequence : IWorldEventListener, IDisposable
 
     internal FruUsurperSequence(SimWorld world, SimEnemy boss, FruEncounterRules rules, Func<SimCharacter?> currentAggro, int? ai)
     {
-        movement = ai != null ? new(world) : null;
+        movement = ai != null ? new(world, ai == 1) : null;
         this.world = world;
         started = world.Events.Elapsed;
         this.boss = boss;
@@ -128,7 +128,7 @@ internal sealed class FruUsurperSequence : IWorldEventListener, IDisposable
             actors.At(6f, () => FruZone.BattleTalk(world, 17, FruConstants.RyneBattleTalk));
             boss.Cast(new EnemyAction(40224) { OnNativeRelease = _ => boss.SetTargetable(false) });
             movement?.CloseOnCastingBoss(boss);
-            if (movement != null) actors.At(5f, () => FruIceSequence.StageFrost(world, world.Events.Elapsed + 5f));
+            if (movement != null) actors.At(5f, () => FruIceSequence.StageFrost(world, world.Events.Elapsed + 5f, movement.Hino));
         });
         foreach (float time in new[] { 18.39f, 21.43f, 74.17f, 82.24f, 85.28f, 91.34f, 94.38f,
                     103.42f, 106.45f, 109.48f, 112.51f, 120.56f, 128.64f, 160.58f, 168.63f, 171.66f })

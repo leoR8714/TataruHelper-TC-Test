@@ -40,6 +40,7 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
     private readonly SimEnemy boss;
     private readonly FruEncounterRules rules;
     private readonly FruPositioning? movement;
+    private readonly bool hino;
     private readonly FruFatebreakerOpening opening;
     private readonly FruMechanicActors actors;
     private readonly Rng rng;
@@ -75,6 +76,7 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         this.rules = rules;
         Receipts = new(world, rules);
         Receipts.Bind(new(EdenActor.Fatebreaker), boss);
+        this.hino = hino;
         movement = moveParty ? new(world, hino) : null;
         opening = new(world, boss, currentAggro, movement);
         actors = new(world);
@@ -198,10 +200,23 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         }
     }
 
-    internal static bool BoundNorth(PartyRole role, PartyRole first, PartyRole second)
+    internal static bool BoundNorth(PartyRole role, PartyRole first, PartyRole second, bool hino = false)
     {
         // The earlier seat goes north, irrespective of which clone supplied the line.
         // With both lines in one row, the opposite row's first seat fills the vacated spot.
+        if (hino)
+        {
+            // Lilydoll priority H1 H2 MT ST D1 D2 D3 D4. Both lines in one group swap MT and D1.
+            static int Rank(PartyRole seat) => seat switch
+            {
+                PartyRole.RegenHealer => 0, PartyRole.ShieldHealer => 1, PartyRole.MainTank => 2, PartyRole.OffTank => 3,
+                PartyRole.MeleeDpsA => 4, PartyRole.MeleeDpsB => 5, PartyRole.PhysRangedDps => 6, _ => 7,
+            };
+            if (role == first || role == second) return Rank(role) == Math.Min(Rank(first), Rank(second));
+            if (first.IsDps() && second.IsDps() && role == PartyRole.MainTank) return false;
+            if (!first.IsDps() && !second.IsDps() && role == PartyRole.MeleeDpsA) return true;
+            return !role.IsDps();
+        }
         if (role == first || role == second) return (int)role == Math.Min((int)first, (int)second);
         if (first.IsDps() && second.IsDps() && role == PartyRole.MainTank) return false;
         if (!first.IsDps() && !second.IsDps() && role == PartyRole.MeleeDpsA) return true;
@@ -213,7 +228,7 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         var marked = rng.Shuffle(world.Party.ActiveMembers()).Take(2).ToArray();
         if (marked.Length == 2 && marked[0] is ISimPartyMember first && marked[1] is ISimPartyMember second)
         {
-            bool North(PartyRole role) => BoundNorth(role, first.Role, second.Role);
+            bool North(PartyRole role) => BoundNorth(role, first.Role, second.Role, hino);
             world.Teaching.Explain(0, 13f, "束縛之囚", "TH 北，DPS 南。連線按 MT 至 D4 優先順序分上下。", role =>
             {
                 bool north = North(role);

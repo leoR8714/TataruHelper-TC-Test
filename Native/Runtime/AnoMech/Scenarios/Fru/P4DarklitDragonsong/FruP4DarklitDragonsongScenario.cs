@@ -13,6 +13,8 @@ using static AnoMech.Scenarios.Fru.FruConstants;
 using static AnoMech.Scenarios.Fru.P4DarklitDragonsong.FruP4DarklitDragonsongState;
 using Actions = AnoMech.Scenarios.Fru.FruActions;
 
+using AnoMech.Scenarios.Fru;
+
 namespace AnoMech.Scenarios.Fru.P4DarklitDragonsong;
 
 public sealed class FruP4DarklitDragonsongScenario : IScenario
@@ -21,7 +23,7 @@ public sealed class FruP4DarklitDragonsongScenario : IScenario
     public string Name => "Darklit Dragonsong";
     public IPhase Phase => FruZone.P4;
 
-    public IReadOnlyList<IScenarioAi> AiStrats => [new FruP4DarklitDragonsongAi(playerBaitsSomberDance: false), new FruP4DarklitDragonsongAi(playerBaitsSomberDance: true)];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new FruP4DarklitDragonsongAi(playerBaitsSomberDance: false), new FruP4DarklitDragonsongAi(playerBaitsSomberDance: true), new FruP4DarklitDragonsongHinoAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -55,7 +57,7 @@ public sealed class FruP4DarklitDragonsongScenario : IScenario
 
     private readonly List<SimEnemy> blockActors = [];
     private bool sharedActors;
-    private FruP4DarklitDragonsongAi? ai;
+    private IFruDarklitAi? ai;
     private Func<PartyRole, SimCharacter?>? encounterTank;
     private SimCharacter? Tank(PartyRole role) => encounterTank == null ? world.Party.Get(role) : encounterTank(role);
 
@@ -77,7 +79,7 @@ public sealed class FruP4DarklitDragonsongScenario : IScenario
         towers.Clear();
         akhRhaiPuddles = 0;
         pathOfLightBaits = 0;
-        ai = selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count ? (FruP4DarklitDragonsongAi)AiStrats[idx] : null;
+        ai = selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count ? (IFruDarklitAi)AiStrats[idx] : null;
         ai?.Run(state, world, sharedActors);
 
         world.Events.Add(0f, SpawnActors);

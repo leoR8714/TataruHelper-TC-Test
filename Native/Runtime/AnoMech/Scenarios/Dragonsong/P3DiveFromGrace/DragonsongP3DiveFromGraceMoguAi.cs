@@ -10,9 +10,11 @@ using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 
 using static AnoMech.Scenarios.Dragonsong.P3DiveFromGrace.DragonsongP3DiveFromGraceState;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P3DiveFromGrace;
 
-public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3DiveFromGraceState>
+public sealed class DragonsongP3DiveFromGraceMoguAi : IDragonsongP3Ai
 {
     public string Name => "國服 · 莫古力";
     public string Group => "CN";
@@ -109,7 +111,7 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
         wheelImpact = null;
     }
 
-    internal void ObserveOpening(SimEnemy boss)
+    public void ObserveOpening(SimEnemy boss)
     {
         if (active && world.DamageContext == context) openingNidhogg = boss;
     }
@@ -258,7 +260,7 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
         }
     }
 
-    internal bool HoldingThroughThirdRay(SimCharacter member)
+    public bool HoldingThroughThirdRay(SimCharacter member)
     {
         if (!active || world.DamageContext != context || member.MoveDestination != null ||
             !ReferenceEquals(world.Party.GetByJobSeat(PartyRole.CasterDps), member) || !member.IsAlive() ||
@@ -289,7 +291,7 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
         return $"一{letter}，站 {letter} {jump}，分攤結束再回人群。{next}。";
     }
 
-    internal void RefreshJumpFacing(int order)
+    public void RefreshJumpFacing(int order)
     {
         if (!active || world.DamageContext != context) return;
         var sourceParty = DragonsongFight.Of(world) is { Phase: "P3", SourceOwnsActions: true, SourceOwnsP1Support: true };
@@ -301,7 +303,7 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
                 member.TurnTo(MoguJumpPositions.Facing);
     }
 
-    internal bool HoldingJumpFacing(SimCharacter member, float castSeconds = 0)
+    public bool HoldingJumpFacing(SimCharacter member, float castSeconds = 0)
     {
         if (!active || world.DamageContext != context || member is not ISimPartyMember seat ||
             !assignments.TryGetValue(seat.Role, out var assignment) || assignment.Member != member ||
@@ -366,7 +368,7 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
         }
     }
 
-    internal void ObserveCombo(ActionReleased released)
+    public void ObserveCombo(ActionReleased released)
     {
         if (!active || world.DamageContext != context || released.Sequence == 0 ||
             wheelCaster is not { } actor || !ReferenceEquals(actor, released.Caster) || !actor.IsAlive() ||

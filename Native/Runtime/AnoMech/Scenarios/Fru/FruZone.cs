@@ -43,6 +43,12 @@ public sealed class FruZone : IZone
     public IReadOnlyList<WaymarkLayout> WaymarkPresets { get; } =
         [new WaymarkLayout("Inner Circle", InnerCircleWaymarks)];
 
+    public IReadOnlyList<WaymarkLayout> WaymarkPresetsFor(IPhase phase)
+    {
+        var hino = Moniqi.Control.Protocol.PracticeStrategies.IsAlternate("fru", Plugin.Config?.FruStrategy ?? "");
+        return hino ? [new WaymarkLayout("日野 · 安置基準", HinoWaymarks)] : WaymarkPresets;
+    }
+
     public DutyInitData DutyInitData => FruReplayData.DutyInitData;
 
     internal static void BattleTalk(SimWorld world, uint line, uint name, SimEnemy? speaker = null)

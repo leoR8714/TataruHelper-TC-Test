@@ -9,6 +9,8 @@ using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P2UltimateEnd;
 
 public sealed class DragonsongP2UltimateEndState
@@ -77,7 +79,7 @@ public sealed class DragonsongP2UltimateEndScenario : IScenario
     public IPhase Phase => DragonsongZone.Thordan;
     public float BgmSecondsAtStart => 148.64f;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats { get; } = [new DragonsongP2UltimateEndMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats { get; } = [new DragonsongP2UltimateEndMoguAi(), new DragonsongP2UltimateEndTuufAi()];
 
     private SimWorld world = null!;
     private DragonsongP2UltimateEndState state = null!;
@@ -86,7 +88,7 @@ public sealed class DragonsongP2UltimateEndScenario : IScenario
     private readonly DragonsongHelpers helpers = new();
     private readonly List<SimEnemy> knights = [];
     private readonly Dictionary<SimEnemy, long> pendingKnightShows = [];
-    private DragonsongP2UltimateEndMoguAi? selectedStrategy;
+    private IDragonsongUltimateEndAi? selectedStrategy;
     private DamageEventContext context = null!;
     private float startedAt;
     private bool active;
@@ -120,7 +122,7 @@ public sealed class DragonsongP2UltimateEndScenario : IScenario
         knights.Clear();
         pendingKnightShows.Clear();
         selectedStrategy = selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count
-            ? (DragonsongP2UltimateEndMoguAi)AiStrats[idx] : null;
+            ? (IDragonsongUltimateEndAi)AiStrats[idx] : null;
         selectedStrategy?.Run(state, world);
 
         world.Events.Add(0f, () =>

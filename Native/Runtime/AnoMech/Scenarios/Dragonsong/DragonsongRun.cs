@@ -129,8 +129,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
     public float BgmSecondsAtStart => HasOpeningCountdown ? -PullCountdown.Duration(world) : Opening.BgmSecondsAtStart;
     public bool SupportsSolo => true;
     public IReadOnlyList<IScenarioAi> AiStrats => Current.AiStrats;
-    // A later phase that has not implemented the alternate strategy keeps the current movement.
-    private int? BlockAi() => selectedAi is int idx && idx > 0 && idx >= Current.AiStrats.Count ? 0 : selectedAi;
+    private int? BlockAi() => selectedAi;
     public int BlockIndex => index;
     internal bool FinalVictory => finalVictory;
     public bool FreezeOnPartyDeath => Current.FreezeOnPartyDeath;

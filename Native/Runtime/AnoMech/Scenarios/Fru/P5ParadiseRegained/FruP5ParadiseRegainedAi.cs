@@ -7,9 +7,11 @@ using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru.Encounter;
 using static AnoMech.Scenarios.Fru.P5ParadiseRegained.FruP5ParadiseRegainedState;
 
+using AnoMech.Scenarios.Fru;
+
 namespace AnoMech.Scenarios.Fru.P5ParadiseRegained;
 
-public sealed class FruP5ParadiseRegainedAi : IScenarioAi<FruP5ParadiseRegainedState>
+public sealed class FruP5ParadiseRegainedAi : IFruParadiseAi
 {
     public string Name => "國服 · 人群無腦塔（近一奶左遠右）";
     public string Group => "CN";
@@ -18,7 +20,7 @@ public sealed class FruP5ParadiseRegainedAi : IScenarioAi<FruP5ParadiseRegainedS
 
     public void Run(FruP5ParadiseRegainedState stateParam, SimWorld world) => Run(stateParam, world, 0f, null, TowerHitAt(0));
 
-    internal void Run(FruP5ParadiseRegainedState stateParam, SimWorld world, float lineShift, Func<PartyRole?>? firstTank, float firstCleaveAt)
+    public void Run(FruP5ParadiseRegainedState stateParam, SimWorld world, float lineShift, Func<PartyRole?>? firstTank, float firstCleaveAt)
     {
         state = stateParam;
         var ai = new AiManager(world);

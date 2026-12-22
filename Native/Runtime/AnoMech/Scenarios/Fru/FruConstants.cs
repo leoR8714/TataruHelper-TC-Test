@@ -27,6 +27,20 @@ public static class FruConstants
         new(WaymarkSlot.Four,  new Vector3( -7.07f, 0f,  7.07f)),
     ];
 
+    // Mana PF 4A1. World coordinates from https://ffxiv.tuufless.com/mana/fru/ minus origin (100, 100).
+    // 1 is north-east, so Apocalypse pairs D-1 for tanks and healers and B-3 for DPS.
+    public static IReadOnlyList<Waymark> HinoWaymarks =>
+    [
+        new(WaymarkSlot.A,     new Vector3(      0f, 0f,    -10f)),
+        new(WaymarkSlot.B,     new Vector3(     10f, 0f,      0f)),
+        new(WaymarkSlot.C,     new Vector3(      0f, 0f,     10f)),
+        new(WaymarkSlot.D,     new Vector3(    -10f, 0f,      0f)),
+        new(WaymarkSlot.One,   new Vector3(  7.071f, 0f, -7.071f)),
+        new(WaymarkSlot.Two,   new Vector3(  7.071f, 0f,  7.071f)),
+        new(WaymarkSlot.Three, new Vector3( -7.071f, 0f,  7.071f)),
+        new(WaymarkSlot.Four,  new Vector3( -7.071f, 0f, -7.071f)),
+    ];
+
     public static class Geometry
     {
         public const float ArenaRadius = 20f;

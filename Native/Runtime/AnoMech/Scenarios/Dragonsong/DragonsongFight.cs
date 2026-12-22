@@ -363,7 +363,7 @@ public sealed partial class DragonsongFight(string phase, Dictionary<uint, (uint
     //   cooldown +4.0-5.5; the healers' shields on it before the first Might.
     // - With `provokeBack`, the Heel tank takes the boss back once the Mights are done (P2 Heel
     //   +10.8, +11.9; P5 +11.5).
-    internal P5DeathOfTheHeavens.DragonsongP5DeathOfTheHeavensAi? MeteorStrategy { get; set; }
+    internal IDragonsongDeathAi? MeteorStrategy { get; set; }
     internal PartyRole? HeelMightHolder { get; private set; }
 
     internal static bool CanSoloHeel(SimCharacter tank, DragonsongFight fight, float now) =>

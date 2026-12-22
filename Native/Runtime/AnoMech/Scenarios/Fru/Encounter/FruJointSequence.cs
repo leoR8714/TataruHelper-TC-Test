@@ -105,7 +105,7 @@ internal sealed class FruJointSequence : IWorldEventListener, IDisposable
         helper = actors.Helper(new(Vector3.Zero, MathF.PI), BNpcNameId.Usurper);
         if (ai != null)
         {
-            var positioning = new FruPositioning(world);
+            var positioning = new FruPositioning(world, ai == 1);
             movement = positioning;
             // MMW Akh Rhai: party at 1/3, tanks at 2/4. Rotate both groups with the opening.
             float orientation = openingZ < 0 ? 1f : -1f;
@@ -201,7 +201,7 @@ internal sealed class FruJointSequence : IWorldEventListener, IDisposable
         blockStart = world.Events.Elapsed;
         block = world.Events.CreateScope();
         darklit = new();
-        block.Run(() => darklit.Start(world, ai, usurper, oracle, fragment, Tank));
+        block.Run(() => darklit.Start(world, ai == 1 ? 2 : ai, usurper, oracle, fragment, Tank));
     }
 
     private void StartCrystallize()

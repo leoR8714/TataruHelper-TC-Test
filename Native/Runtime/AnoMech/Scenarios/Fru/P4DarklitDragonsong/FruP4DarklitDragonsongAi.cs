@@ -8,9 +8,11 @@ using AnoMech.Scenarios.Fru.Encounter;
 using static AnoMech.Scenarios.Fru.FruConstants;
 using static AnoMech.Scenarios.Fru.P4DarklitDragonsong.FruP4DarklitDragonsongState;
 
+using AnoMech.Scenarios.Fru;
+
 namespace AnoMech.Scenarios.Fru.P4DarklitDragonsong;
 
-public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : IScenarioAi<FruP4DarklitDragonsongState>
+public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : IFruDarklitAi
 {
     public string Name => playerBaitsSomberDance ? "國服 · 翻花繩（玩家坦克引導真夜舞踏）" : "國服 · 翻花繩";
     public string Group => "CN";
@@ -26,7 +28,7 @@ public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : ISce
     public void Run(FruP4DarklitDragonsongState stateParam, SimWorld worldParam)
         => Run(stateParam, worldParam, encounterOpening: false);
 
-    internal void Run(FruP4DarklitDragonsongState stateParam, SimWorld worldParam, bool encounterOpening)
+    public void Run(FruP4DarklitDragonsongState stateParam, SimWorld worldParam, bool encounterOpening)
     {
         state = stateParam;
         world = worldParam;
@@ -83,7 +85,7 @@ public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : ISce
         ai.Move(50.15f, () => ByRole(AkhMorn), arrivalTime: 57.7f);
     }
 
-    internal void RegroupScholarAfterSomberDance(Vector3 oraclePosition)
+    public void RegroupScholarAfterSomberDance(Vector3 oraclePosition)
     {
         if (world.Party.Get(PartyRole.ShieldHealer)?.Proxy?.ClassJob != 28) return;
         // 6MaK1w4hXbt3cZvQ/6, packets 49004 and 49025: Art of War II hit both originals

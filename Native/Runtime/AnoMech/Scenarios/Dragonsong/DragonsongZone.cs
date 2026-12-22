@@ -128,7 +128,7 @@ public sealed class DragonsongZone : IZone
 
     public IReadOnlyList<WaymarkLayout> WaymarkPresetsFor(IPhase phase)
     {
-        var p1 = phase == Knights || phase == PureOfHeart;
+        var p1 = phase == Knights || phase == PureOfHeart || phase == Rescue;
         if (TuufSelected) return p1 ? TuufP1Waymarks : TuufLaterWaymarks;
         return p1 ? WaymarkPresets : LaterWaymarks;
     }

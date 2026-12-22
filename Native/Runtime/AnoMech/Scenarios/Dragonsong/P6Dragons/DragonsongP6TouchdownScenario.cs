@@ -278,8 +278,13 @@ public sealed class DragonsongP6TouchdownScenario : DragonsongP6ScenarioBase
         });
         // The front tank of each lane takes about 230k: an invulnerability in all three kills, 0.6-4.6s
         // before the dives land (Living Dead 147.3-148.6, Holmgang 150.0, Superbolide 150.1-151.2).
-        DragonsongFight.Plan(world, CauterizeBothCastAt + 1.8f - Clock, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, () => nidhogg);
-        DragonsongFight.Plan(world, CauterizeBothCastAt + 1.8f - Clock, PartyRole.OffTank, DragonsongFight.Move.Invulnerability, () => hraesvelgr);
+        // TUUF puts MT on the west half and ST on the east half, whichever dragon dives that half.
+        // The current strat keeps MT on Nidhogg and ST on Hraesvelgr.
+        var tuuf = selectedStrategy is DragonsongP6TuufAi;
+        Func<SimEnemy?> west = () => state.FinalNidhoggSide > 0 ? hraesvelgr : nidhogg;
+        Func<SimEnemy?> east = () => state.FinalNidhoggSide > 0 ? nidhogg : hraesvelgr;
+        DragonsongFight.Plan(world, CauterizeBothCastAt + 1.8f - Clock, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, tuuf ? west : () => nidhogg);
+        DragonsongFight.Plan(world, CauterizeBothCastAt + 1.8f - Clock, PartyRole.OffTank, DragonsongFight.Move.Invulnerability, tuuf ? east : () => hraesvelgr);
         // Both land (27968's show/mon_sp001 starts them unseen; Nidhogg's from the stage cue), moved
         // there just before: Hraesvelgr south facing north, Nidhogg in the middle facing south.
         At(TouchdownAt - 0.1f, () =>

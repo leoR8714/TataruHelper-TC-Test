@@ -53,7 +53,7 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     private const float EdgeReturnAt = 33.0f;
     // King Thordan's facing all P5 long: south (FFLogs θ -4.72).
     private const float Facing0 = 0f;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP5WrathOfTheHeavensAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP5WrathOfTheHeavensAi(), new DragonsongP5WrathOfTheHeavensTuufAi()];
 
     public object SettingsOverrides => overrides;
     private readonly DragonsongP5WrathOfTheHeavensStateOverrides overrides = new();

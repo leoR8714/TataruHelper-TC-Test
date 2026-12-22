@@ -10,10 +10,12 @@ using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P5DeathOfTheHeavens.DragonsongP5DeathOfTheHeavensState;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P5DeathOfTheHeavens;
 
 // 子言横排法, BV1ML4y1w7S6, 22:17–23:50. Queue order and destinations are relative to Guerrique.
-public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5DeathOfTheHeavensState>
+public sealed class DragonsongP5DeathOfTheHeavensAi : IDragonsongDeathAi
 {
     public string Name => "國服 · 子言橫排法";
     public string Group => "CN";
@@ -99,7 +101,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         }
     }
 
-    internal void Finale(SimWorld world)
+    public void Finale(SimWorld world)
     {
         var ai = new AiManager(world);
         ai.Move(.6f, () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: 6f);
@@ -112,7 +114,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
     private uint shotDamage;
     private float lastStart, impactAt, unlockAt, detonation;
 
-    internal void BeginMeteorWindow(SimWorld world, float duration)
+    public void BeginMeteorWindow(SimWorld world, float duration)
     {
         if (DragonsongFight.Of(world) is not { SourceOwnsActions: true, SourceOwnsP1Support: true } fight) return;
         detonation = world.Events.Elapsed + duration;
@@ -122,11 +124,11 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         Meteors(world, 0);
     }
 
-    internal float TimeToDetonation(SimWorld world) => MathF.Max(0, detonation - world.Events.Elapsed);
+    public float TimeToDetonation(SimWorld world) => MathF.Max(0, detonation - world.Events.Elapsed);
     private bool released;
     private float acquireLaneUntil;
 
-    internal SimEnemy? Target(SimWorld world, SimCharacter source, IEnumerable<SimEnemy> candidates, bool melee)
+    public SimEnemy? Target(SimWorld world, SimCharacter source, IEnumerable<SimEnemy> candidates, bool melee)
     {
         if (AcquiringLane(world)) return null;
         return SelectMeteor(world, source, candidates, melee, e => shot?.Targets.Contains(e) == true,
@@ -152,7 +154,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         (world.Party.IsUsingLimitBreak(bard) || world.Events.Elapsed < lastStart &&
             LimitBreakHandler.ActionId(ranged.ClassJob, world.Party.LimitBreak.FilledBars) == shot?.ActionId);
 
-    internal DragonsongMeteorLane RoomLane(SimWorld world)
+    public DragonsongMeteorLane RoomLane(SimWorld world)
     {
         var bard = DragonsongFight.AutomaticPartyMember(world, PartyRole.PhysRangedDps);
         SimEnemy? aim = null;
@@ -212,7 +214,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         return null;
     }
 
-    internal bool TryLimitBreak(SimWorld world, SimPartyNpc bot, bool sourceReady)
+    public bool TryLimitBreak(SimWorld world, SimPartyNpc bot, bool sourceReady)
     {
         var reserved = WantsLimitBreak(world, bot, out var aim);
         if (sourceReady && aim != null) world.Party.UseRangedLimitBreak(aim, null);
@@ -227,7 +229,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         return lane.Targets.All(enemy => line.SignedDistance(enemy.Position) <= enemy.HitboxRadius - .15f);
     }
 
-    internal bool WantsLimitBreak(SimWorld world, SimCharacter member, out SimEnemy? aim)
+    public bool WantsLimitBreak(SimWorld world, SimCharacter member, out SimEnemy? aim)
     {
         aim = null;
         if (!ReferenceEquals(member, DragonsongFight.AutomaticPartyMember(world, PartyRole.PhysRangedDps))) return false;
@@ -239,7 +241,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         return true;
     }
 
-    internal void OnRangedRelease(SimWorld world, ActionReleased release)
+    public void OnRangedRelease(SimWorld world, ActionReleased release)
     {
         if (release.Sequence == 0 || released || shot?.ActionId != release.Action.ActionId ||
             !ReferenceEquals(release.Caster, world.Party.GetByJobSeat(PartyRole.PhysRangedDps))) return;
@@ -250,7 +252,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         Core.DiagnosticLog.Info($"[DragonsongMeteor] LB {release.Action.ActionId} released by {release.Caster.EntityId:X} at {release.WorldTime:F3}, expected impact {impactAt:F3}.");
     }
 
-    internal void Meteors(SimWorld world, float delta)
+    public void Meteors(SimWorld world, float delta)
     {
         meteorDecision -= delta;
         if (meteorDecision > 0) return;
@@ -302,12 +304,12 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         }
     }
 
-    internal void ObserveSalvation(Vector3[] positions)
+    public void ObserveSalvation(Vector3[] positions)
     {
         salvation = positions.OrderByDescending(p => (BearingOf(p) - state.GuerriqueBearing + 720f) % 360f).ToArray();
     }
 
-    internal void ObserveCircles(SimWorld world)
+    public void ObserveCircles(SimWorld world)
     {
         leftCircle = state.Shapes.Where(pair => pair.Value == PlaystationShape.Circle)
             .Select(pair => pair.Key)
@@ -336,7 +338,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
     }
 
     // The facing that keeps both the eye and King Thordan furthest out of the front 90°.
-    internal void FaceAwayFromGazes(SimWorld world, bool refreshManaged = false)
+    public void FaceAwayFromGazes(SimWorld world, bool refreshManaged = false)
     {
         var eye = DragonsongP5DeathOfTheHeavensScenario.Eye(state);
         var thordan = DragonsongP5DeathOfTheHeavensScenario.ThordanAtEdge(state);

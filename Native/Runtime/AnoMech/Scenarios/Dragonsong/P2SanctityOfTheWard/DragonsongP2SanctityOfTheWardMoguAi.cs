@@ -8,9 +8,11 @@ using AnoMech.Core.SimObjects;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard.DragonsongP2SanctityOfTheWardState;
 
+using AnoMech.Scenarios.Dragonsong;
+
 namespace AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard;
 
-public sealed class DragonsongP2SanctityOfTheWardMoguAi : IScenarioAi<DragonsongP2SanctityOfTheWardState>
+public sealed class DragonsongP2SanctityOfTheWardMoguAi : IDragonsongSanctityAi
 {
     public string Name => "國服 · 莫古力";
     public string Group => "CN";
@@ -55,7 +57,7 @@ public sealed class DragonsongP2SanctityOfTheWardMoguAi : IScenarioAi<Dragonsong
     }
 
     // The facing that keeps both the eye and Thordan furthest out of the front 90°.
-    internal void FaceAwayFromGazes(SimWorld world, bool refreshManaged = false)
+    public void FaceAwayFromGazes(SimWorld world, bool refreshManaged = false)
     {
         var eye = Bearing(state.EyeBearing, 40f);
         foreach (var member in world.Party.ActiveMembers().Where(m => m.IsAlive()))

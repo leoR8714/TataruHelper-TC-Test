@@ -25,7 +25,7 @@ public sealed class DragonsongP4EyesScenario : IScenario
     public string Name => "Eyes";
     public IPhase Phase => DragonsongZone.Eyes;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP4EyesMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP4EyesMoguAi(), new DragonsongP4EyesTuufAi()];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;

@@ -25,7 +25,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
     public IPhase Phase => DragonsongZone.Dragons;
     public bool SupportsSolo => true;
     public virtual bool CanComplete => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP6MoguAi(Clock)];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP6MoguAi(Clock), new DragonsongP6TuufAi(Clock)];
 
     public object SettingsOverrides => overrides;
     private readonly DragonsongP6StateOverrides overrides = new();
@@ -51,7 +51,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
     protected readonly DragonsongChoreography.Stage stage = new();
     private readonly List<SimTether> tethers = [];
     private readonly Dictionary<SimCharacter, (long Life, Vector3 At)> pyretic = [];
-    private IScenarioAi<DragonsongP6State>? selectedStrategy;
+    protected IScenarioAi<DragonsongP6State>? selectedStrategy;
     private long presentationGeneration;
     private SimEnemy? vowHelper;
     protected readonly HashSet<SimCharacter> struck = [];
@@ -61,7 +61,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
         presentationGeneration++;
         world = worldParam;
         var enteringMidPhase = ContinuedState == null && Offset > VowApplyAt;
-        state = ContinuedState ?? new DragonsongP6State(world.Rng, overrides, DragonsongTargets.For(world));
+        state = ContinuedState ?? new DragonsongP6State(world.Rng, overrides, DragonsongTargets.For(world), selectedAi == 1);
         state.Vows.EnterBlock(world, Clock);
         ContinuedState = null;
         tethers.Clear(); struck.Clear(); pyretic.Clear();
