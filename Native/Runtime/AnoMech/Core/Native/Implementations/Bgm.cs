@@ -193,9 +193,8 @@ internal sealed unsafe class Bgm : IBgm
                 string? error = null;
                 if (manager != null)
                 {
-                    // API 13 GetEffectiveVolume takes SoundManager.SoundChannel, which names Bgm1-Bgm4
-                    // and has no Music bus. TODO: confirm which channel is the BGM slider in game.
-                    error = "API 13 SoundManager has no Music bus; BGM channel is unconfirmed.";
+                    try { effective = ReadMusicBus(manager); }
+                    catch (InvalidOperationException e) { error = $"{e.GetType().Name}: {e.Message}"; }
                 }
                 sound = ReadSoundPlaybackState(manager, effective, error);
             }
@@ -234,9 +233,9 @@ internal sealed unsafe class Bgm : IBgm
             master == null || active == null ? "Non-finite master/active volume" : effective == null ? "Effective music volume unavailable" : null;
         var reasons = new List<string>();
         if (manager->Disabled) reasons.Add("SoundManager disabled");
-        // API 13 exposes MasterEnabled rather than IsSndMaster. TODO: confirm !MasterEnabled is the
-        // same mute condition the previous IsSndMaster read used.
-        var masterMuted = !manager->MasterEnabled;
+        // This TC client stores master enable at 0x241. API 13 MasterEnabled is offset 0x1C9,
+        // which sits inside a float and reads as muted while the game BGM is audible.
+        var masterMuted = !MasterSoundEnabled(manager);
         if (masterMuted) reasons.Add("Master muted");
         if (master <= 0) reasons.Add("Master volume is zero");
         if (active <= 0) reasons.Add("Active volume is zero");
@@ -283,19 +282,44 @@ internal sealed unsafe class Bgm : IBgm
     // GetEffectiveVolume throws if its signature didn't resolve.
     private static bool volumeFallbackLogged;
 
-    // The Music bus carries the BGM slider, the BGM mute and the background-window rule; the game
-    // applies the master volume and mute at its output instead, so they're multiplied in here.
+    // This TC SoundManager keeps the older layout: master enable at 0x241, bus volume at
+    // 0x3C + channel * 4, and bus mute at 0x1E0 + channel. Channel 1 is the music bus.
+    private const int MasterEnabledOffset = 0x241;
+    private const int ChannelVolumeOffset = 0x3C;
+    private const int ChannelMutedOffset = 0x1E0;
+    private const int MusicChannel = 1;
+
+    internal static bool MasterSoundEnabled(SoundManager* manager) =>
+        manager != null && *((byte*)manager + MasterEnabledOffset) != 0;
+
+    // The music bus carries the BGM slider, the BGM mute and the background-window rule.
+    // GetEffectiveVolume on this EXE applies those. Master volume and mute stay outside it.
+    private static float ReadMusicBus(SoundManager* manager)
+    {
+        if (SoundManager.Addresses.GetEffectiveVolume.Value != 0)
+            return manager->GetEffectiveVolume(SoundManager.SoundChannel.Bgm1);
+        var muted = *((byte*)manager + ChannelMutedOffset + MusicChannel) != 0;
+        if (muted) return 0f;
+        return *(float*)((byte*)manager + ChannelVolumeOffset + MusicChannel * sizeof(float));
+    }
+
     private static float MusicVolume() => BusVolume();
 
     internal static float BusVolume()
     {
         var manager = SoundManager.Instance();
-        if (manager == null || manager->Disabled || !manager->MasterEnabled) return 0f;
+        if (manager == null || manager->Disabled || !MasterSoundEnabled(manager)) return 0f;
         var master = manager->MasterVolume * manager->ActiveVolume;
-        // TODO: API 13 has no SoundBus.Music. Do not pick Bgm1-Bgm4 until the BGM slider channel is confirmed.
-        if (!volumeFallbackLogged) DiagnosticLog.Warn("[Sound] API 13 SoundManager has no Music bus; our output follows the master volume only.");
-        volumeFallbackLogged = true;
-        return master;
+        try
+        {
+            return ReadMusicBus(manager) * master;
+        }
+        catch (InvalidOperationException e)
+        {
+            if (!volumeFallbackLogged) DiagnosticLog.Warn($"[Bgm] Music volume unreadable ({e.Message}); our output follows the master volume only.");
+            volumeFallbackLogged = true;
+            return master;
+        }
     }
 
     public void Dispose() => Reset();
