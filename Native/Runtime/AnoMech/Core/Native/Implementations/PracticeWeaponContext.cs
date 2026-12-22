@@ -133,9 +133,21 @@ internal sealed unsafe class PracticeWeaponNativeMemory:IPracticeWeaponMemory
     {
         if(!approvedImage.Value||!Plugin.Framework.IsInFrameworkUpdateThread||ZoneControl.Current?.IsContained!=true)
             throw new InvalidOperationException("Pinned contained Framework ownership is required for native weapon context.");
-        // API 13 names the field at the pinned 0x1E10 offset ItemLevelInventoryType.
-        // Do not treat that field as EquippedItemsInventoryType. TODO: confirm the TC equipped-owner field in game.
-        throw new InvalidOperationException("API 13 InventoryManager does not expose EquippedItemsInventoryType.");
+        var manager=InventoryManager.Instance();var player=Plugin.ObjectTable.LocalPlayer;
+        // API 13 names the 0x1E10 owner field ItemLevelInventoryType. The TC executable writes and compares InventoryType.EquippedItems at that offset.
+        if(manager==null||player==null||player.EntityId is 0 or 0xE0000000||manager->ItemLevelInventoryType!=InventoryType.EquippedItems)
+            throw new InvalidOperationException("The current real equipped inventory owner is unavailable.");
+        var container=manager->GetInventoryContainer(InventoryType.EquippedItems);
+        if(container==null||!container->IsLoaded||container->Type!=InventoryType.EquippedItems||container->Items==null||container->Size<2)
+            throw new InvalidOperationException("Real equipped weapon slots are unavailable.");
+        var main=container->GetInventorySlot(0);var off=container->GetInventorySlot(1);
+        if(main==null||off==null||main->ItemId==0||main->IsSymbolic||off->IsSymbolic||main->Slot!=0||off->Slot!=1||main->Container!=InventoryType.EquippedItems||off->Container!=InventoryType.EquippedItems)
+            throw new InvalidOperationException("Symbolic or mismatched equipped weapon slots are unsupported.");
+        Check("ManagerCache",(nint)manager+CacheOffset,2*NativeEquippedItemData.Size,true);Check("ValidMask",(nint)manager+ValidMaskOffset,4,true);
+        Check("MainInventory",(nint)main,sizeof(InventoryItem),false);Check("OffInventory",(nint)off,sizeof(InventoryItem),false);
+        return new((nint)manager,player.Address,player.EntityId,(nint)manager->Inventories,(ushort)manager->ItemLevelInventoryType,(nint)main,(nint)off,
+            new ReadOnlySpan<byte>(main,sizeof(InventoryItem)).ToArray(),new ReadOnlySpan<byte>(off,sizeof(InventoryItem)).ToArray(),
+            *(uint*)((byte*)manager+ValidMaskOffset),*(NativeEquippedItemData*)((byte*)manager+CacheOffset),*(NativeEquippedItemData*)((byte*)manager+CacheOffset+NativeEquippedItemData.Size));
     }
     public NativeEquippedItemData Item(uint itemId,uint job,int slot)
     {
