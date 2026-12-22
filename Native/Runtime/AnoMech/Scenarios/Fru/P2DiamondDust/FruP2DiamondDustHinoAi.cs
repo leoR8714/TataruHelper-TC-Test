@@ -94,19 +94,18 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
         return (groupOne + (GroupOne(role) ? 0 : 4)) % 8;
     }
 
-    // 基本順時針偏 22.5 度。白希瓦在該組擊退軸順時針一格時，改為逆時針偏 22.5 度。
-    // 補丁註解與 README 寫順時針一格；程式列寫相對值 7，那是逆時針一格。這裡依註解與 README。
+    // 基本順時針偏 22.5 度。補丁程式列：白希瓦相對該組擊退軸為 7 時改逆時針，即逆時針一格。
     private float KnockbackHeading(PartyRole role)
     {
         int axis = KnockbackOctant(role);
-        bool reverse = (state.MirrorOctant - axis + 8) % 8 == 1;
+        bool reverse = (state.MirrorOctant - axis + 8) % 8 == 7;
         return axis + (reverse ? -0.5f : 0.5f);
     }
 
     private string KnockbackName(PartyRole role)
     {
         int axis = KnockbackOctant(role);
-        bool reverse = (state.MirrorOctant - axis + 8) % 8 == 1;
+        bool reverse = (state.MirrorOctant - axis + 8) % 8 == 7;
         return $"{FruConstants.OctantName(axis)}側再{(reverse ? "逆" : "順")}時針 22.5 度";
     }
 

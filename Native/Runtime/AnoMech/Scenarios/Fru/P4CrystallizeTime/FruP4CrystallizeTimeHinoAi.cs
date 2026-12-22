@@ -389,6 +389,6 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
         _ => Relative(9f, 8f),
     };
 
-    // 第二次死亡輪迴：ST 西側單吃，其餘七人東側。沿用既有 ±4.6，補丁座標是 ±5、南偏 3。
-    private static Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.OffTank ? -4.6f : 4.6f, 0, 0);
+    // 第二次死亡輪迴：ST 西側 -5 單吃，其餘七人東側 5，南偏 3。
+    private static Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.OffTank ? -5f : 5f, 0, 3f);
 }
