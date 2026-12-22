@@ -287,9 +287,7 @@ public unsafe class MainWindow : Window, IDisposable
 
     public override void PreDraw()
     {
-        autoCollapseButton.IconColor = Plugin.Config.AutoCollapseWhileRunning
-            ? StyleColor(ImGuiCol.Text)
-            : StyleColor(ImGuiCol.TextDisabled);
+        // API 13 TitleBarButton has no IconColor. The collapse button keeps the window default color.
 
         var uiScale = ImGuiHelpers.GlobalScale;
         var minimumHeight = 80f;

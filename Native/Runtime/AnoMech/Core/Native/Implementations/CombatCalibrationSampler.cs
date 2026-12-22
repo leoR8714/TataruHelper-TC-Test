@@ -129,7 +129,7 @@ public sealed unsafe class CombatCalibrationSampler
             for (var i = 0; i < 32; i++)
             {
                 var entry = entries[i]; var effects = entry.Effects;
-                slots.Add(new(i, entry.GlobalSequence, entry.TargetIndex, entry.ActionType, entry.ActionId, entry.SpellId,
+                slots.Add(new(i, entry.GlobalSequence, entry.TargetIndex, (byte)entry.ActionType, entry.ActionId, entry.SpellId,
                     entry.Source.Id, entry.SourceConfirmed, entry.Target.Id, entry.TargetConfirmed,
                     ImmutableArray.CreateRange(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref entry, 1)).ToArray()),
                     ImmutableArray.CreateRange(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref effects, 1)).ToArray())));

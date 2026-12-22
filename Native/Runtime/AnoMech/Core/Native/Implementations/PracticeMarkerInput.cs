@@ -21,20 +21,25 @@ namespace AnoMech.Core.Native.Implementations;
 // territory restrictions, combat locks and the player's saved preset list.
 internal sealed unsafe class PracticeMarkerInput : IDisposable
 {
-    private readonly Hook<MarkingController.Delegates.PlaceFieldMarker>? place;
+    // API 13 MarkingController exposes ClearFieldMarker, ClearFieldMarkers and PlacePreset, but not PlaceFieldMarker.
+    // TODO: locate and confirm the TC PlaceFieldMarker function before hooking field-marker placement.
+    private readonly Hook<PlaceFieldMarkerDelegate>? place = null;
     private readonly Hook<MarkingController.Delegates.ClearFieldMarker>? clear;
     private readonly Hook<MarkingController.Delegates.ClearFieldMarkers>? clearAll;
     private readonly Hook<MarkingController.Delegates.PlacePreset>? preset;
     private readonly Hook<RaptureHotbarModule.Delegates.ExecuteSlotById>? hotbar;
+    private delegate byte PlaceFieldMarkerDelegate(MarkingController* self, uint index, Vector3* position);
     private bool listening, disposed, executingSign;
     private int fieldDepth;
 
     internal PracticeMarkerInput(IGameInteropProvider provider)
     {
-        Install(provider, ref place, MarkingController.Addresses.PlaceFieldMarker.Value, Place);
+        DiagnosticLog.Warn("[PracticeMarkers] PlaceFieldMarker is not exposed by the API 13 client structs; field placement stays on the native path.");
         Install(provider, ref clear, MarkingController.Addresses.ClearFieldMarker.Value, Clear);
         Install(provider, ref clearAll, MarkingController.Addresses.ClearFieldMarkers.Value, ClearAll);
         Install(provider, ref preset, MarkingController.Addresses.PlacePreset.Value, Preset);
+        // API 13 PlacePreset returns void, so a native refusal byte is unavailable.
+        // TODO: confirm preset success in game before treating a void return as acceptance.
         // Soil 26-12-18-02 resolves ExecuteSlot to the indexed entry too. Its
         // second argument is a bar ID, so the pointer delegate is unsafe here.
         Install(provider, ref hotbar, RaptureHotbarModule.Addresses.ExecuteSlotById.Value, ExecuteSlotById);
@@ -114,15 +119,20 @@ internal sealed unsafe class PracticeMarkerInput : IDisposable
         return Confirm(game, result, null, []);
     }
 
-    private byte Preset(MarkingController* self, MarkerPresetPlacement* placement)
+    private void Preset(MarkingController* self, MarkerPresetPlacement* placement)
     {
-        if (fieldDepth != 0 || placement == null || Practice is not { } game) return preset!.Original(self, placement);
+        if (fieldDepth != 0 || placement == null || Practice is not { } game)
+        {
+            preset!.Original(self, placement);
+            return;
+        }
         var points = ReadPreset(game.World.Coordinates, placement);
-        byte result;
         ++fieldDepth;
-        try { result = preset!.Original(self, placement); }
+        try { preset!.Original(self, placement); }
         finally { --fieldDepth; }
-        return Confirm(game, result, null, points);
+        // Void return cannot report a native refusal. Do not apply the practice edit until that is confirmed.
+        DiagnosticLog.Info($"[PracticeMarkers] Preset points={points.Length} left unconfirmed: API 13 PlacePreset returns void.");
+        _ = game;
     }
 
     internal static Waymark[] ReadPreset(Coordinates coordinates, MarkerPresetPlacement* placement)
@@ -212,28 +222,8 @@ internal sealed unsafe class PracticeMarkerInput : IDisposable
 
     private void OnMarkerClick(AddonEvent type, AddonArgs args)
     {
-        if (executingSign || disposed ||
-            args is not AddonReceiveEventArgs { AtkEventType: AddonEventType.DragDropClick, PreventOriginalRequested: false } click ||
-            click.AtkEventData == 0 || Practice is not { } game) return;
-        var data = ((AtkEventData*)click.AtkEventData)->DragDropData;
-        if (data.MouseButtonId != 0) return;
-        if (data.DragDropInterface == null || data.DragDropInterface->DragDropType != DragDropType.Marker)
-        {
-            var agents = AgentModule.Instance();
-            var agent = agents == null ? null : agents->GetAgentByInternalId(AgentId.Marker);
-            var addon = (AtkUnitBase*)args.Addon.Address;
-            if (agent == null || addon == null || addon->Id == 0 || agent->GetAddonId() != addon->Id) return;
-        }
-        var node = (AtkResNode*)data.ComponentNode;
-        if (node == null && data.DragDropInterface != null) node = (AtkResNode*)data.DragDropInterface->ComponentNode;
-        if (node == null && click.AtkEvent != 0) node = ((AtkEvent*)click.AtkEvent)->Node;
-        var component = node == null ? null : node->GetAsAtkComponentDragDrop();
-        var icon = component == null || component->AtkComponentIcon == null ? 0u : (uint)component->GetIconId();
-        if (SignFor(0, icon) is not { } sign)
-        {
-            DiagnosticLog.Info($"[PracticeMarkers] Window unrecognized marker icon={icon}.");
-            return;
-        }
-        if (Toggle(game, sign, "Window")) args.PreventOriginal();
+        // API 13 has AddonReceiveEventArgs.Data and no DragDropClick, PreventOriginalRequested or PreventOriginal.
+        // TODO: confirm which TC addon event carries a marker-window click before intercepting it.
+        _ = (type, args, executingSign, disposed);
     }
 }

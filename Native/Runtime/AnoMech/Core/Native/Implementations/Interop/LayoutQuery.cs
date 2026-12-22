@@ -108,7 +108,8 @@ internal static unsafe class LayoutQuery
                 var inst = instKv.Item2.Value;
                 if (inst == null) continue;
                 total++;
-                if (inst->IsActive) active++;
+                // API 13 ILayoutInstance has no IsActive. TODO: confirm the activation field in game.
+                _ = inst;
             }
             parts.Add($"0x{layerKv.Item1:X}:{active}/{total}");
         }

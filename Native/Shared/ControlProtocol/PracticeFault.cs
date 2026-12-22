@@ -28,7 +28,7 @@ namespace Moniqi.Control.Protocol
         public static readonly PracticeFault Load = new("P101", "插件未能加载", "在对应的蓝月或橙月环境检查更新，重启练习客户端。仍失败时请查看本机 dalamud.log。");
         public static readonly PracticeFault Compatibility = new("P102", "练习环境未通过兼容检查", "核对游戏版本与登录入口，在「环境设置」检查更新。没有匹配版本时请等待适配。");
         public static readonly PracticeFault Initialize = new("P103", "插件初始化失败", "检查游戏与卫月版本，更新对应环境后重启练习客户端。");
-        public static readonly PracticeFault GameBuild = new("P104", "国服游戏文件与练习版本不匹配", "请核对游戏版本和安装路径，更新对应练习组件后重启游戏。");
+        public static readonly PracticeFault GameBuild = new("P104", "繁中游戏文件与练习版本不匹配", "请核对游戏版本和安装路径，更新对应练习组件后重启游戏。");
         public static readonly PracticeFault FrameworkBuild = new("P105", "卫月核心文件未通过版本校验", "请从帮手的蓝月或橙月登录入口更新对应环境并重启游戏。");
         public static readonly PracticeFault StructsBuild = new("P106", "FFXIVClientStructs.dll 与卫月不配套", "请通过对应登录入口更新整套卫月组件并重启游戏。");
         public static readonly PracticeFault PluginTarget = new("P107", "插件与当前卫月渠道不配套", "请从实际使用的蓝月或橙月登录入口重新安装对应插件并重启游戏。");
@@ -63,17 +63,17 @@ namespace Moniqi.Control.Protocol
         public static readonly PracticeFault Startup = new("D101", "控制台无法启动", "请将完整 Windows 包解压到可写目录，并检查本机缓存目录的读写权限。");
         public static readonly PracticeFault Desktop = new("D102", "控制台运行异常", "请记录刚才的操作，重新打开控制台并核对游戏内状态。");
         public static readonly PracticeFault Shortcut = new("D103", "无法创建登录快捷方式", "请选择可写的保存位置，确认旧快捷方式未被占用。");
-        public static readonly PracticeFault Login = new("D104", "练习登录未能启动", "核对登录入口和国服游戏路径，在对应环境检查更新后重试。");
+        public static readonly PracticeFault Login = new("D104", "练习登录未能启动", "核对登录入口和繁中游戏路径，在对应环境检查更新后重试。");
         public static readonly PracticeFault LocalLogin = new("D105", "本地练习环境启动失败", "核对游戏路径和蓝月组件，或使用蓝月登录、橙月登录。");
         public static readonly PracticeFault Inspect = new("D106", "游戏连接检查失败", "确认游戏进程仍在运行，检查程序权限并重新选择游戏窗口。");
         public static readonly PracticeFault Overlay = new("D107", "无法重载 Cactbot", "请确认 ACT 正在运行，检查本机 WebSocket 地址及 raidboss 悬浮窗。");
-        public static readonly PracticeFault Check = new("U101", "检查更新失败", "请核对国服游戏路径和更新源，稍后在消息中心重新检查。");
+        public static readonly PracticeFault Check = new("U101", "检查更新失败", "请核对繁中游戏路径和更新源，稍后在消息中心重新检查。");
         public static readonly PracticeFault Download = new("U102", "无法取得在线组件", "请检查网络和更新源。下载线路均不可用时，可使用完整 Windows 包。");
         public static readonly PracticeFault Integrity = new("U103", "组件数据或版本校验失败", "请确认游戏与登录环境匹配，重新获取完整包。请勿混用蓝月和橙月插件。");
         public static readonly PracticeFault Update = new("U104", "环境更新未完成", "检查当前登录环境、磁盘空间及文件占用，再运行「一键检查更新」。");
         public static readonly PracticeFault Write = new("U105", "文件访问被拒绝", "请使用可写目录，并检查文件占用和本机安全软件的拦截记录。");
         public static readonly PracticeFault Missing = new("U106", "找不到所需文件或目录", "请核对游戏路径，完整解压 Windows 包并保留同目录下的所有文件。");
-        public static readonly PracticeFault Unsupported = new("U107", "当前游戏暂无匹配的练习包", "请确认选中了正确的国服客户端，等待对应版本适配。");
+        public static readonly PracticeFault Unsupported = new("U107", "当前游戏暂无匹配的练习包", "请确认选中了正确的繁中客户端，等待对应版本适配。");
         public static readonly PracticeFault DownloadTimeout = new("U108", "等待在线组件超时", "请检查网络连接和更新源，稍后重试或使用完整 Windows 包。");
 
         public static readonly PracticeFault Host = new("R101", "创建房间失败", "请确认上一个房间已关闭，稍后重试。使用直连时请检查高级选项。");

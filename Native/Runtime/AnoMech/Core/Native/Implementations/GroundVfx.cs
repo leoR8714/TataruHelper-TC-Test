@@ -31,35 +31,10 @@ internal sealed unsafe class GroundVfx : IGroundVfx
         var name = row.Location.ExtractText();
         var path = $"vfx/common/eff/{name}.avfx";
         if (name.Length == 0 || !Natives.Data.FileExists(path)) return null;
-        var scale = FieldScale(vfxRow);
-        var effect = VfxObject.Create(path, string.Empty);
-        if (effect == null) return null;
-        var instance = new Instance(effect);
-        try
-        {
-            effect->Position = worldPosition;
-            effect->Rotation = Quaternion.Identity;
-            effect->Scale = scale;
-            effect->NotifyTransformChanged();
-            effect->SomeFlags &= 0xF7;
-            effect->Update(0f);
-            effect->UpdateCulling();
-            return instance;
-        }
-        catch { instance.Dispose(); throw; }
-    }
-
-    // Explicitly created scene objects are owned by the placement, never by an actor timeline.
-    private sealed class Instance(VfxObject* effect) : IDisposable
-    {
-        private VfxObject* current = effect;
-        public void Dispose()
-        {
-            var owned = current;
-            if (owned == null) return;
-            current = null;
-            owned->CleanupRender();
-            owned->Dtor(1);
-        }
+        // API 13 VfxObject has Position/Rotation/Scale, but no Create, NotifyTransformChanged,
+        // Update, UpdateCulling, CleanupRender or Dtor. TODO: confirm the TC ground-VFX create
+        // and dispose path in game before placing these effects.
+        _ = (path, worldPosition, FieldScale(vfxRow));
+        return null;
     }
 }

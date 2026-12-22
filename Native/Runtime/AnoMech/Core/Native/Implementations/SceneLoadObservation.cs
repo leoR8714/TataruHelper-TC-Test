@@ -17,11 +17,11 @@ internal static unsafe class SceneLoadObservation
         const string scope = "Read-only engine fields and layout instances; neither proves visible pixels or visual acceptance.";
         if (!Plugin.Framework.IsInFrameworkUpdateThread)
             return new { Available = false, Reason = "Framework thread required", Scope = scope };
-        var scheduler = ScheduleManagement.StaticAddressPointers.ppInstance == null ||
-            ScheduleManagement.MemberFunctionPointers.IsCutScenePlaying == null ? null : ScheduleManagement.Instance();
+        var scheduler = ScheduleManagement.StaticAddressPointers.ppInstance == null ? null : ScheduleManagement.Instance();
+        // API 13 ScheduleManagement has no IsCutScenePlaying. TODO: confirm the TC cutscene-playing field in game.
         var cutscene = scheduler == null ? null : new
         {
-            Playing = scheduler->IsCutScenePlaying(),
+            Playing = "unavailable-on-api13",
             ControllerRow = scheduler->CutSceneController == null ? (uint?)null : scheduler->CutSceneController->CutsceneId,
         };
         var main = GameMain.Instance();
@@ -44,23 +44,18 @@ internal static unsafe class SceneLoadObservation
             DayTimeSeconds = environment->DayTimeSeconds, ActiveTransitionTime = environment->ActiveTransitionTime,
             CurrentTransitionTime = environment->CurrentTransitionTime, TransitionProgress = environment->TransitionProgress,
             HasScene = environment->EnvScene != null, HasSpace = environment->EnvSpace != null,
-            EnvironmentSet = environmentSpace == null || environmentSpace->EnvSetResourceHandle == null ? null : new
-            {
-                Path = environmentSpace->EnvSetResourceHandle->FileName.ToString(),
-                LoadState = environmentSpace->EnvSetResourceHandle->LoadState,
-                ReadState = environmentSpace->EnvSetResourceHandle->ReadState,
-            },
+            EnvironmentSet = "unavailable-on-api13",
             Lighting = environmentLocation == null ? null : new
             {
-                AmbientSetPath = environmentLocation->AmbientSetResource == null ? null : environmentLocation->AmbientSetResource->FileName.ToString(),
-                CubemapPath = environmentLocation->EnvironmentCubemapResource == null ? null : environmentLocation->EnvironmentCubemapResource->FileName.ToString(),
+                AmbientSetPath = "unavailable-on-api13",
+                CubemapPath = "unavailable-on-api13",
             },
         };
         object? weatherSlot = null;
         if (weather != null && weather->WeatherIndex < weather->Weathers.Length)
         {
             var slot = weather->Weathers[weather->WeatherIndex];
-            weatherSlot = new { slot.CurrentWeatherId, slot.NextWeatherId, slot.IsCurrentWeatherForced, slot.IsNextWeatherForced };
+            weatherSlot = new { slot.CurrentWeatherId, slot.NextWeatherId, IsCurrentWeatherForced = "unavailable-on-api13", IsNextWeatherForced = "unavailable-on-api13" };
         }
         var mapEffects = new List<object>();
         if (Plugin.Game.Zone != null && Natives.MapEffects.Loaded)
@@ -103,12 +98,12 @@ internal static unsafe class SceneLoadObservation
                 var instance = item.Item2.Value;
                 if (instance == null) continue;
                 instances++;
-                if (instance->IsActive) active++;
+                // API 13 ILayoutInstance has no IsActive. TODO: confirm the activation field in game.
                 if (layout->TerritoryTypeId == 968 && instance->Id.InstanceKey is 8609070 or 8600331 or 8640205 or 8640215 or 8640255)
                 {
                     var path = instance->GetPrimaryPath();
                     arenaModels.Add(new { InstanceId = instance->Id.InstanceKey, LayerKey = entry.Item1,
-                        AssetPath = path.HasValue ? path.ToString() : "", IsActive = instance->IsActive, HasGraphics = instance->GetGraphics() != null });
+                        AssetPath = path.HasValue ? path.ToString() : "", IsActive = "unavailable-on-api13", HasGraphics = instance->GetGraphics() != null });
                 }
             }
             layers.Add(new { Key = entry.Item1, Instances = instances, ActiveInstances = active });

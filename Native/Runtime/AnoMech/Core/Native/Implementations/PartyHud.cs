@@ -218,7 +218,9 @@ internal sealed unsafe class PartyAliasDisplay : IDisposable
             Math.Min(data->PartyMembers.Length, list->PartyMembers.Length));
         for (var i = 0; i < count; i++)
         {
-            if (data->PartyMembers[i].EntityId != player.EntityId) continue;
+            // API 13 party number rows expose ContentId and no EntityId.
+            var local = (Character*)player.Address;
+            if (local == null || local->ContentId == 0 || (ulong)data->PartyMembers[i].ContentId != local->ContentId) continue;
             var node = list->PartyMembers[i].Name;
             if (node == null) return;
             if (alias != name)

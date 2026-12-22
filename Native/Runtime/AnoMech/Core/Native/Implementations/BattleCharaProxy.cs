@@ -200,8 +200,9 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
 
     public bool IsModelReady => ReadModelReady(Ptr);
 
+    // API 13 DrawObject has no LoadState. TODO: confirm IsReadyToDraw matches the old LoadState==3 gate in game.
     internal static bool ReadModelReady(BattleChara* actor) => actor != null && actor->DrawObject != null
-        && (actor->TargetableStatus & ObjectTargetableFlags.ReadyToDraw) != 0 && actor->DrawObject->LoadState == 3;
+        && (actor->TargetableStatus & ObjectTargetableFlags.ReadyToDraw) != 0 && actor->IsReadyToDraw();
 
     public byte ModelState
     {
@@ -299,7 +300,7 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
             RotationInt = MathUtil.QuantizeRotation(effect.Rotation),
             SpellId = effect.SpellId,
             AnimationVariation = effect.AnimationVariation,
-            ActionType = (byte)effect.ActionType,
+            ActionType = effect.ActionType,
             Flags = effect.Flags,
             NumTargets = (byte)count,
         };
@@ -355,14 +356,14 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
     {
         var obj = Ptr;
         if (obj == null) return;
-        PacketDispatcher.HandleActorControlPacket(obj->EntityId, category, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, NoTarget, false);
+        PacketDispatcherPointers.HandleActorControlPacket(obj->EntityId, category, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, NoTarget, false);
     }
 
     public void ActorControlTarget(uint category, GameObjectId target, uint arg1 = 0, uint arg2 = 0, uint arg3 = 0, uint arg4 = 0)
     {
         var obj = Ptr;
         if (obj == null) return;
-        PacketDispatcher.HandleActorControlPacket(obj->EntityId, category, arg1, arg2, arg3, arg4, 0, 0, 0, 0, target, false);
+        PacketDispatcherPointers.HandleActorControlPacket(obj->EntityId, category, arg1, arg2, arg3, arg4, 0, 0, 0, 0, target, false);
     }
 
     // Within this many yalms of the target the approach counts as arrived. UNVERIFIED: retail's value.
@@ -581,7 +582,7 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
         var go = (GameObject*)obj;
         var draw = obj->DrawObject;
         return $"DrawObject={(draw == null ? "null" : draw->IsVisible ? "visible" : "hidden")} "
-            + $"DrawFlags={(draw == null ? "unknown" : $"0x{draw->Flags:X2}")} DrawLoadState={(draw == null ? "unknown" : draw->LoadState.ToString())} "
+            + $"DrawFlags={(draw == null ? "unknown" : $"0x{draw->Flags:X2}")} DrawLoadState=unavailable-on-api13 "
             + DescribeRenderPlacement(go, draw) + " "
             + $"RenderFlags={go->RenderFlags} ModelCharaId={obj->ModelContainer.ModelCharaId} "
             + $"VfxScale={go->VfxScale:F2} Height={go->Height:F2} Scale={go->Scale:F2} "
@@ -590,10 +591,10 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
     }
 
     private static string DescribeRenderPlacement(GameObject* obj, DrawObject* draw)
-        => $"WorldPosition={FormatVector((Vector3)obj->Position)} Visibility=0x{obj->Visibility:X2} DrawOffset={FormatVector((Vector3)obj->DrawOffset)} "
+        => $"WorldPosition={FormatVector((Vector3)obj->Position)} Visibility=unavailable-on-api13 DrawOffset={FormatVector((Vector3)obj->DrawOffset)} "
             + (draw == null ? "DrawPosition=unknown DrawObjectFlags=unknown IsTransformChanged=unknown DrawScale=unknown" :
-                $"DrawPosition={FormatVector((Vector3)draw->Position)} DrawObjectFlags=0x{draw->ObjectFlags:X16} "
-                + $"IsTransformChanged={draw->IsTransformChanged} DrawScale={FormatVector((Vector3)draw->Scale)}");
+                $"DrawPosition={FormatVector((Vector3)draw->Position)} DrawObjectFlags=unavailable-on-api13 "
+                + $"IsTransformChanged=unavailable-on-api13 DrawScale={FormatVector((Vector3)draw->Scale)}");
 
     private static string FormatVector(Vector3 value)
         => FormattableString.Invariant($"({value.X:R},{value.Y:R},{value.Z:R})");
@@ -643,7 +644,7 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
                     // Base-slot internals: load state, group, resolved resource name and the
                     // sequencer's shadow id arrays.
                     var state = *(int*)((byte*)scheduler + 0x78);
-                    slots.Append($"[state={state} group=0x{(nint)scheduler->OwningGroup:X}");
+                    slots.Append($"[state={state} ownerIndex={scheduler->OwningGameObjectIndex}");
                     var resource = scheduler->SchedulerResource;
                     if (resource == null) slots.Append(" res=none");
                     else
@@ -651,7 +652,7 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
                         var name = resource->Name.DataPointer != null ? ((CStringPointer)resource->Name.DataPointer).ToString() : "(inline)";
                         slots.Append($" res=\"{name}\" handle={(resource->Resource == null ? "none" : $"LoadState={resource->Resource->LoadState}")}");
                     }
-                    slots.Append($" ids2/3/4={obj->Timeline.TimelineSequencer.TimelineIds2[0]}/{obj->Timeline.TimelineSequencer.TimelineIds3[0]}/{obj->Timeline.TimelineSequencer.TimelineIds4[0]}]");
+                    slots.Append(" ids2/3/4=unavailable-on-api13]");
                 }
             }
             slots.Append(' ');
@@ -700,11 +701,11 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
             var staging = draw->PerSlotStagingArea[i];
             if (staging.ModelResourceHandle == null)
             {
-                text.Append($"staging.Flags={staging.Flags}, ModelResourceHandle=null, ResolveMdlPath={resolvedPath}");
+                text.Append($"staging.Flags=unavailable-on-api13, ModelResourceHandle=null, ResolveMdlPath={resolvedPath}");
                 continue;
             }
             var rh = (ResourceHandle*)staging.ModelResourceHandle;
-            text.Append($"staging.Flags={staging.Flags}, handle.FileName=\"{rh->FileName}\", LoadState={rh->LoadState}, ReadState={rh->ReadState}, OtherState={rh->OtherState}, LastIOResult={rh->LastIOResult}, RefCount={rh->RefCount}, ResolveMdlPath={resolvedPath}");
+            text.Append($"staging.Flags=unavailable-on-api13, handle.FileName=\"{rh->FileName}\", LoadState={rh->LoadState}, ReadState=unavailable-on-api13, OtherState=unavailable-on-api13, LastIOResult=unavailable-on-api13, RefCount={rh->RefCount}, ResolveMdlPath={resolvedPath}");
         }
         return text.ToString();
     }

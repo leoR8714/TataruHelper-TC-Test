@@ -13,6 +13,8 @@ using AnoMech.Core.Native.Implementations.Pointers;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Multiplayer;
 using AnoMech.Windows;
+using Dalamud.Game;
+using Dalamud.Game.ClientState.Objects;
 using Dalamud.Game.Command;
 using Dalamud.Game.DutyState;
 using Dalamud.Interface.Windowing;
@@ -547,7 +549,7 @@ public sealed class Plugin : IDalamudPlugin
         catch (Exception e) { localControl.Complete(accepted, false, e.Message); }
     }
 
-    private void OnTerritoryChanged(uint territory)
+    private void OnTerritoryChanged(ushort territory)
     {
         ZoneControl.NoteTerritoryChanged(territory);
         var row = DataManager.GetExcelSheet<TerritoryType>()?.GetRowOrDefault(territory);
@@ -573,14 +575,14 @@ public sealed class Plugin : IDalamudPlugin
         if (Multiplayer?.InSession == true) Multiplayer.LeaveSession();
     }
 
-    private void OnDutyStarted(IDutyStateEventArgs args)
-        => LogManager.LogCombatStart(args.TerritoryType.RowId);
+    private void OnDutyStarted(object? sender, ushort territoryId)
+        => LogManager.LogCombatStart(territoryId);
 
-    private void OnDutyWiped(IDutyStateEventArgs args)
-        => LogManager.LogCombatEnd(args.TerritoryType.RowId, wipe: true);
+    private void OnDutyWiped(object? sender, ushort territoryId)
+        => LogManager.LogCombatEnd(territoryId, wipe: true);
 
-    private void OnDutyCompleted(IDutyStateEventArgs args)
-        => LogManager.LogCombatEnd(args.TerritoryType.RowId, wipe: false);
+    private void OnDutyCompleted(object? sender, ushort territoryId)
+        => LogManager.LogCombatEnd(territoryId, wipe: false);
 
     private void OnCommand(string command, string args) => Framework.Run(() => ExecuteCommand(command, args));
 

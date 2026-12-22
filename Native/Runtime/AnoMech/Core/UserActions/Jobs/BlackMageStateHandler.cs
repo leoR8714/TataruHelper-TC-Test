@@ -66,7 +66,7 @@ internal sealed unsafe class BlackMageStateHandler : IUserActionHandler
             case Manafont:
                 SetStance(g, 3);
                 g->UmbralHearts = 3;
-                g->ParadoxActive = true;
+                SetParadox(g, true);
                 break;
 
             // Blizzard I: neutral/fire -> Umbral Ice I, already-ice -> +1 stack (cap -3).
@@ -100,7 +100,7 @@ internal sealed unsafe class BlackMageStateHandler : IUserActionHandler
 
             case Paradox:
                 Refresh(g);
-                g->ParadoxActive = false;
+                SetParadox(g, false);
                 break;
         }
     }
@@ -125,9 +125,9 @@ internal sealed unsafe class BlackMageStateHandler : IUserActionHandler
             g->EnochianTimer = 0;
             g->ElementStance = 0;
             g->UmbralHearts = 0;
-            g->EnochianActive = false;
-            g->ParadoxActive = false;
-            g->AstralSoulStacks = 0;
+            SetEnochian(g, false);
+            SetParadox(g, false);
+            SetAstralSoul(g, 0);
         }
     }
 
@@ -135,7 +135,7 @@ internal sealed unsafe class BlackMageStateHandler : IUserActionHandler
     private static void SetStance(BlackMageGauge* g, sbyte stance)
     {
         g->ElementStance = stance;
-        g->EnochianActive = true;
+        SetEnochian(g, true);
         g->EnochianTimer = 15000;
     }
 
@@ -145,8 +145,19 @@ internal sealed unsafe class BlackMageStateHandler : IUserActionHandler
     private static void ConsumeHearts(BlackMageGauge* g, int n)
         => g->UmbralHearts = (byte)Math.Max(g->UmbralHearts - n, 0);
 
+    // API 13 getters read EnochianFlags: Enochian=1, Paradox=2, AstralSoul=(flags>>2)&7.
+    private static void SetEnochian(BlackMageGauge* g, bool active)
+        => g->EnochianFlags = active ? g->EnochianFlags | EnochianFlags.Enochian : g->EnochianFlags & ~EnochianFlags.Enochian;
+
+    private static void SetParadox(BlackMageGauge* g, bool active)
+        => g->EnochianFlags = active ? g->EnochianFlags | EnochianFlags.Paradox : g->EnochianFlags & ~EnochianFlags.Paradox;
+
     private static void SetAstralSoul(BlackMageGauge* g, int stacks)
-        => g->AstralSoulStacks = Math.Clamp(stacks, 0, 6);
+    {
+        var packed = (byte)g->EnochianFlags;
+        packed = (byte)((packed & ~0x1C) | ((Math.Clamp(stacks, 0, 6) & 7) << 2));
+        g->EnochianFlags = (EnochianFlags)packed;
+    }
 
     private static void AddAstralSoul(BlackMageGauge* g, int delta)
         => SetAstralSoul(g, g->AstralSoulStacks + delta);
@@ -160,6 +171,6 @@ internal sealed unsafe class BlackMageStateHandler : IUserActionHandler
     private static void TryArmParadox(BlackMageGauge* g)
     {
         if (g->ElementStance == -3 && g->UmbralHearts == 3)
-            g->ParadoxActive = true;
+            SetParadox(g, true);
     }
 }

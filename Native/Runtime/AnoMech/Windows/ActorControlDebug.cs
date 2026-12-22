@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
+using AnoMech.Core.Native.Implementations.Pointers;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Network;
@@ -171,7 +172,7 @@ internal sealed unsafe class ActorControlDebug
         var before = Snapshot(entityId)!;
         try
         {
-            PacketDispatcher.HandleActorControlPacket(entityId, category, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], targetId, false);
+            PacketDispatcherPointers.HandleActorControlPacket(entityId, category, args[0], args[1], args[2], args[3], args[4], args[5], args[6], args[7], targetId, false);
         }
         catch (Exception e)
         {

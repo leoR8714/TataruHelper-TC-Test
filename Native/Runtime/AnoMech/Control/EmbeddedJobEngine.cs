@@ -142,7 +142,8 @@ public sealed class EmbeddedJobEngine : IDisposable
         {
             var json = (string)dispatch!.Invoke(session, [requestJson])!;
             responseBytes = json.Length;
-            return JsonElement.Parse(json);
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.Clone();
         }
         catch (TargetInvocationException error) when (error.InnerException != null)
         { throw new InvalidOperationException("Job engine request failed: " + error.InnerException.Message, error.InnerException); }

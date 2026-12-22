@@ -3,8 +3,6 @@ using System.Diagnostics;
 using System.Numerics;
 using Camera = FFXIVClientStructs.FFXIV.Client.Game.Camera;
 using CameraManager = FFXIVClientStructs.FFXIV.Client.Game.Control.CameraManager;
-using CameraControlMode = FFXIVClientStructs.FFXIV.Client.Game.CameraControlMode;
-using CameraZoomMode = FFXIVClientStructs.FFXIV.Client.Game.CameraZoomMode;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 
 namespace AnoMech.Core.Native.Implementations;
@@ -229,9 +227,12 @@ internal sealed unsafe class PracticeCameraContext
         if (manager == null || manager->Camera == null) return null;
         var camera = manager->Camera;
         var values = new Angles(camera->DirH, camera->DirV, camera->Distance, camera->InterpDistance, camera->SavedDistance);
-        var normal = manager->ActiveCameraIndex == 0 && active == camera && camera->ZoomMode == CameraZoomMode.ThirdPerson
-            && camera->ControlMode is CameraControlMode.ThirdPersonFixed or CameraControlMode.ThirdPersonLegacy
-            && !camera->IsEventCameraAutoControl && !camera->ShouldResetAngles;
+        // API 13 Camera has no ControlMode, ZoomMode, IsEventCameraAutoControl, or ShouldResetAngles.
+        // TODO: confirm the TC camera-mode fields in game before treating a camera as normal third-person.
+        // Until then the practice camera refuses mutation instead of guessing those fields.
+        var normal = false;
+        _ = manager->ActiveCameraIndex;
+        _ = active;
         var bounded = float.IsFinite(values.DirH) && float.IsFinite(values.DirV) && float.IsFinite(camera->DirVMin)
             && float.IsFinite(camera->DirVMax) && values.DirV >= camera->DirVMin && values.DirV <= camera->DirVMax
             && float.IsFinite(camera->MinDistance) && float.IsFinite(camera->MaxDistance) && camera->MinDistance >= 0
@@ -245,7 +246,7 @@ internal sealed unsafe class PracticeCameraContext
             !bounded ? "Native camera angle or distance bounds are invalid" : null, values,
             player == null ? null : (Vector3)player->Position,
             Heading((Vector3)scene->LookAtVector - (Vector3)scene->Position),
-            Heading(new Vector3(-matrix.M13, -matrix.M23, -matrix.M33)), camera->ControlMode.ToString(),
+            Heading(new Vector3(-matrix.M13, -matrix.M23, -matrix.M33)), "unavailable-on-api13",
             new(camera->InputDeltaH, camera->InputDeltaV, camera->InputDeltaHAdjusted, camera->InputDeltaVAdjusted), (Vector3)scene->LookAtVector);
     }
 

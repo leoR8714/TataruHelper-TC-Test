@@ -19,38 +19,19 @@ internal sealed class PartyEnmityRows
 
     internal void Apply(ref PartyListNumberArray data, ReadOnlySpan<uint> order)
     {
-        if (order.IsEmpty || data.PartyListCount is < 1 or > 8 || count != 0) return;
-        var rows = data.PartyMembers[..data.PartyListCount];
-        var first = -1;
-        for (var i = 0; i < rows.Length; i++)
-            if (rows[i].EntityId == order[0]) first = i;
-        if (first < 0) return;
-        leader = data.EnmityLeaderIndex;
-        hidden = data.HideEnmityLeader;
-        data.EnmityLeaderIndex = first;
-        data.HideEnmityLeader = false;
-        count = rows.Length;
-        for (var i = 0; i < count; i++)
-        {
-            ref var row = ref rows[i];
-            saved[i] = (row.EntityId, row.EnmityLevel, row.EnmityPercent);
-            row.EnmityLevel = order.IndexOf(row.EntityId) + 1;
-            row.EnmityPercent = i == first ? 100 : 0;
-        }
+        // API 13 party rows have no EntityId, EnmityLeaderIndex or HideEnmityLeader.
+        // TODO: confirm the TC party enmity display fields in game before rewriting the list.
+        _ = data.PartyListCount;
+        _ = order.Length;
+        _ = saved.Length;
+        _ = count;
+        _ = leader;
+        _ = hidden;
     }
 
     internal void Restore(ref PartyListNumberArray data)
     {
-        if (count == 0) return;
-        data.EnmityLeaderIndex = leader;
-        data.HideEnmityLeader = hidden;
-        for (var i = 0; i < count; i++)
-        {
-            ref var row = ref data.PartyMembers[i];
-            if (row.EntityId != saved[i].id) continue;
-            row.EnmityLevel = saved[i].level;
-            row.EnmityPercent = saved[i].percent;
-        }
+        _ = (data, saved, leader, hidden);
         count = 0;
     }
 }

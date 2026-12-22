@@ -421,9 +421,12 @@ internal static unsafe class SourceJobGaugeMirror
                 gauge->Monk.BeastChakra3 = (BeastChakraType)Value("BEAST_CHAKRA_3",3);
                 gauge->Monk.Nadi = (Value("LUNAR_NADI",1) != 0 ? NadiFlags.Lunar : 0) | (Value("SOLAR_NADI",1) != 0 ? NadiFlags.Solar : 0);
                 // The three packed pairs hold Fury, independent of the ordered Blitz slots.
-                gauge->Monk.OpoOpoStacks = Value("OPO_OPOS_FURY", 1);
-                gauge->Monk.RaptorStacks = Value("RAPTORS_FURY", 1);
-                gauge->Monk.CoeurlStacks = Value("COEURLS_FURY", 2);
+                // API 13 getters pack Fury into BeastChakraStacks: Opo &3, Raptor >>2 &3, Coeurl >>4 &3.
+                var fury = gauge->Monk.BeastChakraStacks;
+                fury = (byte)((fury & ~0x03) | (Value("OPO_OPOS_FURY", 1) & 3));
+                fury = (byte)((fury & ~0x0C) | ((Value("RAPTORS_FURY", 1) & 3) << 2));
+                fury = (byte)((fury & ~0x30) | ((Value("COEURLS_FURY", 2) & 3) << 4));
+                gauge->Monk.BeastChakraStacks = fury;
                 gauge->Monk.BlitzTimeRemaining = gauge->Monk.BeastChakra3 != BeastChakraType.None
                     ? (ushort)Milliseconds("BEAST_CHAKRA_3") : (ushort)0;
                 break;
@@ -539,8 +542,12 @@ internal static unsafe class SourceJobGaugeMirror
             case 25:
                 gauge->BlackMage.ElementStance = (sbyte)(Value("ASTRAL_FIRE",3)-Value("UMBRAL_ICE",3));
                 gauge->BlackMage.UmbralHearts = (byte)Value("UMBRAL_HEART",3); gauge->BlackMage.PolyglotStacks = (byte)Value("POLYGLOT",3);
-                gauge->BlackMage.EnochianActive = Value("ENOCHIAN",1)>0; gauge->BlackMage.ParadoxActive = Value("PARADOX",1)>0;
-                gauge->BlackMage.AstralSoulStacks = Value("ASTRAL_SOUL",6);
+                var enochian = Value("ENOCHIAN",1)>0;
+                var paradox = Value("PARADOX",1)>0;
+                var soul = Math.Clamp(Value("ASTRAL_SOUL",6), 0, 6);
+                var flags = (byte)gauge->BlackMage.EnochianFlags;
+                flags = (byte)((flags & ~0x1F) | (enochian ? 1 : 0) | (paradox ? 2 : 0) | ((soul & 7) << 2));
+                gauge->BlackMage.EnochianFlags = (EnochianFlags)flags;
                 // POLYGLOT schedules a recurring tick even before Enochian starts.
                 gauge->BlackMage.EnochianTimer = gauge->BlackMage.EnochianActive && Enabled(resources["POLYGLOT"])
                     ? (short)Math.Min(short.MaxValue, Milliseconds("POLYGLOT")) : (short)0;
@@ -549,20 +556,22 @@ internal static unsafe class SourceJobGaugeMirror
                 if (returnPet.HasValue) gauge->Summoner.ReturnSummon = returnPet.Value;
                 var flow = Value("AETHERFLOW",2);
                 var cycle = Optional("NEXT_DEMI_CYCLE",3);
-                var primed = localGaugeProfile == null ? (cycle % 2 == 1 ? AetherFlags.PhoenixPrimed : 0) : cycle switch
+                // TODO: confirm these API 13 bit values still match Phoenix/Solar Bahamut on this TC client.
+                var primed = localGaugeProfile == null ? (cycle % 2 == 1 ? (AetherFlags)4 : 0) : cycle switch
                 {
-                    0 => AetherFlags.SolarBahamutFirstPrimed,
+                    0 => (AetherFlags)8,
                     1 => AetherFlags.None,
-                    2 => AetherFlags.SolarBahamutSecondPrimed,
-                    _ => AetherFlags.PhoenixPrimed,
+                    2 => (AetherFlags)12,
+                    _ => (AetherFlags)4,
                 };
                 gauge->Summoner.AetherFlags = (flow>=1 ? AetherFlags.Aetherflow1 : 0) | (flow>=2 ? AetherFlags.Aetherflow2 : 0) |
                     (Value("RUBY_ARCANUM",1)>0 ? AetherFlags.IfritReady : 0) | (Value("TOPAZ_ARCANUM",1)>0 ? AetherFlags.TitanReady : 0) |
                     (Value("EMERALD_ARCANUM",1)>0 ? AetherFlags.GarudaReady : 0) | primed;
                 gauge->Summoner.SummonTimer = (ushort)ActiveMilliseconds("ACTIVE_DEMI", 3);
                 var attunement = Value("FIRE_ATTUNEMENT",2)>0 ? "FIRE_ATTUNEMENT" : Value("EARTH_ATTUNEMENT",4)>0 ? "EARTH_ATTUNEMENT" : Value("WIND_ATTUNEMENT",4)>0 ? "WIND_ATTUNEMENT" : null;
-                gauge->Summoner.AttunementType = attunement=="FIRE_ATTUNEMENT" ? (byte)1 : attunement=="EARTH_ATTUNEMENT" ? (byte)2 : attunement=="WIND_ATTUNEMENT" ? (byte)3 : (byte)0;
-                gauge->Summoner.AttunementCount = attunement==null ? (byte)0 : (byte)Value(attunement,4);
+                var attunementType = attunement=="FIRE_ATTUNEMENT" ? (byte)1 : attunement=="EARTH_ATTUNEMENT" ? (byte)2 : attunement=="WIND_ATTUNEMENT" ? (byte)3 : (byte)0;
+                var attunementCount = attunement==null ? (byte)0 : (byte)Value(attunement,4);
+                gauge->Summoner.Attunement = (byte)((attunementCount << 2) | attunementType);
                 gauge->Summoner.AttunementTimer = attunement==null ? (ushort)0 : (ushort)Milliseconds(attunement);
                 break;
             case 35:

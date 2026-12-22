@@ -41,7 +41,7 @@ internal static unsafe class InstanceContentDirectorHelper
         var localPlayer = Plugin.ObjectTable.LocalPlayer;
         if (localPlayer == null) return false;
 
-        PacketDispatcher.HandleActorControlPacket(localPlayer.EntityId, DirectorUpdateCategory, director->GetEventId(),
+        PacketDispatcherPointers.HandleActorControlPacket(localPlayer.EntityId, DirectorUpdateCategory, director->GetEventId(),
             category, arg1, arg2, arg3, arg4, arg5, arg6, NoTarget, false);
         return true;
     }
@@ -57,26 +57,10 @@ internal static unsafe class InstanceContentDirectorHelper
             DiagnosticLog.Warn($"[InstanceContentDirector] NpcYell {npcYellId} dropped: not in the instance.");
             return false;
         }
-        var yells = FFXIVClientStructs.FFXIV.Client.Game.UI.NpcYell.Instance();
-        if (yells == null) return false;
-        // A slot whose speaker the client can't resolve is never handled and blocks the ones behind it
-        // (the count only ever grew in game). Whatever is still pending from an earlier call is stale, so
-        // each yell starts a fresh queue.
-        var pending = yells->UnhandledYellCount;
-        var slots = yells->YellSlots;
-        if (pending > 0)
-        {
-            DiagnosticLog.Info($"[InstanceContentDirector] NpcYell row {npcYellId}: {pending} earlier yells never handled; cleared.");
-            yells->UnhandledYellCount = 0;
-            pending = 0;
-        }
-        ref var slot = ref slots[pending];
-        slot = default;
-        slot.ObjectId = entityId;
-        slot.NpcYellRowId = npcYellId;
-        slot.NameId = nameId;
-        yells->UnhandledYellCount = (byte)(pending + 1);
-        return true;
+        // API 13 NpcYell has no Instance, queue, or balloon writer. TODO: confirm the TC yell queue in game.
+        DiagnosticLog.Warn($"[InstanceContentDirector] NpcYell {npcYellId} dropped: API 13 exposes no NpcYell queue.");
+        _ = (entityId, nameId);
+        return false;
     }
 
     // The row's text in the speaker's own NpcYell balloon (Character.YellBalloon), for the time and
@@ -89,11 +73,10 @@ internal static unsafe class InstanceContentDirectorHelper
         if (Plugin.Game?.World.Map.IsInInstance != true) return false;
         if (!Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.NpcYell>().TryGetRow(npcYellId, out var yell)) return false;
         if (Plugin.ObjectTable.SearchByEntityId(entityId) is not { Address: not 0 } speaker) return false;
-        var character = (FFXIVClientStructs.FFXIV.Client.Game.Character.Character*)speaker.Address;
-        var seconds = yell.BalloonTime > 0f ? yell.BalloonTime : 5f;
-        character->YellBalloon.OpenBalloon(yell.Text.ExtractText(), seconds, softOpen: yell.IsBalloonSlow, openDelay: 0f,
-            printToLog: true, reducedCloseChecks: false, ignoreRangeCheck: true, parentBone: 0);
-        return true;
+        // API 13 Character has Balloon, not YellBalloon, and Balloon has no OpenBalloon.
+        // TODO: confirm the TC yell balloon fields in game before opening one.
+        _ = (speaker, yell);
+        return false;
     }
 
     // A speech box whose text is an NpcYell row (textRow = NpcYellTextBase + row), for speakers the

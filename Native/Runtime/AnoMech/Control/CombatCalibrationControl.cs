@@ -40,7 +40,7 @@ public sealed class CombatCalibrationControl : IDisposable
 
     private void OnLogin() => sampler.InvalidateSession("The login session changed; the calibration was discarded.");
     private void OnLogout(int type, int code) => sampler.InvalidateSession("The player logged out; the calibration was discarded.");
-    private void OnTerritoryChanged(uint territory) => sampler.InvalidateSession("The territory session changed; the calibration was discarded.");
+    private void OnTerritoryChanged(ushort territory) => sampler.InvalidateSession("The territory session changed; the calibration was discarded.");
 
     public ControlOutcome Execute(string action)
     {

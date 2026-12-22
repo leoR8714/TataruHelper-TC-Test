@@ -103,9 +103,13 @@ internal sealed unsafe class MapEffects : IMapEffects
     public void LogAllSlots(string label)
     {
         if (!Loaded) return;
-        var modulePtr = *(nint*)((nint)EventFramework.Instance() + 344);
-        if (modulePtr == 0) return;
-        var list = ((ContentDirector*)modulePtr)->MapEffects;
+        // FCS: EventFramework.DirectorModule at 0xC0, ActiveContentDirector at +0x98, which is the
+        // same pointer the TC map-effect handlers load from EventFramework+0x158. MapEffects is the
+        // local API 13 ContentDirector field at 0xCE8.
+        var framework = EventFramework.Instance();
+        var director = framework == null ? null : framework->DirectorModule.ActiveContentDirector;
+        if (director == null) return;
+        var list = director->MapEffects;
         if (list == null) return;
         AnoMech.Core.DiagnosticLog.Info($"[MapEffect] {label}: {list->ItemCount} slots.");
         for (var i = 0; i < list->ItemCount && i < 128; i++)

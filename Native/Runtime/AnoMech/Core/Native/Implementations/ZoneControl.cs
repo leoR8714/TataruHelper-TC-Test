@@ -348,17 +348,19 @@ public sealed unsafe partial class ZoneControl : IZoneControl
     // Weather for a fresh zone load, sent by TickWeather once the environment scene exists.
     private byte? pendingWeather;
 
-    private (byte WeatherId, bool Forced)? originalWeather;
+    private byte? originalWeatherId;
     // The slot the WeatherChange handler writes.
     private const int ServerWeatherSlot = 2;
 
     private void SaveOriginalWeather()
     {
-        if (originalWeather != null) return;
+        if (originalWeatherId != null) return;
         var mgr = WeatherManager.Instance();
         if (mgr == null) return;
         var slot = mgr->Weathers[ServerWeatherSlot];
-        originalWeather = (slot.CurrentWeatherId, slot.IsCurrentWeatherForced);
+        // API 13 ServerWeather has CurrentWeatherId and NextWeatherId only.
+        // TODO: confirm the TC forced-weather flag before restoring it.
+        originalWeatherId = slot.CurrentWeatherId;
     }
 
     private static void ReceiveWeatherChange(byte weatherId, bool forced, float transition)
@@ -377,9 +379,10 @@ public sealed unsafe partial class ZoneControl : IZoneControl
 
     private void RestoreOriginalWeather()
     {
-        if (originalWeather is not { } original) return;
-        originalWeather = null;
-        ReceiveWeatherChange(original.WeatherId, original.Forced, 0f);
+        if (originalWeatherId is not { } weatherId) return;
+        originalWeatherId = null;
+        // Forced state is unavailable on API 13, so the saved weather is not written back.
+        DiagnosticLog.Warn($"[ZoneControl] Weather {weatherId} restore skipped: API 13 has no forced-weather flag.");
     }
 
     // Read-only weather investigation: logs EnvManager/WeatherManager state at fixed checkpoints
@@ -432,7 +435,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
         if (mgr != null && mgr->WeatherIndex < mgr->Weathers.Length)
         {
             var sw = mgr->Weathers[mgr->WeatherIndex];
-            slotInfo = $"slot[{mgr->WeatherIndex}] Current={sw.CurrentWeatherId} Next={sw.NextWeatherId} ForcedCurrent={sw.IsCurrentWeatherForced} ForcedNext={sw.IsNextWeatherForced}";
+            slotInfo = $"slot[{mgr->WeatherIndex}] Current={sw.CurrentWeatherId} Next={sw.NextWeatherId} ForcedCurrent=unavailable-on-api13 ForcedNext=unavailable-on-api13";
         }
         // EnvScene._weatherIds (32 bytes): the zone's own per-EnvSpace weather table, a local
         // position-resolved source of the silent ActiveWeather reassert.
@@ -449,7 +452,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
         // against the zone's layout; logged with the position so a revert can be tied to it.
         var envSpacePtr = (nint)(env != null ? env->EnvSpace : null);
         var envLocationPtr = (nint)(env != null && env->EnvSpace != null ? env->EnvSpace->EnvLocation : null);
-        var locationCount = env != null && env->EnvScene != null ? env->EnvScene->LocationCount : 0u;
+        var locationCount = "unavailable-on-api13";
         var playerPos = Plugin.ObjectTable.LocalPlayer?.Position;
         var posInfo = playerPos is { } p ? $"{p.X:F2},{p.Y:F2},{p.Z:F2}" : "n/a";
         AnoMech.Core.DiagnosticLog.Info(
@@ -581,7 +584,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
         {
             if (Plugin.ObjectTable.LocalPlayer != null)
             {
-                PacketDispatcher.HandleActorControlPacket(Plugin.ObjectTable.LocalPlayer.EntityId, 54, 1, 0, 0, 0, 0, 0, 0, 0, 0xE0000000, false);
+                PacketDispatcherPointers.HandleActorControlPacket(Plugin.ObjectTable.LocalPlayer.EntityId, 54, 1, 0, 0, 0, 0, 0, 0, 0, 0xE0000000, false);
             }
         }
         catch (Exception e)
@@ -789,7 +792,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
     private const uint InstanceContentDirectorBase = 0x80030000;
 
     private static void SendDirectorControl(uint category, uint directorId, uint contentId = 0)
-        => PacketDispatcher.HandleActorControlPacket(Plugin.ObjectTable.LocalPlayer!.EntityId, category, directorId, contentId, 0, 0, 0, 0, 0, 0, 0xE0000000, false);
+        => PacketDispatcherPointers.HandleActorControlPacket(Plugin.ObjectTable.LocalPlayer!.EntityId, category, directorId, contentId, 0, 0, 0, 0, 0, 0, 0xE0000000, false);
 
     private void SetLocalPlayerPosition(Vector3 position, float? rotation = null)
     {

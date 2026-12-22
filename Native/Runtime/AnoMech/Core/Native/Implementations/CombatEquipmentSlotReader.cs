@@ -144,18 +144,11 @@ internal sealed class CombatEquipmentSlotReader(ExcelSheet<Item> items, ExcelShe
             if (socket.StatId is not (6 or 19 or 22 or 27 or 44 or 45 or 46) || socket.NominalValue <= 0 ||
                 basis.ContainsKey(socket.StatId) || !seen.Add(socket.StatId))
                 return "invalid or repeated custom weapon attribute " + socket.StatId;
-            if (enhancement is { } weapon)
+            if (enhancement is not null)
             {
-                var matched = false;
-                foreach (var choice in weapon.Materias)
-                {
-                    if (choice.Materia.RowId != socket.MateriaId) continue;
-                    if (socket.Grade == choice.MateriaBigValueIndex) large++;
-                    else if (socket.Grade != choice.MateriaSmallValueIndex) break;
-                    matched = true;
-                    break;
-                }
-                if (!matched) return $"weapon does not allow attribute {socket.MateriaId}/{socket.Grade}";
+                // API 13 Lumina MandervilleWeaponEnhance exposes Unknown0-15 and no Materias column.
+                // TODO: map the TC sheet columns before accepting Manderville relic sockets.
+                return "API 13 MandervilleWeaponEnhance has no Materias column";
             }
             else
             {

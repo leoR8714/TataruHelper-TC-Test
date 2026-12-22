@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+<Project Sdk="Dalamud.NET.Sdk/13.0.0">
 
   <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <LangVersion>13.0</LangVersion>
+    <DalamudLibPath>$(APPDATA)\FFXIVSimpleLauncher\Dalamud\Injector\</DalamudLibPath>
+    <AssemblySearchPaths>$(DalamudLibPath);{CandidateAssemblyFiles};{HintPathFromItem};{TargetFrameworkDirectory};{RawFileName}</AssemblySearchPaths>
     <Authors>Anomek</Authors>
     <Version>0.5.1.0</Version>
     <Description>Simulate ultimate raid mechanics solo client-side</Description>
@@ -91,6 +95,13 @@
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
     <PackageReference Include="NVorbis" Version="0.10.5" />
   </ItemGroup>
+  <Target Name="RefuseUnsupportedDalamud" BeforeTargets="ResolveAssemblyReferences">
+    <GetAssemblyIdentity AssemblyFiles="$(DalamudLibPath)Dalamud.dll">
+      <Output TaskParameter="Assemblies" ItemName="_DalamudIdentity" />
+    </GetAssemblyIdentity>
+    <Error Condition="'@(_DalamudIdentity)' == ''" Text="Dalamud.dll was not found at $(DalamudLibPath)." />
+    <Error Condition="!$([System.String]::Copy('%(_DalamudIdentity.Version)').StartsWith('13.'))" Text="This TC port requires Dalamud 13.x, found %(_DalamudIdentity.Version)." />
+  </Target>
   <ItemGroup>
     <EmbeddedResource Include="../../../Sources/Encounters/Uwu/stat-frames-70-v1.json" LogicalName="Moniqi.Uwu.StatFrames70.json" />
     <EmbeddedResource Include="../../../Sources/Encounters/Uwu/weapon-reference-375-v1.json" LogicalName="Moniqi.Uwu.Weapons375.json" />

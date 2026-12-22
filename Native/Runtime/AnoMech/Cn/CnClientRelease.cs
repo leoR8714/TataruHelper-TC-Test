@@ -71,9 +71,9 @@ internal sealed class CnClientRelease
     internal static string DescribeCompatibilityFailure(string reason)
     {
         if (reason.StartsWith("Moniqi has no verified keepalive profile for CN client ", StringComparison.Ordinal))
-            return "塔塔露帮手尚未适配此国服客户端，练习暂不可用。";
+            return "塔塔露帮手尚未适配此繁中客户端，练习暂不可用。";
         if (reason == "The CN keepalive opcode did not match the pinned packet contract.")
-            return "国服客户端的心跳消息编号与练习插件保存的版本不符。";
+            return "繁中客户端的心跳消息编号与练习插件保存的版本不符。";
         return reason;
     }
 

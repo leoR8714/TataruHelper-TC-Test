@@ -25,7 +25,7 @@ internal static class CnBuildBinding
         var build = CnClientRelease.Current;
         if (!string.Equals(executableName, "ffxiv_dx11.exe", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(executableHash, build.ExecutableSha256, StringComparison.OrdinalIgnoreCase))
-            throw Rejected(Mismatch.Game, $"国服游戏客户端与塔塔露帮手验证的 {build.GameVersion} 游戏文件不匹配。");
+            throw Rejected(Mismatch.Game, $"繁中游戏客户端与塔塔露帮手验证的 {build.GameVersion} 游戏文件不匹配。");
 
         // The public API level alone does not identify a compatible native layout.
         // A DLL from one release must never be accepted with structs from the other.

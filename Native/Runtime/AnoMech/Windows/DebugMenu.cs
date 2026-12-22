@@ -870,7 +870,7 @@ internal sealed unsafe class DebugMenu
         Plugin.Framework.RunOnTick(() =>
         {
             Plugin.Log.Info("[TerritoryInit] ActorControlSelf 0xC8");
-            FFXIVClientStructs.FFXIV.Client.Network.PacketDispatcher.HandleActorControlPacket(
+            Core.Native.Implementations.Pointers.PacketDispatcherPointers.HandleActorControlPacket(
                 entityId, 0xC8, 0, 0, 0, 0, 0, 0, 0, 0, 0xE0000000, false);
         }, TimeSpan.FromMilliseconds(500));
     }
@@ -1018,7 +1018,7 @@ internal sealed unsafe class DebugMenu
             var dz = pos.Z - origin.Z;
             var dist = MathF.Sqrt(dx * dx + dz * dz);
             var inst = (FFXIVClientStructs.FFXIV.Client.LayoutEngine.ILayoutInstance*)sg;
-            rows.Add((dist, $"  dist={dist,7:F2} pos=({pos.X,8:F2},{pos.Y,7:F2},{pos.Z,8:F2}) active={inst->IsActive,-5} key=0x{inst->Id.InstanceKey:X8} sub=0x{inst->SubId:X8}  '{path}'"));
+            rows.Add((dist, $"  dist={dist,7:F2} pos=({pos.X,8:F2},{pos.Y,7:F2},{pos.Z,8:F2}) active=unavailable-on-api13 key=0x{inst->Id.InstanceKey:X8} sub=0x{inst->SubId:X8}  '{path}'"));
         });
         rows.Sort((a, b) => a.Dist.CompareTo(b.Dist));
         Plugin.Log.Info($"=== SharedGroups in active layout: {total} ===");

@@ -21,13 +21,12 @@ internal static unsafe class EventObjectReadback
                 pool.Add(new { Slot = slot, EntityId = obj->EntityId, BaseId = obj->BaseId, Kind = obj->ObjectKind.ToString() });
                 if (obj->ObjectKind != ObjectKind.EventObj ||
                     !owned.TryGetValue(obj->EntityId, out var baseId) || obj->BaseId != baseId) continue;
-                var eventObject = (EventObject*)obj;
                 var effects = new List<string>();
                 LayoutInstanceDiagnostics.CollectLiveEffects((ILayoutInstance*)obj->SharedGroupLayoutInstance, 3, effects);
                 rows.Add(new
                 {
                     Slot = slot, EntityId = obj->EntityId, EObjId = obj->BaseId, EventState = obj->EventState,
-                    SharedTimelineState = eventObject->SharedTimelineState, Arg = eventObject->Arg, Flags = eventObject->Flags,
+                    SharedTimelineState = "unavailable-on-api13", Arg = "unavailable-on-api13", Flags = "unavailable-on-api13",
                     WorldPosition = new { X = obj->Position.X, Y = obj->Position.Y, Z = obj->Position.Z },
                     SharedGroup = LayoutInstanceDiagnostics.Describe(obj->SharedGroupLayoutInstance),
                     LiveEffects = effects.ToArray()

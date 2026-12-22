@@ -25,9 +25,10 @@ internal sealed unsafe partial class BattleCharaProxy
             var actor = PtrAt(target.Slot);
             if (source == null || actor == null || actor->EntityId != target.EntityId || amount > int.MaxValue ||
                 !Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().TryGetRow(action, out _)) return;
-            // Let the client resolve the source relation, font, colour, icon and hit emphasis.
-            BattleLog.AddToScreenLogWithLogMessageId(actor, source, DamageLogMessage(flags),
-                (byte)ActionType.Action, action, (int)amount, 0, 0);
+            // API 13 has no BattleLog.AddToScreenLogWithLogMessageId. RaptureLogModule.ShowLogMessage
+            // takes only a log message id, so it cannot carry the source, target, action or amount.
+            // TODO: confirm the TC damage-text entry point in game before showing these hits.
+            return;
         }
         catch (Exception error)
         {

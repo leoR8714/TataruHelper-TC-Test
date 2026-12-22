@@ -135,8 +135,8 @@ internal sealed unsafe class Bgm : IBgm
         {
             var path = $"sound/voice/vo_line/{voiceLineId}_{language}.scd";
             if (Plugin.DataManager.GetFile(path)?.Data is not { Length: > StubBytes }) continue;
-            manager->PlayCutsceneVoSound(path);
-            DiagnosticLog.Info($"[Bgm] Voice {path} (voice setting {setting}).");
+            // API 13 SoundManager has no PlayCutsceneVoSound. TODO: confirm the TC voice playback entry in game.
+            DiagnosticLog.Warn($"[Bgm] Voice {path} skipped: PlayCutsceneVoSound is unavailable on API 13 (voice setting {setting}).");
             return;
         }
         DiagnosticLog.Warn($"[Bgm] Voice {voiceLineId}: no file with sound (voice setting {setting}).");
@@ -193,8 +193,9 @@ internal sealed unsafe class Bgm : IBgm
                 string? error = null;
                 if (manager != null)
                 {
-                    try { effective = manager->GetEffectiveVolume(SoundBus.Music); }
-                    catch (InvalidOperationException e) { error = $"{e.GetType().Name}: {e.Message}"; }
+                    // API 13 GetEffectiveVolume takes SoundManager.SoundChannel, which names Bgm1-Bgm4
+                    // and has no Music bus. TODO: confirm which channel is the BGM slider in game.
+                    error = "API 13 SoundManager has no Music bus; BGM channel is unconfirmed.";
                 }
                 sound = ReadSoundPlaybackState(manager, effective, error);
             }
@@ -233,14 +234,18 @@ internal sealed unsafe class Bgm : IBgm
             master == null || active == null ? "Non-finite master/active volume" : effective == null ? "Effective music volume unavailable" : null;
         var reasons = new List<string>();
         if (manager->Disabled) reasons.Add("SoundManager disabled");
-        if (manager->IsSndMaster) reasons.Add("Master muted");
+        // API 13 exposes MasterEnabled rather than IsSndMaster. TODO: confirm !MasterEnabled is the
+        // same mute condition the previous IsSndMaster read used.
+        var masterMuted = !manager->MasterEnabled;
+        if (masterMuted) reasons.Add("Master muted");
         if (master <= 0) reasons.Add("Master volume is zero");
         if (active <= 0) reasons.Add("Active volume is zero");
-        if (manager->WindowInactive && !manager->PlaySoundsWhenWindowInactive) reasons.Add("Background playback disabled");
+        // API 13 has WindowInactive and IsSoundAlways, but not PlaySoundsWhenWindowInactive.
+        // TODO: confirm whether IsSoundAlways is the background-playback flag before using it.
         if (effective <= 0) reasons.Add("Effective music bus volume is zero");
-        float? calculated = manager->Disabled || manager->IsSndMaster ? 0 : effective * master * active;
-        return new(true, error, effective, master, active, manager->Disabled, manager->IsSndMaster,
-            manager->WindowInactive, manager->PlaySoundsWhenWindowInactive, calculated, reasons);
+        float? calculated = manager->Disabled || masterMuted ? 0 : effective * master * active;
+        return new(true, error, effective, master, active, manager->Disabled, masterMuted,
+            manager->WindowInactive, null, calculated, reasons);
     }
 
     private static float? Finite(float value) => float.IsFinite(value) ? value : null;
@@ -280,23 +285,17 @@ internal sealed unsafe class Bgm : IBgm
 
     // The Music bus carries the BGM slider, the BGM mute and the background-window rule; the game
     // applies the master volume and mute at its output instead, so they're multiplied in here.
-    private static float MusicVolume() => BusVolume(SoundBus.Music);
+    private static float MusicVolume() => BusVolume();
 
-    internal static float BusVolume(SoundBus bus)
+    internal static float BusVolume()
     {
         var manager = SoundManager.Instance();
-        if (manager == null || manager->Disabled || manager->IsSndMaster) return 0f;
+        if (manager == null || manager->Disabled || !manager->MasterEnabled) return 0f;
         var master = manager->MasterVolume * manager->ActiveVolume;
-        try
-        {
-            return manager->GetEffectiveVolume(bus) * master;
-        }
-        catch (InvalidOperationException e)
-        {
-            if (!volumeFallbackLogged) DiagnosticLog.Warn($"[Sound] {bus} volume unreadable ({e.Message}); our output follows the master volume only.");
-            volumeFallbackLogged = true;
-            return master;
-        }
+        // TODO: API 13 has no SoundBus.Music. Do not pick Bgm1-Bgm4 until the BGM slider channel is confirmed.
+        if (!volumeFallbackLogged) DiagnosticLog.Warn("[Sound] API 13 SoundManager has no Music bus; our output follows the master volume only.");
+        volumeFallbackLogged = true;
+        return master;
     }
 
     public void Dispose() => Reset();
