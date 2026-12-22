@@ -19,8 +19,11 @@ $targets = Join-Path $integrationRoot 'SinglePath.targets'
 if ($LASTEXITCODE -ne 0) { throw "Single-path build failed: $LASTEXITCODE" }
 $package = Join-Path $candidateRoot 'single-path-candidate'
 New-Item -ItemType Directory -Force $package | Out-Null
-$files = @('tataruhelper.dll', 'tataruhelper.deps.json', 'AnoMech.Relay.dll', 'NAudio.Core.dll', 'NAudio.WinMM.dll', 'NVorbis.dll')
+$files = @('tataruhelper.dll', 'tataruhelper.deps.json', 'AnoMech.Relay.dll', 'Moniqi.BossModAdapter.dll', 'Moniqi.JobEngine.dll', 'NAudio.Core.dll', 'NAudio.WinMM.dll', 'NVorbis.dll')
 foreach ($name in $files) { Copy-Item -LiteralPath (Join-Path $output $name) -Destination $package }
+$iconSource = Join-Path $sourceRoot 'images/icon.png'
+if (!(Test-Path -LiteralPath $iconSource)) { throw "Plugin icon is missing at $iconSource" }
+Copy-Item -LiteralPath $iconSource -Destination (Join-Path $package 'icon.png')
 $pluginManifest = Get-Content -Raw -Encoding utf8 (Join-Path $integrationRoot 'tataruhelper.json') | ConvertFrom-Json
 $pluginManifest | Add-Member -NotePropertyMembers @{
     AssemblyVersion = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $package 'tataruhelper.dll')).Version.ToString()
