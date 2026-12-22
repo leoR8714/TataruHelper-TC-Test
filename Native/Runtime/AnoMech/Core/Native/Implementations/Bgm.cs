@@ -233,9 +233,11 @@ internal sealed unsafe class Bgm : IBgm
             master == null || active == null ? "Non-finite master/active volume" : effective == null ? "Effective music volume unavailable" : null;
         var reasons = new List<string>();
         if (manager->Disabled) reasons.Add("SoundManager disabled");
-        // This TC client stores master enable at 0x241. API 13 MasterEnabled is offset 0x1C9,
-        // which sits inside a float and reads as muted while the game BGM is audible.
-        var masterMuted = !MasterSoundEnabled(manager);
+        // This TC client stores the master mute at 0x241. SetMasterEnabled writes that byte and
+        // zeros the output when the argument is nonzero. Live sound-on state reads 0. API 13
+        // MasterEnabled is offset 0x1C9, which sits inside a float and reads as muted while the
+        // game BGM is audible.
+        var masterMuted = MasterSoundMuted(manager);
         if (masterMuted) reasons.Add("Master muted");
         if (master <= 0) reasons.Add("Master volume is zero");
         if (active <= 0) reasons.Add("Active volume is zero");
@@ -282,25 +284,42 @@ internal sealed unsafe class Bgm : IBgm
     // GetEffectiveVolume throws if its signature didn't resolve.
     private static bool volumeFallbackLogged;
 
-    // This TC SoundManager keeps the older layout: master enable at 0x241, bus volume at
-    // 0x3C + channel * 4, and bus mute at 0x1E0 + channel. Channel 1 is the music bus.
-    private const int MasterEnabledOffset = 0x241;
+    // This TC SoundManager stores the master mute at 0x241, bus volume at 0x3C + channel * 4,
+    // and bus mute at 0x1E0 + channel. Channel 1 is the music bus. Byte 0x241 is 0 while
+    // master sound is on; SetMasterEnabled writes 1 there when it zeros the output.
+    private const int MasterMutedOffset = 0x241;
     private const int ChannelVolumeOffset = 0x3C;
     private const int ChannelMutedOffset = 0x1E0;
     private const int MusicChannel = 1;
 
-    internal static bool MasterSoundEnabled(SoundManager* manager) =>
-        manager != null && *((byte*)manager + MasterEnabledOffset) != 0;
+    internal static bool MasterSoundMuted(SoundManager* manager) =>
+        manager != null && *((byte*)manager + MasterMutedOffset) != 0;
+
+    private static bool MusicChannelMuted(SoundManager* manager) =>
+        *((byte*)manager + ChannelMutedOffset + MusicChannel) != 0;
+
+    private static float MusicChannelVolume(SoundManager* manager) =>
+        *(float*)((byte*)manager + ChannelVolumeOffset + MusicChannel * sizeof(float));
+
+    private static float ReadChannelVolume(SoundManager* manager)
+    {
+        if (MusicChannelMuted(manager)) return 0f;
+        var volume = MusicChannelVolume(manager);
+        return float.IsFinite(volume) && volume > 0f ? volume : 0f;
+    }
 
     // The music bus carries the BGM slider, the BGM mute and the background-window rule.
     // GetEffectiveVolume on this EXE applies those. Master volume and mute stay outside it.
+    // Use the getter only for a finite 0..1 result. A zero from the getter while the music
+    // channel is unmuted and its volume is above 0 is not the audible bus level.
     private static float ReadMusicBus(SoundManager* manager)
     {
-        if (SoundManager.Addresses.GetEffectiveVolume.Value != 0)
-            return manager->GetEffectiveVolume(SoundManager.SoundChannel.Bgm1);
-        var muted = *((byte*)manager + ChannelMutedOffset + MusicChannel) != 0;
-        if (muted) return 0f;
-        return *(float*)((byte*)manager + ChannelVolumeOffset + MusicChannel * sizeof(float));
+        var channel = ReadChannelVolume(manager);
+        if (SoundManager.Addresses.GetEffectiveVolume.Value == 0) return channel;
+        var effective = manager->GetEffectiveVolume(SoundManager.SoundChannel.Bgm1);
+        if (!float.IsFinite(effective) || effective < 0f || effective > 1f) return channel;
+        if (effective == 0f && channel > 0f) return channel;
+        return effective;
     }
 
     private static float MusicVolume() => BusVolume();
@@ -308,17 +327,20 @@ internal sealed unsafe class Bgm : IBgm
     internal static float BusVolume()
     {
         var manager = SoundManager.Instance();
-        if (manager == null || manager->Disabled || !MasterSoundEnabled(manager)) return 0f;
-        var master = manager->MasterVolume * manager->ActiveVolume;
+        if (manager == null || manager->Disabled || MasterSoundMuted(manager)) return 0f;
+        var masterVolume = manager->MasterVolume;
+        var activeVolume = manager->ActiveVolume;
+        if (!float.IsFinite(masterVolume) || !float.IsFinite(activeVolume) || masterVolume <= 0f || activeVolume <= 0f) return 0f;
+        var master = masterVolume * activeVolume;
         try
         {
             return ReadMusicBus(manager) * master;
         }
         catch (InvalidOperationException e)
         {
-            if (!volumeFallbackLogged) DiagnosticLog.Warn($"[Bgm] Music volume unreadable ({e.Message}); our output follows the master volume only.");
+            if (!volumeFallbackLogged) DiagnosticLog.Warn($"[Bgm] Music volume unreadable ({e.Message}); our output follows the music channel and master volume.");
             volumeFallbackLogged = true;
-            return master;
+            return ReadChannelVolume(manager) * master;
         }
     }
 
