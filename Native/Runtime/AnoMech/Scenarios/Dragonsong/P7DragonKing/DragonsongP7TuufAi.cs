@@ -44,11 +44,11 @@ public sealed class DragonsongP7TuufAi : IDragonsongP7Ai
         var targets = DragonsongTargets.For(world);
         PartyRole[] order = targets?.Has("p7.swords") == true
             ? All.OrderBy(role => targets.Choice("p7.swords", (int)role), StringComparer.Ordinal).ToArray()
-            : [PartyRole.RegenHealer, PartyRole.ShieldHealer, PartyRole.MainTank,
-                PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.OffTank, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB];
+            : [PartyRole.RegenHealer, PartyRole.ShieldHealer, PartyRole.OffTank,
+                PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB];
         SwordOrder = order;
         world.Teaching.Explain(0, DragonsongP7State.FirstSwordDelay + DragonsongP7State.SwordInterval,
-            "龍王 · 處刑塔", "", role => SwordInstruction(Array.IndexOf(order, role), spots));
+            "龍王 · 處刑塔", "第一輪 H1、H2、ST。第二輪 D3、D4、MT。D1、D2 留場中。", role => SwordInstruction(Array.IndexOf(order, role), spots));
         void Position(int wave) => ai.Move(0, () => ByRole(role =>
         {
             var rank = Array.IndexOf(order, role);

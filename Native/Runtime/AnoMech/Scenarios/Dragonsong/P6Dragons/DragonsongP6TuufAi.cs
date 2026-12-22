@@ -19,7 +19,7 @@ namespace AnoMech.Scenarios.Dragonsong.P6Dragons;
 // - Akh Afah: H1's group north, H2's south; Hallowed Wings: the safe quarter, tanks near/far (BossMod);
 // - Wroth Flames: Mogu 14:07–17:12. Run out to the corner, turn after the first cross and return
 //   to the centre. Spreads take the left and pairs the right as seen on the way in.
-// - Wyrmsbreath II: fixed H1/D3/D1 north and H2/D4/D2 south. For the double Cauterize each tank
+// - Wyrmsbreath II: fixed points, MT north-west and ST south-east unless both mouths glow. For the double Cauterize each tank
 //   leads a lane, the burnt (Boiling) behind Hraesvelgr, the frozen behind Nidhogg; Touchdown on the
 //   north edge.
 public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6State>
@@ -504,12 +504,12 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         Move(handoffs[2] + .4f, role => StagesSecondBreath(role) ? Vector3.Zero :
             role.IsTank() ? null : SecondBreathTetherSpot(role), jitter: 0, precise: true);
         world.Teaching.Explain(Tethers2At - offset, Breaths2At - Tethers2At, "雙龍 · 第二次冰火線",
-            "五一人站位，保留冰火。D3 去南，其餘非坦克沿北邊散開。",
+            "固定站位，不看連線顏色或龍嘴發光。",
             role => role switch
             {
-                PartyRole.PhysRangedDps => "去南側，龍嘴發光的一側。",
-                PartyRole.MainTank or PartyRole.OffTank => BreathTankHint(role, state.Glow2),
-                _ => "沿北邊散開，吐息不要穿過標點中心。",
+                PartyRole.MainTank => state.Glow2 == DragonGlow.Both ? "雙龍都發光，去場中和 ST 重合。" : "留在西北固定點。",
+                PartyRole.OffTank => state.Glow2 == DragonGlow.Both ? "雙龍都發光，去場中和 MT 重合。" : "留在東南固定點。",
+                _ => "留在自己的固定點，不因連線或發光換位。",
             }, role => Wyrmsbreath2Spot(role));
         Move(Tethers2At + 0.2f, role => Wyrmsbreath2Spot(role), arrival: Breaths2At - 2f, sprint: true, jitter: 0, precise: true);
         float reveal = BothTakeOffAt + TakeOffShows;
@@ -557,25 +557,19 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
     private Vector3 Wyrmsbreath2Spot(PartyRole role)
     {
         if (!role.IsTank()) return SecondBreathTetherSpot(role);
-        var mt = role == PartyRole.MainTank;
-        return state.Glow2 switch
-        {
-            DragonGlow.Both => new Vector3(mt ? -0.5f : 0.5f, 0, 0),
-            // MT south-west if Nidhogg's mouth is dark; ST south-east if Hraesvelgr's mouth is dark.
-            DragonGlow.Nidhogg => mt ? Vector3.Zero : new Vector3(15.4f, 0, 11.1f),
-            _ => mt ? new Vector3(-15.4f, 0, 11.1f) : Vector3.Zero,
-        };
+        if (state.Glow2 == DragonGlow.Both) return Vector3.Zero;
+        return role == PartyRole.MainTank ? new Vector3(-14.8f, 0, -12.7f) : new Vector3(14.8f, 0, 12.7f);
     }
 
-    // TUUF 5-1: D3 south, everyone else non-tank along the north edge.
+    // Fixed strat: non-tanks keep these points regardless of tether colour or mouth glow.
     internal static Vector3 SecondBreathTetherSpot(PartyRole role) => role switch
     {
-        PartyRole.RegenHealer => new(-12f, 0, -16.5f),
-        PartyRole.ShieldHealer => new(-4f, 0, -18.5f),
-        PartyRole.CasterDps => new(4f, 0, -18.5f),
-        PartyRole.MeleeDpsA => new(12f, 0, -16.5f),
-        PartyRole.MeleeDpsB => new(0, 0, -14f),
-        PartyRole.PhysRangedDps => new(0, 0, 16f),
+        PartyRole.RegenHealer => new(-1.4f, 0, -19.6f),
+        PartyRole.ShieldHealer => new(1.4f, 0, 19.6f),
+        PartyRole.MeleeDpsA => new(-3.8f, 0, 9.6f),
+        PartyRole.MeleeDpsB => new(3.8f, 0, -9.6f),
+        PartyRole.PhysRangedDps => new(-7.4f, 0, 18.1f),
+        PartyRole.CasterDps => new(7.4f, 0, -18.1f),
         _ => throw new ArgumentOutOfRangeException(nameof(role)),
     };
 
