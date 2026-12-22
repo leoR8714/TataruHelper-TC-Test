@@ -31,6 +31,8 @@ public class Configuration : IPluginConfiguration
     public float SpectatorDistance { get; set; } = 0f;
     public float SpectatorFov { get; set; } = 0f;
     public string LastSelectedScenario { get; set; } = "";
+    public string DragonsongStrategy { get; set; } = "";
+    public string FruStrategy { get; set; } = "";
 
     // The player's own multiplayer server (see AnoMech.Relay.Host/README.md), used instead of
     // DefaultRelay while UseCustomRelay is on. Kept while the default is picked, so switching

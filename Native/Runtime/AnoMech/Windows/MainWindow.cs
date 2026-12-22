@@ -484,9 +484,8 @@ public unsafe class MainWindow : Window, IDisposable
             ?? throw new InvalidOperationException("請選擇房間中的專案副本。");
         var scenario = Plugin.Multiplayer.RoomChoice(duty);
         // Match a fresh selection without constructing or registering any game windows.
-        var strat = 0;
-        for (var i = 0; i < scenario.AiStrats.Count; i++)
-            if (scenario.AiStrats[i].Group != null) { strat = i; break; }
+        var strat = AnoMech.Control.PracticeStrategyRuntime.RoomAi(duty.Id, scenario);
+        if (strat >= scenario.AiStrats.Count) strat = 0;
         var selection = new ScenarioSelection(scenario, strat, 0, null, null);
         if (MultiplayerUi.StartBlockedReason(Plugin.Multiplayer, selection) is { } reason) throw new InvalidOperationException(reason);
         Plugin.Multiplayer.PublishSelectedScenario(scenario);

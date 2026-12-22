@@ -9,10 +9,10 @@ using static AnoMech.Scenarios.Dragonsong.P1PureOfHeart.DragonsongP1PureOfHeartS
 
 namespace AnoMech.Scenarios.Dragonsong.P1PureOfHeart;
 
-public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = null) : IScenarioAi<DragonsongP1PureOfHeartState>
+public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = null, bool tuuf = false) : IScenarioAi<DragonsongP1PureOfHeartState>
 {
-    public string Name => "國服 · 莫古力";
-    public string Group => "CN";
+    public string Name => tuuf ? "TUUF" : "國服 · 莫古力";
+    public string Group => tuuf ? "TUUF" : "CN";
 
     private static readonly Vector3[] Behind = [Charibert + Bearing(248f, 2f), Charibert + Bearing(292f, 2f)];
     private static readonly Vector3[] InFront = [Charibert + Bearing(112f, 2f), Charibert + Bearing(68f, 2f)];
@@ -22,6 +22,9 @@ public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = 
         Charibert + new Vector3(-4.8f, 0, .3f), Charibert + new Vector3(4.8f, 0, .3f)
     ];
     private static readonly string[] DropNames = ["人群右側", "人群左側", "沙裡貝爾背後", "沙裡貝爾正面"];
+    private static readonly Vector3[] TuufFront = [Charibert + new Vector3(-1.3f, 0, -2.3f), Charibert + new Vector3(1.3f, 0, -2.3f)];
+    private static readonly Vector3[] TuufBehind = [Charibert + new Vector3(-1.3f, 0, 2.4f), Charibert + new Vector3(1.3f, 0, 2.4f)];
+    private static readonly string[] TuufDropNames = ["沙里貝爾正面", "沙里貝爾背後", "沙里貝爾正面", "沙里貝爾正面"];
 
     private DragonsongP1PureOfHeartState state = null!;
 
@@ -45,7 +48,10 @@ public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = 
             var at = state.WingAt(w);
             var bait = w % 2 == 0 ? Behind : InFront;
             var returnSpot = w == BrightwingWaves - 1 ? finalGatheringSpot ?? waiting : waiting;
-            var drop = Drop[w];
+            var dropSpots = tuuf ? (w == 1 ? TuufBehind : TuufFront) : new[] { Drop[w], Drop[w] };
+            var drop = dropSpots[0];
+            var dropName = tuuf ? TuufDropNames[w] : DropNames[w];
+            var previousDropName = w > 0 ? (tuuf ? TuufDropNames[w - 1] : DropNames[w - 1]) : "";
             var release = world.Events.Elapsed + at;
             var (first, second) = state.BaitPairs[w];
             bool DroppingPrevious(PartyRole role) => w > 0 &&
@@ -55,15 +61,15 @@ public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = 
             world.Teaching.Explain(at - 3.5f, until - at + 3.5f, $"光翼閃 · 第 {w + 1} 輪", "面向沙裡貝爾，最近的兩人分開誘導扇形，判定後疊放刻印。",
                 role =>
                 {
-                    if (DroppingPrevious(role)) return $"在{DropNames[w - 1]}疊放刻印，黃圈出現後回人群。";
+                    if (DroppingPrevious(role)) return $"在{previousDropName}疊放刻印，黃圈出現後回人群。";
                     if (role != first && role != second) return "在牢獄內集合，給誘導組讓出近身位置。";
                     if (world.Events.Elapsed < release) return $"靠近沙裡貝爾{(w % 2 == 0 ? "背後" : "正面")}，兩人拉開誘導。";
-                    return $"去{DropNames[w]}疊放刻印，黃圈出現後回人群。";
+                    return $"去{dropName}疊放刻印，黃圈出現後回人群。";
                 },
-                role => DroppingPrevious(role) ? Drop[w - 1] : role != first && role != second ? waiting :
-                    world.Events.Elapsed >= release ? drop : bait[role == first ? 0 : 1]);
+                role => DroppingPrevious(role) ? (tuuf ? (w - 1 == 1 ? TuufBehind : TuufFront)[role == state.BaitPairs[w - 1].Item1 ? 0 : 1] : Drop[w - 1]) : role != first && role != second ? waiting :
+                    world.Events.Elapsed >= release ? dropSpots[role == first ? 0 : 1] : bait[role == first ? 0 : 1]);
             ai.Move(at - 3.5f, () => Pair(w, bait), jitter: 0, arrivalTime: at - 1.8f, precise: true);
-            ai.Move(at + .2f, () => Pair(w, [drop, drop]), jitter: 0, precise: true, casterArrivalTime: at + 4f);
+            ai.Move(at + .2f, () => Pair(w, dropSpots), jitter: 0, precise: true, casterArrivalTime: at + 4f);
             bool ReadyToReturn(PartyRole role) => (role == first || role == second) &&
                 world.Party.Get(role)?.HasStatus(StatusId.Skyblind) == false;
             ai.Move(at + 5.65f, () => ByRole(role => ReadyToReturn(role) ? returnSpot : null), jitter: 0, precise: true);

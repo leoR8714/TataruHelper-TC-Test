@@ -435,6 +435,19 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 Revision++;
                 callback(new(true, "練習參數已即時更新。"));
                 break;
+            case "setStrategy":
+                if (command.dutyId is not ("dragonsong" or "fru") || string.IsNullOrWhiteSpace(command.strategy))
+                    throw new InvalidOperationException("請選擇副本和攻略。");
+                if (Plugin.Multiplayer?.InSession == true && Plugin.Multiplayer.IsHost != true)
+                    throw new InvalidOperationException("房間中的攻略由房主選擇。");
+                if (!PracticeStrategies.Choices(command.dutyId).Contains(command.strategy))
+                    throw new InvalidOperationException("所選攻略不適用於這個副本。");
+                PracticeStrategyRuntime.Save(command.dutyId, command.strategy);
+                if (command.dutyId == "dragonsong" && game.Zone == AnoMech.Scenarios.Dragonsong.DragonsongZone.Instance)
+                    game.World.Waymarks.ReplaceForStrategy();
+                Revision++;
+                callback(new(true, "已選擇攻略 " + command.strategy + "。"));
+                break;
             case "setTeaching":
                 if (!WorldReady() || game.Mode != SessionMode.Local) throw new InvalidOperationException("請先進入本地練習場地。");
                 game.World.Teaching.Enabled = command.enabled;
@@ -772,6 +785,8 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         if (CanValidatePracticeAdloquium) capabilities.Add("command.validatePracticeAdlo");
         if (completed == null && game.Zone == null && combat != null) capabilities.Add("command.validateAllJobs");
         if (catalog.Any(d => d.available) && entryBlock.Length == 0) capabilities.Add("command.enter");
+        capabilities.Add("command.setStrategy");
+        capabilities.Add(ControlContract.PracticeStrategyFeature);
         if (zone is not UnavailablePracticeZone && catalog.Any(d => d.available && d.phases.Any(p => p.available)))
             capabilities.AddRange(["command.start", "command.restart", "command.jump"]);
         if (WorldReady() && Actors().Any(a => a is SimNpc and not SimNetworkPuppet)) capabilities.AddRange(["command.setNpc", "npc.move", "npc.rotate"]);

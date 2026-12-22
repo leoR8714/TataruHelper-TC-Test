@@ -26,6 +26,7 @@
     <Reference Include="Microsoft.CSharp"/><Reference Include="System.Web"/><Reference Include="System.Web.Extensions"/><Reference Include="System.Net.Http"/>
     <Reference Include="System.IO.Compression"/><Reference Include="System.IO.Compression.FileSystem"/>
     <Compile Include="../../Native/Shared/ControlProtocol/ControlContract.cs" Link="ControlContract.cs"/>
+    <Compile Include="../../Native/Shared/ControlProtocol/PracticeStrategies.cs" Link="PracticeStrategies.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeFault.cs" Link="PracticeFault.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/RoomIPv6.cs" Link="RoomIPv6.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/DragonsongTargeting.cs" Link="DragonsongTargeting.cs"/>

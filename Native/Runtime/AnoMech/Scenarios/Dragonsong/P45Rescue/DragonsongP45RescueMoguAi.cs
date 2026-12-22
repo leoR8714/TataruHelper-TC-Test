@@ -6,14 +6,14 @@ using AnoMech.Scenarios.Dragonsong.P1PureOfHeart;
 
 namespace AnoMech.Scenarios.Dragonsong.P45Rescue;
 
-public sealed class DragonsongP45RescueMoguAi : IScenarioAi<DragonsongP1PureOfHeartState>
+public sealed class DragonsongP45RescueMoguAi(bool tuuf = false) : IScenarioAi<DragonsongP1PureOfHeartState>
 {
-    public string Name => "國服 · 莫古力";
-    public string Group => "CN";
+    public string Name => tuuf ? "TUUF" : "國服 · 莫古力";
+    public string Group => tuuf ? "TUUF" : "CN";
 
     public void Run(DragonsongP1PureOfHeartState state, SimWorld world)
     {
-        new DragonsongP1PureOfHeartMoguAi(new Vector3(-1, 0, 0)).Run(state, world);
+        new DragonsongP1PureOfHeartMoguAi(new Vector3(-1, 0, 0), tuuf).Run(state, world);
         world.Teaching.Explain(8f, 8f, "救援 · 戰女神之槍", "保護奧爾什方，隨後按牢獄順序引導光翼閃。",
             role => role switch
             {

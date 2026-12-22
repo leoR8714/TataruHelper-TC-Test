@@ -10,7 +10,7 @@ using AnoMech.Core.SimObjects;
 namespace AnoMech.Scenarios.Fru.Encounter;
 
 // Navigation requests only. The attack still snapshots actual positions, including the human seat.
-internal sealed class FruPositioning(SimWorld world)
+internal sealed class FruPositioning(SimWorld world, bool hino = false)
 {
     internal static bool CanTimePartyCast(SimWorld world, SimCharacter member) => !member.MovementLocked &&
         (member is SimPartyNpc { NavigationEnabled: true } || member is SimPlayer { PlanSteeredArrival: true } && world.Party.IsBotDriven(member)) &&
@@ -294,19 +294,30 @@ internal sealed class FruPositioning(SimWorld world)
     internal static Vector3 AkhMornLightParty(PartyRole role) =>
         FirstLightParty(role) ? new(-4.6f, 0, 0) : new(4.6f, 0, 0);
 
-    private static Vector3 FallColumn(PartyRole role)
+    private Vector3 FallColumn(PartyRole role)
     {
         int index = Array.IndexOf(FallPriority, role);
+        // 日野: one line south of the boss, west to east H1 H2 MT ST D1 D2 D3 D4.
+        if (hino) return new((index - 3.5f) * 2.2f, 0, 6.5f);
         return new(index < 4 ? -6 : 6, 0, (index % 4 - 1.5f) * 3);
     }
 
     internal void LineUpForFall()
     {
-        world.Teaching.Explain(0, 10.5f, "墮罪之囚 · 雙豎排", "西列 H1 H2 MT ST，東列 D1 D2 D3 D4。", role =>
+        if (hino)
         {
-            var index = Array.IndexOf(FallPriority, role);
-            return $"你在{(index < 4 ? "西" : "東")}列從北數第 {index % 4 + 1} 位。1、3 線北，2、4 線南，先內後外。";
-        });
+            world.Teaching.Explain(0, 10.5f, "墮罪之囚 · 南列", "在首領南側排成一列，由西向東 H1 H2 MT ST D1 D2 D3 D4。", role =>
+            {
+                var index = Array.IndexOf(FallPriority, role);
+                return $"你在南側橫列從西數第 {index + 1} 位。無色雷線優先北 H > T > D 南。";
+            });
+        }
+        else
+            world.Teaching.Explain(0, 10.5f, "墮罪之囚 · 雙豎排", "西列 H1 H2 MT ST，東列 D1 D2 D3 D4。", role =>
+            {
+                var index = Array.IndexOf(FallPriority, role);
+                return $"你在{(index < 4 ? "西" : "東")}列從北數第 {index % 4 + 1} 位。1、3 線北，2、4 線南，先內後外。";
+            });
         Move(FallColumn);
     }
 
@@ -315,7 +326,7 @@ internal sealed class FruPositioning(SimWorld world)
     internal void RevealFallLine(SimCharacter[] marks, bool[] fire, int index)
     {
         int Revealed(PartyRole role) => Array.IndexOf(marks, world.Party.Get(role), 0, index + 1);
-        world.Teaching.Explain(0, 3.3f, "墮罪之囚 · 雙豎排", $"第 {index + 1} 根是{(fire[index] ? "火" : "雷")}線。", role =>
+        world.Teaching.Explain(0, 3.3f, hino ? "墮罪之囚 · 南列" : "墮罪之囚 · 雙豎排", $"第 {index + 1} 根是{(fire[index] ? "火" : "雷")}線。", role =>
         {
             int mark = Revealed(role);
             return mark < 0 ? "暫未連線，留在原列等後續點名。" :
@@ -333,7 +344,7 @@ internal sealed class FruPositioning(SimWorld world)
         int Helper(PartyRole role) => Array.IndexOf(helpers, role);
         int Half(PartyRole role) => Mark(role) is >= 0 and var mark ? mark % 2 : Helper(role) / 2;
         if (swapHalf == null)
-            world.Teaching.Explain(0, 14f, "墮罪之囚 · 雙豎排", "同側第一根判定後，持線人交換內外。", role =>
+            world.Teaching.Explain(0, 14f, hino ? "墮罪之囚 · 南列" : "墮罪之囚 · 雙豎排", "同側第一根判定後，持線人交換內外。", role =>
             {
                 int half = Half(role);
                 string duty = Mark(role) is >= 0 and var mark ? $"你持第 {mark + 1} 根線，單數北、雙數南，先站{(mark < 2 ? "內" : "外")}側" :

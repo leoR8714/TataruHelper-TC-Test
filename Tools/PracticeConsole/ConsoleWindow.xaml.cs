@@ -578,7 +578,40 @@ namespace Moniqi.Desktop
                 Phase.IsEnabled = Phase.Items.Count > 0;
             }
             finally { updatingPhases = false; }
+            UpdateStrategySelector();
             UpdateStrategy();
+        }
+
+        private bool updatingStrategy;
+
+        private void UpdateStrategySelector()
+        {
+            if (Strategy == null || StrategyRow == null) return;
+            var duty = current?.duties?.FirstOrDefault(d => d.id == Id(Duty));
+            var choices = duty?.strategies ?? PracticeStrategies.Choices(Id(Duty) ?? "");
+            bool show = choices != null && choices.Length > 1 && current?.capabilities?.Contains("command.setStrategy") == true;
+            StrategyRow.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show) return;
+            updatingStrategy = true;
+            try
+            {
+                Options(Strategy, choices.Select(name => new Option(name, name)), duty?.selectedStrategy ?? PracticeStrategies.Default(Id(Duty)), true);
+                bool guest = current?.room != null && current.room.state != "idle" && current.room.host != true;
+                Strategy.IsEnabled = !guest;
+            }
+            finally { updatingStrategy = false; }
+        }
+
+        private void StrategyChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (updatingStrategy || updatingPhases || Strategy?.SelectedItem == null) return;
+            var dutyId = Id(Duty);
+            var name = Id(Strategy);
+            if (string.IsNullOrEmpty(dutyId) || string.IsNullOrEmpty(name)) return;
+            if (current?.duties?.FirstOrDefault(d => d.id == dutyId)?.selectedStrategy == name) return;
+            if (client.Submit(new ControlCommand { action = "setStrategy", dutyId = dutyId, strategy = name }) == null)
+                Notice.Text = "狀態變化中，請稍後重試。";
+            Refresh();
         }
 
         private void PhaseChanged(object sender, SelectionChangedEventArgs e)

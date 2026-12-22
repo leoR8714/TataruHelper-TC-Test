@@ -48,17 +48,22 @@ public sealed class FruControlDuty : IControlDuty
     public bool OwnsCurrentSession => game.Zone == FruZone.Instance;
     public string CurrentPhaseId => (game.ActiveScenario ?? game.Opening?.Parameters.Scenario) is { } active && active.Phase.Zone == FruZone.Instance ? Id(active) : "";
 
-    public DutyInfo Describe() => new()
+    public DutyInfo Describe()
     {
-        id = "fru", name = "伊甸絕境戰", available = true, validation = "8 個專項練習可用。整本另列開發驗證狀態。",
-        phases = Scenarios.Select(s => new PhaseInfo
+        var info = new DutyInfo
         {
-            id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name, name = "專項 · " + s.DisplayName(), available = true, validation = MechanicValidation
-        }).Concat(Entries.Select(entry => new PhaseInfo
-        {
-            id = entry.Id, strategy = FruEncounterScenario.StrategyName, name = entry.Name, available = DevelopmentAvailable, validation = entry.Validation
-        })).Concat(SavedPractice()).OrderByDescending(p => p.available && p.id == DevelopmentId).ToArray()
-    };
+            id = "fru", name = "伊甸絕境戰", available = true, validation = "8 個專項練習可用。整本另列開發驗證狀態。",
+            phases = Scenarios.Select(s => new PhaseInfo
+            {
+                id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name, name = "專項 · " + s.DisplayName(), available = true, validation = MechanicValidation
+            }).Concat(Entries.Select(entry => new PhaseInfo
+            {
+                id = entry.Id, strategy = FruEncounterScenario.StrategyName, name = entry.Name, available = DevelopmentAvailable, validation = entry.Validation
+            })).Concat(SavedPractice()).OrderByDescending(p => p.available && p.id == DevelopmentId).ToArray()
+        };
+        PracticeStrategyRuntime.Publish(info);
+        return info;
+    }
 
     private DevelopmentEntry? SavedEntry() => Entries.Skip(1).FirstOrDefault(entry => entry.Id == Plugin.Config.EdenPracticeCheckpoint);
 
@@ -122,7 +127,7 @@ public sealed class FruControlDuty : IControlDuty
             if (scenario is FruEncounterScenario { StartingPhase: EdenPhase.Fatebreaker } continuous && persistCheckpoint != null)
                 continuous.PhaseEntered += phase => { if (!game.GodMode) RecordProgress(phase, game.World.Rng.Seed); };
             var party = entry == null ? controls.CreateLocalParty() : controls.CreateEncounterParty();
-            return new(scenario, party, 0, 0, seed);
+            return new(scenario, party, PracticeStrategyRuntime.FruAi(scenario), 0, seed);
         }
         game.SelectPractice(Create, error =>
         {

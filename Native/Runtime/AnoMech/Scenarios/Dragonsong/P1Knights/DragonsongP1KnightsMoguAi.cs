@@ -12,8 +12,14 @@ namespace AnoMech.Scenarios.Dragonsong.P1Knights;
 
 public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsState>
 {
-    public string Name => "國服 · 莫古力";
-    public string Group => "CN";
+    private readonly bool tuuf;
+    public DragonsongP1KnightsMoguAi() : this(false) { }
+    internal DragonsongP1KnightsMoguAi(bool tuuf) => this.tuuf = tuuf;
+    public string Name => tuuf ? "TUUF" : "國服 · 莫古力";
+    public string Group => tuuf ? "TUUF" : "CN";
+    // Combat interrupts read the opening that is currently running.
+    internal static bool ActiveTuuf { get; private set; }
+    internal static void NoteSelection(int? selectedAi) => ActiveTuuf = selectedAi == 1;
 
     // Stand this far from Ser Grinnaux toward the landing spot, so Faith Unmoving's 16y push picks
     // the direction exactly and lands at 17y.
@@ -41,7 +47,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
     {
         >= 72f and < 77f => PartyRole.OffTank,
         >= 90f and < 95f => world.Party.SwapJobSeat(PartyRole.PhysRangedDps),
-        >= 109f and < 114f => PartyRole.MainTank,
+        >= 109f and < 114f => ActiveTuuf ? PartyRole.OffTank : PartyRole.MainTank,
         _ => null
     };
 
@@ -83,6 +89,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
     {
         state = stateParam;
         westCircle = null;
+        ActiveTuuf = tuuf;
         var ai = new AiManager(world);
         void DeadlineMove(float time,Func<IAiMove> positions,float deadline,float jitter=.3f,bool precise=false,float? originalArrival=null,float? meleeDeadline=null,float playerTolerance=.05f)
         {
@@ -151,11 +158,12 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         void SlashWave(bool first, float showAt, float moveAt, float deadline, float hitAt)
         {
             var marked = first ? state.FirstSlashMarked : state.SecondSlashMarked;
-            Vector3 Spot(PartyRole role) => SlashSpot(role, marked, first);
+            Vector3 Spot(PartyRole role) => SlashSpot(role, marked, first, tuuf);
+            var markedNorth = tuuf ? !first : first;
             world.Teaching.Explain(showAt, hitAt - showAt, first ? "多維空間斬 · 第一輪" : "多維空間斬 · 第二輪",
-                "所有位置都可能先放直線或先分攤，兩輪交換。", role => marked.Contains(role)
-                    ? $"你有點名，{(first ? "北" : "南")}側向外放直線。"
-                    : $"{(first ? "南" : "北")}側集合，四人分攤扇形。", role => Spot(role));
+                tuuf ? "TUUF：第一輪點名南側直線，未點名北側分攤；第二輪交換。" : "所有位置都可能先放直線或先分攤，兩輪交換。", role => marked.Contains(role)
+                    ? $"你有點名，{(markedNorth ? "北" : "南")}側向外放直線。"
+                    : $"{(markedNorth ? "南" : "北")}側集合，四人分攤扇形。", role => Spot(role));
             DeadlineMove(moveAt, () => ByRole(role => Spot(role)), deadline);
         }
         SlashWave(true, 38.4f, 38.6f, 44.2f, 44.87f);
@@ -196,7 +204,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         }
         Hallowing(72.09f, "ST");
         Hallowing(90.17f, "物理遠端");
-        Hallowing(109.24f, "MT");
+        Hallowing(109.24f, tuuf ? "ST" : "MT");
 
         for (var at = 81.05f; at < 83.15f; at += .1f)
             world.Events.Add(at, () => ObserveCircleSide(world));
@@ -212,7 +220,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         world.Teaching.Explain(81f, 5f, "蒼穹刻印 · 圖形擊退", shapes, role =>
         {
             if (state.Playstation[role] == PlaystationShape.Circle && westCircle == null)
-                return "圓圈，兩名 DPS 在場中向東、西兩側偏移，先到先得。";
+                return tuuf ? "圓圈，西方優先 D1 > D2 > D3 > D4，另一方去東方。" : "圓圈，兩名 DPS 在場中向東、西兩側偏移，先到先得。";
             var symbol = state.Playstation[role] switch { PlaystationShape.Cross => "十字", PlaystationShape.Square => "方塊",
                 PlaystationShape.Triangle => "三角", _ => "圓圈" };
             return $"{symbol}，從場中向{KnockbackDirections[(int)PlaystationBearing(role) / 45]}偏移，擊退拉線。";
@@ -235,6 +243,8 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
                     if (Vector3.DistanceSquared(tank.Position, contact) > .04f) tank.MovePreciselyTo(contact, AiManager.RunSpeed);
                 }
             });
+        if (tuuf)
+            ai.Move(87.1f, () => ByRole(role => Bearing(PlaystationBearing(role), 11f)), jitter: 0f, precise: true);
         ai.Move(94f, () => ByRole(role => Selected(world) && InterruptTank(role) ? Center(role, true, world.Party.SwapJobSeat(role)) : null), jitter: 0f);
 
         world.Teaching.Explain(99.21f, 4.8f, "戰爭狂 · 鋼鐵或月環", "看戰爭狂讀條。",
@@ -454,14 +464,15 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         _ => new Vector3(5, 0, 7),
     };
 
-    private static Vector3 SlashSpot(PartyRole role, IReadOnlyList<PartyRole> marked, bool first)
+    private static Vector3 SlashSpot(PartyRole role, IReadOnlyList<PartyRole> marked, bool first, bool tuuf = false)
     {
+        var northFan = tuuf ? !first : first;
         var index = marked.ToList().IndexOf(role);
-        if (index >= 0) return SlashPosition(first, index);
+        if (index >= 0) return SlashPosition(northFan, index);
         // Keep the four cone soakers in their lane order, ready to fan out on the swap.
         var rank = Enum.GetValues<PartyRole>().Count(r => r < role && !marked.Contains(r));
-        var side = (first ? 1 : -1) * (1.5f - rank);
-        return new Vector3(side, 0, first ? SlashStackRadius : -SlashStackRadius);
+        var side = (northFan ? 1 : -1) * (1.5f - rank);
+        return new Vector3(side, 0, northFan ? SlashStackRadius : -SlashStackRadius);
     }
 
     private static readonly string[] KnockbackDirections = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
@@ -471,6 +482,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         if (westCircle.HasValue) return;
         var pair = state.Playstation.Where(p => p.Value == PlaystationShape.Circle).Select(p => p.Key).Order().ToArray();
         if (pair.Length != 2) return;
+        if (tuuf) { westCircle = pair[0]; return; }
         foreach (var role in pair)
         {
             if (!role.IsDps() || world.Party.Get(role) is not { } actor || !actor.IsAlive()) continue;
@@ -489,6 +501,8 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         var partner = state.Playstation.First(p => p.Key != role && p.Value == shape).Key;
         // Cross pairs tank (first) with healer; square tank with DPS; triangle healer with DPS.
         var (first, second) = PlaystationBearings[shape];
+        // TUUF triangle: DPS on the north-west mark, healer on the south-east mark.
+        if (tuuf && shape == PlaystationShape.Triangle) return role.IsDps() ? first : second;
         return role < partner ? first : second;
     }
 

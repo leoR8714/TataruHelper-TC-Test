@@ -66,7 +66,7 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
     internal FruDamageReceipts Receipts { get; }
     internal SimEnemy Original => boss;
 
-    internal FruFatebreakerSequence(SimWorld world, SimEnemy boss, FruEncounterRules rules, Func<SimCharacter?> currentAggro, bool moveParty = false)
+    internal FruFatebreakerSequence(SimWorld world, SimEnemy boss, FruEncounterRules rules, Func<SimCharacter?> currentAggro, bool moveParty = false, bool hino = false)
     {
         this.world = world;
         started = world.Events.Elapsed;
@@ -75,7 +75,7 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         this.rules = rules;
         Receipts = new(world, rules);
         Receipts.Bind(new(EdenActor.Fatebreaker), boss);
-        movement = moveParty ? new(world) : null;
+        movement = moveParty ? new(world, hino) : null;
         opening = new(world, boss, currentAggro, movement);
         actors = new(world);
         rng = world.Stream("eden.fatebreaker");

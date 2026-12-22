@@ -102,8 +102,36 @@ public sealed class DragonsongZone : IZone
     private static readonly IReadOnlyList<WaymarkLayout> LaterWaymarks =
         [new("國服 · 莫古力", Core.Game.WaymarkPresets.Ring(12f))];
 
+    // TUUF Elemental presets, MapID 788. World X/Z minus the arena origin (100, 100).
+    // P1: https://ffxiv.tuufless.com/elemental/dsr/01_the_holy_see/ and the index marker JSON.
+    private static readonly IReadOnlyList<WaymarkLayout> TuufP1Waymarks =
+        [new("TUUF", [
+            new(WaymarkSlot.A, Map(95f, 91.5f)), new(WaymarkSlot.B, Map(108.5f, 95f)),
+            new(WaymarkSlot.C, Map(105f, 108.5f)), new(WaymarkSlot.D, Map(91.5f, 105f)),
+            new(WaymarkSlot.One, Map(105f, 91.5f)), new(WaymarkSlot.Two, Map(108.5f, 105f)),
+            new(WaymarkSlot.Three, Map(95f, 108.5f)), new(WaymarkSlot.Four, Map(91.5f, 95f))
+        ])];
+
+    // Later phases use the inner marker JSON on https://ffxiv.tuufless.com/elemental/dsr/.
+    private static readonly IReadOnlyList<WaymarkLayout> TuufLaterWaymarks =
+        [new("TUUF", [
+            new(WaymarkSlot.A, Map(100f, 87f)), new(WaymarkSlot.B, Map(113f, 100f)),
+            new(WaymarkSlot.C, Map(100f, 113f)), new(WaymarkSlot.D, Map(87f, 100f)),
+            new(WaymarkSlot.One, Map(109.192f, 90.807f)), new(WaymarkSlot.Two, Map(109.192f, 109.192f)),
+            new(WaymarkSlot.Three, Map(90.807f, 109.192f)), new(WaymarkSlot.Four, Map(90.807f, 90.807f))
+        ])];
+
+    private static Vector3 Map(float x, float z) => new(x - 100f, 0f, z - 100f);
+
+    private static bool TuufSelected =>
+        Moniqi.Control.Protocol.PracticeStrategies.IsAlternate("dragonsong", Plugin.Config?.DragonsongStrategy ?? "");
+
     public IReadOnlyList<WaymarkLayout> WaymarkPresetsFor(IPhase phase)
-        => phase == Knights || phase == PureOfHeart ? WaymarkPresets : LaterWaymarks;
+    {
+        var p1 = phase == Knights || phase == PureOfHeart;
+        if (TuufSelected) return p1 ? TuufP1Waymarks : TuufLaterWaymarks;
+        return p1 ? WaymarkPresets : LaterWaymarks;
+    }
 
     // The entrance barrier the existing DSR checked against the client's PlanMap (ARENA-SOURCE-AUDIT.md).
     public DutyInitData DutyInitData { get; } = new(new EntranceBarrier(2007457, 8870882, 8870880, new(100, 2.384186E-07f, 118), 0), [4, 4, 4, 4, 4, 4, 4, 4, 4], [], []);

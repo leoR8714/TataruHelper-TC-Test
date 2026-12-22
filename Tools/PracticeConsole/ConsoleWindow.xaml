@@ -818,6 +818,11 @@
            </StackPanel>
           </Grid>
 
+          <StackPanel x:Name="StrategyRow" Margin="0,0,0,10" Visibility="Collapsed">
+           <TextBlock Text="攻略" Style="{StaticResource FieldLabel}"/>
+           <ComboBox x:Name="Strategy" SelectionChanged="StrategyChanged" AutomationProperties.Name="攻略"/>
+          </StackPanel>
+
           <!-- Continuous Practice Option -->
           <Border x:Name="EdenFullRow" Style="{StaticResource SubtleCard}" Padding="10,7" Margin="0,0,0,10" Visibility="Collapsed">
            <CheckBox x:Name="EdenFullCheck" Content="連續練習" Click="PracticeOptionClicked" ToolTip="啟用絕伊甸 P1–P5 連續與分階段練習"/>

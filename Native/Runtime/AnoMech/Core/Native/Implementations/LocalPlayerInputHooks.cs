@@ -147,6 +147,7 @@ public sealed unsafe class LocalPlayerInputHooks : ILocalPlayerInput, IPlayerGro
     private readonly Hook<ActionManager.Delegates.GetAdjustedCastTime> adjustedCastHook;
     private readonly Hook<Hotbar.Delegates.CancelCast> cancelCastHook;
     private readonly PracticeMarkerInput markers;
+    private readonly ComboHighlightHook comboHighlight;
 
     public LocalPlayerInputHooks(IGameInteropProvider hook)
     {
@@ -170,11 +171,13 @@ public sealed unsafe class LocalPlayerInputHooks : ILocalPlayerInput, IPlayerGro
         adjustedCastHook.Enable();
         cancelCastHook.Enable();
         markers = new PracticeMarkerInput(hook);
+        comboHighlight = new ComboHighlightHook(hook);
     }
 
     public void Dispose()
     {
         markers.Dispose();
+        comboHighlight.Dispose();
         groundAction = null;
         Array.Clear(issuedFields);
         rmiWalkHook?.Dispose();

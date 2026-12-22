@@ -39,7 +39,7 @@ public sealed class DragonsongControlDuty : IControlDuty
     public DutyInfo Describe()
     {
         var scenarios = Scenarios;
-        return new()
+        var info = new DutyInfo
         {
             id = "dragonsong", name = "龍詩絕境戰（重構）", available = true, validation = Validation,
             phases = scenarios.Select(s => new PhaseInfo
@@ -49,6 +49,8 @@ public sealed class DragonsongControlDuty : IControlDuty
                 available = true, validation = Validation
             }).Concat(ResumeEntry(scenarios)).ToArray()
         };
+        PracticeStrategyRuntime.Publish(info);
+        return info;
     }
 
     private static string SavedOpening(DragonsongBookmark saved, IReadOnlyList<IScenario> scenarios) =>
@@ -101,7 +103,7 @@ public sealed class DragonsongControlDuty : IControlDuty
                 if (game.ActiveScenario == run && !game.GodMode && game.Status == SessionStatus.Running &&
                     DragonsongFight.Of(game.World) != null) progress.Record(phase, game.World.Rng.Seed);
             };
-            return new(run, NpcControlService.For(game).CreateLocalParty(selectedDsr90: true), 0, 0, seed);
+            return new(run, NpcControlService.For(game).CreateLocalParty(selectedDsr90: true), PracticeStrategyRuntime.DragonsongAi(run), 0, seed);
         }
         game.SelectPractice(Create, error =>
         {

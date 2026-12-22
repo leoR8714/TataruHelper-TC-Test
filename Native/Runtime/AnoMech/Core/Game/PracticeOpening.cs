@@ -172,7 +172,7 @@ public sealed partial class Game
             return;
         }
         if (Opening is not { Remaining: float remaining } opening) return;
-        if (Mode == SessionMode.Local && opening.Parameters is { SelectedAi: 0, Scenario: DragonsongRun duty } &&
+        if (Mode == SessionMode.Local && opening.Parameters is { SelectedAi: not null, Scenario: DragonsongRun duty } &&
             Plugin.Config?.DragonsongRealDamage == true)
             duty.StageCountdown(World);
         opening.Remaining = remaining - delta;

@@ -19,7 +19,7 @@ public sealed partial class DragonsongP1KnightsScenario : IScenario
     public string Name => "Knights";
     public IPhase Phase => DragonsongZone.Knights;
     public bool SupportsSolo => true;
-    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP1KnightsMoguAi()];
+    public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP1KnightsMoguAi(), new DragonsongP1KnightsMoguAi(tuuf: true)];
 
     public void DrawSettings() => settingsWindow.Draw();
     public object SettingsOverrides => settingsWindow.Overrides;
@@ -66,6 +66,7 @@ public sealed partial class DragonsongP1KnightsScenario : IScenario
         tornApart.Clear();
         chains.Clear();
         spheres.Clear();
+        DragonsongP1KnightsMoguAi.NoteSelection(selectedAi);
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<DragonsongP1KnightsState>)AiStrats[idx]).Run(state, world);
 

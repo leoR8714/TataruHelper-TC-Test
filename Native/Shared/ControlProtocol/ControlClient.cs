@@ -118,6 +118,7 @@ namespace Moniqi.Control.Transport
                     selectedRoles = (p.selectedRoles ?? new int[0]).ToArray() }).ToArray(),
                 duties = (s.duties ?? new DutyInfo[0]).Where(d => d != null).Select(d => new DutyInfo {
                     id = d.id, name = d.name, available = d.available, validation = d.validation,
+                    strategies = d.strategies?.ToArray(), selectedStrategy = d.selectedStrategy,
                     phases = (d.phases ?? new PhaseInfo[0]).Where(p => p != null).Select(p => new PhaseInfo {
                         id = p.id, name = p.name, available = p.available, strategy = p.strategy, validation = p.validation,
                         resumePhaseId = p.resumePhaseId }).ToArray() }).ToArray(),

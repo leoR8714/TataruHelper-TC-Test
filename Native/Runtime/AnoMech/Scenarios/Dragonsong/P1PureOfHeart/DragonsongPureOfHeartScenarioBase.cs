@@ -28,7 +28,7 @@ public abstract class DragonsongPureOfHeartScenarioBase : IScenario
     public virtual bool CanComplete => true;
     public virtual void OnActionReleased(ActionReleased release) { }
     public virtual void OnDamageApplied(DamageApplied damage) { }
-    public virtual IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP1PureOfHeartMoguAi()];
+    public virtual IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP1PureOfHeartMoguAi(), new DragonsongP1PureOfHeartMoguAi(tuuf: true)];
 
     // UNVERIFIED retail speed/distance: native AttractCustom1, bounded to the arena and a 2y stop.
     private static readonly EnemyAction ImprisonAction = Actions.PlanarPrison with
@@ -63,7 +63,8 @@ public abstract class DragonsongPureOfHeartScenarioBase : IScenario
     {
         world = worldParam;
         var rescue = Phase == DragonsongZone.Rescue;
-        state = new DragonsongP1PureOfHeartState(DragonsongTargets.For(world).BaitPairs(rescue ? "p45.wing" : "p15.wing"), rescue);
+        var pinned = DragonsongTargets.For(world).BaitPairs(rescue ? "p45.wing" : "p15.wing");
+        state = new DragonsongP1PureOfHeartState(pinned ?? (selectedAi == 1 ? DragonsongP1PureOfHeartState.TuufPairs : null), rescue);
         prisonUp = false;
         escaped.Clear();
         if (selectedAi is { } idx && idx < AiStrats.Count)

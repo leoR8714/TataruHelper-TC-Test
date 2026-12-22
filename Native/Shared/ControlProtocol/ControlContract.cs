@@ -28,6 +28,7 @@ namespace Moniqi.Control.Protocol
         public const string DiagnosticsFeature = "desktopDiagnostics.v1";
         public const string LimitBreakControlFeature = "desktopLimitBreak.v1";
         public const string DragonsongTargetsFeature = "desktopDragonsongTargets.v1";
+        public const string PracticeStrategyFeature = PracticeStrategies.Feature;
         public const int MaxFrameBytes = 262144;
 
         // An optional status token acknowledges an immutable report, including across pipe reconnects.
@@ -554,6 +555,14 @@ namespace Moniqi.Control.Protocol
         public bool available;
         public string validation = "";
         public PhaseInfo[] phases = new PhaseInfo[0];
+#if NET5_0_OR_GREATER
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+#endif
+        public string[] strategies;
+#if NET5_0_OR_GREATER
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+#endif
+        public string selectedStrategy;
     }
 
     [Serializable] public sealed class PhaseInfo

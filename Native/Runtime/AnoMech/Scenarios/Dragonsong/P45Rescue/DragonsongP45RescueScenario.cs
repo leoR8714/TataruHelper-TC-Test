@@ -29,7 +29,7 @@ public sealed partial class DragonsongP45RescueScenario : DragonsongPureOfHeartS
 {
     public override string Name => "Haurchefant";
     public override IPhase Phase => DragonsongZone.Rescue;
-    public override IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP45RescueMoguAi()];
+    public override IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP45RescueMoguAi(), new DragonsongP45RescueMoguAi(tuuf: true)];
 
     private const float SpearAt = 3.6f;
     private const float SpearCast = 10f;

@@ -129,6 +129,8 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
     public float BgmSecondsAtStart => HasOpeningCountdown ? -PullCountdown.Duration(world) : Opening.BgmSecondsAtStart;
     public bool SupportsSolo => true;
     public IReadOnlyList<IScenarioAi> AiStrats => Current.AiStrats;
+    // A later phase that has not implemented the alternate strategy keeps the current movement.
+    private int? BlockAi() => selectedAi is int idx && idx > 0 && idx >= Current.AiStrats.Count ? 0 : selectedAi;
     public int BlockIndex => index;
     internal bool FinalVictory => finalVictory;
     public bool FreezeOnPartyDeath => Current.FreezeOnPartyDeath;
@@ -258,7 +260,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
         blockScope.Run(() =>
         {
             limitBreak?.Enter(Current.Phase, Current is DragonsongP5DeathOfTheHeavensScenario);
-            Current.Run(world, selectedAi);
+            Current.Run(world, BlockAi());
             Current.RunInstanceEvents(world);
         });
     }
@@ -268,7 +270,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
         if (ended) return;
         if (Current is P1Knights.DragonsongP1KnightsScenario opening)
         {
-            if (opening.PreparationPending && opening.CountdownEnabled && selectedAi == 0 &&
+            if (opening.PreparationPending && opening.CountdownEnabled && selectedAi != null &&
                 DragonsongFight.Of(world) is { SourceOwnsActions: true })
                 P1Knights.DragonsongP1KnightsMoguAi.StageCountdown(world);
             if (opening.PreparationPending || opening.PreparationFailed) return;
@@ -280,7 +282,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
         }
         if (Current is P2StrengthOfTheWard.DragonsongP2StrengthOfTheWardScenario thordanOpening)
         {
-            thordanOpening.StageOpening(selectedAi);
+            thordanOpening.StageOpening(BlockAi());
             if (thordanOpening.CountdownEnabled && thordanOpening.PulledAt == null) return;
             if (DragonsongFight.Of(world) is { OpeningPrecast: true } or { P2Preparing: true }) return;
             if (thordanOpening.PulledAt is { } at && at > blockStarted) { blockStarted = at; phaseStarted = at - Current.BgmSecondsAtStart; }

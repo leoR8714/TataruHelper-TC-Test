@@ -103,7 +103,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         errorNotice = failure;
     }
 
-    private void Send(string action, bool enabled = false, string phase = "", int seed = 0)
+    private void Send(string action, bool enabled = false, string phase = "", int seed = 0, string strategy = "")
     {
         if (pending != null || plugin.Controls is not { } controls) return;
         var game = Plugin.Game;
@@ -113,7 +113,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         var run = game.LastRun;
         var pull = room.Session.PullId;
         var command = new ControlCommand { action = action, dutyId = duty?.id ?? "", phaseId = phase,
-            seed = seed, enabled = enabled };
+            seed = seed, enabled = enabled, strategy = string.IsNullOrEmpty(strategy) ? null : strategy };
         if (action == "start" && command.dutyId == "dragonsong")
             command.rerollOnRetry = opening == null || game.RerollOnRetry;
         if (action == "setLimitBreak") command.limitBreakControl = new() { reserveForPlayer = enabled };
@@ -335,6 +335,21 @@ public sealed class ClientBridgeWindow : Window, IDisposable
             ImGui.EndCombo();
         }
         ImGui.EndDisabled();
+        if (info.strategies is { Length: > 1 })
+        {
+            ImGui.SetNextItemWidth(Width);
+            var currentStrategy = info.selectedStrategy ?? info.strategies[0];
+            ImGui.BeginDisabled(disabled);
+            if (ImGui.BeginCombo("##strategy", currentStrategy))
+            {
+                foreach (var choice in info.strategies)
+                    if (ImGui.Selectable(choice, choice == currentStrategy) && choice != currentStrategy)
+                        Send("setStrategy", phase: "", strategy: choice);
+                ImGui.EndCombo();
+            }
+            ImGui.EndDisabled();
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("攻略");
+        }
         if (empty && info.id == "fru") ImGui.TextWrapped("請在桌面控制台勾選「連續練習」。");
         else if (ImGui.IsItemHovered() && info.id != "training")
         {

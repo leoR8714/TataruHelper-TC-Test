@@ -39,4 +39,13 @@ public sealed class DragonsongP1PureOfHeartState
             (PartyRole.MainTank, PartyRole.OffTank),
         ];
     }
+
+    // TUUF HMRT: healers, melee, ranged, tanks.
+    internal static readonly (PartyRole, PartyRole)[] TuufPairs =
+    [
+        (PartyRole.RegenHealer, PartyRole.ShieldHealer),
+        (PartyRole.MeleeDpsA, PartyRole.MeleeDpsB),
+        (PartyRole.PhysRangedDps, PartyRole.CasterDps),
+        (PartyRole.MainTank, PartyRole.OffTank),
+    ];
 }

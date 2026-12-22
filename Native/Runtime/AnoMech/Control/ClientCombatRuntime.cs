@@ -634,7 +634,7 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             if (owner == null || owner.Ended || !ReferenceEquals(owner, game.LastRun))
             { ClearModels(); periodic?.Dispose(); transport?.ClearExactShields(); }
             // Standalone Eden mechanics own their navigation without a party combat model.
-            if (PlayerAiEnabled && game.Opening is not { Requested: true, Parameters.SelectedAi: 0, Parameters.Scenario: Scenarios.Dragonsong.DragonsongRun } &&
+            if (PlayerAiEnabled && game.Opening is not { Requested: true, Parameters.SelectedAi: not null, Parameters.Scenario: Scenarios.Dragonsong.DragonsongRun } &&
                 !(game.Mode == SessionMode.Local && game.Zone == Scenarios.Fru.FruZone.Instance &&
                 game.ActiveScenario != null && !game.Paused)) game.Player?.StopMoving();
             return;

@@ -21,6 +21,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
     public bool AllowsJobOverride => false;
     internal const string StrategyName = "國服野隊（雙豎排 / 正六芒星順 30° / 人群車頭 / 翻花繩 17Y / 無腦塔近一奶左遠右）";
     private sealed class DefaultMovement : IScenarioAi { public string Name => StrategyName; }
+    private sealed class HinoMovement : IScenarioAi { public string Name => "日野 · 安置基準"; }
     private FruEncounterNumbers? numbers;
     private bool gaugeStarted;
     private IDutyNumbers? previousNumbers;
@@ -106,7 +107,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
     public bool FreezeOnPartyDeath => false;
     public bool PartyPreparation { get; private set; }
     public bool CanComplete => terminal && defeatedPandora == null && CombatPhase == EdenPhase.Clear;
-    public IReadOnlyList<IScenarioAi> AiStrats { get; } = [new DefaultMovement()];
+    public IReadOnlyList<IScenarioAi> AiStrats { get; } = [new DefaultMovement(), new HinoMovement()];
     public EdenPhase CombatPhase { get; private set; }
     internal event Action<EdenPhase>? PhaseEntered;
     public bool SaveForPandora => sequence is FruJointSequence { SaveForPandora: true };
@@ -488,7 +489,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
                 openingBoss.ActorControl.SetInCombat(true);
                 openingBoss.SetTarget(tank, follow: false);
                 numbers!.BindFatebreaker(openingBoss);
-                var breaker = new FruFatebreakerSequence(world, openingBoss, rules, Aggro, selectedAi != null);
+                var breaker = new FruFatebreakerSequence(world, openingBoss, rules, Aggro, selectedAi != null, selectedAi == 1);
                 sequence = breaker; receipts = breaker.Receipts;
                 break;
             case EdenPhase.Usurper:

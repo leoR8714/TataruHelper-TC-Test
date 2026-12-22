@@ -14,6 +14,7 @@ public sealed class SimWaymarks : ISimObject
 {
     private readonly Coordinates coordinates;
     private Waymark[]? layout;
+    private IPhase? preparedPhase;
     internal bool Edited { get; private set; }
     internal IReadOnlyList<Waymark> Current => layout ?? [];
 
@@ -26,9 +27,19 @@ public sealed class SimWaymarks : ISimObject
 
     internal void Prepare(IPhase phase, int selected = 0)
     {
+        preparedPhase = phase;
         if (Edited) return;
         var presets = phase.Zone.WaymarkPresetsFor(phase);
         Place(presets.Count == 0 ? [] : presets[(uint)selected < presets.Count ? selected : 0].Markers);
+    }
+
+    // Strategy changes replace the placed preset, including before the pull.
+    // A manual edit stays until the next phase prepare or a strategy change.
+    internal void ReplaceForStrategy()
+    {
+        if (preparedPhase is not { } phase) return;
+        Edited = false;
+        Prepare(phase);
     }
 
     public void Place(IReadOnlyList<Waymark> markers)
@@ -81,6 +92,7 @@ public sealed class SimWaymarks : ISimObject
         if (layout == null) return;
         layout = null;
         Edited = false;
+        preparedPhase = null;
         Natives.Waymarks.ClearAll();
     }
 }
