@@ -28,7 +28,7 @@ namespace Moniqi.Desktop
         {
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("release.json"))
             {
-                if (stream == null) throw new InvalidOperationException("请使用附有发布清单的控制台。");
+                if (stream == null) throw new InvalidOperationException("請使用附有發布清單的控制台。");
                 using (var text = new StreamReader(stream))
                 {
                     var release = Parse(text.ReadToEnd());
@@ -37,7 +37,7 @@ namespace Moniqi.Desktop
                         release.gameVersion != contract.GameVersion || !string.Equals(release.gameHash, contract.ExecutableSha256, StringComparison.OrdinalIgnoreCase) ||
                         !string.Equals(release.structsDll, contract.FfcsSha256, StringComparison.OrdinalIgnoreCase) || !string.Equals(release.frameworkDll, contract.DalamudSha256, StringComparison.OrdinalIgnoreCase) ||
                         (release.soilRelease != null && release.soilRelease != contract.Soil?.Release))
-                        throw new InvalidDataException("随包发布清单与游戏适配信息不一致。");
+                        throw new InvalidDataException("隨包發布清單與遊戲適配資訊不一致。");
                     return release;
                 }
             }
@@ -76,7 +76,7 @@ namespace Moniqi.Desktop
         {
             var version = ReadGameVersion(game);
             if (release.IsLegacy || IsSoil != release.IsSoilPackage || !release.AcceptsGame(version, Hash(game)))
-                throw new IOException("所选游戏与此练习发布包的客户端版本或文件不匹配。");
+                throw new IOException("所選遊戲與此練習發布包的客戶端版本或檔案不匹配。");
             Directory.CreateDirectory(cache);
             using (var gate = new FileStream(Path.Combine(cache,"installation.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None))
             {
@@ -84,7 +84,7 @@ namespace Moniqi.Desktop
                 if (previous != null && !previous.IsLegacy && (previous.gameVersion == release.gameVersion || previous.AcceptsGame(version, release.gameHash)) &&
                     (UpdateInspection.Number(previous.version) > UpdateInspection.Number(release.version) || previous.revision > release.revision ||
                     (previous.revision == release.revision && !string.Equals(previous.pluginHash,release.pluginHash,StringComparison.OrdinalIgnoreCase))))
-                    throw new IOException("已有更新的练习版本，请重新检查更新。");
+                    throw new IOException("已有更新的練習版本，請重新檢查更新。");
                 if (IsSoil)
                 {
                     // Validate the game layout and existing settings before staging any files.
@@ -100,15 +100,15 @@ namespace Moniqi.Desktop
         }
         private async Task EnsureBlueComponents(IProgress<string> progress)
         {
-            progress.Report("正在检查蓝月卫月版本…");
+            progress.Report("正在檢查藍月衛月版本…");
             var framework = FrameworkFolder(profile, release);
             if (!FrameworkReady(framework, release))
             {
-                var archive = await Fetch("卫月框架", "https://aonyx.ffxiv.wang/File/Get/latest." + release.frameworkArchive.ToLowerInvariant() + ".7z", release.frameworkArchive, progress);
+                var archive = await Fetch("衛月框架", "https://aonyx.ffxiv.wang/File/Get/latest." + release.frameworkArchive.ToLowerInvariant() + ".7z", release.frameworkArchive, progress);
                 Stage(framework, temp => {
                     ExtractVerifiedArchive(archive,temp);
                     File.WriteAllText(Path.Combine(temp,"version.json"),release.frameworkMetadata);
-                    if (!FrameworkReady(temp, release)) throw new IOException("卫月组件校验失败。");
+                    if (!FrameworkReady(temp, release)) throw new IOException("衛月元件校驗失敗。");
                 });
             }
             await EnsureDotNetRuntime(progress, requirePortable: false);
@@ -117,13 +117,13 @@ namespace Moniqi.Desktop
         private static string Child(string root, string name)
         {
             if (string.IsNullOrWhiteSpace(root) || string.IsNullOrWhiteSpace(name) || Path.IsPathRooted(name) || name.Contains(":"))
-                throw new InvalidDataException("发布包文件路径无效。");
+                throw new InvalidDataException("發布包檔案路徑無效。");
             // AppDomain.BaseDirectory already ends in a separator. Keep exactly one at the directory boundary.
             var fullRoot = Path.GetFullPath(root);
             var prefix = fullRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var path = Path.GetFullPath(Path.Combine(fullRoot, name));
             if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("发布包文件路径无效。");
+                throw new InvalidDataException("發布包檔案路徑無效。");
             return path;
         }
         internal const string LoginArgument = "--practice-login";
@@ -145,11 +145,11 @@ namespace Moniqi.Desktop
         {
             if(LauncherReady(LauncherPath))return;
             var (archive, isFullPackage) = await ResolveLauncherArchive(progress).ConfigureAwait(false);
-            progress.Report("正在解压并校验国服启动器…");
+            progress.Report("正在解壓並校驗國服啟動器…");
             Stage(Path.GetDirectoryName(Path.GetDirectoryName(LauncherPath)),temp=>{
                 if (isFullPackage) ExtractLauncherFullPackage(archive, temp);
                 else ExtractVerifiedArchive(archive,temp);
-                if(!LauncherReady(Path.Combine(temp,"current","XIVLauncherCN.exe")))throw new IOException("启动器校验失败。");
+                if(!LauncherReady(Path.Combine(temp,"current","XIVLauncherCN.exe")))throw new IOException("啟動器校驗失敗。");
             });
         }
         private const string LauncherAssemblyHash="28AF2954E1BB141591425D25227692CC14EE5FF05CBCB84D6C9E59CD72D4CF54";
@@ -221,7 +221,7 @@ namespace Moniqi.Desktop
                 shortcut.WorkingDirectory=Path.GetDirectoryName(desktop);
                 shortcut.Arguments=loginArgument;
                 shortcut.IconLocation=desktop+",0";
-                shortcut.Description="塔塔露帮手 · " + (channel == PracticeChannel.Soil ? "橙月登录" : "蓝月登录") + "，登录前检查游戏和练习组件。";
+                shortcut.Description="塔塔露幫手 · " + (channel == PracticeChannel.Soil ? "橙月登入" : "藍月登入") + "，登入前檢查遊戲和練習元件。";
                 shortcut.Save();
                 return true;
             }
@@ -254,9 +254,9 @@ namespace Moniqi.Desktop
 
         private async Task InstallPluginFrom(string directory, string url, IProgress<string> progress)
         {
-            if (release.IsLegacy) throw new InvalidDataException("请使用塔塔露帮手 1.0 或更新的插件包。");
+            if (release.IsLegacy) throw new InvalidDataException("請使用塔塔露幫手 1.0 或更新的外掛包。");
             if (IsSoil != release.IsSoilPackage || (IsSoil && !SupportsSoil(release)))
-                throw new InvalidDataException("插件与登录入口不匹配，请重新解压完整的塔塔露帮手安装包。");
+                throw new InvalidDataException("外掛與登入入口不匹配，請重新解壓完整的塔塔露幫手安裝包。");
             var destination = Path.Combine(profile,"installedPlugins","tataruhelper",release.version);
             if (IsSoil)
             {
@@ -272,7 +272,7 @@ namespace Moniqi.Desktop
                 DalamudRepository.Configure(profile, release, true);
                 return;
             }
-            progress.Report("正在校验练习插件…");
+            progress.Report("正在校驗練習外掛…");
             var zip = Path.Combine(directory,release.ArchiveName);
             if (!Matches(zip, release.pluginHash))
             {
@@ -280,8 +280,8 @@ namespace Moniqi.Desktop
                 var source = string.IsNullOrWhiteSpace(url) ? release.pluginUrl : url.Trim();
                 var fallback = customOverride ? null : release.FeedPackageUrl;
                 if (string.IsNullOrWhiteSpace(source)) source = fallback;
-                if (string.IsNullOrWhiteSpace(source)) throw new IOException("缺少配套插件。请将 " + release.ArchiveName + " 放回控制台旁，或填写该版本的 HTTPS 下载地址。");
-                zip = await Fetch("练习插件", source, release.pluginHash, progress, fallback);
+                if (string.IsNullOrWhiteSpace(source)) throw new IOException("缺少配套外掛。請將 " + release.ArchiveName + " 放回控制台旁，或填寫該版本的 HTTPS 下載地址。");
+                zip = await Fetch("練習外掛", source, release.pluginHash, progress, fallback);
             }
             Stage(destination, temp => {
                 using (var z = ZipFile.OpenRead(zip))
@@ -289,15 +289,15 @@ namespace Moniqi.Desktop
                     var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var e in z.Entries)
                     {
-                        if (!release.files.ContainsKey(e.FullName) || !seen.Add(e.FullName)) throw new InvalidDataException("插件文件清单不匹配。");
+                        if (!release.files.ContainsKey(e.FullName) || !seen.Add(e.FullName)) throw new InvalidDataException("外掛檔案清單不匹配。");
                         e.ExtractToFile(Child(temp,e.FullName));
                     }
                 }
-                if (!release.files.All(p => Matches(Child(temp,p.Key),p.Value))) throw new InvalidDataException("插件完整性校验失败。");
+                if (!release.files.All(p => Matches(Child(temp,p.Key),p.Value))) throw new InvalidDataException("外掛完整性校驗失敗。");
                 var metadata = new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(temp,"tataruhelper.json")));
                 var assembly = AssemblyName.GetAssemblyName(Path.Combine(temp, "tataruhelper.dll"));
                 if (assembly.Name != "tataruhelper" || assembly.Version.ToString() != release.version || !Equals(metadata["Name"],"塔塔露幫手") ||
-                    !Equals(metadata["ApplicableVersion"],release.ManifestGameVersion) || !Equals(metadata["AssemblyVersion"],release.version)) throw new InvalidDataException("练习插件包版本与更新清单不匹配。");
+                    !Equals(metadata["ApplicableVersion"],release.ManifestGameVersion) || !Equals(metadata["AssemblyVersion"],release.version)) throw new InvalidDataException("練習外掛包版本與更新清單不匹配。");
                 WriteInstallIdentity(temp,"tataruhelper",release.Repository,Directory.Exists(destination) ? destination : PreviousPracticeFolder());
             }, RetirePreviousPlugins);
             SyncOlderPracticeFolders(destination);
@@ -358,7 +358,7 @@ namespace Moniqi.Desktop
         {
             var path=Path.Combine(temp,name+".json");var serializer=new JavaScriptSerializer();
             var manifest=serializer.Deserialize<Dictionary<string,object>>(File.ReadAllText(path));
-            if((string)manifest["InternalName"]!=name || Convert.ToInt32(manifest["DalamudApiLevel"])!=15)throw new InvalidDataException("插件版本不兼容。");
+            if((string)manifest["InternalName"]!=name || Convert.ToInt32(manifest["DalamudApiLevel"])!=15)throw new InvalidDataException("外掛版本不相容。");
             var identity = Guid.Empty;
             bool disabled = false;
             var previousName = previousDirectory != null && Path.GetFileName(Path.GetDirectoryName(previousDirectory)) == ReleaseInfo.LegacyName
@@ -399,9 +399,9 @@ namespace Moniqi.Desktop
         private async Task<string> Fetch(string component, string address, string expected, IProgress<string> progress, params string[] fallbackAddresses)
         {
             if (!Uri.TryCreate(address, UriKind.Absolute, out var firstUri) || firstUri.Scheme != "https" || firstUri.UserInfo.Length != 0)
-                throw new ArgumentException("下载地址必须使用 HTTPS。");
+                throw new ArgumentException("下載地址必須使用 HTTPS。");
             var candidates = CandidateDownloadUrls(new[] { address }.Concat(fallbackAddresses ?? Array.Empty<string>()).ToArray());
-            if (candidates.Count == 0) throw new ArgumentException("下载地址必须使用 HTTPS。");
+            if (candidates.Count == 0) throw new ArgumentException("下載地址必須使用 HTTPS。");
             Directory.CreateDirectory(cache);
             var cached = Path.Combine(cache, expected + ".package");
             if (Matches(cached, expected)) return cached;

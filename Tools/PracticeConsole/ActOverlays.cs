@@ -232,8 +232,8 @@ namespace Moniqi.Desktop
             foreach (var member in ((Dictionary<string, object>)meter["Combatant"]).Values)
             {
                 var row = (Dictionary<string, string>)member;
-                if (string.IsNullOrEmpty(row["maxhit"])) row["maxhit"] = "未统计-0";
-                if (string.IsNullOrEmpty(row["maxheal"])) row["maxheal"] = "未统计-0";
+                if (string.IsNullOrEmpty(row["maxhit"])) row["maxhit"] = "未統計-0";
+                if (string.IsNullOrEmpty(row["maxheal"])) row["maxheal"] = "未統計-0";
             }
             return meter;
         }
@@ -250,8 +250,8 @@ namespace Moniqi.Desktop
                 }
                 var label = string.Join(" ", new[] { fallbackRun.duty, fallbackRun.phase }.Where(s => !string.IsNullOrWhiteSpace(s)));
                 return BuildCombatData(entries, Math.Max(15, fallbackRun.seconds),
-                    "练习预览 · " + (string.IsNullOrWhiteSpace(label) ? "上局战绩" : label),
-                    string.IsNullOrWhiteSpace(fallbackRun.duty) ? "塔塔露练习场" : fallbackRun.duty,
+                    "練習預覽 · " + (string.IsNullOrWhiteSpace(label) ? "上局戰績" : label),
+                    string.IsNullOrWhiteSpace(fallbackRun.duty) ? "塔塔露練習場" : fallbackRun.duty,
                     isActive: true, minimumHits: Math.Max(1, entries.Count));
             }
             int playerRole = snapshot?.playerRoleOverride >= 0 && snapshot.playerRoleOverride < Seats.Length ? snapshot.playerRoleOverride : 7;
@@ -264,8 +264,8 @@ namespace Moniqi.Desktop
                 int job = isPlayer ? playerJob : seatCfg?.job >= 19 ? seatCfg.job : actor?.classJob >= 19 ? actor.classJob : DefaultPreviewJobs[i];
                 entries.Add(new MeterEntry { Role = i, Job = job, Player = isPlayer, Damage = DefaultPreviewDamages[i], Name = RoomDisplay.Name(snapshot, i, actor?.name ?? Seats[i], Seats[i]) });
             }
-            var zone = snapshot != null ? Zone(snapshot.raidboss?.zone ?? 0, snapshot.dutyId) : "塔塔露练习场";
-            return BuildCombatData(entries, 60, "练习预览 · 样式测试", zone, isActive: true, minimumHits: 8);
+            var zone = snapshot != null ? Zone(snapshot.raidboss?.zone ?? 0, snapshot.dutyId) : "塔塔露練習場";
+            return BuildCombatData(entries, 60, "練習預覽 · 樣式測試", zone, isActive: true, minimumHits: 8);
         }
 
         private OverlayConnection.Probe sampling, previous;
@@ -295,9 +295,9 @@ namespace Moniqi.Desktop
                 await OverlayConnection.Call(endpoint, new { call = "cactbotReloadOverlays", rseq = id }, id, CancellationToken.None);
                 if (endpoint == installedEndpoint) reload = false;
                 probeScope = null;
-                return "ACT 已接受 cactbot 悬浮窗重载请求，请在练习中确认 raidboss 回执。";
+                return "ACT 已接受 cactbot 懸浮窗重新載入請求，請在練習中確認 raidboss 回執。";
             }
-            catch (Exception ex) { return "重载请求未确认，请检查 ACT 和 cactbot · " + ex.GetBaseException().Message; }
+            catch (Exception ex) { return "重新載入請求未確認，請檢查 ACT 和 cactbot · " + ex.GetBaseException().Message; }
         }
 
         private OverlayConnection.Probe Sample(string scope, bool meter, bool timeline, bool voice)
@@ -320,27 +320,27 @@ namespace Moniqi.Desktop
             if (dps)
             {
                 var meter = sampling?.MeterStyle != null ? sampling : previous;
-                if (!hasMeter) parts.Add("暂无练习伤害数据");
-                else if (style == "MopiMopi2" && !previewing) parts.Add("练习仅统计累计伤害和 DPS，未统计治疗和单次峰值");
-                if (meter == null) parts.Add("等待 DPS 窗口回应");
-                else if (meter.MeterStyle == null) parts.Add("ACT 未加载练习悬浮窗：请点「复制地址」粘贴到 ACT 的 DPS 悬浮窗地址栏并重载");
-                else if (meter.MeterStyle != (style ?? "custom")) parts.Add("DPS 样式不符，请重新加载所选地址");
-                else if (meter.Streaming) parts.Add("DPS " + meter.MeterStyle + (previewing ? " 样式已实时切换并推送预览" : " 已连接并发送练习数据"));
-                else parts.Add("DPS " + meter.MeterStyle + (meter.Rendered ? (previewing ? $" 样式已切换（预览 {meter.Rows} 行）" : $" 本地表已绘制 {meter.Rows} 行") : " 页面已回应，等待数据流连接"));
+                if (!hasMeter) parts.Add("暫無練習傷害資料");
+                else if (style == "MopiMopi2" && !previewing) parts.Add("練習僅統計累計傷害和 DPS，未統計治療和單次峰值");
+                if (meter == null) parts.Add("等待 DPS 視窗回應");
+                else if (meter.MeterStyle == null) parts.Add("ACT 未載入練習懸浮窗：請點「複製地址」貼上到 ACT 的 DPS 懸浮窗位址列並重新載入");
+                else if (meter.MeterStyle != (style ?? "custom")) parts.Add("DPS 樣式不符，請重新載入所選地址");
+                else if (meter.Streaming) parts.Add("DPS " + meter.MeterStyle + (previewing ? " 樣式已即時切換並推送預覽" : " 已連線並傳送練習資料"));
+                else parts.Add("DPS " + meter.MeterStyle + (meter.Rendered ? (previewing ? $" 樣式已切換（預覽 {meter.Rows} 行）" : $" 本地表已繪製 {meter.Rows} 行") : " 頁面已回應，等待資料流連線"));
             }
             if (timeline || voice)
             {
                 var page = sampling?.HasRaidboss == true && (!timeline || sampling.Timeline) && (!voice || sampling.Alerts) ? sampling : previous;
-                if (voice && !hasEvents) parts.Add("当前无战斗事件可发送");
-                if (page == null) parts.Add("等待 raidboss 回应");
-                else if (!page.HasRaidboss) parts.Add("raidboss 未回应，请重载 raidboss 窗口");
+                if (voice && !hasEvents) parts.Add("當前無戰鬥事件可傳送");
+                if (page == null) parts.Add("等待 raidboss 回應");
+                else if (!page.HasRaidboss) parts.Add("raidboss 未回應，請重新載入 raidboss 視窗");
                 else
                 {
-                    if (timeline) parts.Add(page.Timeline ? "raidboss 时间轴已启用" : "未收到时间轴启用回执，请检查或重载 raidboss 时间轴窗口");
-                    if (voice) parts.Add(!page.Alerts && page.NoDispatch ? "raidboss 无法分发事件，请更新 cactbot 并重载" :
-                        !page.Alerts ? "未收到提醒启用回执，请检查或重载 raidboss 提醒窗口" :
-                        page.Muted ? "raidboss 音频或语音已关闭，请在 ACT 中开启并重载" : !hasEvents ? "raidboss 提醒已启用" :
-                        $"raidboss 本局已分发 {page.Lines} 条，未验证音频");
+                    if (timeline) parts.Add(page.Timeline ? "raidboss 時間軸已啟用" : "未收到時間軸啟用回執，請檢查或重新載入 raidboss 時間軸視窗");
+                    if (voice) parts.Add(!page.Alerts && page.NoDispatch ? "raidboss 無法分發事件，請更新 cactbot 並重新載入" :
+                        !page.Alerts ? "未收到提醒啟用回執，請檢查或重新載入 raidboss 提醒視窗" :
+                        page.Muted ? "raidboss 音訊或語音已關閉，請在 ACT 中開啟並重新載入" : !hasEvents ? "raidboss 提醒已啟用" :
+                        $"raidboss 本局已分發 {page.Lines} 條，未驗證音訊");
                 }
             }
             return string.Join(" · ", parts);
@@ -369,12 +369,12 @@ namespace Moniqi.Desktop
                 if (install) try
                 {
                     await EnsureRaidbossAsync(endpoint);
-                    if (!live && !active) { Status?.Invoke(reload ? "已安装，请重载 ACT 的 raidboss" : "已检查 raidboss 脚本，等待练习时确认页面"); return; }
+                    if (!live && !active) { Status?.Invoke(reload ? "已安裝，請重新載入 ACT 的 raidboss" : "已檢查 raidboss 指令碼，等待練習時確認頁面"); return; }
                 }
                 catch (Exception ex)
                 {
                     retryInstall = DateTime.UtcNow.AddSeconds(15);
-                    warning = "raidboss 安装失败 · " + ex.GetBaseException().Message;
+                    warning = "raidboss 安裝失敗 · " + ex.GetBaseException().Message;
                     if (!active && !live) { Status?.Invoke(warning); return; }
                 }
                 object clock = null;
@@ -404,9 +404,9 @@ namespace Moniqi.Desktop
                 await OverlayConnection.Call(endpoint, new { call = "broadcast", source = "Moniqi.Practice.v1", rseq = id, msg }, id, CancellationToken.None, probe);
                 active = live; lastScope = scope; next = DateTime.UtcNow.AddMilliseconds(livePull && voice ? 150 : 350);
                 bool events = raidboss != null && snapshot.raidboss.last > 0 && snapshot.raidboss.lines?.Length > 0;
-                var status = live ? PageStatus(dps, livePull && timeline, livePull && voice, events, preset, meter != null, previewDps) : "样式已就绪（待命时回退常规显示）";
+                var status = live ? PageStatus(dps, livePull && timeline, livePull && voice, events, preset, meter != null, previewDps) : "樣式已就緒（待命時回退常規顯示）";
                 if (reload && (timeline || voice) && sampling?.HasRaidboss != true && previous == null)
-                    status = "脚本已更新，请重载 raidboss · " + status;
+                    status = "指令碼已更新，請重新載入 raidboss · " + status;
                 Status?.Invoke(warning == null ? status : warning + " · " + status);
             }
             catch (Exception ex)
@@ -415,7 +415,7 @@ namespace Moniqi.Desktop
                 probeScope = null;
                 lastScope = scope;
                 next = DateTime.UtcNow.AddSeconds(3);
-                Status?.Invoke("悬浮窗连接失败 · " + ex.GetBaseException().Message);
+                Status?.Invoke("懸浮窗連線失敗 · " + ex.GetBaseException().Message);
             }
             finally { sending = false; var follow = pending; pending = null; follow?.Invoke(); }
         }

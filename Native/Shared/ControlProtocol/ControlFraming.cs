@@ -13,7 +13,7 @@ namespace Moniqi.Control.Transport
         public static async Task WriteAsync(Stream stream, string json, CancellationToken token)
         {
             var body = Utf8.GetBytes(json);
-            if (body.Length == 0 || body.Length > ControlContract.MaxFrameBytes) throw new InvalidDataException("控制消息长度无效");
+            if (body.Length == 0 || body.Length > ControlContract.MaxFrameBytes) throw new InvalidDataException("控制訊息長度無效");
             var n = body.Length;
             var header = new[] { (byte)n, (byte)(n >> 8), (byte)(n >> 16), (byte)(n >> 24) };
             await stream.WriteAsync(header, 0, 4, token).ConfigureAwait(false);
@@ -25,7 +25,7 @@ namespace Moniqi.Control.Transport
             var header = new byte[4];
             await ReadExactly(stream, header, token).ConfigureAwait(false);
             var n = header[0] | header[1] << 8 | header[2] << 16 | header[3] << 24;
-            if (n <= 0 || n > ControlContract.MaxFrameBytes) throw new InvalidDataException("控制消息长度无效");
+            if (n <= 0 || n > ControlContract.MaxFrameBytes) throw new InvalidDataException("控制訊息長度無效");
             var body = new byte[n];
             await ReadExactly(stream, body, token).ConfigureAwait(false);
             return Utf8.GetString(body);
@@ -36,7 +36,7 @@ namespace Moniqi.Control.Transport
             while (offset < bytes.Length)
             {
                 var n = await stream.ReadAsync(bytes, offset, bytes.Length - offset, token).ConfigureAwait(false);
-                if (n == 0) throw new EndOfStreamException("客户端连接已关闭");
+                if (n == 0) throw new EndOfStreamException("客戶端連線已關閉");
                 offset += n;
             }
         }

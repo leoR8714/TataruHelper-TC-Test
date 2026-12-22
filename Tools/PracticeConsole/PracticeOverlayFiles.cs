@@ -36,7 +36,7 @@ namespace Moniqi.Desktop
                 !Uri.TryCreate(style, UriKind.Absolute, out var url) || url.Scheme != "https" || url.UserInfo.Length != 0 ||
                 url.IsLoopback || url.HostNameType != UriHostNameType.Dns || !url.Host.Contains(".") || url.Port <= 0 ||
                 url.Host.TrimEnd('.').EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("请填写可信 HTTPS 域名地址，不含账号或密码。");
+                throw new ArgumentException("請填寫可信 HTTPS 域名地址，不含帳號或密碼。");
             return MeterUrl + "?style=" + Uri.EscapeDataString(url.AbsoluteUri);
         }
         internal static void Install()
@@ -58,7 +58,7 @@ namespace Moniqi.Desktop
             if (!detail.TryGetValue("userLocation", out var location) || !(location is string path) ||
                 !Uri.TryCreate(path, UriKind.Absolute, out var uri) || !uri.IsFile || uri.IsUnc || uri.Host.Length != 0 ||
                 uri.Query.Length != 0 || uri.Fragment.Length != 0 || !Directory.Exists(uri.LocalPath))
-                throw new IOException("ACT 未返回可用的本机 cactbot 用户目录，请在 ACT 中启用 cactbot 并检查用户目录");
+                throw new IOException("ACT 未返回可用的本機 cactbot 使用者目錄，請在 ACT 中啟用 cactbot 並檢查使用者目錄");
             return Path.Combine(uri.LocalPath, "raidboss");
         }
 

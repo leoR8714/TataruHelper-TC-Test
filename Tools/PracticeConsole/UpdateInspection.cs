@@ -52,11 +52,11 @@ namespace Moniqi.Desktop
 
         internal static string DownloadMessage(ReleaseInfo selected) =>
             (string.IsNullOrEmpty(selected.previousConsoleVersion)
-                ? "此版本没有可用的自动升级路径。"
+                ? "此版本沒有可用的自動升級路徑。"
                 : selected.latestSourceConsoleVersion != null && selected.latestSourceConsoleVersion != selected.previousConsoleVersion
-                ? "当前控制台不在 v" + Display(selected.previousConsoleVersion) + " 至 v" + Display(selected.latestSourceConsoleVersion) + " 的自动升级范围内。"
-                : "仅 v" + Display(selected.previousConsoleVersion) + " 可直接更新到 v" + Display(selected.version) + "。") +
-            "请下载最新版 Windows 完整包，解压到新目录后运行 MoniqiConsole.exe。";
+                ? "當前控制台不在 v" + Display(selected.previousConsoleVersion) + " 至 v" + Display(selected.latestSourceConsoleVersion) + " 的自動升級範圍內。"
+                : "僅 v" + Display(selected.previousConsoleVersion) + " 可直接更新到 v" + Display(selected.version) + "。") +
+            "請下載最新版 Windows 完整包，解壓到新目錄後執行 MoniqiConsole.exe。";
 
         internal static UpdateInspection Download(ReleaseInfo selected) =>
             new UpdateInspection(DownloadMessage(selected)) { ManualDownload = selected, NeedsSetup = false };
@@ -65,7 +65,7 @@ namespace Moniqi.Desktop
         {
             var running = typeof(UpdateInspection).Assembly.GetName().Version;
             if (selected != null && Number(selected.version) < running)
-                throw new System.IO.InvalidDataException("不能安装较旧的帮手。请重新检查更新。");
+                throw new System.IO.InvalidDataException("不能安裝較舊的幫手。請重新檢查更新。");
             if (RequiresFullDownload(running.ToString(), selected))
                 throw new FullDownloadRequiredException(selected);
         }

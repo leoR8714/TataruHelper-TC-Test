@@ -11,7 +11,7 @@ namespace Moniqi.Desktop
         {
             const string legacy = "当前卫月的 Dalamud.dll 与塔塔露帮手验证的文件不匹配";
             if (reason == null || !reason.Contains(legacy)) return reason;
-            return "检测到旧版塔塔露帮手的报错。请在控制台选择实际使用的蓝月或橙月，检查更新并重启游戏。手动安装时请仅启用对应的帮手仓库，重新安装插件。";
+            return "檢測到舊版塔塔露幫手的報錯。請在控制台選擇實際使用的藍月或橙月，檢查更新並重啟遊戲。手動安裝時請僅啟用對應的幫手倉庫，重新安裝外掛。";
         }
 
         // The profile's timestamped history is independent of the process and control handshakes.
@@ -74,9 +74,9 @@ namespace Moniqi.Desktop
                 }
             }
             if (failure == null) return null;
-            var message = "练习配置记录 · " + failure + " 插件启动失败。";
-            if (detail == null) return message + "详细信息见练习配置中的 dalamud.log。";
-            return message + (detailTime == failure ? "" : "此前 " + detailTime + " 的错误为：") + detail;
+            var message = "練習配置記錄 · " + failure + " 外掛啟動失敗。";
+            if (detail == null) return message + "詳細資訊見練習配置中的 dalamud.log。";
+            return message + (detailTime == failure ? "" : "此前 " + detailTime + " 的錯誤為：") + detail;
         }
     }
 }

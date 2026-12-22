@@ -15,7 +15,7 @@ namespace Moniqi.Desktop
         private static void RequireOrdinaryPath(string path)
         {
             if ((Directory.Exists(path) || File.Exists(path)) && (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidDataException("旧插件或设置目录是链接，请检查练习配置后再更新。");
+                throw new InvalidDataException("舊外掛或設定目錄是連結，請檢查練習配置後再更新。");
         }
 
         private IEnumerable<string> OlderSoilPlugins()
@@ -86,10 +86,10 @@ namespace Moniqi.Desktop
                 var metadata = Path.Combine(dir, ReleaseInfo.LegacyName + ".json");
                 RequireOrdinaryPath(metadata);
                 if (!Version.TryParse(Path.GetFileName(dir), out var version) || version.Major != 0 || !File.Exists(metadata))
-                    throw new InvalidDataException("旧插件目录包含无法识别的版本，已保留原目录。");
+                    throw new InvalidDataException("舊外掛目錄包含無法識別的版本，已保留原目錄。");
                 var old = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(metadata));
                 if (old == null || !old.TryGetValue("InternalName", out var name) || !Equals(name, ReleaseInfo.LegacyName))
-                    throw new InvalidDataException("旧插件身份不符，已保留原目录。");
+                    throw new InvalidDataException("舊外掛身份不符，已保留原目錄。");
             }
             var work = Path.Combine(profile, "moniqi-install");
             RequireOrdinaryPath(work);

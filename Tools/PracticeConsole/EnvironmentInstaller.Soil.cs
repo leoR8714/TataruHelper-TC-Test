@@ -22,7 +22,7 @@ namespace Moniqi.Desktop
         private const string SoilFullHash = "AA48D28F2EADF47E6942A3621BC075449D7AFEEBA63B1D1E86BB366A0C55B6C3";
         private const string SoilPortableHash = "A2A1815C67729918392DD1AEF7E6A4C889492F2CB64E7CD35AE864693EAB5C40";
         private static CnClientRelease.SoilBuild Soil => CnClientRelease.Current.Soil
-            ?? throw new InvalidDataException("此版本尚未适配橙月，请更新塔塔露帮手。");
+            ?? throw new InvalidDataException("此版本尚未適配橙月，請更新塔塔露幫手。");
 
         private static string NativeSoilProfile =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncherCN");
@@ -119,15 +119,15 @@ namespace Moniqi.Desktop
                 if (Matches(file, SoilPortableHash)) return (file, false);
             try
             {
-                return (await Fetch("橙月启动器（官方）", SoilLauncherDistribution + "XIVLauncherCN-" +
+                return (await Fetch("橙月啟動器（官方）", SoilLauncherDistribution + "XIVLauncherCN-" +
                     SoilLauncherVersion + "-full.nupkg", SoilFullHash, progress).ConfigureAwait(false), true);
             }
             catch (ComponentDownload.RouteFailure primary)
             {
-                progress.Report("橙月启动器官方线路不可用，正在切换至 GitHub 和备用线路…");
+                progress.Report("橙月啟動器官方線路不可用，正在切換至 GitHub 和備用線路…");
                 try
                 {
-                    return (await Fetch("橙月启动器（备用）", "https://github.com/AtmoOmen/FFXIVQuickLauncher/releases/download/" +
+                    return (await Fetch("橙月啟動器（備用）", "https://github.com/AtmoOmen/FFXIVQuickLauncher/releases/download/" +
                         SoilLauncherVersion + "/" + fileName, SoilPortableHash, progress,
                         "https://api.github.com/repos/AtmoOmen/FFXIVQuickLauncher/releases/assets/896947857").ConfigureAwait(false), false);
                 }
@@ -138,32 +138,32 @@ namespace Moniqi.Desktop
         private async Task EnsureSoilComponents(IProgress<string> progress, SoilTarget target)
         {
             if (!SupportsSoil(release))
-                throw new InvalidDataException("此练习包与橙月版本不匹配，请更新塔塔露帮手完整包。");
+                throw new InvalidDataException("此練習包與橙月版本不匹配，請更新塔塔露幫手完整包。");
             target = target ?? await CheckSoilDistribution(progress).ConfigureAwait(false);
-            progress.Report("正在检查橙月卫月 " + target.Release + "…");
+            progress.Report("正在檢查橙月衛月 " + target.Release + "…");
             var framework = target.DirectoryFor(profile);
             if (!target.Ready(framework))
             {
                 var build = target.Build;
-                var archive = await Fetch("橙月卫月 " + target.Release, SoilDistribution + target.Release + "/latest.7z", build.ArchiveSha256, progress,
+                var archive = await Fetch("橙月衛月 " + target.Release, SoilDistribution + target.Release + "/latest.7z", build.ArchiveSha256, progress,
                     "https://github.com/Dalamud-DailyRoutines/Dalamud/releases/download/" + build.Release + "/latest.7z",
                     build.ArchiveAssetId > 0 ? "https://api.github.com/repos/Dalamud-DailyRoutines/Dalamud/releases/assets/" + build.ArchiveAssetId : null).ConfigureAwait(false);
-                progress.Report("正在解压并校验橙月卫月 " + target.Release + "…");
+                progress.Report("正在解壓並校驗橙月衛月 " + target.Release + "…");
                 Stage(framework, temp => {
                     ExtractVerifiedArchive(archive, temp);
-                    if (!target.Ready(temp)) throw new IOException("橙月卫月组件校验失败。");
+                    if (!target.Ready(temp)) throw new IOException("橙月衛月元件校驗失敗。");
                 });
             }
             var support = RuntimeProfile == profile ? this : new EnvironmentInstaller(RuntimeProfile, cache, bundle, release, channel);
             await support.EnsureDotNetRuntime(progress, requirePortable: false).ConfigureAwait(false);
             if (FindSoilLauncher(profile, out var launcher)) return;
             var (package, full) = await ResolveSoilLauncher(progress).ConfigureAwait(false);
-            progress.Report("正在解压并校验橙月启动器…");
+            progress.Report("正在解壓並校驗橙月啟動器…");
             support.Stage(Path.GetDirectoryName(Path.GetDirectoryName(launcher)), temp => {
                 if (full) ExtractLauncherFullPackage(package, temp);
                 else ExtractZipSafely(package, temp, overwrite: false);
                 if (!SoilLauncherReady(Path.Combine(temp, "current", "XIVLauncherCN.exe")))
-                    throw new IOException("橙月启动器校验失败。");
+                    throw new IOException("橙月啟動器校驗失敗。");
             });
         }
 
@@ -179,7 +179,7 @@ namespace Moniqi.Desktop
         {
             var name = text?.Trim() ?? "";
             if (!Regex.IsMatch(name, @"\A[0-9]{2}(-[0-9]{2}){3}\z"))
-                throw new InvalidDataException("橙月官方返回的卫月发行号无效。请稍后重试。");
+                throw new InvalidDataException("橙月官方返回的衛月發行號無效。請稍後重試。");
             return name;
         }
 
@@ -194,25 +194,25 @@ namespace Moniqi.Desktop
             if (full == null || !full.Any(x => x.Version == SoilLauncherVersion) ||
                 full.Any(x => !Version.TryParse(x.Version, out var v) || v > expected ||
                     (v == expected && !string.Equals(x.SHA256, SoilFullHash, StringComparison.OrdinalIgnoreCase))))
-                throw new InvalidDataException("橙月启动器与已验证的 " + SoilLauncherVersion + " 不符。请在消息中心检查新版帮手，暂无适配时可用「蓝月登录」。");
+                throw new InvalidDataException("橙月啟動器與已驗證的 " + SoilLauncherVersion + " 不符。請在訊息中心檢查新版幫手，暫無適配時可用「藍月登入」。");
             string digest;
             using (var hash = SHA256.Create())
                 digest = BitConverter.ToString(hash.ComputeHash(fileList)).Replace("-", "");
             var builds = CnClientRelease.Current.SoilBuilds;
             var known = builds.FirstOrDefault(b => b.Release == name);
             if (known != null && !string.Equals(known.HashListSha256, digest, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("橙月卫月 " + name + " 的官方文件清单与已验证的版本不一致。已保留本机文件，请稍后重试。");
+                throw new InvalidDataException("橙月衛月 " + name + " 的官方檔案清單與已驗證的版本不一致。已保留本機檔案，請稍後重試。");
             // A new label can reuse an identical distribution. Downloads, extracted
             // files and the two loaded DLLs still have to match the same pinned build.
             var match = known ?? builds.FirstOrDefault(b => string.Equals(b.HashListSha256, digest, StringComparison.OrdinalIgnoreCase));
             if (match == null)
-                throw new InvalidDataException("官方橙月卫月 " + name + " 的文件尚未通过帮手适配验证。请在消息中心检查新版帮手。若已是最新版，请暂用「蓝月登录」等待适配。无需重装卫月。");
+                throw new InvalidDataException("官方橙月衛月 " + name + " 的檔案尚未通過幫手適配驗證。請在訊息中心檢查新版幫手。若已是最新版，請暫用「藍月登入」等待適配。無需重灌衛月。");
             return new SoilTarget(name, match);
         }
 
         private static async Task<SoilTarget> CheckSoilDistribution(IProgress<string> progress, CancellationToken cancellation = default)
         {
-            progress?.Report("正在核对橙月官方启动器和卫月版本…");
+            progress?.Report("正在核對橙月官方啟動器和衛月版本…");
             try
             {
                 using (var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
@@ -233,7 +233,7 @@ namespace Moniqi.Desktop
             catch (Exception ex) when (!cancellation.IsCancellationRequested && (ex is HttpRequestException ||
                 ex is OperationCanceledException || ex is ArgumentException || ex is InvalidOperationException))
             {
-                throw new IOException("无法核对橙月官方版本。请检查网络后重试，或选择「蓝月登录」。", ex);
+                throw new IOException("無法核對橙月官方版本。請檢查網路後重試，或選擇「藍月登入」。", ex);
             }
         }
 
@@ -244,7 +244,7 @@ namespace Moniqi.Desktop
             var info = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(marker));
             if (info == null || !info.TryGetValue("game_id", out var id) || !Equals(id, 2000340) ||
                 !File.Exists(Path.Combine(root, "sdo", "sdologin", "sdologin.exe")))
-                throw new InvalidDataException("所选 WeGame 目录缺少有效的国服游戏标识或 sdologin.exe，请先验证游戏文件。");
+                throw new InvalidDataException("所選 WeGame 目錄缺少有效的國服遊戲標識或 sdologin.exe，請先驗證遊戲檔案。");
             return true;
         }
 
@@ -254,7 +254,7 @@ namespace Moniqi.Desktop
         {
             var directory = Path.GetDirectoryName(Path.GetFullPath(game));
             if (!string.Equals(Path.GetFileName(directory), "game", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("请选择国服 game 文件夹里的 ffxiv_dx11.exe。");
+                throw new InvalidDataException("請選擇國服 game 資料夾裡的 ffxiv_dx11.exe。");
             var gameRoot = Path.GetDirectoryName(directory);
             var pathKey = IsWeGame(gameRoot) ? "WeGamePath" : "GamePath";
             if (write) Directory.CreateDirectory(root);
@@ -271,7 +271,7 @@ namespace Moniqi.Desktop
                         document.Add(section);
                         changed = true;
                     }
-                    if ((string)section.Attribute("type") != "object") throw new InvalidDataException("橙月启动器配置无效，请检查 launcherConfig.json。");
+                    if ((string)section.Attribute("type") != "object") throw new InvalidDataException("橙月啟動器配置無效，請檢查 launcherConfig.json。");
                     return section;
                 }
                 void Set(XElement parent, string name, string type, string value)
@@ -285,7 +285,7 @@ namespace Moniqi.Desktop
                 }
                 if (existing && ((string)document.Element("SchemaVersion") != "4" ||
                     (string)document.Element("SchemaVersion")?.Attribute("type") != "number"))
-                    throw new InvalidDataException("橙月启动器配置版本不匹配，已保留原文件。请更新塔塔露帮手。");
+                    throw new InvalidDataException("橙月啟動器配置版本不匹配，已保留原檔案。請更新塔塔露幫手。");
                 Set(document, "SchemaVersion", "number", "4");
                 var gameSettings = Section("Game");
                 Set(gameSettings, pathKey, "string", gameRoot);
@@ -298,8 +298,8 @@ namespace Moniqi.Desktop
 
         private static ProcessStartInfo SoilStartInfo(string root, ReleaseInfo selected, string game)
         {
-            if (!SupportsSoil(selected)) throw new InvalidDataException("此练习包尚未适配橙月。");
-            if (!FindSoilLauncher(root, out var launcher)) throw new IOException("橙月启动器已变化，请重新检查更新。");
+            if (!SupportsSoil(selected)) throw new InvalidDataException("此練習包尚未適配橙月。");
+            if (!FindSoilLauncher(root, out var launcher)) throw new IOException("橙月啟動器已變化，請重新檢查更新。");
             EnsureSoilConfig(root, game);
             DalamudRepository.Configure(root, selected, true);
             var start = new ProcessStartInfo(launcher) {
@@ -311,7 +311,7 @@ namespace Moniqi.Desktop
             var version = RequiredRuntimeVersion(selected);
             var support = SoilSupportRoot(root);
             var runtime = PortableRuntimeReady(support, version) ? Path.GetFullPath(Path.Combine(support, "runtime")) : SystemDesktopRuntime10Root(version);
-            if (string.IsNullOrEmpty(runtime)) throw new IOException("橙月缺少 x64 .NET 10 桌面运行时。");
+            if (string.IsNullOrEmpty(runtime)) throw new IOException("橙月缺少 x64 .NET 10 桌面執行時。");
             start.EnvironmentVariables["DOTNET_ROOT"] = start.EnvironmentVariables["DOTNET_ROOT_X64"] = runtime;
             return start;
         }

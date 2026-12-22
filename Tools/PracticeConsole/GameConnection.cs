@@ -45,7 +45,7 @@ namespace Moniqi.Desktop
         {
             public int Id;
             public DateTime Started;
-            public override string ToString() => $"{Started:HH:mm:ss} 启动 · PID {Id}";
+            public override string ToString() => $"{Started:HH:mm:ss} 啟動 · PID {Id}";
         }
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool WaitNamedPipe(string name, uint milliseconds);

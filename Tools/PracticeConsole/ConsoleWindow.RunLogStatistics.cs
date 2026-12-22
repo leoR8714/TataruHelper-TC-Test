@@ -143,18 +143,18 @@ namespace Moniqi.Desktop
         {
             if (!historyLoaded) LoadLogHistory();
             var run = displayedRun;
-            if (row == null) return "Logs · 缺少该席结算";
-            if (!ValidSeconds(run.seconds)) return "Logs · 无有效战斗时长";
+            if (row == null) return "Logs · 缺少該席結算";
+            if (!ValidSeconds(run.seconds)) return "Logs · 無有效戰鬥時長";
             var dps = row.damage / (double)run.seconds;
             var current = $"Logs · DPS {dps:N0} · ";
-            if (!KnownLogJob(row.job)) return current + "职业未知";
+            if (!KnownLogJob(row.job)) return current + "職業未知";
             var result = run.outcome switch
             {
-                "clear" => "通关", "wipe" => "团灭", "failed" => "机制失败", "enrage" => "狂暴", _ => null
+                "clear" => "通關", "wipe" => "團滅", "failed" => "機制失敗", "enrage" => "狂暴", _ => null
             };
-            if (result == null) return current + "中止或结局未知，不评级";
-            if (string.IsNullOrWhiteSpace(run.startPhase)) return current + "缺少起始阶段，不评级";
-            if (!CompleteLogRun(run)) return current + "结算信息不全";
+            if (result == null) return current + "中止或結局未知，不評級";
+            if (string.IsNullOrWhiteSpace(run.startPhase)) return current + "缺少起始階段，不評級";
+            if (!CompleteLogRun(run)) return current + "結算資訊不全";
             var id = LogKey(run.runId);
             var group = LogGroup(run);
             var job = LogJob(row);
@@ -162,11 +162,11 @@ namespace Moniqi.Desktop
                 Math.Abs((double)p.Seconds - run.seconds) <= run.seconds * 0.05)
                 .Select(p => p.Damage[job] / (double)p.Seconds).OrderBy(x => x).ToArray();
             int n = samples.Length;
-            if (n == 0) return current + result + " · 暂无可比历史";
+            if (n == 0) return current + result + " · 暫無可比歷史";
             if (n < 5)
             {
                 var median = (samples[(n - 1) / 2] + samples[n / 2]) / 2;
-                return $"Logs · 较本地中位数 {dps - median:+#,##0;-#,##0;0} DPS · {result} {n} 局";
+                return $"Logs · 較本地中位數 {dps - median:+#,##0;-#,##0;0} DPS · {result} {n} 局";
             }
             var rank = 100.0 * (samples.Count(x => x < dps) + 0.5 * samples.Count(x => x == dps)) / n;
             return $"Logs · 本地 P{rank:0.#} · {result} {n} 局";

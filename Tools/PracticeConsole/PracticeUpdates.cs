@@ -59,7 +59,7 @@ namespace Moniqi.Desktop
             string.Equals(gameHash, imageHash, StringComparison.OrdinalIgnoreCase);
         public string keepaliveReferenceHash { get; set; }
         internal string PracticeAvailability => keepaliveReferenceHash != null && !string.Equals(keepaliveReferenceHash, gameHash, StringComparison.OrdinalIgnoreCase)
-            ? " 塔塔露帮手尚未适配此客户端，练习暂不可用。" : "";
+            ? " 塔塔露幫手尚未適配此客戶端，練習暫不可用。" : "";
         public string frameworkGameVersion { get; set; }
         public string frameworkVersion { get; set; }
         public string frameworkArchive { get; set; }
@@ -88,7 +88,7 @@ namespace Moniqi.Desktop
         internal static Uri Https(string text)
         {
             if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length != 0 || uri.Fragment.Length != 0)
-                throw new InvalidDataException("更新地址必须是有效的 HTTPS 地址。");
+                throw new InvalidDataException("更新地址必須是有效的 HTTPS 地址。");
             return uri;
         }
         internal bool FrameworkMatches(string text)
@@ -107,21 +107,21 @@ namespace Moniqi.Desktop
                 !PackageFiles.All(file => files.ContainsKey(numeric.Major == 0 ? file.Replace("tataruhelper.", LegacyName + ".") : file)) ||
                 !files.Values.Concat(new[]{pluginHash,gameHash,frameworkArchive,frameworkHashList,frameworkDll,structsDll}).All(s => Regex.IsMatch(s ?? "", @"\A[0-9a-fA-F]{64}\z")) ||
                 string.IsNullOrWhiteSpace(frameworkMetadata) || !FrameworkMatches(frameworkMetadata))
-                throw new InvalidDataException("发布清单不完整，或其中的组件版本不一致。");
+                throw new InvalidDataException("發布清單不完整，或其中的元件版本不一致。");
             Version previous = null;
             if (previousConsoleVersion != null && (!Version.TryParse(previousConsoleVersion, out previous) ||
                 previous.Revision < 0 || previous.ToString() != previousConsoleVersion || previous >= numeric))
-                throw new InvalidDataException("发布清单中的上一版控制台版本无效。");
+                throw new InvalidDataException("發布清單中的上一版控制台版本無效。");
             if (latestSourceConsoleVersion != null && (previous == null || previous < new Version(1, 0, 3, 2) ||
                 !Version.TryParse(latestSourceConsoleVersion, out var latest) || latest.Revision < 0 ||
                 latest.ToString() != latestSourceConsoleVersion || latest < previous || latest >= numeric ||
                 previous.ToString(3) != numeric.ToString(3) || latest.ToString(3) != numeric.ToString(3)))
-                throw new InvalidDataException("发布清单中的控制台补丁升级范围无效。");
+                throw new InvalidDataException("發布清單中的控制台補丁升級範圍無效。");
             if (keepaliveReferenceHash != null && !Regex.IsMatch(keepaliveReferenceHash, @"\A[0-9a-fA-F]{64}\z"))
-                throw new InvalidDataException("心跳配置的游戏校验值无效。");
+                throw new InvalidDataException("心跳配置的遊戲校驗值無效。");
             if ((soilRelease == null) != (soilPlugin == null) ||
                 (soilRelease != null && !Regex.IsMatch(soilRelease, @"\A[0-9]{2}(-[0-9]{2}){3}\z")))
-                throw new InvalidDataException("橙月卫月发行编号无效。");
+                throw new InvalidDataException("橙月衛月發行編號無效。");
             if (soilPlugin != null)
             {
                 if (soilRelease == null || IsLegacy || !Guid.TryParse(soilPlugin.pluginBuildId, out var id) || id == Guid.Empty ||
@@ -133,18 +133,18 @@ namespace Moniqi.Desktop
                         string.Equals(Repository, soilPlugin.pluginRepository, StringComparison.OrdinalIgnoreCase) ||
                         (!string.IsNullOrWhiteSpace(pluginUrl) && string.Equals(pluginUrl, soilPlugin.pluginUrl, StringComparison.OrdinalIgnoreCase)) ||
                         string.Equals(files["tataruhelper.dll"], soilPlugin.files["tataruhelper.dll"], StringComparison.OrdinalIgnoreCase)))
-                    throw new InvalidDataException("橙月插件清单不完整，或与蓝月插件混用。");
+                    throw new InvalidDataException("橙月外掛清單不完整，或與藍月外掛混用。");
                 Https(soilPlugin.pluginRepository);
                 if (!string.IsNullOrWhiteSpace(soilPlugin.pluginUrl)) Https(soilPlugin.pluginUrl);
             }
             if (roomBuilds != null && (soilPlugin == null || roomBuilds.version != version ||
                 !Regex.IsMatch(roomBuilds.blue ?? "", @"\A[0-9A-F]{64}\z") || roomBuilds.blue == roomBuilds.soil ||
                 roomBuilds.soil != soilPlugin.files["tataruhelper.dll"] || !IsSoilPackage && roomBuilds.blue != files["tataruhelper.dll"]))
-                throw new InvalidDataException("双登录联机版本与插件文件不匹配，请重新检查更新。");
+                throw new InvalidDataException("雙登入聯機版本與外掛檔案不匹配，請重新檢查更新。");
             if (consoleHash != null && !Regex.IsMatch(consoleHash, @"\A[0-9a-fA-F]{64}\z"))
-                throw new InvalidDataException("控制台校验值无效。");
+                throw new InvalidDataException("控制台校驗值無效。");
             if (consoleZipHash != null && !Regex.IsMatch(consoleZipHash, @"\A[0-9a-fA-F]{64}\z"))
-                throw new InvalidDataException("控制台发布包校验值无效。");
+                throw new InvalidDataException("控制台發布包校驗值無效。");
             Https(Repository);
             if (!string.IsNullOrWhiteSpace(pluginUrl)) Https(pluginUrl);
             if (!string.IsNullOrWhiteSpace(consoleZipUrl)) Https(consoleZipUrl);
@@ -153,13 +153,13 @@ namespace Moniqi.Desktop
         internal static ReleaseInfo ParseOffer(string text)
         {
             var current = Parse(text);
-            if (current.IsSoilPackage) throw new InvalidDataException("更新源返回了单独的橙月安装记录，请检查更新源。");
+            if (current.IsSoilPackage) throw new InvalidDataException("更新源返回了單獨的橙月安裝記錄，請檢查更新源。");
             return current.IsLegacy ? null : current;
         }
         internal static ReleaseInfo Parse(string text)
         {
             var release = new JavaScriptSerializer { MaxJsonLength = 65536 }.Deserialize<ReleaseInfo>(text);
-            if (release == null) throw new InvalidDataException("发布清单为空。");
+            if (release == null) throw new InvalidDataException("發布清單為空。");
             release.Validate();
             return release;
         }
@@ -170,9 +170,9 @@ namespace Moniqi.Desktop
         static string ReadGameVersion(string game)
         {
             if (!File.Exists(game) || !string.Equals(Path.GetFileName(game), "ffxiv_dx11.exe", StringComparison.OrdinalIgnoreCase))
-                throw new IOException("请选择国服 game 文件夹里的 ffxiv_dx11.exe。");
+                throw new IOException("請選擇國服 game 資料夾裡的 ffxiv_dx11.exe。");
             var version = File.ReadAllText(Path.Combine(Path.GetDirectoryName(game), "ffxivgame.ver")).Trim();
-            if (!ReleaseInfo.IsGameVersion(version)) throw new InvalidDataException("无法读取游戏版本号。");
+            if (!ReleaseInfo.IsGameVersion(version)) throw new InvalidDataException("無法讀取遊戲版本號。");
             return version;
         }
         internal static ReleaseInfo ReadInstalledRelease(string root)
@@ -218,7 +218,7 @@ namespace Moniqi.Desktop
                         if (response.StatusCode == HttpStatusCode.NotFound && index + 1 == candidates.Count) return null;
                         response.EnsureSuccessStatusCode();
                         if (response.RequestMessage?.RequestUri != null && response.RequestMessage.RequestUri.Scheme != Uri.UriSchemeHttps)
-                            throw new IOException("更新清单重定向未使用 HTTPS。");
+                            throw new IOException("更新清單重定向未使用 HTTPS。");
                         return ReleaseInfo.ParseOffer(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
                     }
                 }
@@ -255,7 +255,7 @@ namespace Moniqi.Desktop
             else
             {
                 feed = ReleaseInfo.Https(source.TrimEnd('/') + "/");
-                if (feed.Query.Length != 0) throw new InvalidDataException("更新源应填写发布目录地址。");
+                if (feed.Query.Length != 0) throw new InvalidDataException("更新源應填寫發布目錄地址。");
                 // Pre-1.0.3 readers cannot enforce a predecessor. Keep future official
                 // descriptors out of their unversioned path. Custom sources retain their layout.
                 var relativeFeed = GitHubReleaseNews.IsOfficial(source, release) ? "desktop/" : "";
@@ -264,11 +264,11 @@ namespace Moniqi.Desktop
             if (offered != null)
             {
                 offered = offered.ForChannel(channel);
-                if (offered.gameVersion != version) throw new InvalidDataException("发布清单的游戏版本不匹配。");
+                if (offered.gameVersion != version) throw new InvalidDataException("發布清單的遊戲版本不匹配。");
                 if (offered.IsSoilPackage == IsSoil && ((selected == null && !forPracticeLogin) || (MatchesClient(offered) &&
                     (!MatchesClient(selected) || offered.revision >= selected.revision))))
                 {
-                    if (selected?.revision == offered.revision && !string.Equals(selected.pluginHash, offered.pluginHash,StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("同一发布编号对应了不同的插件包。");
+                    if (selected?.revision == offered.revision && !string.Equals(selected.pluginHash, offered.pluginHash,StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("同一發布編號對應了不同的外掛包。");
                     selected = offered;
                     var relative = "packages/" + offered.pluginHash.ToLowerInvariant() + "/";
                     if (feed == null) packageDir = Path.Combine(local, relative.Replace('/',Path.DirectorySeparatorChar));
@@ -322,7 +322,7 @@ namespace Moniqi.Desktop
                             EnsureLauncherConfig(profile, configuredGame);
                             return Path.GetFullPath(configuredGame);
                         }
-                        throw new IOException("练习启动器配置的游戏目录中找不到客户端。请恢复该游戏目录，或在控制台中重新选择 ffxiv_dx11.exe。");
+                        throw new IOException("練習啟動器配置的遊戲目錄中找不到客戶端。請恢復該遊戲目錄，或在控制台中重新選擇 ffxiv_dx11.exe。");
                     }
                 }
                 catch (ArgumentException) { }
@@ -358,7 +358,7 @@ namespace Moniqi.Desktop
             if (IsSoil)
             {
                 if (!AcceptsPracticeLogin(release, version, imageHash))
-                    throw new InvalidDataException("此帮手尚未适配当前游戏与橙月组合。请检查更新或下载新版完整包。");
+                    throw new InvalidDataException("此幫手尚未適配當前遊戲與橙月組合。請檢查更新或下載新版完整包。");
                 soilTarget = await CheckSoilDistribution(progress).ConfigureAwait(false);
             }
             // A compatible installation can still predate the console's bundled plugin.
@@ -367,7 +367,7 @@ namespace Moniqi.Desktop
                 AcceptsPracticeLogin(release, version, imageHash);
             if (compareBundle && installed != null && !installed.IsLegacy && release.revision == installed.revision &&
                 !string.Equals(release.pluginHash, installed.pluginHash, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("同一发布编号对应了不同的插件包。");
+                throw new InvalidDataException("同一發布編號對應了不同的外掛包。");
 
             // A ready profile takes precedence unless this desktop shipped a newer build.
             // First use and repair can both use the adjacent verified archive without a feed request.
@@ -380,12 +380,12 @@ namespace Moniqi.Desktop
             if (compareBundle && (installed == null || installed.IsLegacy || release.revision >= installed.revision) &&
                 Matches(Path.Combine(bundle, release.ArchiveName), release.pluginHash))
             {
-                progress.Report("正在更新随帮手提供的练习组件…");
+                progress.Report("正在更新隨幫手提供的練習元件…");
                 offer = (release, bundle, null);
             }
             else
             {
-                progress.Report("正在查找游戏 " + version + " 的练习适配包…");
+                progress.Report("正在查詢遊戲 " + version + " 的練習適配包…");
                 try
                 {
                     offer = await ResolveRelease(version, imageHash, updateSource, forPracticeLogin: true).ConfigureAwait(false);
@@ -393,13 +393,13 @@ namespace Moniqi.Desktop
                 catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException)
                 {
                     if (!AcceptsPracticeLogin(release, version, imageHash) || !Matches(Path.Combine(bundle, release.ArchiveName), release.pluginHash))
-                        throw new IOException("暂时无法连接练习更新服务。请稍后重试，或用常用启动器登录正式游戏。", ex);
+                        throw new IOException("暫時無法連線練習更新服務。請稍後重試，或用常用啟動器登入正式遊戲。", ex);
                     offer = (release, bundle, null);
                 }
             }
             var (selected, packageDir, packageUrl) = offer;
             if (!AcceptsPracticeLogin(selected, version, imageHash))
-                throw new IOException("游戏 " + version + " 的客户端文件尚无匹配的练习适配包。请用常用启动器登录正式游戏，或稍后重试练习入口。");
+                throw new IOException("遊戲 " + version + " 的客戶端檔案尚無匹配的練習適配包。請用常用啟動器登入正式遊戲，或稍後重試練習入口。");
 
             UpdateInspection.RequireSupportedUpdate(selected);
             if (!Directory.Exists(packageDir) && Matches(Path.Combine(bundle, selected.ArchiveName), selected.pluginHash))
@@ -409,11 +409,11 @@ namespace Moniqi.Desktop
 
             game = PracticeGamePath(configuredGame);
             if (!AcceptsPracticeLogin(selected, ReadGameVersion(game), Hash(game)))
-                throw new IOException("检查期间游戏文件发生变化。请在游戏更新完成后重新打开练习入口。");
+                throw new IOException("檢查期間遊戲檔案發生變化。請在遊戲更新完成後重新打開練習入口。");
             var prepared = InstalledRelease();
             if (prepared == null || prepared.revision != selected.revision || !string.Equals(prepared.pluginHash, selected.pluginHash, StringComparison.OrdinalIgnoreCase) ||
                 !PracticeLoginFilesReady(prepared, soilTarget))
-                throw new IOException("练习组件尚未就绪。请在控制台中重新检查并更新。");
+                throw new IOException("練習元件尚未就緒。請在控制台中重新檢查並更新。");
             return IsSoil ? SoilStartInfo(profile, prepared, game) : LoginStartInfo(profile, prepared, game);
         }
 
@@ -431,8 +431,8 @@ namespace Moniqi.Desktop
             var offer = await ResolveRelease(version, imageHash, updateSource, cancellation: cancellation).ConfigureAwait(false);
             cancellation.ThrowIfCancellationRequested();
             var selected = offer.selected;
-            if (selected == null) return new UpdateInspection("当前更新源没有适配游戏 " + version + " 的练习包。");
-            if (!selected.AcceptsGame(version, imageHash)) return new UpdateInspection("游戏文件与版本 " + version + " 的发布清单不匹配。");
+            if (selected == null) return new UpdateInspection("當前更新源沒有適配遊戲 " + version + " 的練習包。");
+            if (!selected.AcceptsGame(version, imageHash)) return new UpdateInspection("遊戲檔案與版本 " + version + " 的發布清單不匹配。");
             if (selected.PracticeAvailability.Length == 0 && UpdateInspection.RequiresFullDownload(release.version, selected))
                 return UpdateInspection.Download(selected);
             var updates = new List<string>();
@@ -443,41 +443,41 @@ namespace Moniqi.Desktop
                 verifier.OlderSoilPlugins().Any();
             bool needsConsole = IsLiveConsoleBundle && ConsoleUpdateAvailable(CurrentConsoleExecutablePath(), selected);
             if (needsPlugin)
-                updates.Add("塔塔露帮手插件 " + selected.version);
+                updates.Add("塔塔露幫手外掛 " + selected.version);
             else if (inspectEnvironment && !DalamudRepository.Configure(profile, selected, false))
-                updates.Add("卫月的塔塔露帮手插件仓库");
+                updates.Add("衛月的塔塔露幫手外掛倉庫");
             if (inspectEnvironment)
             {
                 if (IsSoil)
                 {
                     // Never let the old desktop's framework check hide a newer desktop offer.
-                    if (needsConsole) updates.Add("橙月卫月 " + selected.soilRelease + "（重启后核对）");
-                    else if (!SupportsSoil(selected)) updates.Add("与橙月配套的帮手完整包");
+                    if (needsConsole) updates.Add("橙月衛月 " + selected.soilRelease + "（重啟後核對）");
+                    else if (!SupportsSoil(selected)) updates.Add("與橙月配套的幫手完整包");
                     else
                     {
                         SoilTarget target;
                         try { target = await CheckSoilDistribution(null, cancellation).ConfigureAwait(false); }
                         catch (InvalidDataException ex) { return new UpdateInspection(ex.Message); }
-                        if (!target.Ready(target.DirectoryFor(profile))) updates.Add("橙月卫月 " + target.Release);
+                        if (!target.Ready(target.DirectoryFor(profile))) updates.Add("橙月衛月 " + target.Release);
                     }
-                    if (!FindSoilLauncher(profile, out _)) updates.Add("橙月启动器");
-                    if (!ConfigureSoil(profile, game, false)) updates.Add("橙月登录配置");
+                    if (!FindSoilLauncher(profile, out _)) updates.Add("橙月啟動器");
+                    if (!ConfigureSoil(profile, game, false)) updates.Add("橙月登入配置");
                 }
                 else
                 {
-                    if (!FrameworkReady(FrameworkFolder(profile, selected), selected)) updates.Add("卫月 " + selected.frameworkVersion);
-                    if (!LauncherReady(LauncherPath)) updates.Add("练习启动器");
+                    if (!FrameworkReady(FrameworkFolder(profile, selected), selected)) updates.Add("衛月 " + selected.frameworkVersion);
+                    if (!LauncherReady(LauncherPath)) updates.Add("練習啟動器");
                 }
-                if (IsLiveConsoleBundle && !DotNetDesktopRuntimeReady(RuntimeProfile, selected)) updates.Add("x64 .NET 10 运行时");
+                if (IsLiveConsoleBundle && !DotNetDesktopRuntimeReady(RuntimeProfile, selected)) updates.Add("x64 .NET 10 執行時");
             }
-            if (needsConsole) updates.Add("塔塔露帮手控制台");
+            if (needsConsole) updates.Add("塔塔露幫手控制台");
             // Publishing can also activate a framework that is already present on disk.
             if (updates.Count == 0 && installed != null && (installed.gameVersion != selected.gameVersion ||
                 (IsSoil ? installed.soilRelease != selected.soilRelease :
                     installed.frameworkVersion != selected.frameworkVersion || !string.Equals(installed.frameworkDll, selected.frameworkDll, StringComparison.OrdinalIgnoreCase))))
-                updates.Add("练习启动配置");
-            var status = (updates.Count == 0 ? "游戏 " + version + " 的练习组件与发布清单一致。"
-                : "可安装或更新：" + string.Join("、", updates) + "。点击「一键检查更新」安装。") + selected.PracticeAvailability;
+                updates.Add("練習啟動配置");
+            var status = (updates.Count == 0 ? "遊戲 " + version + " 的練習元件與發布清單一致。"
+                : "可安裝或更新：" + string.Join("、", updates) + "。點選「一鍵檢查更新」安裝。") + selected.PracticeAvailability;
             return UpdateInspection.Compare(status, release, installed, selected, needsPlugin, needsConsole, updates.Count != 0);
         }
 
@@ -508,11 +508,11 @@ namespace Moniqi.Desktop
             ReleaseInfo expected = null)
         {
             var version = ReadGameVersion(game);
-            progress.Report("正在检查游戏 " + version + " 对应的练习版本…");
+            progress.Report("正在檢查遊戲 " + version + " 對應的練習版本…");
             var (selected, packageDir, packageUrl) = await ResolveRelease(version, Hash(game), updateSource).ConfigureAwait(false);
             UpdateInspection.RequireSupportedUpdate(selected);
             if (expected != null && !UpdateInspection.SameOffer(expected, selected))
-                throw new InvalidDataException("可用版本已变化，请在消息中心重新检查后再更新。");
+                throw new InvalidDataException("可用版本已變化，請在訊息中心重新檢查後再更新。");
             if (selected == null)
             {
                 return false;
@@ -539,7 +539,7 @@ namespace Moniqi.Desktop
                     catch (Exception ex) when ((ex is InvalidDataException || ex is IOException) &&
                         GitHubReleaseNews.IsOfficial(updateSource, release))
                     {
-                        progress.Report("当前帮手无法核对橙月组件，将先更新控制台，重启后再检查。");
+                        progress.Report("當前幫手無法核對橙月元件，將先更新控制台，重啟後再檢查。");
                         return;
                     }
                 }

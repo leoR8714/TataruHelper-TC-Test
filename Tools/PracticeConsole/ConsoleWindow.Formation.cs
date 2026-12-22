@@ -143,13 +143,13 @@ namespace Moniqi.Desktop
             var recommendation = FormationRecommendation.ForDuty(current.dutyId);
             if (recommendation == null || !recommendation.TryFill(current.partySetup, out var jobs, out var exact))
             {
-                Notice.Text = "当前席位无法组成推荐阵容，请手动选择。";
+                Notice.Text = "當前席位無法組成推薦陣容，請手動選擇。";
                 return;
             }
             for (int i = 0; i < jobs.Length; i++) formationJobs[i].SelectedValue = jobs[i];
             UpdatePartner(-1);
-            RecommendationHint.Text = (exact ? "" : "已保留主控并调整配队，与实测阵容不同。")
-                + "点击「保存阵容」生效。";
+            RecommendationHint.Text = (exact ? "" : "已保留主控並調整配隊，與實測陣容不同。")
+                + "點選「儲存陣容」生效。";
             RecommendationHint.Visibility = Visibility.Visible;
         }
 
@@ -230,7 +230,7 @@ namespace Moniqi.Desktop
                 formationJobs[i].SelectedValue = picked;
             }
             UpdatePartner();
-            Notice.Text = "已填入预设阵容，点击「保存阵容」生效。";
+            Notice.Text = "已填入預設陣容，點選「儲存陣容」生效。";
         }
 
         private void RenderLiveParty(ControlClientView view)
@@ -343,7 +343,7 @@ namespace Moniqi.Desktop
                 {
                     var aiBtn = new Button
                     {
-                        Content = actor.aiEnabled ? "AI 运行" : "AI 暂停",
+                        Content = actor.aiEnabled ? "AI 執行" : "AI 暫停",
                         Padding = new Thickness(8, 3, 8, 3),
                         Margin = new Thickness(0),
                         FontSize = 11,
@@ -358,11 +358,11 @@ namespace Moniqi.Desktop
                 else
                 {
                     bool ai = self ? current.playerAiEnabled : member?.ai ?? actor.aiEnabled;
-                    var status = member?.disconnected == true ? "已断开"
+                    var status = member?.disconnected == true ? "已斷開"
                         : self && inRoom && current.playerAiStatus == "同步中" ? "同步中"
-                        : self ? (ai ? "主控托管" : "手动操作")
-                        : member != null ? (ai ? "AI 托管" : "手动操作")
-                        : actor.kind == "bot" ? "AI 补位" : "队友";
+                        : self ? (ai ? "主控託管" : "手動操作")
+                        : member != null ? (ai ? "AI 託管" : "手動操作")
+                        : actor.kind == "bot" ? "AI 補位" : "隊友";
                     var meTag = new TextBlock
                     {
                         Text = status,
@@ -390,7 +390,7 @@ namespace Moniqi.Desktop
                 action = "setNpc",
                 npc = new NpcSettings { id = parts[0], operation = "ai", enabled = parts[1] == "true" }
             };
-            if (client.Submit(cmd) == null) Notice.Text = "当前状态暂无法切换该队友 AI。";
+            if (client.Submit(cmd) == null) Notice.Text = "當前狀態暫無法切換該隊友 AI。";
             Refresh();
         }
 
@@ -406,7 +406,7 @@ namespace Moniqi.Desktop
                 npc = new NpcSettings { id = target.id, operation = "ai", enabled = enable }
             };
             if (client.Submit(cmd) != null)
-                Notice.Text = (enable ? "正在逐个恢复队友 AI：" : "正在暂停队友 AI：") + JobName(target.classJob);
+                Notice.Text = (enable ? "正在逐個恢復隊友 AI：" : "正在暫停隊友 AI：") + JobName(target.classJob);
             Refresh();
         }
 
@@ -421,7 +421,7 @@ namespace Moniqi.Desktop
         {
             var selected = preferred ?? (int?)FormationPartner.SelectedValue ?? -1;
             var jobs = formationJobs.Select(b => (int)b.SelectedValue).ToArray();
-            var options = new[] { new PartnerChoice { Id = -1, Name = "自动选择" }, new PartnerChoice { Id = -2, Name = "主控玩家" } }
+            var options = new[] { new PartnerChoice { Id = -1, Name = "自動選擇" }, new PartnerChoice { Id = -2, Name = "主控玩家" } }
                 .Concat(jobs.Select((job, i) => new PartnerChoice { Id = i, Name = Seats[i] + " · " + JobName(job) })
                     .Where(o => o.Id == formationPlayer || jobs[o.Id] != 38)).ToArray();
             FormationPartner.SelectedValuePath = "Id";
@@ -443,7 +443,7 @@ namespace Moniqi.Desktop
                 partyJobs = jobs,
                 dancePartnerSeat = (int)FormationPartner.SelectedValue
             };
-            if (client.Submit(command) == null) Notice.Text = "配队状态已变化，请重新选择。";
+            if (client.Submit(command) == null) Notice.Text = "配隊狀態已變化，請重新選擇。";
             Refresh();
         }
     }

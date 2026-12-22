@@ -10,7 +10,7 @@ namespace Moniqi.Desktop
     // Only serve fixed assets from the selected installed overlay. Never map a request onto a directory.
     internal sealed class LocalMeterFiles
     {
-        internal const string Simple = "本地精简悬浮窗", Xephero = "Cactbot Xephero DPS", Rdmty = "Cactbot Rdmty DPS";
+        internal const string Simple = "本地精簡懸浮窗", Xephero = "Cactbot Xephero DPS", Rdmty = "Cactbot Rdmty DPS";
         internal static bool IsLocal(string key) => key == "faceroll" || key == Simple || key == Xephero || key == Rdmty;
         private readonly string root, folder, script, page;
         private readonly bool simple, faceroll;

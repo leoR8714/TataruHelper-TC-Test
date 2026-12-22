@@ -18,19 +18,19 @@ namespace Moniqi.Control.Transport
     {
         public static GameConnectionDiagnosis Evaluate(int gameCount, int processId, bool inspected, bool frameworkLoaded)
         {
-            if (gameCount == 0) return new GameConnectionDiagnosis { Code = "game-missing", Title = "游戏尚未启动",
-                Detail = "请先启动 FF14；进入游戏后再连接。控制台不能独立运行副本。" };
-            if (gameCount != 1) return new GameConnectionDiagnosis { Code = "multiple-games", Title = "检测到多个游戏客户端",
-                Detail = "请保留一个需要连接的 FF14 客户端，再检查连接，避免连接到其他客户端。" };
-            if (!inspected) return new GameConnectionDiagnosis { Code = "inspection-denied", Title = "无法读取游戏加载状态",
+            if (gameCount == 0) return new GameConnectionDiagnosis { Code = "game-missing", Title = "遊戲尚未啟動",
+                Detail = "請先啟動 FF14；進入遊戲後再連線。控制台不能獨立執行副本。" };
+            if (gameCount != 1) return new GameConnectionDiagnosis { Code = "multiple-games", Title = "檢測到多個遊戲客戶端",
+                Detail = "請保留一個需要連線的 FF14 客戶端，再檢查連線，避免連線到其他客戶端。" };
+            if (!inspected) return new GameConnectionDiagnosis { Code = "inspection-denied", Title = "無法讀取遊戲載入狀態",
                 ProcessId = processId, CanElevate = true,
-                Detail = "游戏与控制台可能权限不同。可用管理员权限重新打开控制台再检查；当前不能断言卫月未加载。" };
-            if (!frameworkLoaded) return new GameConnectionDiagnosis { Code = "framework-missing", Title = "游戏已启动，卫月尚未加载",
+                Detail = "遊戲與控制台可能權限不同。可用管理員權限重新打開控制台再檢查；當前不能斷言衛月未載入。" };
+            if (!frameworkLoaded) return new GameConnectionDiagnosis { Code = "framework-missing", Title = "遊戲已啟動，衛月尚未載入",
                 ProcessId = processId, CanLoadFramework = true,
-                Detail = "点击“加载卫月并连接”，使用项目现有加载器检查版本并加载卫月与模拟器插件。Windows 可能请求管理员授权。" };
-            return new GameConnectionDiagnosis { Code = "bridge-unavailable", Title = "卫月已加载，模拟器尚未连接",
+                Detail = "點選“載入衛月並連線”，使用專案現有載入器檢查版本並載入衛月與模擬器外掛。Windows 可能請求管理員授權。" };
+            return new GameConnectionDiagnosis { Code = "bridge-unavailable", Title = "衛月已載入，模擬器尚未連線",
                 ProcessId = processId,
-                Detail = "请在卫月插件管理器检查「塔塔露帮手」是否启用及有无加载错误，再点击“重新连接”。不会重复加载卫月。" };
+                Detail = "請在衛月外掛管理器檢查「塔塔露幫手」是否啟用及有無載入錯誤，再點選“重新連線”。不會重複載入衛月。" };
         }
 
         public static GameConnectionDiagnosis Inspect()
@@ -43,7 +43,7 @@ namespace Moniqi.Control.Transport
             }
             catch (Exception e)
             {
-                return new GameConnectionDiagnosis { Code = "inspection-error", Title = "连接检查未完成", Detail = e.Message };
+                return new GameConnectionDiagnosis { Code = "inspection-error", Title = "連線檢查未完成", Detail = e.Message };
             }
         }
 
@@ -122,13 +122,13 @@ namespace Moniqi.Control.Transport
             var directory = new DirectoryInfo(Path.GetFullPath(consoleDirectory));
             for (var i = 0; directory != null && i < 6; i++, directory = directory.Parent)
                 if (File.Exists(Path.Combine(directory.FullName, "Native", "start-online-cn.ps1"))) return directory.FullName;
-            throw new FileNotFoundException("找不到项目卫月加载器。请从项目内的“启动模拟器.cmd”启动控制台。");
+            throw new FileNotFoundException("找不到專案衛月載入器。請從專案內的“启动模拟器.cmd”啟動控制台。");
         }
 
         public static Process StartFrameworkLoader(string workspace, int processId)
         {
             var script = Path.Combine(workspace, "Native", "start-online-cn.ps1");
-            if (!File.Exists(script) || processId <= 0) throw new InvalidOperationException("加载器或游戏进程无效，请重新检查连接。");
+            if (!File.Exists(script) || processId <= 0) throw new InvalidOperationException("載入器或遊戲行程無效，請重新檢查連線。");
             return Process.Start(new ProcessStartInfo {
                 FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe"),
                 Arguments = "-NoProfile -ExecutionPolicy RemoteSigned -File \"" + script + "\" -GameProcessId " + processId + " -IncludePractice -Execute",

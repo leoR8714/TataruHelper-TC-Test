@@ -88,7 +88,7 @@ namespace Moniqi.Desktop
         {
             try
             {
-                if (!TryEndpoint(endpoint, out var uri)) throw new ArgumentException("请填写本机 OverlayPlugin 的 /ws 地址。");
+                if (!TryEndpoint(endpoint, out var uri)) throw new ArgumentException("請填寫本機 OverlayPlugin 的 /ws 地址。");
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                 using var socket = new ClientWebSocket();
                 timeout.CancelAfter(TimeSpan.FromSeconds(2));
@@ -105,7 +105,7 @@ namespace Moniqi.Desktop
                 {
                     var part = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), timeout.Token);
                     if (part.MessageType != WebSocketMessageType.Text || message.Length + part.Count > serializer.MaxJsonLength)
-                        throw new IOException("OverlayPlugin 返回了无效消息或已断开连接");
+                        throw new IOException("OverlayPlugin 返回了無效訊息或已斷開連線");
                     message.Write(buffer, 0, part.Count);
                     if (!part.EndOfMessage) continue;
                     var response = serializer.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length));
@@ -115,14 +115,14 @@ namespace Moniqi.Desktop
                         (Equals(received, id) || Equals(received, id.ToString(CultureInfo.InvariantCulture))))
                     {
                         if (response.TryGetValue("$error", out var error) && !Equals(error, false))
-                            throw new IOException("OverlayPlugin 拒绝请求，请检查插件和接口是否可用");
+                            throw new IOException("OverlayPlugin 拒絕請求，請檢查外掛和介面是否可用");
                         if (reply.TrySetResult(response) && probe != null) timeout.CancelAfter(1200);
                     }
                     else probe?.Accept(response);
                 }
                 await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "", timeout.Token);
             }
-            catch (OperationCanceledException) { reply.TrySetException(new TimeoutException("本机 OverlayPlugin 请求超时")); }
+            catch (OperationCanceledException) { reply.TrySetException(new TimeoutException("本機 OverlayPlugin 請求超時")); }
             catch (Exception ex) { reply.TrySetException(ex); }
             finally { if (probe != null) probe.Finished = true; }
         }

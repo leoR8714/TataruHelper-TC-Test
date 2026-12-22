@@ -35,7 +35,7 @@ namespace Moniqi.Desktop
             var share = total > 0 && row != null ? (row.damage / (double)total).ToString("P1") : "—";
             var stats = new TextBlock
             {
-                Text = row == null ? "暂无数据" : $"占比 {share}   ·   总伤 {row.damage:N0}   ·   DPS {dps}",
+                Text = row == null ? "暫無資料" : $"佔比 {share}   ·   總傷 {row.damage:N0}   ·   DPS {dps}",
                 FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
@@ -102,7 +102,7 @@ namespace Moniqi.Desktop
             var logs = new DockPanel { Margin = new Thickness(0, 1, 0, 2) };
             var open = new Button
             {
-                Content = $"事件记录 ({events.Length}) ›",
+                Content = $"事件記錄 ({events.Length}) ›",
                 Style = (Style)FindResource("PillButton"),
                 Padding = new Thickness(10, 3.5, 10, 3.5),
                 Margin = new Thickness(8, 0, 0, 0)
@@ -113,12 +113,12 @@ namespace Moniqi.Desktop
 
             var rating = new TextBlock
             {
-                Text = LogRating(row) + (memoryOnly ? " · 仅本次窗口" : ""),
+                Text = LogRating(row) + (memoryOnly ? " · 僅本次視窗" : ""),
                 FontWeight = FontWeights.SemiBold,
                 FontSize = 12.5,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
-                ToolTip = (memoryOnly ? "历史文件不可读写，本次新增结算仅在内存中保留。\n" : "") + "非官方 FFLogs。同副本、起止阶段、职业、本人标记、结局，时长 ±5%。最多保留 256 局。"
+                ToolTip = (memoryOnly ? "歷史檔案不可讀寫，本次新增結算僅在記憶體中保留。\n" : "") + "非官方 FFLogs。同副本、起止階段、職業、本人標記、結局，時長 ±5%。最多保留 256 局。"
             };
             rating.SetResourceReference(TextBlock.ForegroundProperty, "Gold");
             logs.Children.Add(rating);
@@ -131,7 +131,7 @@ namespace Moniqi.Desktop
 
             if (!string.IsNullOrWhiteSpace(row?.advice))
             {
-                var adviceBlock = new TextBlock { Text = "建议 · " + row.advice, FontSize = 12, Margin = new Thickness(0, 3, 0, 0) };
+                var adviceBlock = new TextBlock { Text = "建議 · " + row.advice, FontSize = 12, Margin = new Thickness(0, 3, 0, 0) };
                 adviceBlock.SetResourceReference(TextBlock.ForegroundProperty, "InkSecondary");
                 card.Children.Add(adviceBlock);
             }
@@ -140,12 +140,12 @@ namespace Moniqi.Desktop
             Rows.Children.Add(outer);
         }
 
-        private string EmptyLogMessage(string source) => recentLogs.Length == 0 ? "本局未收到事件明细" :
-            source + (displayedRun?.logsTruncated == true ? " · 记录已截断，未保留该席事件" : " · 未收到该席事件");
+        private string EmptyLogMessage(string source) => recentLogs.Length == 0 ? "本局未收到事件明細" :
+            source + (displayedRun?.logsTruncated == true ? " · 記錄已截斷，未保留該席事件" : " · 未收到該席事件");
 
         private static string LogDescription(LastRunLog entry) =>
             $"{LogTime(entry)} · {LogKind(entry)} · {LogActor(entry)} → {LogTarget(entry)} · {LogSkill(entry)}" +
-            (entry.actionId > 0 ? $"  #{entry.actionId}" : "") + (LogAmount(entry) == "—" ? "" : " · 伤害 " + LogAmount(entry));
+            (entry.actionId > 0 ? $"  #{entry.actionId}" : "") + (LogAmount(entry) == "—" ? "" : " · 傷害 " + LogAmount(entry));
 
         private void OpenSeatLogs(int seat)
         {
@@ -170,7 +170,7 @@ namespace Moniqi.Desktop
             if (show && !wasOpen) seatScrollOffset = PageScroll.VerticalOffset;
             RunLogPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             RunSeatPanel.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-            LogToggle.Content = show ? "‹ 返回八席统计" : "战斗记录 ›";
+            LogToggle.Content = show ? "‹ 返回八席統計" : "戰鬥記錄 ›";
             if (show) RenderLogPage();
             if (MeterPage.IsVisible && show != wasOpen)
                 PageScroll.ScrollToVerticalOffset(show ? 0 : seatScrollOffset);
@@ -185,15 +185,15 @@ namespace Moniqi.Desktop
             LogDetail.Text = "";
             recentLogs = (run?.logs ?? Array.Empty<LastRunLog>()).Where(x => x != null).OrderByDescending(x => x.time).ToArray();
             changingLogFilters = true;
-            LogSource.ItemsSource = new[] { "全部来源" }.Concat(Seats).Concat(recentLogs.Select(LogActor)).Distinct().ToArray();
+            LogSource.ItemsSource = new[] { "全部來源" }.Concat(Seats).Concat(recentLogs.Select(LogActor)).Distinct().ToArray();
             ClearLogFilters(null, null);
         }
 
-        private static string LogActor(LastRunLog entry) => entry.role >= 0 && entry.role < Seats.Length ? Seats[entry.role] : "环境 / 未知";
+        private static string LogActor(LastRunLog entry) => entry.role >= 0 && entry.role < Seats.Length ? Seats[entry.role] : "環境 / 未知";
         private static string LogKind(LastRunLog entry) => entry.kind switch
         {
-            "hit" => "伤害", "death" => "死亡", "failure" => "机制失败", "heal" => "治疗",
-            "prevented" => "保护免死", "issue" => "失误", "lb" => "极限技", "" or null => "事件", _ => entry.kind
+            "hit" => "傷害", "death" => "死亡", "failure" => "機制失敗", "heal" => "治療",
+            "prevented" => "保護免死", "issue" => "失誤", "lb" => "極限技", "" or null => "事件", _ => entry.kind
         };
 
         private static string LogTime(LastRunLog entry)
@@ -204,7 +204,7 @@ namespace Moniqi.Desktop
 
         private static string LogSkill(LastRunLog entry) => !string.IsNullOrWhiteSpace(entry.action) ? entry.action :
             entry.actionId > 0 ? "技能 #" + entry.actionId : "—";
-        private static string LogTarget(LastRunLog entry) => string.IsNullOrWhiteSpace(entry.target) ? "未知目标" : entry.target;
+        private static string LogTarget(LastRunLog entry) => string.IsNullOrWhiteSpace(entry.target) ? "未知目標" : entry.target;
         private static string LogAmount(LastRunLog entry) => entry.damage > 0 || entry.kind == "hit" ? entry.damage.ToString("N0") : "—";
 
         private void ClearLogFilters(object sender, RoutedEventArgs e)
@@ -241,11 +241,11 @@ namespace Moniqi.Desktop
             if (RunLogPanel.Visibility != Visibility.Visible) return;
             LogLines.Children.Clear();
             LogDetail.Text = "";
-            LogCount.Text = recentLogs.Length == 0 ? "本局未收到明细。旧版插件或房主可能仅提供八席统计。" :
-                $"匹配 {filteredLogs.Length} / {recentLogs.Length} 条 · 首击起计，最新在前 · 最多 64 条，优先保留死亡和失败" +
-                (displayedRun?.logsTruncated == true ? " · 部分记录已截断" : "");
+            LogCount.Text = recentLogs.Length == 0 ? "本局未收到明細。舊版外掛或房主可能僅提供八席統計。" :
+                $"匹配 {filteredLogs.Length} / {recentLogs.Length} 條 · 首擊起計，最新在前 · 最多 64 條，優先保留死亡和失敗" +
+                (displayedRun?.logsTruncated == true ? " · 部分記錄已截斷" : "");
             if (filteredLogs.Length == 0)
-                LogDetail.Text = !string.IsNullOrWhiteSpace(LogSearch.Text) ? "没有匹配记录，请调整搜索条件。" :
+                LogDetail.Text = !string.IsNullOrWhiteSpace(LogSearch.Text) ? "沒有匹配記錄，請調整搜尋條件。" :
                     EmptyLogMessage(LogSource.SelectedItem as string);
             var pages = Math.Max(1, (filteredLogs.Length + EntriesPerPage - 1) / EntriesPerPage);
             logPage = Math.Min(pages - 1, Math.Max(0, logPage));

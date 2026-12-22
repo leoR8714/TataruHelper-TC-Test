@@ -13,7 +13,7 @@ namespace Moniqi.Desktop
         private bool SupportsMapping => current?.capabilities?.Contains(ControlContract.RoomPortMappingFeature) == true;
         private bool SupportsRoomIPv6 => current?.capabilities?.Contains(ControlContract.RoomIPv6Feature) == true;
         private bool SupportsRoomRelay => current?.capabilities?.Contains(ControlContract.RoomRelayFeature) == true;
-        private const string UpdateRoomsHint = "请更新插件并重启游戏以使用 6 位邀请码，或在高级选项中直连建房。";
+        private const string UpdateRoomsHint = "請更新外掛並重啟遊戲以使用 6 位邀請碼，或在進階選項中直連建房。";
 
         private void RenderRoomNetwork(RoomSnapshot room, bool idle)
         {
@@ -56,28 +56,28 @@ namespace Moniqi.Desktop
             PublicRoomFields.Visibility = mode == null || ipv6 ? Visibility.Collapsed : Visibility.Visible;
             RoomWanAutomatic.Visibility = automatic ? Visibility.Visible : Visibility.Collapsed;
             RoomWanAddress.Visibility = automatic ? Visibility.Collapsed : Visibility.Visible;
-            CreateDirectRoom.Content = automatic ? "映射并创建直连房间" : "创建直连房间";
+            CreateDirectRoom.Content = automatic ? "對映並建立直連房間" : "建立直連房間";
             if (mode == null)
             {
-                RoomNetworkHint.Text = "填写队友能访问的本机 IPv4。异地可用公网映射、IPv6 直连或虚拟局域网。" +
-                    ((!SupportsMapping || !SupportsRoomIPv6) && SupportsRoomAlias ? " 若部分选项不可用，请更新并重载练习插件。" : "");
+                RoomNetworkHint.Text = "填寫隊友能存取的本機 IPv4。異地可用公網對映、IPv6 直連或虛擬區域網。" +
+                    ((!SupportsMapping || !SupportsRoomIPv6) && SupportsRoomAlias ? " 若部分選項不可用，請更新並重新載入練習外掛。" : "");
                 return;
             }
             if (ipv6)
             {
                 RoomNetworkHint.Text = !IPAddress.TryParse(RoomIPv6Address.SelectedItem as string, out var ip)
-                    ? "未检测到可用的本机 IPv6 地址。请确认宽带及网卡已启用 IPv6，再重新检测，或改用 IPv4 联机。"
-                    : (RoomIPv6.UniqueLocal(ip) ? "这是本地 IPv6 地址，仅限互通的局域网或虚拟网络。"
-                        : "双方需有可用的公网 IPv6。无需端口映射。") +
-                      $"\n请在路由器和电脑允许 TCP {RoomPort.Text.Trim()} 入站。直连未加密，邀请码只私发给可信队友。";
+                    ? "未檢測到可用的本機 IPv6 地址。請確認寬頻及網路卡已啟用 IPv6，再重新檢測，或改用 IPv4 聯機。"
+                    : (RoomIPv6.UniqueLocal(ip) ? "這是本地 IPv6 地址，僅限互通的區域網或虛擬網路。"
+                        : "雙方需有可用的公網 IPv6。無需埠對映。") +
+                      $"\n請在路由器和電腦允許 TCP {RoomPort.Text.Trim()} 入站。直連未加密，邀請碼只私發給可信隊友。";
                 return;
             }
             var outer = string.IsNullOrWhiteSpace(RoomWanPort.Text) ? RoomPort.Text.Trim() : RoomWanPort.Text.Trim();
             var rule = $"TCP {outer} → {RoomAddress.Text.Trim()}:{RoomPort.Text.Trim()}";
             RoomNetworkHint.Text = (automatic
-                ? $"需在路由器开启 UPnP。建房时申请临时映射，解散时尝试移除。\n{rule}"
-                : $"请先在路由器设置端口转发，解散后自行关闭。\n{rule}") +
-                "\n公网端口留空时与本机相同。直连未加密，邀请码只私发给可信队友。";
+                ? $"需在路由器開啟 UPnP。建房時申請臨時對映，解散時嘗試移除。\n{rule}"
+                : $"請先在路由器設定埠轉發，解散後自行關閉。\n{rule}") +
+                "\n公網埠留空時與本機相同。直連未加密，邀請碼只私發給可信隊友。";
         }
 
         private static bool ValidPort(string text, out int port) =>
@@ -86,32 +86,32 @@ namespace Moniqi.Desktop
         private bool TryReadHostOptions(out RoomOptions options)
         {
             options = null;
-            if (!ValidPort(RoomPort.Text, out var port)) { Notice.Text = "本机 TCP 端口范围为 1–65535。"; return false; }
+            if (!ValidPort(RoomPort.Text, out var port)) { Notice.Text = "本機 TCP 埠範圍為 1–65535。"; return false; }
             options = new RoomOptions { address = RoomAddress.Text.Trim(), port = port };
             var mode = MappingMode;
             if (mode == "ipv6")
             {
-                if (!SupportsRoomIPv6) { Notice.Text = "请先更新并重载支持 IPv6 直连的练习插件。"; return false; }
+                if (!SupportsRoomIPv6) { Notice.Text = "請先更新並重新載入支援 IPv6 直連的練習外掛。"; return false; }
                 if (!RoomIPv6.TryParse(RoomIPv6Address.SelectedItem as string, out var ip))
                 {
-                    Notice.Text = "请重新检测并选择本机 IPv6 地址，或改用 IPv4 联机。";
+                    Notice.Text = "請重新檢測並選擇本機 IPv6 地址，或改用 IPv4 聯機。";
                     return false;
                 }
                 options.address = ip.ToString();
                 return true;
             }
-            if (options.address.Contains(":")) { Notice.Text = "使用 IPv6 地址时，请选择「IPv6 直连」。"; return false; }
+            if (options.address.Contains(":")) { Notice.Text = "使用 IPv6 地址時，請選擇「IPv6 直連」。"; return false; }
             if (mode == null) return true;
-            if (!SupportsMapping) { Notice.Text = "请先更新并重载支持公网映射的练习插件。"; return false; }
+            if (!SupportsMapping) { Notice.Text = "請先更新並重新載入支援公網對映的練習外掛。"; return false; }
             var outer = port;
             if (!string.IsNullOrWhiteSpace(RoomWanPort.Text) && !ValidPort(RoomWanPort.Text, out outer))
             {
-                Notice.Text = "公网端口范围为 1–65535，留空时与本机端口相同。";
+                Notice.Text = "公網埠範圍為 1–65535，留空時與本機埠相同。";
                 return false;
             }
             if (mode == RoomPortMapping.Manual && string.IsNullOrWhiteSpace(RoomWanAddress.Text))
             {
-                Notice.Text = "请填写路由器的公网 IPv4 地址。";
+                Notice.Text = "請填寫路由器的公網 IPv4 地址。";
                 return false;
             }
             options.portMapping = new RoomPortMapping { mode = mode, publicPort = outer,

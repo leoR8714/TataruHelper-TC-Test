@@ -32,7 +32,7 @@ namespace Moniqi.Desktop
             if (!string.IsNullOrWhiteSpace(configured))
             {
                 if (!Path.IsPathRooted(configured))
-                    throw new IOException("请将 MONIQI_CACHE_ROOT 设置为有效的绝对路径。");
+                    throw new IOException("請將 MONIQI_CACHE_ROOT 設定為有效的絕對路徑。");
                 return Path.GetFullPath(configured);
             }
             var drives = (fixedDrives ?? Enumerable.Empty<string>())
@@ -101,12 +101,12 @@ namespace Moniqi.Desktop
                 catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is System.Security.SecurityException)
                 {
                     if (fallback == null)
-                        throw new IOException("无法写入 MONIQI_CACHE_ROOT 指定的缓存目录，请更改路径或清除此设置后重试。", error);
+                        throw new IOException("無法寫入 MONIQI_CACHE_ROOT 指定的快取目錄，請更改路徑或清除此設定後重試。", error);
                     if (string.Equals(root, fallback, StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("无法写入练习缓存，请检查用户本地应用数据目录的可用空间和写入权限。", error);
+                        throw new IOException("無法寫入練習快取，請檢查使用者本地應用資料目錄的可用空間和寫入權限。", error);
                 }
             }
-            throw new IOException("未找到可用的练习缓存目录。");
+            throw new IOException("未找到可用的練習快取目錄。");
         }
 
         internal static IReadOnlyList<string> CandidateDownloadUrls(params string[] baseUrls)
@@ -218,7 +218,7 @@ namespace Moniqi.Desktop
             if (PortableRuntimeReady(profile, runtimeVer)) return;
             if (!requirePortable && !string.IsNullOrWhiteSpace(SystemDesktopRuntime10Root(runtimeVer))) return;
 
-            progress?.Report("正在部署 x64 .NET " + runtimeVer + " 运行时…");
+            progress?.Report("正在部署 x64 .NET " + runtimeVer + " 執行時…");
             Directory.CreateDirectory(cache);
             string hashesJson;
             using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 524288 })
@@ -228,7 +228,7 @@ namespace Moniqi.Desktop
             }
             var expectedHashes = new JavaScriptSerializer { MaxJsonLength = 524288 }.Deserialize<Dictionary<string, string>>(hashesJson);
             if (expectedHashes == null || expectedHashes.Count < 50)
-                throw new InvalidDataException("无法校验 .NET 运行时文件清单。");
+                throw new InvalidDataException("無法校驗 .NET 執行時檔案清單。");
 
             var dotnetZip = Path.Combine(cache, "dotnet-runtime-" + runtimeVer + "-win-x64.zip");
             var desktopZip = Path.Combine(cache, "windowsdesktop-runtime-" + runtimeVer + "-win-x64.zip");
@@ -249,12 +249,12 @@ namespace Moniqi.Desktop
                         var normalizedKey = pair.Key.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
                         var targetFile = Child(temp, normalizedKey);
                         if (!File.Exists(targetFile))
-                            throw new InvalidDataException(".NET 运行时缺少组件文件：" + pair.Key);
+                            throw new InvalidDataException(".NET 執行時缺少元件檔案：" + pair.Key);
                         using (var stream = File.OpenRead(targetFile))
                         {
                             var actual = BitConverter.ToString(md5.ComputeHash(stream)).Replace("-", "");
                             if (!string.Equals(actual, pair.Value, StringComparison.OrdinalIgnoreCase))
-                                throw new InvalidDataException(".NET 运行时文件校验失败：" + pair.Key);
+                                throw new InvalidDataException(".NET 執行時檔案校驗失敗：" + pair.Key);
                         }
                     }
                 }
@@ -274,7 +274,7 @@ namespace Moniqi.Desktop
             {
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("Moniqi-PracticeConsole/1.0");
                 var component = Path.GetFileName(destination).StartsWith("windowsdesktop-", StringComparison.OrdinalIgnoreCase)
-                    ? ".NET 桌面运行时" : ".NET 运行时";
+                    ? ".NET 桌面執行時" : ".NET 執行時";
                 await new ComponentDownload(http, progress).Save(component, new[] { uri.AbsoluteUri }, destination, null).ConfigureAwait(false);
             }
         }
@@ -288,7 +288,7 @@ namespace Moniqi.Desktop
                     // The Windows distribution is flat. Never unpack a user profile, a
                     // transaction marker, or a second file over a staged rollback copy.
                     if (consoleBundle && (entry.FullName != entry.Name || !IsConsoleFile(entry.Name)))
-                        throw new InvalidDataException("控制台发布包包含非预期文件。");
+                        throw new InvalidDataException("控制台發布包包含非預期檔案。");
                     if (string.IsNullOrEmpty(entry.Name) && (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\")))
                         continue;
                     var normalized = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
@@ -398,7 +398,7 @@ namespace Moniqi.Desktop
             var assetsRoot = Path.Combine(profile, "dalamudAssets");
             if (AssetsReady(assetsRoot, out var existingDir)) return existingDir;
 
-            progress?.Report("正在同步卫月界面字体与资源…");
+            progress?.Report("正在同步衛月介面字型與資源…");
             string metaJson;
             using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(25) })
             {
@@ -407,7 +407,7 @@ namespace Moniqi.Desktop
             }
             var meta = new JavaScriptSerializer { MaxJsonLength = 262144 }.Deserialize<AssetMetaResponse>(metaJson);
             if (meta == null || meta.Version <= 0 || meta.Assets == null || meta.Assets.Count == 0)
-                throw new InvalidDataException("无法解析卫月资源清单。");
+                throw new InvalidDataException("無法解析衛月資源清單。");
 
             var versionDir = Path.Combine(assetsRoot, meta.Version.ToString());
             var devDir = Path.Combine(assetsRoot, "dev");
@@ -452,14 +452,14 @@ namespace Moniqi.Desktop
             string expectedSha1, IProgress<string> progress)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(target));
-            return new ComponentDownload(http, progress).Save("卫月资源 " + Path.GetFileName(target),
+            return new ComponentDownload(http, progress).Save("衛月資源 " + Path.GetFileName(target),
                 urls.Select(url => ReleaseInfo.Https(url).AbsoluteUri).ToArray(), target,
                 file => Sha1Matches(file, expectedSha1), long.MaxValue);
         }
 
         internal async Task<DalamudLaunchSpec> PrepareLocalWorldDalamud(string game, string updateSource, string zipOverride, IProgress<string> progress)
         {
-            if (IsSoil) throw new InvalidOperationException("免登录启动需要蓝月组件。");
+            if (IsSoil) throw new InvalidOperationException("免登入啟動需要藍月元件。");
             await PreparePracticeLogin(game, updateSource, zipOverride, progress).ConfigureAwait(false);
             var prepared = InstalledRelease() ?? release;
             var installer = new EnvironmentInstaller(profile, cache, bundle, prepared);
@@ -585,8 +585,8 @@ namespace Moniqi.Desktop
             using var gate = new FileStream(Child(targetDirectory, ".moniqi-update.lock"), FileMode.CreateNew,
                 FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
             if (installComponents != null && AssemblyName.GetAssemblyName(CurrentConsoleExecutablePath()).Version != running)
-                throw new IOException("另一个控制台已经更新了程序，请重新打开帮手。");
-            progress?.Report("正在下载新版塔塔露帮手控制台…");
+                throw new IOException("另一個控制台已經更新了程式，請重新打開幫手。");
+            progress?.Report("正在下載新版塔塔露幫手控制台…");
             string zipPath = null;
             if (!string.IsNullOrWhiteSpace(localFeedRoot))
             {
@@ -599,8 +599,8 @@ namespace Moniqi.Desktop
                 var primary = !string.IsNullOrWhiteSpace(selected.consoleZipUrl) ? selected.consoleZipUrl : selected.FeedConsoleZipUrl;
                 var fallback = !string.IsNullOrWhiteSpace(selected.consoleZipUrl) ? selected.FeedConsoleZipUrl : null;
                 if (string.IsNullOrWhiteSpace(primary))
-                    throw new IOException("更新清单未提供控制台发布包下载地址。");
-                zipPath = await Fetch("帮手控制台", primary, selected.consoleZipHash, progress, fallback).ConfigureAwait(false);
+                    throw new IOException("更新清單未提供控制台發布包下載地址。");
+                zipPath = await Fetch("幫手控制台", primary, selected.consoleZipHash, progress, fallback).ConfigureAwait(false);
             }
 
             // Stage on the destination volume for atomic per-file replacement, even when
@@ -614,22 +614,22 @@ namespace Moniqi.Desktop
                 using (File.OpenRead(zipPath))
                 {
                     if (!Matches(zipPath, selected.consoleZipHash))
-                        throw new InvalidDataException("控制台发布包校验失败。");
+                        throw new InvalidDataException("控制台發布包校驗失敗。");
                     ExtractZipSafely(zipPath, stageRoot, overwrite: false, consoleBundle: true);
                 }
                 var stagedExe = Path.Combine(stageRoot, "MoniqiConsole.exe");
                 if (!Matches(stagedExe, selected.consoleHash) ||
                     AssemblyName.GetAssemblyName(stagedExe).Version.ToString() != selected.version)
-                    throw new InvalidDataException("新版控制台主程序校验失败。");
+                    throw new InvalidDataException("新版控制台主程式校驗失敗。");
                 if (!Matches(Path.Combine(stageRoot, selected.ArchiveName), selected.pluginHash) ||
                     (selected.soilPlugin != null && !Matches(Path.Combine(stageRoot, "tataruhelper-soil.zip"), selected.soilPlugin.pluginHash)))
-                    throw new InvalidDataException("控制台发布包与练习插件清单不匹配。");
+                    throw new InvalidDataException("控制台發布包與練習外掛清單不匹配。");
 
                 var files = Directory.GetFiles(stageRoot)
                     .OrderBy(path => string.Equals(path, stagedExe, StringComparison.OrdinalIgnoreCase)).ToArray();
                 foreach (var file in files) RequireOrdinaryPath(Child(targetDirectory, Path.GetFileName(file)));
                 if (installComponents != null) await installComponents(stageRoot).ConfigureAwait(false);
-                progress?.Report("正在替换控制台文件，完成后将自动重启…");
+                progress?.Report("正在替換控制台檔案，完成後將自動重啟…");
                 foreach (var file in files)
                 {
                     var name = Path.GetFileName(file);

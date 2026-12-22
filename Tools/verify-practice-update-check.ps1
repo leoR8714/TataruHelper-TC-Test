@@ -78,17 +78,17 @@ function Offer { $published | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath
 function Inspect([bool]$looks) { $method.Invoke($probe, @($game.psobject.BaseObject, '', $looks)).GetAwaiter().GetResult() }
 $published.revision++; $published.gameHash = (Get-FileHash -LiteralPath $game).Hash; Offer
 $full = Inspect $true
-Assert ($full.Contains('塔塔露帮手插件 '+$embedded.version) -and $full.Contains('卫月 '+$embedded.frameworkVersion)) 'Reports the practice and framework versions'
-Assert ($full.Contains('练习暂不可用')) 'A diagnostic package identifies the missing client qualification before installation'
+Assert ($full.Contains('塔塔露幫手外掛 '+$embedded.version) -and $full.Contains('衛月 '+$embedded.frameworkVersion)) 'Reports the practice and framework versions'
+Assert ($full.Contains('練習暫不可用')) 'A diagnostic package identifies the missing client qualification before installation'
 $referenceHash = $published.keepaliveReferenceHash
 $published.keepaliveReferenceHash = $published.gameHash; Offer
-Assert (!(Inspect $false).Contains('练习暂不可用')) 'A matching executable identity accepts the same heartbeat reference'
+Assert (!(Inspect $false).Contains('練習暫不可用')) 'A matching executable identity accepts the same heartbeat reference'
 $published.keepaliveReferenceHash = 'bad'; Offer
 $rejected = $false
 try { Inspect $false | Out-Null } catch { $rejected = $_.Exception.GetBaseException().Message.Contains('心跳配置') }
 Assert $rejected 'Malformed compatibility metadata is rejected'
 $published.PSObject.Properties.Remove('keepaliveReferenceHash'); Offer
-Assert (!(Inspect $false).Contains('练习暂不可用')) 'Older release manifests remain readable without a qualification stamp'
+Assert (!(Inspect $false).Contains('練習暫不可用')) 'Older release manifests remain readable without a qualification stamp'
 $published | Add-Member -NotePropertyName keepaliveReferenceHash -NotePropertyValue $referenceHash; Offer
 $basic = Inspect $false
 Assert ($basic -eq $full -and !$basic.Contains('Penumbra') -and !$basic.Contains('Glamourer')) 'Legacy appearance selection is ignored'
@@ -97,9 +97,9 @@ $published | Add-Member -Force -NotePropertyName appearance -NotePropertyValue @
 Assert ((Inspect $true) -eq $basic) 'Obsolete appearance metadata is ignored'
 $published.PSObject.Properties.Remove('appearance'); Offer
 $published.gameHash = 'F' * 64; Offer
-Assert ((Inspect $false).Contains('文件与版本')) 'Wrong game image is identified'
+Assert ((Inspect $false).Contains('檔案與版本')) 'Wrong game image is identified'
 [IO.File]::WriteAllText($ver, '2099.01.01.0000.0000')
-Assert ((Inspect $false).Contains('没有适配游戏')) 'Unknown game build is reported'
+Assert ((Inspect $false).Contains('沒有適配遊戲')) 'Unknown game build is reported'
 # Seed the isolated profile from the actual plugin archive. All later checks use the same
 # updater and the customized manifest that the launcher will see after installation.
 $published = $feedText | ConvertFrom-Json
@@ -128,7 +128,7 @@ Assert ($metadata.InstalledFromUrl -eq $repo) 'Install records the Dalamud repos
 $metadata.InstalledFromUrl = 'https://example.org/previous/tataruhelper.zip'
 $metadata | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifest -Encoding UTF8
 [IO.File]::WriteAllText($config, '{"ThirdRepoList":{"$type":"saved-type","$values":[{"Url":"https://example.org/keep","IsEnabled":false}]},"PreviousSetting":null,"Counter":9223372036854775806}')
-Assert ((Inspect $false).Contains('卫月的塔塔露帮手插件仓库')) 'Check detects a missing repository in an existing profile'
+Assert ((Inspect $false).Contains('衛月的塔塔露幫手外掛倉庫')) 'Check detects a missing repository in an existing profile'
 $installPlugin.Invoke($fromBundle, @('', [Progress[string]]::new())).GetAwaiter().GetResult() | Out-Null
 $migrated = Get-Content $manifest -Raw -Encoding UTF8 | ConvertFrom-Json
 $rawConfig = [IO.File]::ReadAllText($config)
@@ -138,8 +138,8 @@ Assert (($settings.ThirdRepoList.'$type' -eq 'saved-type') -and ($settings.Third
 $configState = FileState $config
 $manifestBefore = FileState $manifest
 $installPlugin.Invoke($fromBundle, @('', [Progress[string]]::new())).GetAwaiter().GetResult() | Out-Null
-Assert (((FileState $config) -eq $configState) -and ((FileState $manifest) -eq $manifestBefore) -and !(Inspect $false).Contains('卫月的塔塔露帮手插件仓库')) 'Repeat repair leaves configuration unchanged and clears the pending update'
-$label = '塔塔露帮手插件 ' + $embedded.version
+Assert (((FileState $config) -eq $configState) -and ((FileState $manifest) -eq $manifestBefore) -and !(Inspect $false).Contains('衛月的塔塔露幫手外掛倉庫')) 'Repeat repair leaves configuration unchanged and clears the pending update'
+$label = '塔塔露幫手外掛 ' + $embedded.version
 Assert (!(Inspect $false).Contains($label)) 'Feed revision alone keeps the installed plugin current'
 $originalMetadata = $published.files.'tataruhelper.json'
 $published.files.'tataruhelper.json' = 'F' * 64; Offer
@@ -162,13 +162,13 @@ Assert ((Get-Content $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).WorkingPl
 $record = Join-Path $profileDir 'moniqi-release.json'
 $published | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $record -Encoding UTF8
 $alias = Inspect $false
-Assert (!$alias.Contains('没有适配游戏') -and !$alias.Contains($label) -and $alias.Contains('练习暂不可用')) 'Date-only change reuses an installed cross-date plugin and preserves practice availability'
+Assert (!$alias.Contains('沒有適配遊戲') -and !$alias.Contains($label) -and $alias.Contains('練習暫不可用')) 'Date-only change reuses an installed cross-date plugin and preserves practice availability'
 [IO.File]::AppendAllText($game, 'Changed executable')
-Assert ((Inspect $false).Contains('没有适配游戏')) 'A different executable cannot inherit the previous release through a new date'
+Assert ((Inspect $false).Contains('沒有適配遊戲')) 'A different executable cannot inherit the previous release through a new date'
 [IO.File]::WriteAllText($game, 'Version check fixture. This file is never executed.')
 $published.PSObject.Properties.Remove('pluginGameVersion')
 $published | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $record -Encoding UTF8
-Assert ((Inspect $false).Contains('没有适配游戏')) 'A legacy package with an exact-date manifest cannot be reused for another date'
+Assert ((Inspect $false).Contains('沒有適配遊戲')) 'A legacy package with an exact-date manifest cannot be reused for another date'
 $published | Add-Member -NotePropertyName pluginGameVersion -NotePropertyValue 'any'
 $published | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $record -Encoding UTF8
 $published.gameVersion = '2099.01.01.0000.0000'
@@ -180,7 +180,7 @@ $published.gameHash = 'E' * 64
 $published | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $feed ($published.gameVersion + '.json')) -Encoding UTF8
 Assert ((Inspect $false) -eq $alias) 'A mismatched feed preserves a usable cross-date installation'
 [IO.File]::AppendAllText($game, 'No local match')
-Assert ((Inspect $false).Contains('文件与版本')) 'A conflicting exact-date feed is reported when no installed image matches'
+Assert ((Inspect $false).Contains('檔案與版本')) 'A conflicting exact-date feed is reported when no installed image matches'
 
 # Zero-setup clean-machine checks: single-drive C: cache fallback, launcher config seeding, mirror fallback URLs, and console self-update.
 $resolveCache = $installerType.GetMethod('ResolveCachePath', $static)
@@ -327,7 +327,7 @@ foreach ($extra in 'nested/MoniqiConsole.exe','.committed','System.Unrelated.dll
     try { Invoke-TestReplacement $bad } catch {
         $errorBase = $_.Exception.GetBaseException()
         $failed = if ($extra -ceq 'moniqiconsole.exe') { $errorBase -is [IO.IOException] }
-            else { $errorBase -is [IO.InvalidDataException] -and $errorBase.Message.Contains('非预期文件') }
+            else { $errorBase -is [IO.InvalidDataException] -and $errorBase.Message.Contains('非預期檔案') }
     }
     Assert $failed "Reject duplicate or unexpected Windows ZIP entry $extra during extraction"
     Assert-OriginalBundle
@@ -514,7 +514,7 @@ Offer
 $inspectUpdates = $installerType.GetMethod('InspectUpdates', $instance)
 $conflict = $false
 try { $inspectUpdates.Invoke($probe, @($game.psobject.BaseObject, '', $false, [Threading.CancellationToken]::None)).GetAwaiter().GetResult() | Out-Null }
-catch { $conflict = $_.Exception.GetBaseException().Message.Contains('同一发布编号') }
+catch { $conflict = $_.Exception.GetBaseException().Message.Contains('同一發布編號') }
 Assert $conflict 'The background check refuses a different plugin ZIP under an installed revision'
 $published.revision++
 Offer
@@ -527,7 +527,7 @@ Offer
 $blocked = $false
 try {
     $installerType.GetMethod('CheckAndUpdate', $instance).Invoke($probe, @($game.psobject.BaseObject, '', '', $false, [Progress[string]]::new(), $expected.psobject.BaseObject)).GetAwaiter().GetResult() | Out-Null
-} catch { $blocked = $_.Exception.GetBaseException().Message.Contains('可用版本已变化') }
+} catch { $blocked = $_.Exception.GetBaseException().Message.Contains('可用版本已變化') }
 Assert ($blocked -and (FileState $record) -eq $beforeReceipt -and !(Test-Path (Join-Path $profileDir ('installedPlugins/tataruhelper/' + $future.version)))) 'A changed Windows package stops the confirmed action before installation'
 $published.consoleZipHash = $expected.consoleZipHash
 $checkAndUpdate = $installerType.GetMethod('CheckAndUpdate', $instance)
@@ -538,7 +538,7 @@ if ($published.roomBuilds) { $published.roomBuilds.version = $published.version 
 Offer
 $blocked = $false
 try { $checkAndUpdate.Invoke($probe, @($game.psobject.BaseObject,'','',$false,[Progress[string]]::new(),$null)).GetAwaiter().GetResult() | Out-Null }
-catch { $blocked = $_.Exception.GetBaseException().Message.Contains('不能安装较旧') }
+catch { $blocked = $_.Exception.GetBaseException().Message.Contains('不能安裝較舊') }
 Assert ($blocked -and (FileState $record) -eq $beforeReceipt) 'A higher revision cannot install an older patch through one-click repair'
 $published.version = $newVersion
 if ($published.roomBuilds) { $published.roomBuilds.version = $published.version }
@@ -550,7 +550,7 @@ foreach ($predecessor in '9.0.1.0',$null) {
     $scan = $inspectUpdates.Invoke($probe, @($game.psobject.BaseObject, '', $false, [Threading.CancellationToken]::None)).GetAwaiter().GetResult()
     $manual = Get-InspectionField $scan 'ManualDownload'
     Assert ($manual.version -eq $future.version -and !(Get-InspectionField $scan 'Offer') -and
-        !(Get-InspectionField $scan 'NeedsSetup') -and (Get-InspectionField $scan 'Status').Contains('下载最新版')) 'A skipped or unspecified predecessor offers a full download only'
+        !(Get-InspectionField $scan 'NeedsSetup') -and (Get-InspectionField $scan 'Status').Contains('下載最新版')) 'A skipped or unspecified predecessor offers a full download only'
     Assert ($from.Invoke($null, @($scan, $null, $local.version, $local.version)).Version -eq $future.version -and
         !$sameOffer.Invoke($null, @($expected, $manual))) 'The manual notice survives a news outage and invalidates earlier confirmation'
     foreach ($confirmation in $null,$expected) {

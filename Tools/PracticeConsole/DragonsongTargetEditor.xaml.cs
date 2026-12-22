@@ -66,7 +66,7 @@ namespace Moniqi.Desktop
             message = null;
             if (pins.Length == 0) return true;
             SetSupported(available);
-            message = error ?? (!supported ? "当前游戏插件不支持指定点名，请更新并重载插件，或选择全部随机。" : null);
+            message = error ?? (!supported ? "當前遊戲外掛不支援指定點名，請更新並重新載入外掛，或選擇全部隨機。" : null);
             if (message != null)
             {
                 Panel.IsExpanded = true;
@@ -135,17 +135,17 @@ namespace Moniqi.Desktop
                 Select(Stage, rows.GroupBy(row => row.Phase).Select(group =>
                 {
                     var count = group.Count(row => Pinned(row.Id));
-                    return new Item(group.Key, group.Key + (count == 0 ? "" : $" · {count} 项"));
+                    return new Item(group.Key, group.Key + (count == 0 ? "" : $" · {count} 項"));
                 }), Phase);
                 var stageRows = rows.Where(row => row.Phase == Phase).ToArray();
-                Select(Mechanic, stageRows.Select(row => new Item(row.Id, row.Title + (Pinned(row.Id) ? " · 已设" : ""))), id);
+                Select(Mechanic, stageRows.Select(row => new Item(row.Id, row.Title + (Pinned(row.Id) ? " · 已設" : ""))), id);
                 var current = Current;
                 Hint.Text = current.Hint;
                 for (int s = 0; s < choices.Length; s++)
                 {
                     var allowed = current.Allows(s);
                     var selected = pins.FirstOrDefault(p => p?.mechanic == current.Id && p.seat == s)?.choice;
-                    var items = new List<Item> { new Item("", allowed ? "随机" : "不适用") };
+                    var items = new List<Item> { new Item("", allowed ? "隨機" : "不適用") };
                     items.AddRange(current.Choices.Where(pair => current.Allows(s, pair.Key)).Select(pair => new Item(pair.Key, pair.Value)));
                     Select(choices[s], items, selected);
                     choices[s].IsEnabled = allowed;
@@ -165,10 +165,10 @@ namespace Moniqi.Desktop
         private void UpdateStatus()
         {
             var count = pins.Count(p => p?.mechanic == MechanicId);
-            var summary = pins.Length == 0 ? "全部随机" : $"已指定 {pins.Length} 个席位选项";
-            var warning = error ?? (!supported && pins.Length > 0 ? "当前插件不支持指定点名，请更新并重载，或恢复全部随机。" : null);
-            Panel.Header = "龙诗点名设置 · " + (warning == null ? summary : "请检查设置");
-            Status.Text = warning ?? (count == 0 ? "当前机制未指定" : $"当前机制已指定 {count} 人") + "  ·  " + summary;
+            var summary = pins.Length == 0 ? "全部隨機" : $"已指定 {pins.Length} 個席位選項";
+            var warning = error ?? (!supported && pins.Length > 0 ? "當前外掛不支援指定點名，請更新並重新載入，或恢復全部隨機。" : null);
+            Panel.Header = "龍詩點名設定 · " + (warning == null ? summary : "請檢查設定");
+            Status.Text = warning ?? (count == 0 ? "當前機制未指定" : $"當前機制已指定 {count} 人") + "  ·  " + summary;
             if (warning == null) Status.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
             else Status.Foreground = System.Windows.Media.Brushes.OrangeRed;
         }

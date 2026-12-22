@@ -102,7 +102,7 @@ internal static class Program
             routes.Replies.Enqueue(_ => pending.Task);
             routes.Body(new MemoryStream(Valid), 3);
             await Run(routes, true);
-            Check(routes.Updates.Any(s => s.Contains("2/2") && s.Contains("连接超时")), "Missing headers switch to a working route");
+            Check(routes.Updates.Any(s => s.Contains("2/2") && s.Contains("連線超時")), "Missing headers switch to a working route");
             var late = new Data(0);
             pending.SetResult(new HttpResponseMessage { Content = new StreamContent(late) });
             for (var i = 0; i < 50 && !late.Closed; ++i) await Task.Delay(10);
@@ -115,8 +115,8 @@ internal static class Program
                 routes.Body(stalled);
                 routes.Body(new MemoryStream(Valid));
                 await Run(routes, true);
-                Check(stalled.Closed && routes.Updates.Any(s => s.Contains("未收到数据")) &&
-                      routes.Updates.Any(s => s.Contains(initial == 0 ? "等待数据" : "1 B")), "Stall after " + initial + " bytes is visible and bounded");
+                Check(stalled.Closed && routes.Updates.Any(s => s.Contains("未收到資料")) &&
+                      routes.Updates.Any(s => s.Contains(initial == 0 ? "等待資料" : "1 B")), "Stall after " + initial + " bytes is visible and bounded");
                 stalled.Late.SetResult(1);
                 Check(File.ReadAllBytes(Target).SequenceEqual(Valid), "A stale read cannot replace a verified file");
             }
@@ -124,7 +124,7 @@ internal static class Program
             routes = new Routes();
             routes.Body(new Data(3, 95));
             await Run(routes, true);
-            Check(routes.Updates.Any(s => s.Contains("2 B")) && routes.Updates.All(s => !s.Contains("超时")),
+            Check(routes.Updates.Any(s => s.Contains("2 B")) && routes.Updates.All(s => !s.Contains("超時")),
                 "Slow progress resets the idle deadline without a Content-Length");
 
             routes = new Routes();
@@ -133,22 +133,22 @@ internal static class Program
             routes.Body(new MemoryStream(new byte[] { 8, 8, 8 }));
             routes.Body(new MemoryStream(Valid), 3);
             await Run(routes, true);
-            Check(routes.Updates.Any(s => s.Contains("HTTP 403")) && routes.Updates.Any(s => s.Contains("连接失败")) &&
-                routes.Updates.Any(s => s.Contains("4/4") && s.Contains("校验失败")), "Throttling, network failure and wrong hash fall through to route four");
+            Check(routes.Updates.Any(s => s.Contains("HTTP 403")) && routes.Updates.Any(s => s.Contains("連線失敗")) &&
+                routes.Updates.Any(s => s.Contains("4/4") && s.Contains("校驗失敗")), "Throttling, network failure and wrong hash fall through to route four");
 
             routes = new Routes();
             routes.Body(new MemoryStream(Valid), 6);
             routes.Body(new MemoryStream(Valid), 2);
             routes.Body(new MemoryStream(Valid));
             await Run(routes, false, 2);
-            Check(routes.Updates.Last().Contains("超过大小上限") && routes.Updates.Last().Contains("国服启动器"), "Declared and streamed size limits protect the existing cache");
+            Check(routes.Updates.Last().Contains("超過大小上限") && routes.Updates.Last().Contains("国服启动器"), "Declared and streamed size limits protect the existing cache");
 
             routes = new Routes();
             routes.Body(new MemoryStream(Valid), 5);
             routes.Body(new MemoryStream());
             routes.Body(new MemoryStream(new byte[] { 7 }));
             await Run(routes, false);
-            Check(routes.Updates.Last().Contains("文件未下载完整") && routes.Updates.Last().Contains("校验失败"), "Truncated, empty and corrupt payloads leave no partial files");
+            Check(routes.Updates.Last().Contains("檔案未下載完整") && routes.Updates.Last().Contains("校驗失敗"), "Truncated, empty and corrupt payloads leave no partial files");
 
             routes = new Routes();
             routes.Replies.Enqueue(request => Task.FromResult(new HttpResponseMessage {
@@ -160,7 +160,7 @@ internal static class Program
             routes = new Routes();
             routes.Body(new Data(100, 45));
             await Run(routes, false, lifetime: 300, expected: ComponentDownload.RouteProblem.Timeout);
-            Check(routes.Updates.Last().Contains("下载超时"), "Endless drips cannot hold one route forever");
+            Check(routes.Updates.Last().Contains("下載超時"), "Endless drips cannot hold one route forever");
             routes = new Routes();
             routes.Body(new MemoryStream(new byte[] { 7 }));
             await Run(routes, false, expected: ComponentDownload.RouteProblem.Integrity);

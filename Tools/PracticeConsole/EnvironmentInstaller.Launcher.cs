@@ -21,15 +21,15 @@ namespace Moniqi.Desktop
 
             try
             {
-                var full = await Fetch("国服启动器（国内）", LauncherFullUrl, LauncherFullHash, progress).ConfigureAwait(false);
+                var full = await Fetch("國服啟動器（國內）", LauncherFullUrl, LauncherFullHash, progress).ConfigureAwait(false);
                 return (full, true);
             }
             catch (ComponentDownload.RouteFailure domestic)
             {
-                progress?.Report("国服启动器国内线路不可用，正在切换至 GitHub 和备用线路…");
+                progress?.Report("國服啟動器國內線路不可用，正在切換至 GitHub 和備用線路…");
                 try
                 {
-                    var archive = await Fetch("国服启动器（备用）", "https://github.com/ottercorp/FFXIVQuickLauncher/releases/download/6.8.0-2/" + fileName,
+                    var archive = await Fetch("國服啟動器（備用）", "https://github.com/ottercorp/FFXIVQuickLauncher/releases/download/6.8.0-2/" + fileName,
                         LauncherPackageHash, progress, "https://api.github.com/repos/ottercorp/FFXIVQuickLauncher/releases/assets/422339098").ConfigureAwait(false);
                     return (archive, false);
                 }

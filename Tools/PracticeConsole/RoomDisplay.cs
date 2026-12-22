@@ -30,7 +30,7 @@ namespace Moniqi.Desktop
         internal static RoomMemberSnapshot Member(RoomSnapshot room, int seat) =>
             room?.roster?.FirstOrDefault(m => m != null && m.seat == seat);
 
-        internal static string Alias(RoomMemberSnapshot member, string fallback = "冒险者")
+        internal static string Alias(RoomMemberSnapshot member, string fallback = "冒險者")
         {
             var name = member?.alias?.Trim();
             return string.IsNullOrEmpty(name) || name.Length > 31 || Guid.TryParse(name, out _) ||

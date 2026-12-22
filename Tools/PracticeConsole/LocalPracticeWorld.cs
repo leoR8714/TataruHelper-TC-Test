@@ -29,17 +29,17 @@ namespace Moniqi.Desktop
         internal static async Task<int> Launch(string game, string updateSource, string zipOverride, IProgress<string> progress)
         {
             if (!File.Exists(game) || !string.Equals(Path.GetFileName(game), "ffxiv_dx11.exe", StringComparison.OrdinalIgnoreCase))
-                throw new IOException("请先选择游戏目录中的 ffxiv_dx11.exe。");
+                throw new IOException("請先選擇遊戲目錄中的 ffxiv_dx11.exe。");
             game = Path.GetFullPath(game);
             var gameDir = Path.GetDirectoryName(game);
             var version = File.ReadAllText(Path.Combine(gameDir, "ffxivgame.ver")).Trim();
 
-            progress?.Report("正在校验卫月框架与练习插件…");
+            progress?.Report("正在校驗衛月框架與練習外掛…");
             var installer = new EnvironmentInstaller(EnvironmentInstaller.DefaultProfile,
                 EnvironmentInstaller.DownloadsPath, AppDomain.CurrentDomain.BaseDirectory, ReleaseInfo.Read());
             var dalamudSpec = await installer.PrepareLocalWorldDalamud(game, updateSource, zipOverride, progress);
             if (!File.Exists(dalamudSpec.InjectorPath))
-                throw new IOException("卫月注入器未就绪，请先点击「一键检查更新」。");
+                throw new IOException("衛月注入器未就緒，請先點選「一鍵檢查更新」。");
 
             Directory.CreateDirectory(Root);
             using (var gate = new FileStream(Path.Combine(Root, "launch.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
@@ -50,7 +50,7 @@ namespace Moniqi.Desktop
                 var location = Path.Combine(Root, "world-directory.txt");
                 var world = File.Exists(location) ? Path.GetFullPath(File.ReadAllText(location).Trim()) : Path.Combine(Root, "world");
                 var runner = Path.Combine(world, "kawari-run.exe");
-                progress?.Report("正在准备本机练习世界…");
+                progress?.Report("正在準備本機練習世界…");
                 if (!File.Exists(runner)) await Install(world, progress);
                 var serviceUp = await Ready(local);
                 if (!serviceUp)
@@ -61,21 +61,21 @@ namespace Moniqi.Desktop
                         var deadline = DateTime.UtcNow.AddSeconds(40);
                         while (!await Ready(local))
                         {
-                            if (supervisor.HasExited || DateTime.UtcNow >= deadline) throw new IOException("本机世界未就绪，请检查国服游戏路径、中文数据和本机服务端口。");
+                            if (supervisor.HasExited || DateTime.UtcNow >= deadline) throw new IOException("本機世界未就緒，請檢查國服遊戲路徑、中文資料和本機服務埠。");
                             await Task.Delay(400);
                         }
                     }
                 }
                 if (!OwnsService(world, "kawari-login") || !OwnsService(world, "kawari-world"))
-                    throw new IOException("登录服务和场地服务必须来自所选本机练习目录。");
-                progress?.Report("本机世界已就绪，正在注入卫月并登录独立练习角色…");
+                    throw new IOException("登入服務和場地服務必須來自所選本機練習目錄。");
+                progress?.Report("本機世界已就緒，正在注入衛月並登入獨立練習角色…");
                 var args = await LocalArguments(local, world, version);
                 var pid = await LaunchWithDalamud(game, args, dalamudSpec);
                 using (var p = Process.GetProcessById(pid))
                 {
                     // Early launcher failures can occur after CreateProcess has already succeeded.
                     if (await Task.Run(() => p.WaitForExit(12000)))
-                        throw new IOException("本地客户端在启动时退出（" + p.ExitCode.ToString("X8") + "），请查看 Windows 应用程序日志。当前仍未登录本机世界。");
+                        throw new IOException("本地客戶端在啟動時退出（" + p.ExitCode.ToString("X8") + "），請檢視 Windows 應用程式日誌。當前仍未登入本機世界。");
                     File.WriteAllLines(Path.Combine(Root, "client.txt"), new[] { p.Id.ToString(), p.StartTime.ToUniversalTime().Ticks.ToString() });
                     return p.Id;
                 }
@@ -114,7 +114,7 @@ namespace Moniqi.Desktop
                 if (!exited)
                 {
                     try { injector.Kill(); } catch (InvalidOperationException) { }
-                    throw new IOException("卫月注入启动超时。");
+                    throw new IOException("衛月注入啟動超時。");
                 }
                 var stdout = await stdoutTask;
                 var stderr = await stderrTask;
@@ -122,7 +122,7 @@ namespace Moniqi.Desktop
                 if (injector.ExitCode != 0 || !pidMatch.Success || !int.TryParse(pidMatch.Groups[1].Value, out var pid) || pid <= 0)
                 {
                     var detail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
-                    throw new IOException("卫月注入启动失败（" + injector.ExitCode + "）" + (string.IsNullOrWhiteSpace(detail) ? "。" : "：" + detail.Trim()));
+                    throw new IOException("衛月注入啟動失敗（" + injector.ExitCode + "）" + (string.IsNullOrWhiteSpace(detail) ? "。" : "：" + detail.Trim()));
                 }
                 return pid;
             }
@@ -181,7 +181,7 @@ namespace Moniqi.Desktop
             var path = Path.Combine(Root, hash + ".zip");
             if (File.Exists(path) && EnvironmentInstaller.Hash(path) == hash) return path;
             var candidates = EnvironmentInstaller.CandidateDownloadUrls(url);
-            await new ComponentDownload(http, progress).Save(url == WorldArchive ? "本机练习世界" : "练习世界压缩组件",
+            await new ComponentDownload(http, progress).Save(url == WorldArchive ? "本機練習世界" : "練習世界壓縮元件",
                 candidates, path, file => EnvironmentInstaller.Hash(file) == hash, long.MaxValue).ConfigureAwait(false);
             return path;
         }
@@ -210,7 +210,7 @@ namespace Moniqi.Desktop
             using (var form = new FormUrlEncodedContent(new[] { new KeyValuePair<string,string>("username", credentials[0]), new KeyValuePair<string,string>("password", credentials[1]) }))
             using (var response = await http.PostAsync(Login + (register ? "/oauth/oa/registlist" : "/oauth/oa/oauthlogin"), form))
             {
-                if ((int)response.StatusCode < 300 || (int)response.StatusCode >= 400 || response.Headers.Location?.OriginalString != "/account/app/svc/manage") throw new IOException("本机练习身份登录失败。");
+                if ((int)response.StatusCode < 300 || (int)response.StatusCode >= 400 || response.Headers.Location?.OriginalString != "/account/app/svc/manage") throw new IOException("本機練習身份登入失敗。");
             }
             using (var post = new FormUrlEncodedContent(Array.Empty<KeyValuePair<string,string>>()))
             using (var response = await http.PostAsync(Login + "/account/app/svc/login_generate", post))
@@ -219,7 +219,7 @@ namespace Moniqi.Desktop
                 var html = await response.Content.ReadAsStringAsync();
                 var sid = Regex.Match(html, @"\bDEV\.TestSID=([A-Za-z0-9_\-]{1,256})\s");
                 var build = Regex.Match(html, @"\bversion=([0-9.]+)\s");
-                if (!sid.Success || !build.Success || version != build.Groups[1].Value) throw new IOException("本地登录页面未返回与所选游戏匹配的会话。");
+                if (!sid.Success || !build.Success || version != build.Groups[1].Value) throw new IOException("本地登入頁面未返回與所選遊戲匹配的會話。");
                 if (register) File.WriteAllBytes(account, ProtectedData.Protect(Encoding.UTF8.GetBytes(string.Join("\n", credentials)), null, DataProtectionScope.CurrentUser));
                 var args = new StringBuilder("DEV.TestSID=").Append(sid.Groups[1].Value).Append(" DEV.UseSqPack=1 DEV.DataPathType=1 SYS.region=3 language=1 version=").Append(version).Append(" DEV.MaxEntitledExpansionID=5");
                 for (var i=1; i<=12; i++) args.AppendFormat(" DEV.LobbyHost{0:00}=127.0.0.1 DEV.LobbyPort{0:00}=21059", i);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><title>练习 · ACT DPS</title>
+<html lang="zh-TW"><meta charset="utf-8"><title>練習 · ACT DPS</title>
 <style>
 main[hidden],iframe[hidden]{display:none!important}
 html,body,iframe{margin:0;width:100%;height:100%;background:transparent;border:0;overflow:hidden}
@@ -14,7 +14,7 @@ section{display:grid;grid-template-columns:3em 1fr auto;gap:6px;padding:0 5px;ma
   const remote = new Map([
     ['kagerou','https://hibiyasleep.github.io/kagerou/overlay/'],
     ['faceroll','faceroll.html'],
-    ['本地精简悬浮窗','miniparse.html'],
+    ['本地精簡懸浮窗','miniparse.html'],
     ['Cactbot Xephero DPS','ui/dps/xephero/xephero-cactbot.html'],
     ['Cactbot Rdmty DPS','ui/dps/rdmty/dps.html'],
     ['horizoverlay','https://overlays.ffcafe.cn/horizoverlay/'],
@@ -60,20 +60,20 @@ section{display:grid;grid-template-columns:3em 1fr auto;gap:6px;padding:0 5px;ma
             /(^|\.)localhost\.?$|^[\d.]+$/i.test(url.hostname) || /[\\\r\n\t]/.test(requested)) throw Error();
         mount(requested);
       }
-    } catch { detach(); style = 'bars'; error = '样式地址无效，显示本地统计'; }
+    } catch { detach(); style = 'bars'; error = '樣式地址無效，顯示本地統計'; }
   }
   function draw() {
     rendered = false; count = 0;
-    const data = practice || live || {Encounter:{title:'等待战斗',duration:'00:00',encdps:'0'},Combatant:{},isActive:false};
+    const data = practice || live || {Encounter:{title:'等待戰鬥',duration:'00:00',encdps:'0'},Combatant:{},isActive:false};
     const mini = remote.has(style);
     // Frame load alone does not confirm delivery or rendering.
     main.hidden = !!(mini && loaded && ready);
     if (frame) frame.hidden = !loaded || (mini ? !ready && port !== undefined && style !== 'ZeffUI' : !practice);
     main.className = frame && !frame.hidden ? 'preview' : '';
     if (main.hidden) { rows.replaceChildren(); return; }
-    note.textContent = error || (style.startsWith('Cactbot ') && practice && (practice.isActive === false || practice.isActive === 'false' || !(Number(data.Encounter.encdps) > 0)) ? '等待有效战斗输出，显示本地统计' : style === 'ZeffUI' && practice ? 'ZeffUI 为监控窗，未订阅 DPS 时显示本地统计' : mini ? `${style} ${practice ? "未连接" : "仅用于练习"}，显示本地统计` : '');
+    note.textContent = error || (style.startsWith('Cactbot ') && practice && (practice.isActive === false || practice.isActive === 'false' || !(Number(data.Encounter.encdps) > 0)) ? '等待有效戰鬥輸出，顯示本地統計' : style === 'ZeffUI' && practice ? 'ZeffUI 為監控窗，未訂閱 DPS 時顯示本地統計' : mini ? `${style} ${practice ? "未連線" : "僅用於練習"}，顯示本地統計` : '');
     const header = document.createElement('header');
-    header.textContent = `${data.Encounter.duration}　${data.Encounter.title || '战斗'}　${data.Encounter.encdps} DPS`;
+    header.textContent = `${data.Encounter.duration}　${data.Encounter.title || '戰鬥'}　${data.Encounter.encdps} DPS`;
     rows.replaceChildren(header);
     const members = Object.values(data.Combatant).sort((a,b) => Number(b.encdps)-Number(a.encdps));
     const peak = Math.max(1,...members.map(m => Number(m.encdps)||0));

@@ -65,7 +65,7 @@ namespace Moniqi.Desktop
             recentErrors.Insert(0, new ErrorItem { Code = fault.Code, Ticks = stamp.utcTicks,
                 Label = at.ToLocalTime().ToString("HH:mm:ss") + "   " + fault.Summary, Report = report });
             if (recentErrors.Count > 8) recentErrors.RemoveAt(8);
-            ErrorButton.Content = "错误报告  ·  " + fault.Code;
+            ErrorButton.Content = "錯誤報告  ·  " + fault.Code;
             ErrorButton.ToolTip = fault.Message;
             ErrorButton.Visibility = Visibility.Visible;
         }
@@ -116,12 +116,12 @@ namespace Moniqi.Desktop
         private void CopyError(object sender, RoutedEventArgs e)
         {
             if (ErrorReport.Text.Length == 0) return;
-            try { Clipboard.SetText(ErrorReport.Text); CopyErrorStatus.Text = "报告已复制"; }
+            try { Clipboard.SetText(ErrorReport.Text); CopyErrorStatus.Text = "報告已複製"; }
             catch (System.Runtime.InteropServices.ExternalException)
             {
                 ErrorReport.Focus();
                 ErrorReport.SelectAll();
-                CopyErrorStatus.Text = "请按 Ctrl+C 复制";
+                CopyErrorStatus.Text = "請按 Ctrl+C 複製";
             }
         }
 

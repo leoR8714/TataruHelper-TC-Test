@@ -4,8 +4,8 @@
     <Version>1.0.4.0</Version><AssemblyName>MoniqiConsole</AssemblyName><RootNamespace>Moniqi.Desktop</RootNamespace>
     <PreviousConsoleVersion>1.0.3.2</PreviousConsoleVersion>
     <ConsolePatchBaseline>1.0.4.0</ConsolePatchBaseline>
-    <Product>塔塔露帮手</Product><AssemblyTitle>塔塔露帮手</AssemblyTitle>
-    <Description>塔塔露帮手 · 最终幻想14国服绝境战本地模拟与实战练习控制台</Description>
+    <Product>塔塔露幫手</Product><AssemblyTitle>塔塔露幫手</AssemblyTitle>
+    <Description>塔塔露幫手 · 最終幻想14國服絕境戰本地模擬與實戰練習控制台</Description>
     <ApplicationIcon>TataruHelper.ico</ApplicationIcon>
     <LangVersion>latest</LangVersion><DebugType>none</DebugType><GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <InformationalVersion>$(Version)</InformationalVersion>

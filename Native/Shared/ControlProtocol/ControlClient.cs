@@ -51,7 +51,7 @@ namespace Moniqi.Control.Transport
         Connection current;
         RuntimeSnapshot snapshot;
         DiagnosticSnapshot diagnostic;
-        string state = "disconnected", message = "尚未连接客户端";
+        string state = "disconnected", message = "尚未連線客戶端";
         string queryId;
         bool disposed;
         int statusResponses;
@@ -133,7 +133,7 @@ namespace Moniqi.Control.Transport
             {
                 if (disposed || current != null) return;
                 var connection = current = new Connection();
-                state = "connecting"; message = "正在连接 FF14 客户端…"; snapshot = null; diagnostic = null; statusResponses = 0;
+                state = "connecting"; message = "正在連線 FF14 客戶端…"; snapshot = null; diagnostic = null; statusResponses = 0;
                 Task.Run(() => Run(connection));
             }
         }
@@ -166,10 +166,10 @@ namespace Moniqi.Control.Transport
                         classJob = npc.classJob, modelId = npc.modelId, x = npc.x, y = npc.y, z = npc.z, rotation = npc.rotation,
                         hp = npc.hp, targetId = npc.targetId, actionId = npc.actionId } };
                 if (receipts.Count >= 64) { commandRuntimes.Remove(receipts[0].commandId); receipts.RemoveAt(0); }
-                receipts.Add(new CommandReceipt { commandId = id, action = copy.action, status = "sending", message = "等待客户端接收；尚未确认执行" });
+                receipts.Add(new CommandReceipt { commandId = id, action = copy.action, status = "sending", message = "等待客戶端接收；尚未確認執行" });
                 commandRuntimes[id] = snapshot.runtimeId;
                 current.Pending = new ControlRequest { requestId = id, operation = "command", command = copy };
-                message = "命令已提交一次；等待回执";
+                message = "命令已提交一次；等待回執";
                 return id;
             }
         }
@@ -178,7 +178,7 @@ namespace Moniqi.Control.Transport
             lock (gate)
             {
                 if (current == null || state != "connected" || !commandRuntimes.ContainsKey(id)) return;
-                if (commandRuntimes[id] != current.Runtime) { message = "该命令属于先前客户端运行时，当前连接无法确认其结果。"; return; }
+                if (commandRuntimes[id] != current.Runtime) { message = "該命令屬於先前客戶端執行時，當前連線無法確認其結果。"; return; }
                 queryId = id;
             }
         }
@@ -186,7 +186,7 @@ namespace Moniqi.Control.Transport
         {
             lock (gate)
             {
-                CloseCurrent("已断开；客户端运行继续。未确认命令可在重连后查询");
+                CloseCurrent("已斷開；客戶端執行繼續。未確認命令可在重連後查詢");
                 state = "disconnected";
             }
         }
@@ -228,11 +228,11 @@ namespace Moniqi.Control.Transport
             if (verifyServer != null && !verifyServer(pipe)) throw new PipeOwnerException();
             var hello = await Exchange(connection, new ControlRequest { requestId = Guid.NewGuid().ToString("D"), operation = "hello" }).ConfigureAwait(false);
             if (hello.snapshot?.limitBreak != null && !hello.snapshot.limitBreak.IsValid()) throw new InvalidDataException("Invalid limit break snapshot.");
-            if (!hello.ok || string.IsNullOrEmpty(hello.session) || string.IsNullOrEmpty(hello.snapshot?.runtimeId)) throw new InvalidDataException("客户端握手未返回有效运行时");
+            if (!hello.ok || string.IsNullOrEmpty(hello.session) || string.IsNullOrEmpty(hello.snapshot?.runtimeId)) throw new InvalidDataException("客戶端握手未返回有效執行時");
             lock (gate)
             {
                 if (current != connection) throw new OperationCanceledException();
-                if (connection.HandshakeCompleted && hello.snapshot.runtimeId != connection.Runtime) throw new InvalidDataException("游戏内模拟器已经重新加载");
+                if (connection.HandshakeCompleted && hello.snapshot.runtimeId != connection.Runtime) throw new InvalidDataException("遊戲內模擬器已經重新載入");
                 connection.Session = hello.session;
                 if (!connection.HandshakeCompleted)
                 {
@@ -300,11 +300,11 @@ namespace Moniqi.Control.Transport
                                 if (old != null && !Terminal(old.status))
                                 {
                                     var incoming = response.receipt;
-                                    if (incoming.status != "queued" && incoming.status != "executing" && !Terminal(incoming.status)) throw new InvalidDataException("未知命令回执状态");
+                                    if (incoming.status != "queued" && incoming.status != "executing" && !Terminal(incoming.status)) throw new InvalidDataException("未知命令回執狀態");
                                     if (!(old.status == "executing" && incoming.status == "queued")) receipts[receipts.IndexOf(old)] = Copy(incoming);
                                 }
                             }
-                            else Unknown(id, response.message ?? "未取得命令回执；结果未知，不会自动重发");
+                            else Unknown(id, response.message ?? "未取得命令回執；結果未知，不會自動重發");
                             connection.InFlight = null;
                             message = response.message;
                         }
@@ -351,12 +351,12 @@ namespace Moniqi.Control.Transport
                         var text = await ControlFraming.ReadAsync(connection.Pipe, deadline.Token).ConfigureAwait(false);
                         ControlResponse response;
                         try { response = deserialize(text); }
-                        catch (Exception e) { throw new InvalidDataException("客户端控制数据格式错误。", e); }
-                        if (response == null || response.protocol != ControlContract.Version || response.requestId != request.requestId || (request.operation != "hello" && response.session != connection.Session)) throw new InvalidDataException("客户端回执会话或请求标识不匹配");
+                        catch (Exception e) { throw new InvalidDataException("客戶端控制資料格式錯誤。", e); }
+                        if (response == null || response.protocol != ControlContract.Version || response.requestId != request.requestId || (request.operation != "hello" && response.session != connection.Session)) throw new InvalidDataException("客戶端回執會話或請求標識不匹配");
                         return response;
                     }
                     catch (Exception e) when (deadline.IsCancellationRequested && !connection.Stop.IsCancellationRequested)
-                    { throw new TimeoutException("等待控制连接响应超时。", e); }
+                    { throw new TimeoutException("等待控制連線響應超時。", e); }
                 }
             }
         }

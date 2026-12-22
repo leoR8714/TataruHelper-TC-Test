@@ -21,7 +21,7 @@ namespace Moniqi.Desktop
             if (!File.Exists(manifest)) return false;
             var sourceReady = Edit(manifest, write, root => {
                 if ((string)root.Element("InternalName") != "tataruhelper" || (string)root.Element("AssemblyVersion") != version)
-                    throw new InvalidDataException("练习插件清单与安装版本不匹配。");
+                    throw new InvalidDataException("練習外掛清單與安裝版本不匹配。");
                 if ((string)root.Element("InstalledFromUrl") == repository) return false;
                 var source = new XElement("InstalledFromUrl", repository);
                 if (root.Element("InstalledFromUrl") is XElement previous) previous.ReplaceWith(source);
@@ -80,7 +80,7 @@ namespace Moniqi.Desktop
             if ((string)list.Attribute("type") == "object")
                 list = list.Elements().FirstOrDefault(element => (string)element.Attribute("item") == "$values");
             if ((string)list?.Attribute("type") != "array")
-                throw new InvalidDataException("无法读取卫月的插件仓库列表。");
+                throw new InvalidDataException("無法讀取衛月的外掛倉庫列表。");
             return list;
         }
 
@@ -96,7 +96,7 @@ namespace Moniqi.Desktop
                     using (var reader = JsonReaderWriterFactory.CreateJsonReader(Encoding.UTF8.GetBytes(text.ReadToEnd()), XmlDictionaryReaderQuotas.Max))
                         root = XElement.Load(reader, LoadOptions.PreserveWhitespace);
                 }
-                if ((string)root.Attribute("type") != "object") throw new InvalidDataException("无效的卫月配置文件。");
+                if ((string)root.Attribute("type") != "object") throw new InvalidDataException("無效的衛月配置檔案。");
                 if (!change(root)) return true;
                 if (!write) return false;
                 // LINQ to XML can retain an empty text node for JSON null.

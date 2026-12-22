@@ -38,22 +38,22 @@ namespace Moniqi.Desktop
         internal async Task Save(string component, IReadOnlyList<string> urls, string destination,
             Func<string, bool> verify, long limit = PackageLimit, bool binary = false)
         {
-            if (urls.Count == 0) throw new ArgumentException("缺少下载地址。");
+            if (urls.Count == 0) throw new ArgumentException("缺少下載地址。");
             var failures = new List<string>();
             RouteProblem? problem = null;
             for (var index = 0; index < urls.Count; ++index)
             {
                 var uri = new Uri(urls[index]);
                 if (uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length != 0)
-                    throw new InvalidDataException("下载地址必须使用 HTTPS。");
-                var route = component + " · 线路 " + (index + 1) + "/" + urls.Count;
+                    throw new InvalidDataException("下載地址必須使用 HTTPS。");
+                var route = component + " · 線路 " + (index + 1) + "/" + urls.Count;
                 var part = destination + "." + Guid.NewGuid().ToString("N") + ".part";
                 try
                 {
-                    var previous = index == 0 ? "" : "（上一条" + failures[index - 1] + "）";
-                    progress?.Report(route + " · 正在连接" + previous);
+                    var previous = index == 0 ? "" : "（上一條" + failures[index - 1] + "）";
+                    progress?.Report(route + " · 正在連線" + previous);
                     await Transfer(uri, route, part, limit, binary).ConfigureAwait(false);
-                    if (verify != null && !verify(part)) throw new RouteFailure("文件校验失败", RouteProblem.Integrity);
+                    if (verify != null && !verify(part)) throw new RouteFailure("檔案校驗失敗", RouteProblem.Integrity);
                     if (File.Exists(destination)) File.Replace(part, destination, null);
                     else File.Move(part, destination);
                     return;
@@ -65,7 +65,7 @@ namespace Moniqi.Desktop
                 }
                 finally { if (File.Exists(part)) File.Delete(part); }
             }
-            throw new RouteFailure(component + "下载失败。各线路依次为 " + string.Join("、", failures) + "。请稍后重试或切换网络。",
+            throw new RouteFailure(component + "下載失敗。各線路依次為 " + string.Join("、", failures) + "。請稍後重試或切換網路。",
                 problem ?? RouteProblem.Network);
         }
 
@@ -87,12 +87,12 @@ namespace Moniqi.Desktop
                 {
                     var now = clock.Elapsed;
                     var waiting = now - lastData;
-                    if (now >= lifetime) throw new RouteFailure("下载超时", RouteProblem.Timeout);
+                    if (now >= lifetime) throw new RouteFailure("下載超時", RouteProblem.Timeout);
                     if (waiting >= (connecting ? connect : idle))
-                        throw new RouteFailure(connecting ? "连接超时" : "连续 " + (int)idle.TotalSeconds + " 秒未收到数据", RouteProblem.Timeout);
+                        throw new RouteFailure(connecting ? "連線超時" : "連續 " + (int)idle.TotalSeconds + " 秒未收到資料", RouteProblem.Timeout);
                     if (now < nextReport) return;
                     nextReport = now + interval;
-                    var status = connecting ? "连接中" : received == 0 ? "等待数据" : FormatSize(received) +
+                    var status = connecting ? "連線中" : received == 0 ? "等待資料" : FormatSize(received) +
                         (length.HasValue ? " / " + FormatSize(length.Value) : "");
                     if (connecting || received == 0 || waiting.TotalSeconds >= 2)
                         status += " · 已等 " + (int)waiting.TotalSeconds + " 秒";
@@ -120,9 +120,9 @@ namespace Moniqi.Desktop
                         stop.Cancel();
                         throw;
                     }
-                    catch (OperationCanceledException) { throw new RouteFailure("请求超时", RouteProblem.Timeout); }
-                    catch (HttpRequestException) { throw new RouteFailure(connecting ? "连接失败" : "传输中断"); }
-                    catch (IOException) { throw new RouteFailure("传输中断"); }
+                    catch (OperationCanceledException) { throw new RouteFailure("請求超時", RouteProblem.Timeout); }
+                    catch (HttpRequestException) { throw new RouteFailure(connecting ? "連線失敗" : "傳輸中斷"); }
+                    catch (IOException) { throw new RouteFailure("傳輸中斷"); }
                 }
 
                 using (var response = await Receive(() => http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop.Token)).ConfigureAwait(false))
@@ -131,7 +131,7 @@ namespace Moniqi.Desktop
                     if (response.RequestMessage?.RequestUri?.Scheme != Uri.UriSchemeHttps)
                         throw new RouteFailure("重定向未使用 HTTPS");
                     length = response.Content.Headers.ContentLength;
-                    if (length > limit) throw new RouteFailure("文件超过大小上限");
+                    if (length > limit) throw new RouteFailure("檔案超過大小上限");
                     connecting = false;
                     lastData = clock.Elapsed;
                     using (var input = await Receive(response.Content.ReadAsStreamAsync).ConfigureAwait(false))
@@ -142,14 +142,14 @@ namespace Moniqi.Desktop
                         {
                             var n = await Receive(() => input.ReadAsync(buffer, 0, buffer.Length, stop.Token)).ConfigureAwait(false);
                             if (n == 0) break;
-                            if (n > limit - received) throw new RouteFailure("文件超过大小上限");
+                            if (n > limit - received) throw new RouteFailure("檔案超過大小上限");
                             lastData = clock.Elapsed;
                             if (received == 0) nextReport = TimeSpan.Zero;
                             received += n;
                             Update();
                             await output.WriteAsync(buffer, 0, n).ConfigureAwait(false);
                         }
-                        if (received == 0 || length.HasValue && length != received) throw new RouteFailure("文件未下载完整");
+                        if (received == 0 || length.HasValue && length != received) throw new RouteFailure("檔案未下載完整");
                     }
                 }
             }

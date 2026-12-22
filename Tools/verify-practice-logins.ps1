@@ -143,7 +143,7 @@ Assert-LoginCheck ((Invoke-LoginMember 'ProfileFor' @([Enum]::Parse($channelType
 $diagnostic = $assembly.GetType('Moniqi.Desktop.PracticeLoadDiagnostic', $true).GetMethod('Describe', $static)
 $explain = $assembly.GetType('Moniqi.Desktop.PracticeLoadDiagnostic', $true).GetMethod('Explain', $static)
 $oldFailure = '当前卫月的 Dalamud.dll 与塔塔露帮手验证的文件不匹配。'
-Assert-LoginCheck ($explain.Invoke($null, @($oldFailure)) -like '*旧版*重新安装*' -and
+Assert-LoginCheck ($explain.Invoke($null, @($oldFailure)) -like '*舊版*重新安裝*' -and
     $explain.Invoke($null, @('another failure')) -ceq 'another failure') 'Recognize the retired compatibility message without masking unrelated errors'
 foreach ($messages in @(
     @{load='Loading tataruhelper.dll'; fail='Error while loading tataruhelper'; done='Finished loading tataruhelper'; unload='Unloading tataruhelper'},
@@ -302,7 +302,7 @@ foreach ($case in 'new-launcher','replaced-launcher','new-framework','replaced-f
     catch {
         $reason = $_.Exception.GetBaseException()
         $blocked = $reason -is [IO.InvalidDataException]
-        if ($case -eq 'new-framework') { $blocked = $blocked -and $reason.Message.Contains($version) -and $reason.Message.Contains('等待适配') }
+        if ($case -eq 'new-framework') { $blocked = $blocked -and $reason.Message.Contains($version) -and $reason.Message.Contains('等待適配') }
     }
     Assert-LoginCheck $blocked "Reject upstream drift ($case)"
 }

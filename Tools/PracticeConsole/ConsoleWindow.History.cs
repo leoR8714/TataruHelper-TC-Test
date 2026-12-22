@@ -171,14 +171,14 @@ namespace Moniqi.Desktop
         {
             switch (outcome)
             {
-                case "clear": return "通关";
+                case "clear": return "通關";
                 case "enrage": return "狂暴";
-                case "failed": return "机制失败";
-                case "wipe": return "团灭";
-                case "stopped": return "主动结束";
+                case "failed": return "機制失敗";
+                case "wipe": return "團滅";
+                case "stopped": return "主動結束";
                 case "exited": return "已退出";
-                case "unknown": return "练习失败";
-                default: return "已结算";
+                case "unknown": return "練習失敗";
+                default: return "已結算";
             }
         }
 
@@ -213,11 +213,11 @@ namespace Moniqi.Desktop
                 {
                     var outcomes = new[]
                     {
-                        new Option("all", "全部结局"),
-                        new Option("clear", "仅看通关"),
-                        new Option("enrage", "仅看狂暴"),
-                        new Option("fail", "团灭 / 机制失败"),
-                        new Option("abort", "主动结束 / 退出")
+                        new Option("all", "全部結局"),
+                        new Option("clear", "僅看通關"),
+                        new Option("enrage", "僅看狂暴"),
+                        new Option("fail", "團滅 / 機制失敗"),
+                        new Option("abort", "主動結束 / 退出")
                     };
                     HistoryOutcomeFilter.ItemsSource = outcomes;
                     HistoryOutcomeFilter.SelectedIndex = 0;
@@ -253,7 +253,7 @@ namespace Moniqi.Desktop
                 }
                 catch { }
             }
-            return string.IsNullOrWhiteSpace(rec.recordedAtText) ? "历史记录" : rec.recordedAtText;
+            return string.IsNullOrWhiteSpace(rec.recordedAtText) ? "歷史記錄" : rec.recordedAtText;
         }
 
         private static string FormatTotalPracticeTime(double totalSeconds)
@@ -299,7 +299,7 @@ namespace Moniqi.Desktop
             HistoryKpiBestDps.Text = bestPersonalDps > 0
                 ? (bestPersonalJob >= 19 && bestPersonalJob <= 42 ? $"{JobName(bestPersonalJob)} {bestPersonalDps:N0}" : bestPersonalDps.ToString("N0"))
                 : "—";
-            HistoryKpiTimeLabel.Text = clears.Count > 0 ? "最快通关 / 累计时长" : "累计有效练习时长";
+            HistoryKpiTimeLabel.Text = clears.Count > 0 ? "最快通關 / 累計時長" : "累計有效練習時長";
             HistoryKpiTime.Text = clears.Count > 0
                 ? $"{Time(clears.Min(r => r.seconds))} · {FormatTotalPracticeTime(totalPracticeSec)}"
                 : FormatTotalPracticeTime(totalPracticeSec);
@@ -314,8 +314,8 @@ namespace Moniqi.Desktop
             {
                 HistoryEmptyHint.Visibility = Visibility.Visible;
                 HistoryEmptyHint.Text = runHistory.Count == 0
-                    ? "暂无历史战绩记录。完成任意一场副本练习后将自动永久保存。"
-                    : "当前筛选条件下没有匹配的历史场次。";
+                    ? "暫無歷史戰績記錄。完成任意一場副本練習後將自動永久儲存。"
+                    : "當前篩選條件下沒有匹配的歷史場次。";
                 HistoryPaging.Visibility = Visibility.Collapsed;
                 return;
             }
@@ -332,7 +332,7 @@ namespace Moniqi.Desktop
             HistoryPaging.Visibility = totalPages > 1 ? Visibility.Visible : Visibility.Collapsed;
             HistoryPrevBtn.IsEnabled = historyPage > 0;
             HistoryNextBtn.IsEnabled = historyPage + 1 < totalPages;
-            HistoryPageLabel.Text = $"{historyPage + 1} / {totalPages} 页（共 {filtered.Count} 局）";
+            HistoryPageLabel.Text = $"{historyPage + 1} / {totalPages} 頁（共 {filtered.Count} 局）";
         }
 
         private string ActiveDisplayedRunId()
@@ -393,7 +393,7 @@ namespace Moniqi.Desktop
 
             var rightMetrics = new TextBlock
             {
-                Text = $"{Time(rec.seconds)}  ·  个人 {meDps}/s  ·  团队 {raidDps}/s",
+                Text = $"{Time(rec.seconds)}  ·  個人 {meDps}/s  ·  團隊 {raidDps}/s",
                 FontFamily = new FontFamily("Consolas, Microsoft YaHei UI"),
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
@@ -505,7 +505,7 @@ namespace Moniqi.Desktop
         {
             EnsureRunHistoryLoaded();
             if (runHistory.Count == 0) return;
-            if (MessageBox.Show(this, $"确定要清空本地保存的全部 {runHistory.Count} 条历史战绩记录吗？", "清空战绩历史",
+            if (MessageBox.Show(this, $"確定要清空本地儲存的全部 {runHistory.Count} 條歷史戰績記錄嗎？", "清空戰績歷史",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
             runHistory.Clear();

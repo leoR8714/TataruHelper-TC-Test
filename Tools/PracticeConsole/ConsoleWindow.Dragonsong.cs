@@ -21,7 +21,7 @@ namespace Moniqi.Desktop
         {
             settings.dragonsongTargets = pins.Length == 0 ? null : pins;
             other.LoadPins(pins);
-            if (!Save()) Notice.Text = "本次点名设置可用，但未能保存到本机。";
+            if (!Save()) Notice.Text = "本次點名設定可用，但未能儲存到本機。";
         }
 
         private void UpdateLocalTargetEditor()

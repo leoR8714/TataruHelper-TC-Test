@@ -26,7 +26,7 @@
     host.classList.add('moniqi-live'); panel.replaceChildren();
     const header = document.createElement('header');
     const now = clock.seconds;
-    header.textContent = `${clock.phase || '练习'}　${Math.floor(now/60)}:${String(Math.floor(now%60)).padStart(2,'0')}${clock.paused ? '　暂停' : ''}`;
+    header.textContent = `${clock.phase || '練習'}　${Math.floor(now/60)}:${String(Math.floor(now%60)).padStart(2,'0')}${clock.paused ? '　暫停' : ''}`;
     panel.append(header);
     const seen = new Set();
     for (const item of clock.items.filter(c => c.until >= now).sort((a,b) => a.from-b.from)) {
@@ -83,9 +83,9 @@
     if (!me || !name || !job || !feed.zone) return;
     const used = new Set([name.toLowerCase()]);
     const party = feed.party.map(m => {
-      let display = m.player ? name : m.name || m.seat || (feed.room ? '冒险者' : m.id);
+      let display = m.player ? name : m.name || m.seat || (feed.room ? '冒險者' : m.id);
       if (!m.player) {
-        while (used.has(display.toLowerCase())) display += ` · ${m.seat || (feed.room ? '队员' : m.id)}`;
+        while (used.has(display.toLowerCase())) display += ` · ${m.seat || (feed.room ? '隊員' : m.id)}`;
         used.add(display.toLowerCase());
       }
       return {id:m.id,name:display,job:m.job,inParty:true};
