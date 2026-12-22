@@ -55,7 +55,7 @@ public sealed class DragonsongP2UltimateEndTuufAi : IDragonsongUltimateEndAi
         observedSwing = false;
         resolved.Clear();
         world.Teaching.Explain(0, DragonsongP2UltimateEndState.RaidwideAt + 1f, "萬物終結 · 集合", "騎神固定在北側返場。",
-            _ => "末塔判定後全隊去 A 點集合，準備群盾和減傷。", _ => GatherAtA);
+            _ => "TUUF：末塔判定後全隊去 A 點集合。大迴旋從托爾丹身後躲到他的左前或右前。", _ => GatherAtA);
     }
 
     public void End()

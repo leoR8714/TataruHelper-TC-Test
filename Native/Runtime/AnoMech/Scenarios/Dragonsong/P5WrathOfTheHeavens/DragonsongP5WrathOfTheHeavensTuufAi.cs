@@ -54,18 +54,19 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         // Off the twisters, straight in.
         ai.Move(TwisterSnapshotAt + 0.05f, () => ByRole(role => Bearing(spread[role], Inner)), sprint: true);
 
-        // Proteans: one 45° spoke each.
+        // TUUF: leap, both spirals and the green divebomb dodge clockwise. Green stands behind Charibert.
+        // The other four spread along the east side, at least two tiles apart.
         var greenHasAltar = state.GreenTarget == state.AltarTarget;
         var spoke = new Dictionary<PartyRole, (float Bearing, float R)>
         {
-            [state.GreenTarget] = (g + 180f, 18f),
-            [state.LiquidTarget] = (g + 135f, 15f),
+            [state.LeapTarget] = (d + 315f + 40f, Edge),
+            [state.SpiralTargets[0]] = (d + 135f + 40f, Edge),
+            [state.SpiralTargets[1]] = (d + 225f + 40f, Edge),
+            [state.GreenTarget] = (state.CharibertBearing, 18f),
         };
-        if (!greenHasAltar) spoke[state.AltarTarget] = (g + 225f, 15f);
-        var free = new Queue<float>(new[] { 0f, 45f, 90f, 225f, 270f, 315f }
-            .Where(b => greenHasAltar || b != 225f).Select(b => g + b));
-        foreach (var role in Enum.GetValues<PartyRole>().Where(r => !spoke.ContainsKey(r)))
-            spoke[role] = (free.Dequeue(), Inner);
+        var east = idle.Where(role => role != state.GreenTarget).ToArray();
+        for (var i = 0; i < east.Length; i++)
+            spoke[east[i]] = (d + 55f + i * 18f, 16f);
         ai.Move(TwistersActiveAt - 0.1f, () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: ProteansAt - 1.2f);
 
         // The green bait stays south until both dragons have locked their lanes.

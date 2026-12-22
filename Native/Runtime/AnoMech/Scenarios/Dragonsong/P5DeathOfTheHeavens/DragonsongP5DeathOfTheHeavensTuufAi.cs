@@ -44,6 +44,7 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
         released = false;
         var ai = new AiManager(world);
         Vector3 Relative(float right, float forward) => state.Orient(new(state.GuerriqueSide * forward, 0, state.GuerriqueSide * right));
+        relative = Relative;
         Vector3 Line(PartyRole role, float forward) => Relative(((int)role - 3.5f) * 2.1f, forward);
         var roles = Enum.GetValues<PartyRole>();
         var order = roles.GroupBy(state.Dooms.Contains).SelectMany(row => row.Select((role, index) => (role, index)))
@@ -54,9 +55,22 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
         Vector3 Spread(PartyRole role) => End(role)
             ? Relative(Side(role) * (Doom(role) ? 13f : 20f), 0)
             : Relative(Side(role) * 12.5f, Doom(role) ? 15.6f : -15.6f);
-        Vector3 Regroup(PartyRole role) => Doom(role)
-            ? End(role) ? Relative(Side(role) * 9.2f, 0) : Relative(Side(role) * 2.3f, -4.6f)
-            : Relative(Side(role) * (End(role) ? 6.5f : 2f), End(role) ? 4.5f : 6f);
+        Vector3 Regroup(PartyRole role)
+        {
+            // TUUF: east/west dooms bait the circles by standing furthest apart.
+            // NW doom steps toward SW, NE doom toward SE. Non-dooms line west-to-east just north of center.
+            if (Doom(role) && state.Shapes[role] == PlaystationShape.Circle)
+            {
+                var circles = state.Dooms.Where(seat => state.Shapes[seat] == PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
+                return Relative((circles[0] == role ? -1 : 1) * 16f, 0);
+            }
+            if (Doom(role))
+            {
+                var rest = state.Dooms.Where(seat => state.Shapes[seat] != PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
+                return Relative((rest[0] == role ? -1 : 1) * 11f, -9f);
+            }
+            return Relative(((int)role - 3.5f) * 2.2f, 3.2f);
+        }
         string Rank(PartyRole role) => $"{(Doom(role) ? "死宣" : "無死宣")}左起第 {order[role] + 1} 位";
         world.Teaching.Explain(GuerriqueRevealAt, DoomAt - GuerriqueRevealAt, "二運 · 橫排",
             "面對錘騎士，從左到右排成一行。", _ => "按 MT、ST、H1、H2、D1、D2、D3、D4 排隊。", role => Line(role, 0));
@@ -319,22 +333,32 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
 
     private static float BearingOf(Vector3 p) => MathF.Atan2(p.X, -p.Z) * 180f / MathF.PI;
 
+    private Func<float, float, Vector3>? relative;
+
     private Vector3 KnockbackSpot(PartyRole role)
     {
-        if (salvation.Length != 4) return Bearing((int)role * 45f, Spoke);
+        Vector3 Rel(float right, float forward) => relative != null ? relative(right, forward) : state.Orient(new(state.GuerriqueSide * forward, 0, state.GuerriqueSide * right));
+        var doomed = state.Dooms.Contains(role);
         var shape = state.Shapes[role];
-        var axis = state.GuerriqueBearing;
-        if (shape == PlaystationShape.Cross)
-            return Bearing(axis + (state.Shapes.Where(p => p.Value == shape).Min(p => p.Key) == role ? 0 : 180), Spoke);
-        var index = shape switch
+        if (doomed && shape == PlaystationShape.Circle)
         {
-            PlaystationShape.Circle => leftCircle == role ? 0 : 3,
-            PlaystationShape.Triangle => 2,
-            _ => 1,
-        };
-        var pool = salvation[index];
-        return state.Dooms.Contains(role) ? Bearing(BearingOf(pool), Math.Clamp(pool.Length() - 16f, .5f, 4.5f))
-            : Bearing(BearingOf(pool) + 180f, Spoke);
+            var circles = state.Dooms.Where(seat => state.Shapes[seat] == PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
+            return Rel((circles[0] == role ? -1 : 1) * 4.2f, 0);
+        }
+        if (doomed)
+        {
+            var rest = state.Dooms.Where(seat => state.Shapes[seat] != PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
+            return Rel((rest[0] == role ? -1 : 1) * 11f, -9f);
+        }
+        if (shape == PlaystationShape.Cross)
+        {
+            var crosses = Enum.GetValues<PartyRole>().Where(seat => !state.Dooms.Contains(seat) && state.Shapes[seat] == PlaystationShape.Cross).OrderBy(seat => seat).ToArray();
+            return Rel(0, crosses[0] == role ? 16f : -16f);
+        }
+        var partner = state.Dooms.First(seat => state.Shapes[seat] == shape);
+        var anchored = state.Dooms.Where(seat => state.Shapes[seat] != PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
+        var partnerSide = anchored[0] == partner ? -1 : 1;
+        return Rel(-partnerSide * 11f, 9f);
     }
 
     // The facing that keeps both the eye and King Thordan furthest out of the front 90°.

@@ -25,22 +25,20 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
     {
         state = stateParam;
         var ai = new AiManager(world);
-        world.Teaching.Explain(AssignAt, 15f - AssignAt, "時間壓縮 · 絕", "按黃燈基準和火冰計時分配沙漏。", role =>
+        world.Teaching.Explain(AssignAt, 15f - AssignAt, "時間壓縮 · 絕", "跡部王國改：短火上空沙漏，中火上紫線，長火上黃線。", role =>
             role == state.IceHolder ? "你有冰點名，不用出人群放火。等沙漏連線確定方向。" :
             $"你是第 {FireWave(state.Debuff(role)) + 1} 輪火，計時結束前要離開人群。先看沙漏連線。");
         const float returnToCenter = 49.1f;
-        world.Teaching.Explain(15f, returnToCenter - 15f, "時間壓縮 · 沙漏", "單獨的黃線沙漏當 12 點，各自引導最近的雷射。", role =>
+        world.Teaching.Explain(15f, returnToCenter - 15f, "時間壓縮 · 沙漏", "黃線沙漏當北。短火站空沙漏，中火站紫線，長火站黃線。", role =>
         {
             int clock = Clock(role);
             int wave = FireWave(state.Debuff(role));
             string timer = wave switch { 0 => "短", 1 => "中", _ => "長" };
             string duty = role == state.IceHolder ? $"你是冰點名，按{timer}火位處理" : $"你是{timer}火，第 {wave + 1} 輪向外放火";
-            var local = (clock + 4) % 8;
-            string[] bearings = ["正上", "右上", "正右", "右下", "正下", "左下", "正左", "左上"];
-            var save = state.DarkEruption(role) ? "第一次雷射前在燈下偏內記錄分散圈" :
-                state.DarkWater(role) ? "第一次雷射前在中間記錄水分攤" : "第二次雷射前在中間記錄眼睛";
-            return $"單黃燈在{FruConstants.OctantName(state.North + 4)}，當 12 點。{duty}，站{bearings[local]}（{FruConstants.OctantName(clock + state.North)}）。" +
-                $"第 {Wave(clock) + 1} 輪貼沙漏引雷射。{save}。";
+            var save = state.DarkEruption(role) ? "短火與坦奶中火在沙漏內側記錄分散圈" :
+                state.DarkWater(role) ? "輸出中火在場中偏自己的沙漏記錄水分攤" : "長火在場中偏自己的沙漏記錄眼睛";
+            return $"黃線在{FruConstants.OctantName(state.North + 4)}當北。{duty}，站{FruConstants.OctantName(clock + state.North)}。" +
+                $"第 {Wave(clock) + 1} 輪貼沙漏引雷射。{save}。回返前朝外。";
         });
         world.Teaching.Explain(returnToCenter, StunAt - returnToCenter, "時間壓縮 · 回中背對",
             "第三輪雷射鎖定後回中，眩暈前朝外。", role =>
@@ -129,18 +127,25 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
             player.TurnTo(rotation);
     }
 
+    // Yellow north is local clock 4. Empty hourglasses are wave 1, purple/slow are wave 2, yellow/haste are wave 0.
+    // Atec: short on empty, mid on purple, long on yellow. Long DPS takes the remaining yellow.
     private int Clock(PartyRole role)
     {
         var debuff = state.Debuff(role);
-        return debuff switch
+        int clock = debuff switch
         {
             RelativityDebuff.ShortDps => IsWestOfPair(role, DpsPriority) ? 3 : 5,
             RelativityDebuff.ShortSupport => 0,
-            RelativityDebuff.MediumDps => 6,
             RelativityDebuff.MediumSupport => 2,
+            RelativityDebuff.MediumDps => 6,
             RelativityDebuff.LongSupport => IsWestOfPair(role, SupportPriority) ? 1 : 7,
             _ => 4,
         };
+        int wave = Wave(clock);
+        bool fits = debuff is RelativityDebuff.ShortDps or RelativityDebuff.ShortSupport ? wave == 1
+            : debuff is RelativityDebuff.MediumDps or RelativityDebuff.MediumSupport ? wave == 2
+            : wave == 0;
+        return fits ? clock : 4;
     }
 
     private bool IsWestOfPair(PartyRole role, PartyRole[] priority)
@@ -164,9 +169,10 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
     private Vector3? BaitSpot(PartyRole role, int wave)
     {
         if (BaitedLaser(role, wave)) return Bait(role);
-        if (wave == 0) return At(role, state.DarkEruption(role) ? 20.5f * S : 3f * S);
-        if (wave == 1 && state.Debuff(role) is RelativityDebuff.MediumDps or RelativityDebuff.MediumSupport) return At(role, 10.25f * S);
-        return At(role, 3f * S);
+        // Short fires and the tank/healer mid fire record just behind the hourglass.
+        // Long fires and the DPS mid fire record one step off center toward their hourglass.
+        if (state.DarkEruption(role)) return At(role, 8.6f);
+        return At(role, 2.4f);
     }
 
     private Vector3? CenterSpot(PartyRole role) => At(role, 3f * S);
