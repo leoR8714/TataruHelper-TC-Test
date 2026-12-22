@@ -29,8 +29,8 @@ namespace Moniqi.Control.Protocol
         public static readonly PracticeFault Compatibility = new("P102", "練習環境未通過相容檢查", "核對遊戲版本與登入入口，在「環境設定」檢查更新。沒有匹配版本時請等待適配。");
         public static readonly PracticeFault Initialize = new("P103", "外掛初始化失敗", "檢查遊戲與衛月版本，更新對應環境後重啟練習客戶端。");
         public static readonly PracticeFault GameBuild = new("P104", "繁中遊戲檔案與練習版本不匹配", "請核對遊戲版本和安裝路徑，更新對應練習元件後重啟遊戲。");
-        public static readonly PracticeFault FrameworkBuild = new("P105", "衛月核心檔案未通過版本校驗", "請從幫手的藍月或橙月登入入口更新對應環境並重啟遊戲。");
-        public static readonly PracticeFault StructsBuild = new("P106", "FFXIVClientStructs.dll 與衛月不配套", "請通過對應登入入口更新整套衛月元件並重啟遊戲。");
+        public static readonly PracticeFault FrameworkBuild = new("P105", "衛月核心檔案未通過版本校驗", "已載入的衛月或 FFXIVClientStructs 版本不受支援。請更新繁中啟動器的衛月並重啟遊戲。");
+        public static readonly PracticeFault StructsBuild = new("P106", "FFXIVClientStructs.dll 與衛月不配套", "已載入的 FFXIVClientStructs 版本不受支援。請更新繁中啟動器的衛月並重啟遊戲。");
         public static readonly PracticeFault PluginTarget = new("P107", "外掛與當前衛月渠道不配套", "請從實際使用的藍月或橙月登入入口重新安裝對應外掛並重啟遊戲。");
         public static readonly PracticeFault Run = new("P201", "練習流程更新失敗", "請確認隊伍和當前階段。若進度停滯，返回準備後重新選擇起點。");
         public static readonly PracticeFault Simulation = new("P202", "戰鬥模擬更新失敗", "本輪判定可能不完整。請先記錄階段和發生時機，再返回準備。");
