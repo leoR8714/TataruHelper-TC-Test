@@ -29,9 +29,20 @@ public sealed class CnTerritorySyncTests
         public uint TerritoryType => 962;
     }
 
+    private sealed class NarrowService
+    {
+        public ushort TerritoryType { get; set; } = 962;
+    }
+
+    private sealed class NarrowScoped
+    {
+        private readonly NarrowService clientStateService = new();
+        public ushort TerritoryType => clientStateService.TerritoryType;
+    }
+
     private sealed class WrongWidth
     {
-        public ushort TerritoryType { get; set; }
+        public int TerritoryType { get; set; }
     }
 
     [Test]
@@ -58,6 +69,26 @@ public sealed class CnTerritorySyncTests
     [Test]
     public void MissingWritableServiceIsRejectedBeforeUse()
         => Assert.Throws<InvalidOperationException>(() => CnTerritorySync.Bind(new ReadOnly()));
+
+    [Test]
+    public void NarrowTerritoryPropertyWritesTheSameNumericId()
+    {
+        var service = new NarrowService();
+        var sync = CnTerritorySync.Bind(service);
+        sync(733);
+        Assert.That(service.TerritoryType, Is.EqualTo((ushort)733));
+    }
+
+    [Test]
+    public void ScopedNarrowTerritoryReadsTheUnderlyingUpdate()
+    {
+        var scoped = new NarrowScoped();
+        var sync = CnTerritorySync.Bind(scoped);
+        sync(733);
+        Assert.That(scoped.TerritoryType, Is.EqualTo((ushort)733));
+        sync(962);
+        Assert.That(scoped.TerritoryType, Is.EqualTo((ushort)962));
+    }
 
     [Test]
     public void UnexpectedTerritoryWidthIsRejected()
