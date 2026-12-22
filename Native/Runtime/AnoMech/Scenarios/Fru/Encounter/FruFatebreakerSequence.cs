@@ -206,15 +206,22 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         // With both lines in one row, the opposite row's first seat fills the vacated spot.
         if (hino)
         {
-            // Lilydoll priority H1 H2 MT ST D1 D2 D3 D4. Both lines in one group swap MT and D1.
-            static int Rank(PartyRole seat) => seat switch
+            // 組內留守：TH H1>H2>MT>ST，DPS D4>D3>D2>D1。較低連線者換組，對組調整役換回。
+            static int Stay(PartyRole seat) => seat switch
             {
                 PartyRole.RegenHealer => 0, PartyRole.ShieldHealer => 1, PartyRole.MainTank => 2, PartyRole.OffTank => 3,
-                PartyRole.MeleeDpsA => 4, PartyRole.MeleeDpsB => 5, PartyRole.PhysRangedDps => 6, _ => 7,
+                PartyRole.CasterDps => 4, PartyRole.PhysRangedDps => 5, PartyRole.MeleeDpsB => 6, _ => 7,
             };
-            if (role == first || role == second) return Rank(role) == Math.Min(Rank(first), Rank(second));
-            if (first.IsDps() && second.IsDps() && role == PartyRole.MainTank) return false;
-            if (!first.IsDps() && !second.IsDps() && role == PartyRole.MeleeDpsA) return true;
+            bool same = first.IsDps() == second.IsDps();
+            if (same)
+            {
+                var mover = Stay(first) >= Stay(second) ? first : second;
+                if (role == mover) return first.IsDps();
+                if (!first.IsDps() && role == PartyRole.MeleeDpsA) return true;
+                if (first.IsDps() && role == PartyRole.MainTank) return false;
+            }
+            else if (role == first || role == second)
+                return !role.IsDps();
             return !role.IsDps();
         }
         if (role == first || role == second) return (int)role == Math.Min((int)first, (int)second);
@@ -229,11 +236,15 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         if (marked.Length == 2 && marked[0] is ISimPartyMember first && marked[1] is ISimPartyMember second)
         {
             bool North(PartyRole role) => BoundNorth(role, first.Role, second.Role, hino);
-            world.Teaching.Explain(0, 13f, "束縛之囚", "TH 北，DPS 南。連線按 MT 至 D4 優先順序分上下。", role =>
+            world.Teaching.Explain(0, 13f, "束縛之囚", hino
+                ? "TH 北，DPS 南。同組兩線時，TH 留守 H1、H2、MT、ST，DPS 留守 D4、D3、D2、D1，較低的連線者換組。"
+                : "TH 北，DPS 南。連線按 MT 至 D4 優先順序分上下。", role =>
             {
                 bool north = North(role);
                 string why = role == first.Role || role == second.Role
-                    ? $"你連到{(role == first.Role ? "西南" : "東南")}分身，按 MT、ST、H1、H2、D1 至 D4 排序，你是第 {(north ? 1 : 2)} 人"
+                    ? hino
+                        ? $"你連到{(role == first.Role ? "西南" : "東南")}分身，同組時留守較高的人留下，你去{(north ? "北" : "南")}組"
+                        : $"你連到{(role == first.Role ? "西南" : "東南")}分身，按 MT、ST、H1、H2、D1 至 D4 排序，你是第 {(north ? 1 : 2)} 人"
                     : north == role.IsDps() ? "另一組兩人連線，你換組補位" : "你沒連線，留在原組";
                 return $"{why}，去{(north ? "北" : "南")}組。躲開火劍後貼中線偏{(safeSide > 0 ? "東" : "西")}，被擊退到小圈之間四人分攤。";
             });

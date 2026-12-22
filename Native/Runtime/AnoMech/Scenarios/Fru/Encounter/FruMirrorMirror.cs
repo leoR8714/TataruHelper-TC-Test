@@ -71,7 +71,9 @@ internal sealed class FruMirrorMirror : IDisposable
         actors.At(3f, () =>
         {
             world.Teaching.Explain(0, 15.1f, "鏡中奇遇", "首領和白鏡各朝最近四人放扇形。", role =>
-                $"白鏡在{OctantName(layout.Blue)}，兩側各點最近四人。" + (Melee(role)
+                $"白鏡在{OctantName(layout.Blue)}，兩側各點最近四人。" + (movement?.Hino == true
+                    ? "日野藍鏡：北 D1 西、D2 東，MT 西、ST 東，南 D3 西、D4 東，H1 西南、H2 東南。"
+                    : Melee(role)
                     ? "面向白鏡對面，在首領腳下 MT 左前、ST 右前、D1 左後、D2 右後。"
                     : "場中面向白鏡，貼白鏡從左到右 H1 D3 D4 H2，治療靠場邊。"));
             blue = Mirror(layout.Blue);
@@ -176,13 +178,31 @@ internal sealed class FruMirrorMirror : IDisposable
 
     private static bool Melee(PartyRole role) => role.IsTank() || role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB;
 
-    private Vector3 FirstSpot(PartyRole role, Vector3 bossSpot) => FirstSpot(layout, role, bossSpot);
+    private Vector3 FirstSpot(PartyRole role, Vector3 bossSpot) => FirstSpot(layout, role, bossSpot, movement?.Hino == true);
 
-    internal static Vector3 FirstSpot(FruMirrorLayout mirrors, PartyRole role, Vector3 bossSpot)
+    internal static Vector3 FirstSpot(FruMirrorLayout mirrors, PartyRole role, Vector3 bossSpot, bool hino = false)
     {
         var white = FruMirrorLayout.Position(mirrors.Blue);
+        if (hino) return HinoWhiteSpot(mirrors, role, Melee(role) ? bossSpot : white);
         return Melee(role) ? BaitSpot(bossSpot, -white, role, 145, -62, 62)
             : BaitSpot(white, white, role, 76, -32, 32);
+    }
+
+    // 補丁藍鏡角度：面向場中，順時針為正。MT 75、ST -75、H1 82、H2 -82、D1 25、D2 -25、D3 40、D4 -40，半徑 3.3。
+    private static Vector3 HinoWhiteSpot(FruMirrorLayout mirrors, PartyRole role, Vector3 source)
+    {
+        var white = FruMirrorLayout.Position(mirrors.Blue);
+        var inward = -white;
+        float axis = MathF.Atan2(inward.X, inward.Z);
+        float degrees = role switch
+        {
+            PartyRole.MainTank => 75, PartyRole.OffTank => -75,
+            PartyRole.RegenHealer => 82, PartyRole.ShieldHealer => -82,
+            PartyRole.MeleeDpsA => 25, PartyRole.MeleeDpsB => -25,
+            PartyRole.PhysRangedDps => 40, _ => -40,
+        };
+        float angle = axis + degrees * MathF.PI / 180f;
+        return source + 3.3f * new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
     }
 
     private Vector3 RedSpot(PartyRole role) => RedSpot(layout, role);

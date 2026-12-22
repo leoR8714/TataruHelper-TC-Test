@@ -75,7 +75,9 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
         world.Party.Get(role) is (SimPlayer or SimPartyNpc { SimulatedWalk.AssignToOwner: true }) and { Proxy: { ClassJob: 42, Level: 100 } };
 
     internal void PrepareFatebreaker(float pullAt) => Move(role =>
-        OpeningPainter(role) ? new Vector3(8.14f, 0, 3.96f) : FatebreakerOpeningPositions[(int)role],
+        OpeningPainter(role) ? new Vector3(8.14f, 0, 3.96f)
+            : hino ? Clock(HinoCyclonicClock[(int)role], HinoSpreadRadius[(int)role])
+            : FatebreakerOpeningPositions[(int)role],
         role => world.Party.Get(role) is { } member && !MeleeApproach.CloseRange(member), arriveBy: pullAt);
 
     internal void ApproachFatebreaker() => Move(_ => new Vector3(6.43f, 0, -5.87f), included: OpeningPainter);
@@ -143,11 +145,19 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
 
     // MMW/Moogle Part 1, 04:30 and 11:00. Both casters use the same eight clock spots.
     private static readonly int[] CurrentCyclonicClock = [0, 2, 6, 4, 5, 3, 7, 1];
-    // Lilydoll: D3 MT D4 / H1 H2 / D1 ST D2. TH counter-clockwise, DPS clockwise, spread clockwise.
+    // 日野基本散開：MT 北、ST 南、H1 西、H2 東、D1 西南、D2 東南、D3 西北、D4 東北。
     private static readonly int[] HinoCyclonicClock = [0, 4, 6, 2, 5, 3, 7, 1];
+    // 日野分散半徑：MT 6.5、ST 9.5、H1 13、H2 13、D1 6.5、D2 9.5、D3 13、D4 13。
+    private static readonly float[] HinoSpreadRadius = [6.5f, 9.5f, 13f, 13f, 6.5f, 9.5f, 13f, 13f];
+    private static readonly PartyRole[] HinoPairPartner =
+    [
+        PartyRole.PhysRangedDps, PartyRole.MeleeDpsB, PartyRole.MeleeDpsA, PartyRole.CasterDps,
+        PartyRole.RegenHealer, PartyRole.OffTank, PartyRole.MainTank, PartyRole.ShieldHealer
+    ];
     private int[] CyclonicClock => hino ? HinoCyclonicClock : CurrentCyclonicClock;
-    private float CyclonicGap(PartyRole role) =>
-        (CyclonicClock[(int)role] + (role.IsDps() ? .5f : -.5f) + 8) % 8;
+    private float CyclonicGap(PartyRole role) => hino
+        ? (HinoCyclonicClock[(int)role] + .5f) % 8
+        : (CyclonicClock[(int)role] + (role.IsDps() ? .5f : -.5f) + 8) % 8;
 
     private static bool CyclonicInner(PartyRole role) =>
         role.IsTank() || role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB;
@@ -156,12 +166,18 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     {
         var clocks = hino ? HinoCyclonicClock : CurrentCyclonicClock;
         int clock = clocks[(int)role];
-        float Gap(PartyRole seat) => (clocks[(int)seat] + (seat.IsDps() ? .5f : -.5f) + 8) % 8;
-        var partner = FruConstants.SeatName(Enum.GetValues<PartyRole>().Single(other =>
-            other != role && Gap(other) == Gap(role)));
-        var turn = role.IsDps() ? "順" : "逆";
+        float Gap(PartyRole seat) => hino && !pairs
+            ? (clocks[(int)seat] + .5f) % 8
+            : (clocks[(int)seat] + (seat.IsDps() ? .5f : -.5f) + 8) % 8;
+        var partner = hino && pairs
+            ? FruConstants.SeatName(HinoPairPartner[(int)role])
+            : FruConstants.SeatName(Enum.GetValues<PartyRole>().Single(other =>
+                other != role && Gap(other) == Gap(role)));
+        var turn = hino && !pairs || role.IsDps() ? "順" : "逆";
         string start = $"先在{(image ? "分身" : "首領")}{FruConstants.OctantName(clock)}側引扇，鎖定後{turn}時針挪半格。後兩輪各順時針轉半格。";
-        if (!pairs) return start + $"雷屬性八人分散，和 {partner} 錯開內外，你走{(CyclonicInner(role) ? "內" : "外")}圈。";
+        if (!pairs) return start + (hino
+            ? $"雷屬性八人分散，全員順時針，你走半徑 {HinoSpreadRadius[(int)role]:0.#}。"
+            : $"雷屬性八人分散，和 {partner} 錯開內外，你走{(CyclonicInner(role) ? "內" : "外")}圈。");
         return start + (role.IsDps() == onDps ? $"你有分攤圈，和 {partner} 進同一空隙。" : $"{partner} 有分攤圈，去同一空隙幫忙分攤。");
     }
 
@@ -172,11 +188,16 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     {
         Move(role =>
         {
-            float radius = pairs ? 6.75f : CyclonicInner(role) ? 6 : 13.5f;
-            float octant = wave == 0 ? CyclonicClock[(int)role] : CyclonicGap(role) + (wave - 1) * .5f;
+            float radius = hino && !pairs ? HinoSpreadRadius[(int)role] : pairs ? 6.75f : CyclonicInner(role) ? 6 : 13.5f;
+            float octant = wave == 0 ? CyclonicClock[(int)role]
+                : hino && pairs ? PairGap(role) + (wave - 1) * .5f
+                : CyclonicGap(role) + (wave - 1) * .5f;
             return Clock(octant, radius);
         }, arriveBy: arriveBy, retry: retry);
     }
+
+    private float PairGap(PartyRole role) =>
+        (HinoCyclonicClock[(int)role] + (role.IsDps() ? .5f : -.5f) + 8) % 8;
 
     // First Powder Mark, 6MaK1w4hXbt3cZvQ/6. The first two waypoints are the
     // positions approaching Utopian Sky and at the eight-target Concitation release.
@@ -192,12 +213,27 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     // ST swaps with D4 from the Lilydoll spread, so ST stands north-east and D4 south.
     private static readonly int[] HinoFogClock = [0, 1, 6, 2, 5, 3, 7, 4];
     private int[] FogClock => hino ? HinoFogClock : CurrentFogClock;
-    private Vector3 FogSpot(PartyRole role) => role switch
+    private static readonly float[] HinoUtopianRadius = [18.3f, 18.2f, 17.6f, 17.0f, 16.4f, 17.1f, 18.7f, 17.0f];
+
+    private Vector3 FogSpot(PartyRole role)
     {
-        PartyRole.MainTank => new(1.03f, 0, -18.23f),
-        PartyRole.OffTank => hino ? new(12.05f, 0, -13.41f) : new(12.05f, 0, -13.41f),
-        _ => Clock(FogClock[(int)role], 18)
-    };
+        if (hino)
+        {
+            // MT 北偏東 10 度、半徑 16.5；其餘按樂園絕技半徑，ST 東北、D4 正南。
+            if (role == PartyRole.MainTank)
+            {
+                float angle = 10f * MathF.PI / 180f;
+                return new(16.5f * MathF.Sin(angle), 0, -16.5f * MathF.Cos(angle));
+            }
+            return Clock(HinoFogClock[(int)role], HinoUtopianRadius[(int)role]);
+        }
+        return role switch
+        {
+            PartyRole.MainTank => new(1.03f, 0, -18.23f),
+            PartyRole.OffTank => new(12.05f, 0, -13.41f),
+            _ => Clock(FogClock[(int)role], 18)
+        };
+    }
 
     // Nearest position samples to the +85.363 Passage of Arms party application in 6MaK/6.
     private static readonly Vector3[] AfterBound = [
@@ -221,9 +257,14 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     }
     internal void BaitFirstBurn(float deadline)
     {
-        world.Teaching.Explain(0, 3.3f, "樂園絕技 · 霧龍", "ST 與 D4 臨時換位，雙坦引導爆印。", role =>
-            $"去{FruConstants.OctantName(FogClock[(int)role])}場邊觀察分身。" +
-            (role.IsTank() ? "雙坦互為最近，保持十米以上間隔。" : "遠離雙坦，避免引到爆印。"));
+        world.Teaching.Explain(0, 3.3f, "樂園絕技 · 霧龍", hino
+            ? "ST 東北、D4 正南。MT 北偏東 10 度、半徑 16.5，讓最近的人是 ST。"
+            : "ST 與 D4 臨時換位，雙坦引導爆印。", role =>
+            hino
+                ? (role == PartyRole.MainTank ? "MT 去北偏東 10 度、半徑 16.5。" : $"去{FruConstants.OctantName(FogClock[(int)role])}，半徑 {HinoUtopianRadius[(int)role]:0.0}。")
+                    + (role.IsTank() ? "雙坦互為最近，保持十米以上間隔。" : "遠離雙坦，避免引到爆印。")
+                : $"去{FruConstants.OctantName(FogClock[(int)role])}場邊觀察分身。" +
+                    (role.IsTank() ? "雙坦互為最近，保持十米以上間隔。" : "遠離雙坦，避免引到爆印。"));
         Move(FogSpot, arriveBy: deadline);
     }
 
@@ -307,8 +348,8 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     private Vector3 FallColumn(PartyRole role)
     {
         int index = Array.IndexOf(FallPriority, role);
-        // 日野: one line south of the boss, west to east H1 H2 MT ST D1 D2 D3 D4.
-        if (hino) return new((index - 3.5f) * 2.2f, 0, 6.5f);
+        // 日野：首領南側一列，由西向東 H1 H2 MT ST D1 D2 D3 D4，站位取補丁南列 Y=7。
+        if (hino) return new((index - 3.5f) * 2.2f, 0, 7f);
         return new(index < 4 ? -6 : 6, 0, (index % 4 - 1.5f) * 3);
     }
 
@@ -319,7 +360,7 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
             world.Teaching.Explain(0, 10.5f, "墮罪之囚 · 南列", "在首領南側排成一列，由西向東 H1 H2 MT ST D1 D2 D3 D4。", role =>
             {
                 var index = Array.IndexOf(FallPriority, role);
-                return $"你在南側橫列從西數第 {index + 1} 位。無色雷線優先北 H > T > D 南。";
+                return $"你在南側橫列從西數第 {index + 1} 位。奇數線去 D，偶數線去 B。沒連線的人按 H1 H2 MT ST D1 至 D4，前兩人去 D，後兩人去 B。";
             });
         }
         else
@@ -331,7 +372,22 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
         Move(FallColumn);
     }
 
-    private static Vector3 FallBait(int index) => new(0, 0, (index % 2 == 0 ? -1 : 1) * (index < 2 ? 4.5f : 7f));
+    private Vector3 FallBait(int index)
+    {
+        if (!hino) return new(0, 0, (index % 2 == 0 ? -1 : 1) * (index < 2 ? 4.5f : 7f));
+        // 奇數線（第 1、3 根）去 D 西，偶數線去 B 東。第一持線 5、第二持線 8。
+        float side = index % 2 == 0 ? -1f : 1f;
+        return new(side * (index < 2 ? 5f : 8f), 0, 0);
+    }
+
+    private Vector3 FallHelperSpot(int helper, int half)
+    {
+        if (!hino) return FallBait(half) + new Vector3((helper % 2 == half ? 1 : -1) * 2.5f, 0, 0);
+        float side = half == 0 ? -1f : 1f;
+        // 日野奇數線把南北對調：D 側第一補位偏北，B 側第一補位偏南。
+        float north = (helper % 2 == 0) == (half == 0) ? -0.75f : 0.75f;
+        return new(side * 9f, 0, north);
+    }
 
     internal void RevealFallLine(SimCharacter[] marks, bool[] fire, int index)
     {
@@ -339,6 +395,9 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
         world.Teaching.Explain(0, 3.3f, hino ? "墮罪之囚 · 南列" : "墮罪之囚 · 雙豎排", $"第 {index + 1} 根是{(fire[index] ? "火" : "雷")}線。", role =>
         {
             int mark = Revealed(role);
+            if (hino)
+                return mark < 0 ? "暫未連線，留在南列等後續點名。" :
+                    $"你持第 {mark + 1} 根{(fire[mark] ? "火" : "雷")}線，去{(mark % 2 == 0 ? "D" : "B")}側{(mark < 2 ? "內" : "外")}。";
             return mark < 0 ? "暫未連線，留在原列等後續點名。" :
                 $"你持第 {mark + 1} 根{(fire[mark] ? "火" : "雷")}線，去{(mark % 2 == 0 ? "北" : "南")}組{(mark < 2 ? "內" : "外")}側。";
         }, role => Revealed(role) is >= 0 and var mark ? FallBait(mark) : FallColumn(role));
@@ -357,10 +416,16 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
             world.Teaching.Explain(0, 14f, hino ? "墮罪之囚 · 南列" : "墮罪之囚 · 雙豎排", "同側第一根判定後，持線人交換內外。", role =>
             {
                 int half = Half(role);
-                string duty = Mark(role) is >= 0 and var mark ? $"你持第 {mark + 1} 根線，單數北、雙數南，先站{(mark < 2 ? "內" : "外")}側" :
+                string duty = hino
+                    ? Mark(role) is >= 0 and var hinoMark
+                        ? $"你持第 {hinoMark + 1} 根線，奇數去 D、偶數去 B，先站{(hinoMark < 2 ? "內" : "外")}"
+                        : $"沒連線的按 H1 H2 MT ST D1 至 D4。前兩人去 D、後兩人去 B。你排第 {Helper(role) + 1}"
+                    : Mark(role) is >= 0 and var mark ? $"你持第 {mark + 1} 根線，單數北、雙數南，先站{(mark < 2 ? "內" : "外")}側" :
                     $"沒連線的先數西列再數東列，各列從北往南。前兩人去北、後兩人去南。你排第 {Helper(role) + 1}，面向場中站{(Helper(role) % 2 == 0 ? "左" : "右")}邊";
                 string Bait(int i) => fire[i] ? "火線集合" : "雷線分開";
-                return $"{duty}。去{(half == 0 ? "北" : "南")}組，{Bait(half)}，持線人換內外後{Bait(half + 2)}。";
+                return hino
+                    ? $"{duty}。去{(half == 0 ? "D" : "B")}側，{Bait(half)}，持線人換內外後{Bait(half + 2)}。"
+                    : $"{duty}。去{(half == 0 ? "北" : "南")}組，{Bait(half)}，持線人換內外後{Bait(half + 2)}。";
             });
         Move(role =>
         {
@@ -368,7 +433,7 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
             int active = half + (swapHalf.HasValue ? 2 : 0);
             if (Mark(role) == active) return FallBait(half);
             if (Mark(role) >= 0 || fire[active]) return FallBait(half + 2);
-            return FallBait(half) + new Vector3((Helper(role) % 2 == half ? 1 : -1) * 2.5f, 0, 0);
+            return FallHelperSpot(Helper(role), half);
         }, role => swapHalf == null || Half(role) == swapHalf);
     }
 }

@@ -43,7 +43,8 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
     // MMW/Mogu P2 at 34:25. Each diagonal bait helps the next clockwise light.
     private static readonly int[] CurrentClocks = [0, 2, 5, 3, 6, 4, 7, 1];
     // Lilydoll spread: D3 MT D4 / H1 H2 / D1 ST D2.
-    private static readonly int[] HinoClockSpread = [0, 4, 6, 2, 5, 3, 7, 1];
+    // 光晶：D1 西、ST 南、D2 東、MT 北。暗晶：D3 西北、H1 西南、D4 東南、H2 東北。
+    private static readonly int[] HinoClockSpread = [0, 4, 5, 1, 6, 2, 7, 3];
     internal static bool HinoSpread { get; private set; }
     private static int[] Clocks => HinoSpread ? HinoClockSpread : CurrentClocks;
     private readonly FruPositioning? movement;

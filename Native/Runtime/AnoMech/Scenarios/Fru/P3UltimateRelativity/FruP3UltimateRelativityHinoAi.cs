@@ -17,7 +17,7 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
     private const float S = 1f / 2.358f;
 
     private static readonly PartyRole[] DpsPriority = [PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps];
-    private static readonly PartyRole[] SupportPriority = [PartyRole.MainTank, PartyRole.OffTank, PartyRole.RegenHealer, PartyRole.ShieldHealer];
+    private static readonly PartyRole[] SupportPriority = [PartyRole.RegenHealer, PartyRole.ShieldHealer, PartyRole.MainTank, PartyRole.OffTank];
 
     private FruP3UltimateRelativityState state = null!;
 
@@ -134,11 +134,11 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
         var debuff = state.Debuff(role);
         int clock = debuff switch
         {
-            RelativityDebuff.ShortDps => IsWestOfPair(role, DpsPriority) ? 3 : 5,
+            RelativityDebuff.ShortDps => IsWestOfPair(role, DpsPriority) ? 5 : 3,
             RelativityDebuff.ShortSupport => 0,
-            RelativityDebuff.MediumSupport => 2,
-            RelativityDebuff.MediumDps => 6,
-            RelativityDebuff.LongSupport => IsWestOfPair(role, SupportPriority) ? 1 : 7,
+            RelativityDebuff.MediumSupport => 6,
+            RelativityDebuff.MediumDps => 2,
+            RelativityDebuff.LongSupport => IsWestOfPair(role, SupportPriority) ? 7 : 1,
             _ => 4,
         };
         int wave = Wave(clock);

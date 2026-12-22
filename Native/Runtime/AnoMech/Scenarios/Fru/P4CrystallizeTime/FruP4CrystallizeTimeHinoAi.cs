@@ -94,8 +94,8 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
                 _ => "去相對右下。"
             }) + (resistFirst ? "碎靈一擊後開防擊退，擋第一下，吃第二下。" : "回返後吃兩次擊退。"));
         world.Teaching.Explain(StunEndsAt, 11.5f, "死亡輪迴 · 一七分攤", "回中後再分組，四次判定結束再集合。", role =>
-            role != PartyRole.MainTank ? "去東側與 ST 七人分攤。" :
-                resistFirst ? "MT 去西側單吃，提前安排減傷。" : "MT 去西側單吃，和東組保持距離。");
+            role == PartyRole.OffTank ? (resistFirst ? "ST 去西側單吃，提前安排減傷。" : "ST 去西側單吃，和東組保持距離。") :
+                "去東側中央與其餘七人分攤。");
         world.Events.Add(StopCleansingAt, () => MoveEveryBot(role => RewindSpot(role, resistFirst), arriveBy: 42.5f));
         world.Events.Add(ReturnSavedAt + .05f, () => MoveEveryBot(SpiritTakerSpread, arriveBy: 48.5f));
         if (encounterReturn)
@@ -389,5 +389,6 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
         _ => Relative(9f, 8f),
     };
 
-    private static Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.MainTank ? -4.6f : 4.6f, 0, 0);
+    // 第二次死亡輪迴：ST 西側單吃，其餘七人東側。沿用既有 ±4.6，補丁座標是 ±5、南偏 3。
+    private static Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.OffTank ? -4.6f : 4.6f, 0, 0);
 }

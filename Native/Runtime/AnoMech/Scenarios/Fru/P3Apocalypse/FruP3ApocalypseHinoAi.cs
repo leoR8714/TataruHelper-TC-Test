@@ -72,10 +72,11 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         }
     }
 
-    // Higher priority stays: MT ST H1 H2, and D1 D2 D3 D4. The later seat leaves.
+    // 同秒重複時，HTD 較後的人換組：H1、H2、MT、ST、D1 至 D4。
+    private static int Htd(int seat) => seat switch { 2 => 0, 3 => 1, 0 => 2, 1 => 3, _ => seat };
     private int[] Leavers(int start) => Enumerable.Range(0, 4)
         .Where(duration => Enumerable.Range(start, 4).Count(i => state.WaterDurations[i] == duration) == 2)
-        .Select(duration => Enumerable.Range(start, 4).Last(i => state.WaterDurations[i] == duration))
+        .Select(duration => Enumerable.Range(start, 4).Where(i => state.WaterDurations[i] == duration).OrderByDescending(Htd).First())
         .Order()
         .ToArray();
 
@@ -122,7 +123,7 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         return false;
     }
 
-    // 内側左 < D1 D2 MT ST D3 H1 他 < 外側右
+    // 内側左到外側右：D1 D2 MT ST D3 H1 D4 H2
     private static int ZPriority(PartyRole role) => role switch
     {
         PartyRole.MeleeDpsA => 0,
@@ -131,7 +132,7 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         PartyRole.OffTank => 3,
         PartyRole.PhysRangedDps => 4,
         PartyRole.RegenHealer => 5,
-        PartyRole.ShieldHealer => 6,
+        PartyRole.CasterDps => 6,
         _ => 7,
     };
 

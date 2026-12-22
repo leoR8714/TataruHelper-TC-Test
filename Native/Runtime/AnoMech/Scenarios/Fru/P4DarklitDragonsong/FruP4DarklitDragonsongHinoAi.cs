@@ -36,9 +36,9 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
         swapped = NukemaruOrder(state, adjusted: true);
         somberTank = ChooseSomberTank();
         var ai = new AiManager(world);
-        world.Teaching.Explain(14.5f, ChainsAt - 14.5f, "光與暗的龍詩 · 雙橫排", "北排 MT ST H1 H2，南排 D1 D2 D3 D4。", role =>
-            $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {(int)role % 4 + 1} 位。");
-        world.Teaching.Explain(ChainsAt, 11.2f, "光與暗的龍詩 · 翻花繩", "連線治療留北。連到治療的人去南，有線但沒連治療的人去北。矩形讓坦克與最東的連線輸出換位，沙漏讓坦克與最西的連線輸出換位。兩水同側時，水與對位換邊。無線的人引導扇形。", role =>
+        world.Teaching.Explain(14.5f, ChainsAt - 14.5f, "光與暗的龍詩 · 雙橫排", "北排由西向東 H1 H2 MT ST，南排 D1 D2 D3 D4。", role =>
+            $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {LineupColumn(role) + 1} 位。");
+        world.Teaching.Explain(ChainsAt, 11.2f, "光與暗的龍詩 · 翻花繩", "日服翻繩。方形換右側，右上與右下互換。沙漏換副斜向，右上與左下互換。兩水同側時，無線水與對角換位。", role =>
         {
             var index = Index(role);
             var half = North(role) ? "北" : "南";
@@ -91,81 +91,39 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
 
     internal static PartyRole[] FlipChainsAndWater(FruP4DarklitDragonsongState state, PartyRole[] initial) => NukemaruOrder(state, adjusted: true);
 
-    // Nukemaru: tethered healer stays north; tethered to a healer goes south; tethered but not to a healer goes north.
-    // Box swaps the tank with the east-most tethered DPS. Hourglass swaps the tank with the west-most tethered DPS.
-    // If both DPS tethers started on the same east/west side, D2 and D3 swap. Same-side waters swap before towers.
+    // RopeHTMR. Square right swaps the right pair. Hourglass anti swaps upper-right with lower-left.
+    // The opening bowtie uses the same quadrant map before the later water check.
     internal static PartyRole[] NukemaruOrder(FruP4DarklitDragonsongState state, bool adjusted)
     {
-        var chained = Enumerable.Range(0, 4).Select(i => state.ChainLink(i).Item1).Distinct().ToArray();
-        var healer = chained.First(role => role is PartyRole.RegenHealer or PartyRole.ShieldHealer);
-        var tank = chained.First(role => role.IsTank());
-        bool Linked(PartyRole a, PartyRole b) => Enumerable.Range(0, 4).Any(i =>
-            state.ChainLink(i) == (a, b) || state.ChainLink(i) == (b, a));
-        bool NorthChained(PartyRole role) => role == healer || !Linked(role, healer);
-        float StartX(PartyRole role) => ((int)role % 4 - 1.5f) * 3.5f;
-
-        var side = Enum.GetValues<PartyRole>().ToDictionary(role => role, role =>
-            chained.Contains(role) ? NorthChained(role) : !role.IsDps());
-        if (adjusted && Linked(healer, tank))
-        {
-            var tetheredDps = chained.Where(role => role.IsDps()).OrderBy(StartX).ToArray();
-            var northNow = chained.Where(role => side[role]).OrderBy(StartX).ToArray();
-            var southNow = chained.Where(role => !side[role]).OrderBy(StartX).ToArray();
-            bool crossed = northNow.Length == 2 && southNow.Length == 2 &&
-                Math.Sign(StartX(northNow[0]) - StartX(southNow[0])) != Math.Sign(StartX(northNow[1]) - StartX(southNow[1]));
-            var swapDps = crossed ? tetheredDps[0] : tetheredDps[^1];
-            (side[tank], side[swapDps]) = (side[swapDps], side[tank]);
-        }
+        var cycle = Enumerable.Range(0, 4).Select(i => state.ChainLink(i).Item1).ToArray();
+        var anchor = cycle.OrderBy(Priority).First();
+        int offset = Array.IndexOf(cycle, anchor);
+        var ring = Enumerable.Range(0, 4).Select(i => cycle[(offset + i) % 4]).ToArray();
+        if (Priority(ring[1]) > Priority(ring[3]))
+            ring = [ring[0], ring[3], ring[2], ring[1]];
+        int[] mapping = Priority(ring[1]) > Priority(ring[2]) ? [0, 2, 1, 3]
+            : Priority(ring[2]) > Priority(ring[3]) ? [0, 2, 3, 1]
+            : [0, 2, 1, 3];
+        var soakers = mapping.Select(i => ring[i]).ToArray();
+        var lineup = Enum.GetValues<PartyRole>().OrderBy(Priority).ToArray();
+        var baiters = lineup.Where(role => !cycle.Contains(role)).ToArray();
         if (adjusted)
         {
-            var tetheredDps = chained.Where(role => role.IsDps()).ToArray();
-            if (tetheredDps.Length == 2 && Math.Sign(StartX(tetheredDps[0])) == Math.Sign(StartX(tetheredDps[1])))
-            {
-                side[PartyRole.MeleeDpsB] = !side[PartyRole.MeleeDpsB];
-                side[PartyRole.PhysRangedDps] = !side[PartyRole.PhysRangedDps];
-            }
-            if (side[state.TetherWater] == side[state.FreeWater])
-            {
-                var mover = chained.Contains(state.FreeWater) ? state.TetherWater : state.FreeWater;
-                var partner = Enum.GetValues<PartyRole>()
-                    .Where(role => side[role] != side[mover])
-                    .OrderBy(role => Math.Abs(StartX(role) - StartX(mover)))
-                    .First();
-                side[mover] = !side[mover];
-                side[partner] = !side[partner];
-            }
+            int waterQuadrant = Array.IndexOf(baiters, state.FreeWater);
+            if ((Array.IndexOf(soakers, state.TetherWater) < 2) == (waterQuadrant < 2))
+                (baiters[waterQuadrant], baiters[waterQuadrant ^ 2]) = (baiters[waterQuadrant ^ 2], baiters[waterQuadrant]);
         }
-
-        PartyRole[] Half(bool north, bool tethered) => Enum.GetValues<PartyRole>()
-            .Where(role => side[role] == north && chained.Contains(role) == tethered)
-            .OrderBy(StartX).ToArray();
-        var northTether = Half(true, true);
-        var southTether = Half(false, true);
-        var northFree = Half(true, false);
-        var southFree = Half(false, false);
-        // Towers need two tethered players on each side. If a side swap unbalanced them, move the outermost extra across.
-        void Balance(ref PartyRole[] tetherNorth, ref PartyRole[] tetherSouth)
-        {
-            while (tetherNorth.Length > 2)
-            {
-                var move = tetherNorth[^1];
-                side[move] = false;
-                tetherNorth = Half(true, true);
-                tetherSouth = Half(false, true);
-            }
-            while (tetherSouth.Length > 2)
-            {
-                var move = tetherSouth[0];
-                side[move] = true;
-                tetherNorth = Half(true, true);
-                tetherSouth = Half(false, true);
-            }
-        }
-        Balance(ref northTether, ref southTether);
-        northFree = Half(true, false);
-        southFree = Half(false, false);
-        return [northTether[0], northTether[1], southTether[0], southTether[1], northFree[0], northFree[1], southFree[0], southFree[1]];
+        // Patch quadrant 2 is south-west and quadrant 3 is south-east. Plugin index 2 is south-east.
+        return [soakers[0], soakers[1], soakers[3], soakers[2], baiters[0], baiters[1], baiters[3], baiters[2]];
     }
+
+    private static int Priority(PartyRole role) => role switch
+    {
+        PartyRole.RegenHealer => 0, PartyRole.ShieldHealer => 1, PartyRole.MainTank => 2, PartyRole.OffTank => 3,
+        PartyRole.MeleeDpsA => 4, PartyRole.MeleeDpsB => 5, PartyRole.PhysRangedDps => 6, _ => 7,
+    };
+
+    private static int LineupColumn(PartyRole role) => role.IsDps() ? (int)role - 4 : Priority(role);
 
     private PartyRole ChooseSomberTank()
     {
@@ -211,7 +169,7 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
         _ => FromSim(-16.4f, -10.1f),
     };
 
-    private static Vector3? Lineup(PartyRole role) => new(((int)role % 4 - 1.5f) * 3.5f, 0, role.IsDps() ? 5 : -3);
+    private static Vector3? Lineup(PartyRole role) => new((LineupColumn(role) - 1.5f) * 3.5f, 0, role.IsDps() ? 5 : -3);
 
     private static Vector3? Bowtie(PartyRole role, PartyRole[] order)
     {

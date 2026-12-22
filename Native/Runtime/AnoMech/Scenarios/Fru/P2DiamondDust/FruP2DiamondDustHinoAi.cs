@@ -43,7 +43,7 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
             (state.Marked(role) ? "你有冰石，避開首輪冰柱方向，" : "你無冰石，沿首輪冰柱方向，") +
             $"去{FruConstants.OctantName(Clock(role))}側{(state.Marked(role) ? "向外放圈" : "留在內側")}。");
         world.Teaching.Explain(23.35f, 8f, "鑽石星塵 · 擊退", "按機制位分成兩組。", role =>
-            $"你在第 {(GroupOne(role) ? 1 : 2)} 組，靠中朝{FruConstants.OctantName(KnockbackOctant(role))}側吃擊退，落點避開冰石十字。");
+            $"你在第 {(GroupOne(role) ? 1 : 2)} 組，靠中朝{KnockbackName(role)}吃擊退，落點避開冰石十字。");
         world.Teaching.Explain(30.1f, 9.9f, "鑽石星塵 · 連續分攤", "每次分攤後留地火。", role =>
             $"{(MirrorOffset == 0 ? "冰花判定後立即沿內圈" : "第一輪分攤後沿場邊")}{(RunDegrees > 0 ? "順" : "逆")}時針跑 {Math.Abs(RunDegrees)}°，" +
             $"到{FruConstants.OctantName(FinishOctant(role))}側，結冰前背對場邊的首領。");
@@ -70,9 +70,9 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
         ai.Move(IceEnd + 0.3f, () => ByRole(_ => new Vector3(0, 0, 4)));
     }
 
-    private int MirrorOffset => (state.MirrorOctant - KnockbackOctant(PartyRole.MainTank) + 8) % 4;
+    private int MirrorOffset => ((int)MathF.Round(state.MirrorOctant - KnockbackHeading(PartyRole.MainTank)) + 8) % 4;
     private int RunDegrees => MirrorOffset switch { 0 => 180, 1 => -135, 2 => 90, _ => 135 };
-    private int FinishOctant(PartyRole role) => (KnockbackOctant(role) + RunDegrees / 45 + 8) % 8;
+    private int FinishOctant(PartyRole role) => ((int)MathF.Round(KnockbackHeading(role) + RunDegrees / 45f) + 8) % 8;
 
     private static bool GroupOne(PartyRole role) => ((int)role & 1) == 0;
 
@@ -94,13 +94,29 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
         return (groupOne + (GroupOne(role) ? 0 : 4)) % 8;
     }
 
-    private Vector3? KnockbackSpot(PartyRole role) => Point(NeedleSafeEdgeOctant(role), 3);
+    // 基本順時針偏 22.5 度。白希瓦在該組擊退軸順時針一格時，改為逆時針偏 22.5 度。
+    // 補丁註解與 README 寫順時針一格；程式列寫相對值 7，那是逆時針一格。這裡依註解與 README。
+    private float KnockbackHeading(PartyRole role)
+    {
+        int axis = KnockbackOctant(role);
+        bool reverse = (state.MirrorOctant - axis + 8) % 8 == 1;
+        return axis + (reverse ? -0.5f : 0.5f);
+    }
+
+    private string KnockbackName(PartyRole role)
+    {
+        int axis = KnockbackOctant(role);
+        bool reverse = (state.MirrorOctant - axis + 8) % 8 == 1;
+        return $"{FruConstants.OctantName(axis)}側再{(reverse ? "逆" : "順")}時針 22.5 度";
+    }
+
+    private Vector3? KnockbackSpot(PartyRole role) => Point(KnockbackHeading(role), 3);
 
     private Vector3? NeedleSafeEdgeSpot(PartyRole role) => Point(NeedleSafeEdgeOctant(role), EdgeRadius);
 
     private float NeedleSafeEdgeOctant(PartyRole role)
     {
-        var holyOctant = KnockbackOctant(role);
+        var holyOctant = KnockbackHeading(role);
         var stars = Enum.GetValues<PartyRole>().Where(state.Marked).Select(r => StoneSpot(r)!.Value).ToList();
         return Enumerable.Range(-50, 101)
             .Select(step => holyOctant + step / 50f * EdgeSearchOctants)
@@ -128,7 +144,7 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
 
     private Vector3 HolySpot(PartyRole role, int step)
     {
-        var start = KnockbackOctant(role);
+        var start = KnockbackHeading(role);
         if (MirrorOffset == 0)
         {
             var angle = step switch { 0 => 25, 1 => 54, 2 => 83, 3 => 112, _ => 146 };

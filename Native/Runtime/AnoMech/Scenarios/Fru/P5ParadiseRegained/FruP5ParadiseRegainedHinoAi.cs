@@ -32,8 +32,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
             {
                 PartyRole.MainTank or PartyRole.OffTank => "雙坦要單獨引雙翼，暫時靠首塔等讀條。",
                 PartyRole.RegenHealer or PartyRole.ShieldHealer => "雙奶踩首塔。",
-                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "雙近戰先分左右等，再踩對應的後續塔。",
-                _ => "雙遠端先分左右等，再踩對應的後續塔。"
+                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "D1 D2 踩非待機塔。",
+                _ => "D3 D4 踩待機塔。"
             }));
         world.Teaching.Explain(8.5f, TowerHitAt(2) - 8.5f, "樂園再生 · 雙翼與踩塔",
             "暗翼點最近的人，光翼點最遠的人。", role =>
@@ -42,8 +42,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
                 PartyRole.MainTank => state.DarkFirst ? "左上引第一刀，隨後去 12 點引遠。" : "右上引第一刀，隨後貼 12 點引近。",
                 PartyRole.OffTank => state.DarkFirst ? "左下貼近引線，換坦後在左下引第二刀。" : "右下拉遠引線，換坦後在右下引第二刀。",
                 PartyRole.RegenHealer or PartyRole.ShieldHealer => "首塔結算後去 12 點。",
-                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "去遠側那座後續塔。",
-                _ => "去近側那座後續塔。"
+                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "去非待機塔。",
+                _ => "去待機塔。"
             }));
         world.Teaching.Explain(30f + lineShift, EchoAt(3) - 29f, "極化打擊 · 直線與迴響", "兩組各四人，坦、近、遠、奶依次站前排。", role =>
             $"從{(StartsWest(role) ? "西南" : "東南")}組起步。第 {BaitOrder(role) + 1} 輪站前排吃易傷，分攤後換邊。" +
@@ -90,16 +90,18 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
         PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -1f),
         PartyRole.OffTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, 3.5f),
         PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, -7f),
-        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => LaterTower(far: true),
-        _ => LaterTower(far: false),
+        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => UnrotatedTower(1),
+        _ => UnrotatedTower(2),
     };
 
-    // Near side is the safe wing: dark first leaves the left safe, light first leaves the right safe.
-    private Vector3 LaterTower(bool far)
+    // 非待機塔是第二座塔，待機塔是第三座塔。回傳未旋轉座標，呼叫端再旋轉。
+    private Vector3 UnrotatedTower(int tower)
     {
-        var nearEast = !state.DarkFirst;
-        var east = far ? !nearEast : nearEast;
-        return east ? new(6.0622f, 0f, -3.5f) : new(-6.0622f, 0f, -3.5f);
+        var rotated = state.TowerPosition(tower);
+        var angle = state.Rotation * 2f * MathF.PI / 3f;
+        var sin = MathF.Sin(angle);
+        var cos = MathF.Cos(angle);
+        return new(rotated.X * cos + rotated.Z * sin, 0f, rotated.Z * cos - rotated.X * sin);
     }
 
     private static int BaitOrder(PartyRole role) => role switch

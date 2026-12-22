@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
@@ -27,14 +28,14 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
-        world.Teaching.Explain(3f, 5.75f, "光之失控 · 雙橫排", "沿目標圈站兩排，北排 MT ST H1 H2，南排 D1 D2 D3 D4。", role =>
-            $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {(int)role % 4 + 1} 位。先數本排光錘圈，有圈出列，剩四人時最右補到對排最右。");
+        world.Teaching.Explain(3f, 5.75f, "光之失控 · 雙橫排", "沿目標圈站兩排，北排 H1 H2 MT ST，南排 D1 D2 D3 D4。", role =>
+            $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {RowColumn(role) + 1} 位。兩名光錘同在北列時 D4 去北列東端，同在南列時 ST 去南列東端。");
         world.Teaching.Explain(8.75f, PowerfulLightAt - 8.75f, "光之失控 · 正六芒星",
-            "去掉光錘圈並補位後，從西到東，北排踩 4、C、1，南排踩 3、A、2。", Assignment);
+            "塔號北列西到東 1、2、3，南列西到東 6、5、4。塔 2 與 5 互換；調整時再換 4 與 6。", Assignment);
         world.Teaching.Explain(PowerfulLightAt, 30.52f - PowerfulLightAt, "光之失控 · 光球", "分攤結束後，沿場邊躲兩輪光球。", role =>
         {
             var first = state.NorthOrbsFirst ? "正北球先炸，" : "正南球先炸，";
-            if (state.NorthGroup(role)) return first + (state.NorthOrbsFirst ? "東北側先靠東，再靠北。" : "東北側先靠北，再靠東。");
+            if (NorthSide(role)) return first + (state.NorthOrbsFirst ? "東北側先靠東，再靠北。" : "東北側先靠北，再靠東。");
             return first + (state.NorthOrbsFirst ? "西南側先靠西，再靠南。" : "西南側先靠南，再靠西。");
         });
         world.Teaching.Explain(30.52f, 3.33f, "光之失控 · 中央塔", "兩層進塔，其他人留在塔外。", role =>
@@ -50,7 +51,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
             $"回到{ClockNames[(int)role]}側八方位，單獨引導扇形。");
         ai.Move(3f, () => ByRole(Preposition), jitter: 0, arrivalTime: 8.75f, precise: true);
         ai.Move(9.75f, () => ByRole(role => state.BaitsHammer(role) ? HammerSpot(role, 0) : null), jitter: 0, precise: true);
-        ai.Move(10.75f, () => ByRole(role => state.BaitsHammer(role) ? null : Tower(state.Index(role))), jitter: 0, precise: true);
+        ai.Move(10.75f, () => ByRole(role => state.BaitsHammer(role) ? null : TowerSpot(role)), jitter: 0, precise: true);
         for (var wave = 0; wave < HammerWaves - 1; wave++)
         {
             var dropped = wave + 1;
@@ -60,7 +61,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         ai.Move(HammerSnapshotAt(HammerWaves - 1) + 0.05f, () => ByRole(role => state.BaitsHammer(role) ? GroupSpot(role) : null),
             jitter: 0, precise: true);
         ai.Move(TowerAt + .1f, () => ByRole(LeaveTower), jitter: 0, precise: true);
-        ai.Move(HammerAt(HammerWaves - 1) + .1f, () => ByRole(role => state.Index(role) is 0 or 5 ? GroupSpot(role) : null),
+        ai.Move(HammerAt(HammerWaves - 1) + .1f, () => ByRole(role => WaitsOutside(role) ? GroupSpot(role) : null),
             jitter: 0, precise: true, arrivalTime: PowerfulLightAt);
         ai.Move(PowerfulLightAt + 0.05f, () => ByRole(role => OrbSafeSpot(role, first: true)), jitter: 0f, precise: true);
         ai.Move(27.55f, () => ByRole(role => OrbSafeSpot(role, first: false)), jitter: 0f, precise: true);
@@ -71,32 +72,89 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
 
     private string Assignment(PartyRole role)
     {
-        int index = state.Index(role);
-        int circles = state.HammerBaiters.Count(r => r.IsDps() == role.IsDps());
-        string row = role.IsDps() ? "南排" : "北排";
-        string group = state.NorthGroup(role) ? "北偏東" : "南偏西";
-        string count = $"{row} {circles} 圈，";
+        string group = NorthSide(role) ? "北偏東" : "南偏西";
         if (state.BaitsHammer(role))
         {
-            string order = circles == 2 ? (index == 6 ? "你是左圈，走北側" : "你是右圈，走南側")
-                : (index == 6 ? "你是北排唯一的圈" : "你是南排唯一的圈");
-            string start = index == 6 ? "A 偏 2" : "C 偏 4";
-            return $"{count}{order}。在 {start}（順時針 30°）起跑，順時針內圈放四錘，第五錘外引，再去{group}分攤。";
+            bool north = HammerNorth(role);
+            return $"你引導光錘，{(north ? "北側" : "南側")}起跑。順時針內圈放四錘，第五錘外引，再去{group}分攤。";
         }
-
-        // Read the settled slots used by Tower(), including the reversed south row.
-        bool south = index >= 3;
-        string adjust = circles switch
-        {
-            0 when role.IsDps() != south => "你在最右，跨排補位後",
-            0 => $"{SeatName(role.IsDps() ? PartyRole.CasterDps : PartyRole.ShieldHealer)} 跨排補位後",
-            1 => "有圈者出列後",
-            _ => $"兩圈出列、{SeatName(state.Slot(south ? 3 : 2))} 補入後"
-        };
-        int column = south ? 6 - index : index + 1;
-        string wait = index is 0 or 5 ? "靠外等第五錘落地，再" : "";
-        return $"{count}{adjust}你在{(south ? "南" : "北")}排從西數第 {column} 位，踩 {TowerNames[index]} 塔。{wait}沿外圈去{group}分攤。";
+        int macro = MacroTower(role);
+        return $"補位後踩日野塔 {macro}，分攤側跟最終塔列，去{group}。";
     }
+
+    private static readonly PartyRole[] NorthRow =
+        [PartyRole.RegenHealer, PartyRole.ShieldHealer, PartyRole.MainTank, PartyRole.OffTank];
+    private static readonly PartyRole[] SouthRow =
+        [PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps];
+    private static readonly int[] HammerPriority = [3, 4, 1, 2, 5, 6, 7, 8];
+
+    private static int RowColumn(PartyRole role)
+    {
+        int north = Array.IndexOf(NorthRow, role);
+        return north >= 0 ? north : Array.IndexOf(SouthRow, role);
+    }
+
+    private bool Adjusted()
+    {
+        int northBaits = NorthRow.Count(state.BaitsHammer);
+        int southBaits = SouthRow.Count(state.BaitsHammer);
+        return northBaits == 2 || southBaits == 2;
+    }
+
+    private List<PartyRole> Settled(bool north)
+    {
+        var row = (north ? NorthRow : SouthRow).Where(role => !state.BaitsHammer(role)).ToList();
+        if (!Adjusted()) return row;
+        if (NorthRow.Count(state.BaitsHammer) == 2)
+        {
+            if (north) row.Add(PartyRole.CasterDps);
+            else row.Remove(PartyRole.CasterDps);
+            return row;
+        }
+        if (north) row.Remove(PartyRole.OffTank);
+        else row.Add(PartyRole.OffTank);
+        return row;
+    }
+
+    private int MacroTower(PartyRole role)
+    {
+        var north = Settled(true);
+        var south = Settled(false);
+        var macro = new int[7];
+        macro[1] = (int)north[0];
+        macro[2] = (int)north[1];
+        macro[3] = (int)north[2];
+        macro[6] = (int)south[0];
+        macro[5] = (int)south[1];
+        macro[4] = (int)south[2];
+        (macro[2], macro[5]) = (macro[5], macro[2]);
+        if (Adjusted()) (macro[4], macro[6]) = (macro[6], macro[4]);
+        for (int tower = 1; tower <= 6; tower++)
+            if (macro[tower] == (int)role) return tower;
+        return 0;
+    }
+
+    private Vector3? TowerSpot(PartyRole role) => MacroTower(role) switch
+    {
+        1 => Tower(0),
+        2 => Tower(4),
+        3 => Tower(2),
+        4 => Tower(5),
+        5 => Tower(1),
+        6 => Tower(3),
+        _ => null,
+    };
+
+    private bool NorthSide(PartyRole role) => state.BaitsHammer(role) ? HammerNorth(role) : MacroTower(role) <= 3;
+
+    private bool HammerNorth(PartyRole role)
+    {
+        var baits = Enum.GetValues<PartyRole>().Where(state.BaitsHammer)
+            .OrderBy(bait => HammerPriority[(int)bait]).ToArray();
+        return baits.Length > 0 && baits[0] == role;
+    }
+
+    private bool WaitsOutside(PartyRole role) => !state.BaitsHammer(role) && MacroTower(role) is 1 or 4;
 
     private static float HammerSnapshotAt(int wave) => HammerAt(wave) - FruHolyPuddles.SnapshotBeforeHit;
 
@@ -106,7 +164,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
 
     private static Vector3? Preposition(PartyRole role)
     {
-        float angle = ((int)role % 4 - 1.5f) * MathF.PI / 4;
+        float angle = (RowColumn(role) - 1.5f) * MathF.PI / 4;
         return new(5 * MathF.Sin(angle), 0, (role.IsDps() ? 5 : -5) * MathF.Cos(angle));
     }
 
@@ -115,28 +173,31 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         float degrees = dropped == 4 ? 160 : 30 + dropped * 40;
         float angle = degrees * MathF.PI / 180;
         var spot = new Vector3(MathF.Sin(angle), 0, -MathF.Cos(angle)) * (dropped == 4 ? 14.5f : 6.8f);
-        return state.Index(role) == 6 ? spot : -spot;
+        return HammerNorth(role) ? spot : -spot;
     }
 
-    private Vector3? GroupSpot(PartyRole role) => new Vector3(6.9f, 0, -17.2f) * (state.NorthGroup(role) ? 1 : -1);
+    private Vector3? GroupSpot(PartyRole role) => new Vector3(6.9f, 0, -17.2f) * (NorthSide(role) ? 1 : -1);
 
-    private Vector3? LeaveTower(PartyRole role) => state.Index(role) switch
+    private Vector3? LeaveTower(PartyRole role)
     {
-        0 => new(-9.1f, 0, -16.8f),
-        5 => new(9.1f, 0, 16.8f),
-        6 or 7 => null,
-        _ => GroupSpot(role)
-    };
+        if (state.BaitsHammer(role)) return null;
+        return MacroTower(role) switch
+        {
+            1 => new(-9.1f, 0, -16.8f),
+            4 => new(9.1f, 0, 16.8f),
+            _ => GroupSpot(role)
+        };
+    }
 
     private Vector3? OrbSafeSpot(PartyRole role, bool first)
     {
         var wideNorth = first == state.NorthOrbsFirst;
-        return state.NorthGroup(role)
+        return NorthSide(role)
             ? FromSim(wideNorth ? 37.2f : 42, wideNorth ? 27.8f : 16.7f)
             : FromSim(wideNorth ? -42 : -37.2f, wideNorth ? -16.7f : -27.8f);
     }
 
-    private Vector3 MiddleWait(PartyRole role) => state.NorthGroup(role)
+    private Vector3 MiddleWait(PartyRole role) => NorthSide(role)
         ? state.NorthOrbsFirst ? FromSim(16.1f, 0) : FromSim(7, 12)
         : state.NorthOrbsFirst ? FromSim(-7, -12) : FromSim(-16.1f, 0);
 
