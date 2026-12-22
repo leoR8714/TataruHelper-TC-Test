@@ -152,10 +152,10 @@ internal sealed class FruPositioning(SimWorld world)
         int clock = CyclonicClock[(int)role];
         var partner = FruConstants.SeatName(Enum.GetValues<PartyRole>().Single(other =>
             other != role && CyclonicGap(other) == CyclonicGap(role)));
-        var turn = role.IsDps() ? "顺" : "逆";
-        string start = $"先在{(image ? "分身" : "首领")}{FruConstants.OctantName(clock)}侧引扇，锁定后{turn}时针挪半格。后两轮各顺时针转半格。";
-        if (!pairs) return start + $"雷属性八人分散，和 {partner} 错开内外，你走{(CyclonicInner(role) ? "内" : "外")}圈。";
-        return start + (role.IsDps() == onDps ? $"你有分摊圈，和 {partner} 进同一空隙。" : $"{partner} 有分摊圈，去同一空隙帮忙分摊。");
+        var turn = role.IsDps() ? "順" : "逆";
+        string start = $"先在{(image ? "分身" : "首領")}{FruConstants.OctantName(clock)}側引扇，鎖定後{turn}時針挪半格。後兩輪各順時針轉半格。";
+        if (!pairs) return start + $"雷屬性八人分散，和 {partner} 錯開內外，你走{(CyclonicInner(role) ? "內" : "外")}圈。";
+        return start + (role.IsDps() == onDps ? $"你有分攤圈，和 {partner} 進同一空隙。" : $"{partner} 有分攤圈，去同一空隙幫忙分攤。");
     }
 
     internal void RegroupForImage(float deadline) =>
@@ -211,16 +211,16 @@ internal sealed class FruPositioning(SimWorld world)
     }
     internal void BaitFirstBurn(float deadline)
     {
-        world.Teaching.Explain(0, 3.3f, "乐园绝技 · 雾龙", "ST 与 D4 临时换位，双坦引导爆印。", role =>
-            $"去{FruConstants.OctantName(FogClock[(int)role])}场边观察分身。" +
-            (role.IsTank() ? "双坦互为最近，保持十米以上间隔。" : "远离双坦，避免引到爆印。"));
+        world.Teaching.Explain(0, 3.3f, "樂園絕技 · 霧龍", "ST 與 D4 臨時換位，雙坦引導爆印。", role =>
+            $"去{FruConstants.OctantName(FogClock[(int)role])}場邊觀察分身。" +
+            (role.IsTank() ? "雙坦互為最近，保持十米以上間隔。" : "遠離雙坦，避免引到爆印。"));
         Move(FogSpot, arriveBy: deadline);
     }
 
     internal void ShowFogAxes(int safeAxis)
     {
-        world.Teaching.Explain(0, 1.9f, "乐园绝技 · 找安全轴", "有举剑分身的一轴向内走，安全轴留在场边。", role =>
-            FogClock[(int)role] % 4 == safeAxis ? "你和对侧都安全，留在场边。" : "你或对侧有举剑分身，向内移动到标点。");
+        world.Teaching.Explain(0, 1.9f, "樂園絕技 · 找安全軸", "有舉劍分身的一軸向內走，安全軸留在場邊。", role =>
+            FogClock[(int)role] % 4 == safeAxis ? "你和對側都安全，留在場邊。" : "你或對側有舉劍分身，向內移動到標點。");
         Move(role => Clock(FogClock[(int)role], 10), role => FogClock[(int)role] % 4 != safeAxis);
     }
 
@@ -259,18 +259,18 @@ internal sealed class FruPositioning(SimWorld world)
 
     internal void Utopian(int safeAxis, bool stacks)
     {
-        world.Teaching.Explain(0, 6f, "乐园绝技", "四四分摊或组内分散。", role =>
+        world.Teaching.Explain(0, 6f, "樂園絕技", "四四分攤或組內分散。", role =>
         {
             var side = FruConstants.OctantName(FogExit(safeAxis, role));
             string position = role switch
             {
-                PartyRole.MainTank or PartyRole.OffTank => "贴外沿",
-                PartyRole.RegenHealer or PartyRole.ShieldHealer => "站内侧",
-                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "偏顺时针",
-                _ => "偏逆时针"
+                PartyRole.MainTank or PartyRole.OffTank => "貼外沿",
+                PartyRole.RegenHealer or PartyRole.ShieldHealer => "站內側",
+                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "偏順時針",
+                _ => "偏逆時針"
             };
-            return $"你在{(FirstLightParty(role) ? "MT" : "ST")}组，走{side}侧安全轴。" +
-                (stacks ? "火属性四人分摊，和本组集合。" : $"雷属性八人分散，你{position}。");
+            return $"你在{(FirstLightParty(role) ? "MT" : "ST")}組，走{side}側安全軸。" +
+                (stacks ? "火屬性四人分攤，和本組集合。" : $"雷屬性八人分散，你{position}。");
         });
         Move(role =>
         {
@@ -302,10 +302,10 @@ internal sealed class FruPositioning(SimWorld world)
 
     internal void LineUpForFall()
     {
-        world.Teaching.Explain(0, 10.5f, "堕罪之囚 · 双竖排", "西列 H1 H2 MT ST，东列 D1 D2 D3 D4。", role =>
+        world.Teaching.Explain(0, 10.5f, "墮罪之囚 · 雙豎排", "西列 H1 H2 MT ST，東列 D1 D2 D3 D4。", role =>
         {
             var index = Array.IndexOf(FallPriority, role);
-            return $"你在{(index < 4 ? "西" : "东")}列从北数第 {index % 4 + 1} 位。1、3 线北，2、4 线南，先内后外。";
+            return $"你在{(index < 4 ? "西" : "東")}列從北數第 {index % 4 + 1} 位。1、3 線北，2、4 線南，先內後外。";
         });
         Move(FallColumn);
     }
@@ -315,11 +315,11 @@ internal sealed class FruPositioning(SimWorld world)
     internal void RevealFallLine(SimCharacter[] marks, bool[] fire, int index)
     {
         int Revealed(PartyRole role) => Array.IndexOf(marks, world.Party.Get(role), 0, index + 1);
-        world.Teaching.Explain(0, 3.3f, "堕罪之囚 · 双竖排", $"第 {index + 1} 根是{(fire[index] ? "火" : "雷")}线。", role =>
+        world.Teaching.Explain(0, 3.3f, "墮罪之囚 · 雙豎排", $"第 {index + 1} 根是{(fire[index] ? "火" : "雷")}線。", role =>
         {
             int mark = Revealed(role);
-            return mark < 0 ? "暂未连线，留在原列等后续点名。" :
-                $"你持第 {mark + 1} 根{(fire[mark] ? "火" : "雷")}线，去{(mark % 2 == 0 ? "北" : "南")}组{(mark < 2 ? "内" : "外")}侧。";
+            return mark < 0 ? "暫未連線，留在原列等後續點名。" :
+                $"你持第 {mark + 1} 根{(fire[mark] ? "火" : "雷")}線，去{(mark % 2 == 0 ? "北" : "南")}組{(mark < 2 ? "內" : "外")}側。";
         }, role => Revealed(role) is >= 0 and var mark ? FallBait(mark) : FallColumn(role));
         Move(_ => FallBait(index), role => world.Party.Get(role) == marks[index]);
     }
@@ -333,13 +333,13 @@ internal sealed class FruPositioning(SimWorld world)
         int Helper(PartyRole role) => Array.IndexOf(helpers, role);
         int Half(PartyRole role) => Mark(role) is >= 0 and var mark ? mark % 2 : Helper(role) / 2;
         if (swapHalf == null)
-            world.Teaching.Explain(0, 14f, "堕罪之囚 · 双竖排", "同侧第一根判定后，持线人交换内外。", role =>
+            world.Teaching.Explain(0, 14f, "墮罪之囚 · 雙豎排", "同側第一根判定後，持線人交換內外。", role =>
             {
                 int half = Half(role);
-                string duty = Mark(role) is >= 0 and var mark ? $"你持第 {mark + 1} 根线，单数北、双数南，先站{(mark < 2 ? "内" : "外")}侧" :
-                    $"没连线的先数西列再数东列，各列从北往南。前两人去北、后两人去南。你排第 {Helper(role) + 1}，面向场中站{(Helper(role) % 2 == 0 ? "左" : "右")}边";
-                string Bait(int i) => fire[i] ? "火线集合" : "雷线分开";
-                return $"{duty}。去{(half == 0 ? "北" : "南")}组，{Bait(half)}，持线人换内外后{Bait(half + 2)}。";
+                string duty = Mark(role) is >= 0 and var mark ? $"你持第 {mark + 1} 根線，單數北、雙數南，先站{(mark < 2 ? "內" : "外")}側" :
+                    $"沒連線的先數西列再數東列，各列從北往南。前兩人去北、後兩人去南。你排第 {Helper(role) + 1}，面向場中站{(Helper(role) % 2 == 0 ? "左" : "右")}邊";
+                string Bait(int i) => fire[i] ? "火線集合" : "雷線分開";
+                return $"{duty}。去{(half == 0 ? "北" : "南")}組，{Bait(half)}，持線人換內外後{Bait(half + 2)}。";
             });
         Move(role =>
         {

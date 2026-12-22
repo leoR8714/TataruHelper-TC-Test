@@ -12,7 +12,7 @@ public sealed class LastRunLogTests
         var meter = new PracticeDamageMeter { Pull = pull };
         for (var i = 0; i < 8; ++i) meter.Add(i, 25, i == 0, false, 10, 10, 7, 0x40000001);
         pull.Death(3, "致死技能", 11, false);
-        pull.Failed("演练失败", true, 12);
+        pull.Failed("演練失敗", true, 12);
         pull.Resume();
         meter.BeginPhase("P2");
         for (var i = 0; i < 100; ++i) meter.Add(0, 25, true, false, 2, 13 + i, 8, 0x40000002);

@@ -396,7 +396,7 @@ public sealed partial class Game : IDisposable
         }
         instance?.Tick(deltaSeconds);
         if (instance?.CatchFall() == true && run is not null)
-            World.Party.Player?.Die(SimCharacterDeathExtensions.Environment, "跌落场外");
+            World.Party.Player?.Die(SimCharacterDeathExtensions.Environment, "跌落場外");
         if (Opening != null)
         {
             World.Tick(deltaSeconds);
@@ -438,7 +438,7 @@ public sealed partial class Game : IDisposable
         DiagnosticLog.Warn(
             $"[Game] Kill: {target.Role} died at ({(target as IPositioned)?.Position.X:F1},{(target as IPositioned)?.Position.Z:F1}) -- {cause}");
         var deathMessage = $"{DescribeName(target)}因「{cause}」倒下了。";
-        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[副本练习室] {deathMessage}" });
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[副本練習室] {deathMessage}" });
         if (!requiredSacrifice)
         {
             run?.RecordDeath(target.Role, cause, GodMode);

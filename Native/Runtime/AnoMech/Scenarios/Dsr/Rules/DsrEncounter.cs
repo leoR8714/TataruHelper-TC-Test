@@ -134,7 +134,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
         public float HaurchefantHP { get; private set; }=100;
         public float TotalPhaseDuration { get { return Timeline.Count==0?0:Timeline[Timeline.Count-1].At; } }
         public string PhaseName { get { return PhaseNames[(int)Phase]; } }
-        public static readonly string[] PhaseNames={"P1 教皇厅","P1 纯洁之心","P2 骑神托尔丹","P3 尼德霍格","P4 龙眼","P4 时间回溯·救援","P5 假神托尔丹","P6 双龙","P7 龙神托尔丹"};
+        public static readonly string[] PhaseNames={"P1 教皇廳","P1 純潔之心","P2 騎神托爾丹","P3 尼德霍格","P4 龍眼","P4 時間回溯·救援","P5 假神托爾丹","P6 雙龍","P7 龍神托爾丹"};
         public bool IsSquare { get { return Phase==Phase.P1Knights||Phase==Phase.P1PureHeart||Phase==Phase.P3Nidhogg||Phase==Phase.P4Eyes||Phase==Phase.P6Dragons||Phase==Phase.P7DragonKing; } }
         public bool Surrendered { get; private set; }
         public bool RescueSucceeded { get; private set; }
@@ -164,24 +164,24 @@ namespace AnoMech.Scenarios.Dsr.Rules
             string[] roles={"MT","ST","H1","H2","D1","D2","D3","D4"};
             for(int i=0;i<8;i++) { Vec2 p=Vec2.Direction(i*(float)Math.PI/4)*8;Party[i]=new PartyMember {Slot=i,Role=roles[i],Position=p,Goal=p,Facing=Vec2.Angle(new Vec2()-p)}; }
             BuildActors();BuildTimeline();InitializePureHeartSpear();InitializePrison();
-            CoverageGaps.Add("名义状态钟：来自 BossMod 观察器，非原版服务器时序；事件实际触发/随机选靶和部分坐标未有战斗日志校准。");
-            CoverageGaps.Add("普攻、精确伤害/仇恨、救援治疗阈值、P5投降与P6血量阈值是显式训练规则，未冒充客户端规则。");
-            CoverageGaps.Add("普攻呈现使用原始AID与TMB/PAP资源，默认3秒间隔为可配置练习时钟；未恢复服务器攻击间隔、普攻伤害或仇恨。P1武器C042动态音效路由待恢复。");
-            CoverageGaps.Add("无自动正确队友：伙伴仅接受显式目标移动，流程演示记录失败后继续，严格模式遇错停止。");
-            if(Phase==Phase.P1PureHeart&&SourcePureHeart)CoverageGaps.Add("开发集合增加原2E22七次25315冲击波；13.56出生、15.37起1.07秒间隔是作者相对Pure4.1的练习重基，非逐发视频/服务器时钟。原生圆形范围来自当前Action表，伤害基础值/音画尚未验收。");
-            if(Phase==Phase.P1PureHeart&&SourcePureHeart)CoverageGaps.Add("开发集合天之盲目：原光翼实际命中后独立应用2661/5秒，exact状态自然到期后按作者+.48秒取实际位置，再原2.5秒地面读条与命中；42.77地图指令重基等待末圈，旧41.6退场事件保留。状态与入伤非原子，严格派生治疗上下文未接，未声称原生AE消费或音画同步。");
-            if(Phase==Phase.P1PureHeart&&SourcePureHeart)CoverageGaps.Add("开发集合牢狱：实际313A禁锢/控制与1EB681启闭、3130原9.7秒条和非队伍333D目标；9m空间约束为作者未验证训练值，25314矩形22×10来自CN表。P1牺牲不接P4救援/HP阈值，25366原作者source为null仍缺完整body演出；来源重基时钟/数值/音画未校准。");
-            if(Phase==Phase.P2Thordan&&SourcePureHeart)CoverageGaps.Add("开发集合宽剑：冻结原读条朝向，按观察器3秒条后+.8/+1.8/+2.8秒及左右±60/背后180度三扇区；40m/120度沿CN/原观察器。保留既有源位置和随机分支，无新增瞄准抽签；原片读条/挥剑可见节点仅界限检查，逐发AE、声音与7.x/同场FFLogs尚未验收。");
-            if(Phase==Phase.P2Thordan)CoverageGaps.Add("冰霜风暴为4名DPS或4名坦克/治疗的7m两人分摊；哪组被点名及预告快照时刻使用练习预设，未恢复服务器分布。");
-            if(Phase==Phase.P3Nidhogg&&SoulProfile==SoulTetherProfile.PinnedSoulTether)CoverageGaps.Add("灵魂接线独立配置含三根人头塔后武神枪：沿用12m练习塔位，4.2秒读条与91.24秒原动作一次释放；原作者锚点相对重基，3.6秒地面预告仍未验证，精确原版数值/录像节奏/音画未验收。Legacy默认不变。");
-            if(Phase==Phase.P4Eyes){CoverageGaps.Add("龙眼换线/球成熟参数仅有观察器，不完整实现服务器血量回馈。");CoverageGaps.Add("魂之友谊/奉献按5m真实受益者呈现；直接攻击、普攻与地面攻击按实际攻击者右眼2748/左眼2749增益许可经共享预发门禁结算。周期攻击权限的快照或每跳判定尚未校准，不以漏增益即死替代。17.49s与89.96s为固定参考练习时钟，随机点名分布未校准。");}
-            if(Phase==Phase.P5Thordan)CoverageGaps.Add("连线断距32m为上游TODO值，罪罚选靶/净化错误规则仍需原版实测；液态天狱残留区启闭沿用固定参考，周期伤害量与原版服务端tick尚未校准。");
+            CoverageGaps.Add("名義狀態鍾：來自 BossMod 觀察器，非原版伺服器時序；事件實際觸發/隨機選靶和部分座標未有戰鬥日誌校準。");
+            CoverageGaps.Add("普攻、精確傷害/仇恨、救援治療閾值、P5投降與P6血量閾值是顯式訓練規則，未冒充客戶端規則。");
+            CoverageGaps.Add("普攻呈現使用原始AID與TMB/PAP資源，預設3秒間隔為可配置練習時鐘；未恢復伺服器攻擊間隔、普攻傷害或仇恨。P1武器C042動態音效路由待恢復。");
+            CoverageGaps.Add("無自動正確隊友：夥伴僅接受顯式目標移動，流程演示記錄失敗後繼續，嚴格模式遇錯停止。");
+            if(Phase==Phase.P1PureHeart&&SourcePureHeart)CoverageGaps.Add("開發集合增加原2E22七次25315衝擊波；13.56出生、15.37起1.07秒間隔是作者相對Pure4.1的練習重基，非逐發影片/伺服器時鐘。原生圓形範圍來自當前Action表，傷害基礎值/音畫尚未驗收。");
+            if(Phase==Phase.P1PureHeart&&SourcePureHeart)CoverageGaps.Add("開發集合天之盲目：原光翼實際命中後獨立應用2661/5秒，exact狀態自然到期後按作者+.48秒取實際位置，再原2.5秒地面讀條與命中；42.77地圖指令重基等待末圈，舊41.6退場事件保留。狀態與入傷非原子，嚴格派生治療上下文未接，未聲稱原生AE消費或音畫同步。");
+            if(Phase==Phase.P1PureHeart&&SourcePureHeart)CoverageGaps.Add("開發集合牢獄：實際313A禁錮/控制與1EB681啟閉、3130原9.7秒條和非隊伍333D目標；9m空間約束為作者未驗證訓練值，25314矩形22×10來自CN表。P1犧牲不接P4救援/HP閾值，25366原作者source為null仍缺完整body演出；來源重基時鐘/數值/音畫未校準。");
+            if(Phase==Phase.P2Thordan&&SourcePureHeart)CoverageGaps.Add("開發集合寬劍：凍結原讀條朝向，按觀察器3秒條後+.8/+1.8/+2.8秒及左右±60/背後180度三扇區；40m/120度沿CN/原觀察器。保留既有源位置和隨機分支，無新增瞄準抽籤；原片讀條/揮劍可見節點僅界限檢查，逐發AE、聲音與7.x/同場FFLogs尚未驗收。");
+            if(Phase==Phase.P2Thordan)CoverageGaps.Add("冰霜風暴為4名DPS或4名坦克/治療的7m兩人分攤；哪組被點名及預告快照時刻使用練習預設，未恢復伺服器分佈。");
+            if(Phase==Phase.P3Nidhogg&&SoulProfile==SoulTetherProfile.PinnedSoulTether)CoverageGaps.Add("靈魂接線獨立配置含三根人頭塔後武神槍：沿用12m練習塔位，4.2秒讀條與91.24秒原動作一次釋放；原作者錨點相對重基，3.6秒地面預告仍未驗證，精確原版數值/錄影節奏/音畫未驗收。Legacy預設不變。");
+            if(Phase==Phase.P4Eyes){CoverageGaps.Add("龍眼換線/球成熟參數僅有觀察器，不完整實現伺服器血量回饋。");CoverageGaps.Add("魂之友誼/奉獻按5m真實受益者呈現；直接攻擊、普攻與地面攻擊按實際攻擊者右眼2748/左眼2749增益許可經共享預發門禁結算。週期攻擊權限的快照或每跳判定尚未校準，不以漏增益即死替代。17.49s與89.96s為固定參考練習時鐘，隨機點名分佈未校準。");}
+            if(Phase==Phase.P5Thordan)CoverageGaps.Add("連線斷距32m為上游TODO值，罪罰選靶/淨化錯誤規則仍需原版實測；液態天獄殘留區啟閉沿用固定參考，週期傷害量與原版服務端tick尚未校準。");
             if(Phase==Phase.P5Thordan)CoverageGaps.Add(WrathProfile==WrathProfile.LegacyPractice?
-                "Legacy首轮雷目标沿用60.4秒准备至68.6秒爆发的8.2秒窗口；尚未据视频/原生日志校正，不称已恢复原版预告。":
-                "PinnedFirstTrio为独立来源配置：50秒首轮信号、53.7秒雷状态至68.6秒爆发；固定作者位置/状态窗重基到练习钟，真实HP伤害量、视频动画/音效/VFX同步和完整通关节奏尚未验收。");
-            if(Phase==Phase.P6Dragons)CoverageGaps.Add("双龙5%血差、传毒免疫时间及光暗吐息分配为训练预设，待原版日志核对。");
-            if(Phase==Phase.P6Dragons&&WrothProfile==WrothFlameProfile.PinnedWrothFlames)CoverageGaps.Add("邪念之炎来源配置允许两名无标记者交换搭档，拒绝散开者承接与双白圈交叠；保留练习两人上限、原时点与导航分配。原作者只明确至少两人；精确伤害、火抗降低、击退数值、同场FFLogs与音画节奏尚未闭环。");
-            if(Phase==Phase.P7DragonKing)CoverageGaps.Add("炎/冰剑2056参数12A/12B按原观察器提前6.2秒预告；无原生持续期依据，仅作为owned模型状态保留到下一参数替换或实体清理，不宣称原版永久时长。");
+                "Legacy首輪雷目標沿用60.4秒準備至68.6秒爆發的8.2秒視窗；尚未據影片/原生日誌校正，不稱已恢復原版預告。":
+                "PinnedFirstTrio為獨立來源配置：50秒首輪訊號、53.7秒雷狀態至68.6秒爆發；固定作者位置/狀態窗重基到練習鍾，真實HP傷害量、影片動畫/音效/VFX同步和完整通關節奏尚未驗收。");
+            if(Phase==Phase.P6Dragons)CoverageGaps.Add("雙龍5%血差、傳毒免疫時間及光暗吐息分配為訓練預設，待原版日誌核對。");
+            if(Phase==Phase.P6Dragons&&WrothProfile==WrothFlameProfile.PinnedWrothFlames)CoverageGaps.Add("邪念之炎來源配置允許兩名無標記者交換搭檔，拒絕散開者承接與雙白圈交疊；保留練習兩人上限、原時點與導航分配。原作者只明確至少兩人；精確傷害、火抗降低、擊退數值、同場FFLogs與音畫節奏尚未閉環。");
+            if(Phase==Phase.P7DragonKing)CoverageGaps.Add("炎/冰劍2056參數12A/12B按原觀察器提前6.2秒預告；無原生持續期依據，僅作為owned模型狀態保留到下一參數替換或實體清理，不宣稱原版永久時長。");
             Emit(0,"Phase","",PhaseName,new Vec2(),-1);
         }
         private Actor AddActor(string key,uint oid,Vec2 p,bool targetable=true) { var a=new Actor{Key=key,OID=oid,Position=p,Targetable=targetable};Actors.Add(a);return a; }
@@ -202,25 +202,25 @@ namespace AnoMech.Scenarios.Dsr.Rules
         public Actor FindActor(string key) { if(key=="Boss")return Actors.FirstOrDefault(a=>a.Key!="Haurchefant");return Actors.FirstOrDefault(a=>a.Key==key); }
         private string ActorKey(string key) { return FindActor(key)?.Key??key; }
         public CastState CurrentCast(string actorKey) { string key=ActorKey(actorKey);return Casts.LastOrDefault(c=>c.ActorKey==key&&c.StartedAt<=Time&&Time<c.EndsAt); }
-        public void MovePlayer(int slot,Vec2 delta) { if(slot<0||slot>7||Paused||Failed||Cleared)return; var p=Party[slot];if(!p.Alive||!ProtectedPractice&&(p.StatusStacks.ContainsKey(3480)||p.StatusStacks.ContainsKey(3165)))return;if(p.PyreticUntil>Time&&delta.Length>0.001f)Fail(slot,"热病期间移动");p.Position+=delta;CheckBoundary(p); }
+        public void MovePlayer(int slot,Vec2 delta) { if(slot<0||slot>7||Paused||Failed||Cleared)return; var p=Party[slot];if(!p.Alive||!ProtectedPractice&&(p.StatusStacks.ContainsKey(3480)||p.StatusStacks.ContainsKey(3165)))return;if(p.PyreticUntil>Time&&delta.Length>0.001f)Fail(slot,"熱病期間移動");p.Position+=delta;CheckBoundary(p); }
         public void SetPlayerPosition(int slot,Vec2 position) { if(slot>=0&&slot<8){Party[slot].Position=position;Party[slot].Goal=position;} }
         public void ObservePlayerPosition(int slot,Vec2 position,Vec2? previous=null)
         {
             if(slot<0||slot>7||float.IsNaN(position.X)||float.IsNaN(position.Y)||float.IsInfinity(position.X)||float.IsInfinity(position.Y))return;
             var p=Party[slot];p.Position=position;
             if(Paused||Failed||Cleared||!p.Alive)return;
-            if(previous.HasValue&&p.PyreticUntil>Time&&Vec2.Distance(previous.Value,position)>0.001f)Fail(slot,"热病期间移动");
+            if(previous.HasValue&&p.PyreticUntil>Time&&Vec2.Distance(previous.Value,position)>0.001f)Fail(slot,"熱病期間移動");
             CheckBoundary(p);
         }
         public void SetFacing(int slot,float radians) { if(slot>=0&&slot<8)Party[slot].Facing=radians; }
         public void MoveTowardsGoals(float dt,int exceptSlot=-1) { for(int i=0;i<8;i++)if(i!=exceptSlot){Vec2 d=Party[i].Goal-Party[i].Position;MovePlayer(i,d.Normalized*Math.Min(d.Length,Math.Max(0,dt)*MoveSpeed));} }
-        private void CheckBoundary(PartyMember p) { if(IsSquare ? Math.Abs(p.Position.X)>ArenaRadius||Math.Abs(p.Position.Y)>ArenaRadius : p.Position.Length>ArenaRadius)Fail(p.Slot,"离开场地边界"); }
+        private void CheckBoundary(PartyMember p) { if(IsSquare ? Math.Abs(p.Position.X)>ArenaRadius||Math.Abs(p.Position.Y)>ArenaRadius : p.Position.Length>ArenaRadius)Fail(p.Slot,"離開場地邊界"); }
         public void Mitigate(int slot,float duration=10) { if(slot>=0&&slot<8&&Party[slot].Alive)Party[slot].MitigationUntil=Time+duration; }
         public bool Provoke(int slot,string actorKey)
-        {var a=FindActor(actorKey);if(slot<0||slot>1||a==null||!a.Targetable||!Party[slot].Alive||Paused)return false;a.TargetSlot=slot;Emit(0,"Provoke",actorKey,"挑衅："+Party[slot].Role,a.Position,slot);return true;}
-        public void TankLimitBreak(int slot) { if(slot<0||slot>1||Paused||Failed||!Party[slot].Alive)return;LimitBreakUsed=true;lbUntil=Time+8;Emit(0,"TankLB",Party[slot].Role,"坦克极限技（训练8秒窗）",Party[slot].Position,slot); }
+        {var a=FindActor(actorKey);if(slot<0||slot>1||a==null||!a.Targetable||!Party[slot].Alive||Paused)return false;a.TargetSlot=slot;Emit(0,"Provoke",actorKey,"挑釁："+Party[slot].Role,a.Position,slot);return true;}
+        public void TankLimitBreak(int slot) { if(slot<0||slot>1||Paused||Failed||!Party[slot].Alive)return;LimitBreakUsed=true;lbUntil=Time+8;Emit(0,"TankLB",Party[slot].Role,"坦克極限技（訓練8秒窗）",Party[slot].Position,slot); }
         public void HealHaurchefant(float amount) { if(Phase==Phase.P4Rescue&&amount>0&&HaurchefantHP>0)HaurchefantHP=Math.Min(100,HaurchefantHP+amount); }
-        public void Interrupt(int slot) { if(slot<0||slot>7||Paused)return;var cast=CurrentCast("SerAdelphel");if(cast!=null&&cast.Interruptible){interruptUntil=Time+4;Casts.Remove(cast);Emit(cast.ActionId,"CastCancel",cast.ActorKey,"打断至圣",FindActor(cast.ActorKey)?.Position??new Vec2(),slot);Emit(0,"Interrupt",Party[slot].Role,"打断至圣",Party[slot].Position,slot);} }
+        public void Interrupt(int slot) { if(slot<0||slot>7||Paused)return;var cast=CurrentCast("SerAdelphel");if(cast!=null&&cast.Interruptible){interruptUntil=Time+4;Casts.Remove(cast);Emit(cast.ActionId,"CastCancel",cast.ActorKey,"打斷至聖",FindActor(cast.ActorKey)?.Position??new Vec2(),slot);Emit(0,"Interrupt",Party[slot].Role,"打斷至聖",Party[slot].Position,slot);} }
         public void ObserveBossHealth(string key,uint health,uint maximum)
         {
             if(maximum==0||health>maximum)return;
@@ -232,22 +232,22 @@ namespace AnoMech.Scenarios.Dsr.Rules
         public void DamageBoss(string key,float amount)
         {
             if(Paused||Failed||Cleared||amount<=0||float.IsNaN(amount)||float.IsInfinity(amount))return; var a=FindActor(key);if(a==null||!a.Targetable)return;
-            if(Phase==Phase.P5Thordan&&key=="BossP5"&&Surrendered){Fail(-1,"托尔丹投降后继续攻击：停手条件失败");return;}
+            if(Phase==Phase.P5Thordan&&key=="BossP5"&&Surrendered){Fail(-1,"托爾丹投降後繼續攻擊：停手條件失敗");return;}
             a.HP=Math.Max(0,a.HP-amount);
-            if(Phase==Phase.P5Thordan&&key=="BossP5"&&a.HP<=3){if(a.HP<=0){Fail(-1,"托尔丹被击杀而未保留投降（练习条件）");return;}Surrendered=true;Emit(26215,"Surrender",a.Key,"投降：立即停手",a.Position,-1);Schedule(Time+6,()=>CompletePhase());return;}
-            if(a.HP>0)return;a.Targetable=false;Casts.RemoveAll(c=>c.ActorKey==a.Key);Emit(0,"CastCancel",a.Key,"施法者离场",a.Position,-1);
+            if(Phase==Phase.P5Thordan&&key=="BossP5"&&a.HP<=3){if(a.HP<=0){Fail(-1,"托爾丹被擊殺而未保留投降（練習條件）");return;}Surrendered=true;Emit(26215,"Surrender",a.Key,"投降：立即停手",a.Position,-1);Schedule(Time+6,()=>CompletePhase());return;}
+            if(a.HP>0)return;a.Targetable=false;Casts.RemoveAll(c=>c.ActorKey==a.Key);Emit(0,"CastCancel",a.Key,"施法者離場",a.Position,-1);
             if(key.StartsWith("Meteor"))
             {
                 if(Phase==Phase.P5Thordan && Actors.Where(x=>x.Key.StartsWith("Meteor")).All(x=>x.HP<=0)) FinishP5Meteors(false);
                 return;
             }
-            if(Phase==Phase.P4Rescue&&key=="Spear") {if(!LimitBreakUsed||HaurchefantHP<=0||!pureHeartPassed){Fail(-1,"救援检查：奥尔什方未存活、未使用坦克LB或未通过未校准纯洁之心阈值");if(!ProtectedPractice||HaurchefantHP<=0)return;}RescueSucceeded=true;Emit(25367,"Rescue", "Haurchefant","救援完成",new Vec2(-2,0),-1);CompletePhase();}
-            else if(Phase==Phase.P7DragonKing){Cleared=true;Paused=true;Emit(0,"Clear",a.Key,"龙诗绝境战训练击破",a.Position,-1);}
-            else if(Phase==Phase.P1Knights){if(Actors.Where(x=>x.Key!="SerCharibert").All(x=>x.HP<=0))CompletePhase();else Schedule(Time+3,()=>{if(Phase==Phase.P1Knights&&Actors.Where(x=>x.Key!="SerCharibert").Any(x=>x.HP>0))Fail(-1,"双骑士击破间隔超过3秒");});}
+            if(Phase==Phase.P4Rescue&&key=="Spear") {if(!LimitBreakUsed||HaurchefantHP<=0||!pureHeartPassed){Fail(-1,"救援檢查：奧爾什方未存活、未使用坦克LB或未通過未校準純潔之心閾值");if(!ProtectedPractice||HaurchefantHP<=0)return;}RescueSucceeded=true;Emit(25367,"Rescue", "Haurchefant","救援完成",new Vec2(-2,0),-1);CompletePhase();}
+            else if(Phase==Phase.P7DragonKing){Cleared=true;Paused=true;Emit(0,"Clear",a.Key,"龍詩絕境戰訓練擊破",a.Position,-1);}
+            else if(Phase==Phase.P1Knights){if(Actors.Where(x=>x.Key!="SerCharibert").All(x=>x.HP<=0))CompletePhase();else Schedule(Time+3,()=>{if(Phase==Phase.P1Knights&&Actors.Where(x=>x.Key!="SerCharibert").Any(x=>x.HP>0))Fail(-1,"雙騎士擊破間隔超過3秒");});}
             else if(Phase==Phase.P4Eyes||Phase==Phase.P6Dragons){if(Actors.All(x=>x.HP<=0))CompletePhase();}
             else if(Phase!=Phase.P1PureHeart&&Phase!=Phase.P4Rescue)CompletePhase();
         }
-        private void CompletePhase() { if(stageEnded||Failed||Cleared)return;stageEnded=true;Emit(0,"PhaseComplete","",PhaseName+"：阶段条件完成，请选择下一阶段",new Vec2(),-1);Paused=true; }
+        private void CompletePhase() { if(stageEnded||Failed||Cleared)return;stageEnded=true;Emit(0,"PhaseComplete","",PhaseName+"：階段條件完成，請選擇下一階段",new Vec2(),-1);Paused=true; }
         public bool PhaseComplete { get { return stageEnded; } }
         public bool NextPhase() { if(!stageEnded||(int)Phase>=8)return false;SelectPhase((Phase)((int)Phase+1));return true; }
         public bool ContinuePhasePreservingParty()
@@ -292,7 +292,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             TickPureHeartSpear();TickSourceSkyblind();TickPrison();SnapshotSourceWroth();SnapshotSourceMercy();
             foreach(var h in Hazards.ToArray())
             {
-                if(h.Resolved){if(h.Label!="净化池"&&Time>=h.PersistentFrom&&Time<h.PersistentUntil)foreach(var p in Party.Where(p=>p.Alive&&h.Contains(p.Position)))Fail(p.Slot,h.Label+"：进入残留危险区");continue;}
+                if(h.Resolved){if(h.Label!="淨化池"&&Time>=h.PersistentFrom&&Time<h.PersistentUntil)foreach(var p in Party.Where(p=>p.Alive&&h.Contains(p.Position)))Fail(p.Slot,h.Label+"：進入殘留危險區");continue;}
                 if(wrothDeadTargets.Contains(h)||SuppressPinnedDeadTarget(h)){h.Resolved=true;continue;}
                 if(h.ContactOrb){TickEyeOrb(h);continue;}
                 if(!TrackStrengthSource(h))continue;
@@ -316,11 +316,11 @@ namespace AnoMech.Scenarios.Dsr.Rules
             BreakStretchedChains();
             Hazards.RemoveAll(h=>h.Resolved&&Time>Math.Max(h.Resolve+0.5f,h.PersistentUntil));
             if(Phase==Phase.P5Thordan)
-                foreach(var pool in Hazards.Where(h=>h.Label=="净化池"&&!h.Consumed&&Time>=h.ReadyAt).ToArray())
+                foreach(var pool in Hazards.Where(h=>h.Label=="淨化池"&&!h.Consumed&&Time>=h.ReadyAt).ToArray())
                 {
                     var member=Party.FirstOrDefault(p=>p.Alive&&p.Doom&&pool.Contains(p.Position));
                     if(member==null)continue;
-                    ObserveStatus(member.Slot,2976,0,0);member.Status="死宣已净化";
+                    ObserveStatus(member.Slot,2976,0,0);member.Status="死宣已淨化";
                     pool.Consumed=true;pool.Resolved=true;pool.PersistentUntil=Time;
                 }
         }
@@ -402,7 +402,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 nextAutoAttack[actor.Key]=Time+interval;
                 int target=actor.TargetSlot;if(target<0||target>=Party.Length||!Party[target].Alive)continue;
                 actor.Facing=Vec2.Angle(Party[target].Position-actor.Position);
-                var cue=Emit(aid,"AutoAttack",actor.Key,"普攻（练习间隔）",actor.Position,target);cue.Facing=actor.Facing;cue.HasFacing=true;
+                var cue=Emit(aid,"AutoAttack",actor.Key,"普攻（練習間隔）",actor.Position,target);cue.Facing=actor.Facing;cue.HasFacing=true;
             }
         }
         private Cue Emit(int aid,string kind,string actor,string label,Vec2 position,int target) { var source=FindActor(actor);uint sourceOID=aid==26810?13119u:aid==26821?0x333Du:aid==26822?0x333Eu:source?.OID??0;var cue=new Cue{At=Time,ActionId=aid,Kind=kind,ActorKey=actor,Label=label,Position=position,TargetSlot=target,TargetKey=target>=0?Party[target].Role:"",Sequence=sequence++,OriginalTimingVerified=false,SourceActorOID=sourceOID,MissingSourceActor=sourceOID!=0&&source==null};Cues.Add(cue);return cue; }
@@ -435,34 +435,34 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(h.ActionId==25369)
                 foreach(var member in inside)
                 {
-                    if(member.Status=="光翼已承接")Fail(member.Slot,"重复承接光翼");
+                    if(member.Status=="光翼已承接")Fail(member.Slot,"重複承接光翼");
                     member.Status="光翼已承接";
                     if(SourcePureHeart&&Phase==Phase.P1PureHeart){MarkSourceSkyblind(h,member.Slot);continue;}
                     if(Hazards.Any(other=>other.ActionId==25370&&other.BaitedSlot==member.Slot&&Math.Abs(other.Resolve-h.Resolve-2.5f)<.001f))continue;
-                    var puddle=H(Shape.Circle,25370,"天之盲目落点",member.Position,h.Resolve+2.5f,3);
+                    var puddle=H(Shape.Circle,25370,"天之盲目落點",member.Position,h.Resolve+2.5f,3);
                     puddle.BaitedSlot=member.Slot;
                     puddle.Evidence="Actual Brightwing hits with the retained 2.5-second rehearsal puddle delay; original Skyblind expiration remains uncalibrated.";
                 }
             if(h.IsWildCharge){ResolveWildCharge(h,inside);return;}
-            if(h.Label=="净化池")return;
+            if(h.Label=="淨化池")return;
             if(h.Shape==Shape.Tower||h.Shape==Shape.Stack) {
-                if(inside.Length<h.RequiredCount||inside.Length>h.MaxCount)Fail(-1,h.Label+"：人数错误（"+inside.Length+"/"+h.RequiredCount+"）");
+                if(inside.Length<h.RequiredCount||inside.Length>h.MaxCount)Fail(-1,h.Label+"：人數錯誤（"+inside.Length+"/"+h.RequiredCount+"）");
                 foreach(var p in inside) {
-                    if((h.AllowedMask&(1<<p.Slot))==0||h.TankOnly&&p.Slot>1||h.RequiredEyeColor!=""&&p.EyeColor!=h.RequiredEyeColor)Fail(p.Slot,h.Label+"：角色/状态不允许承接");
+                    if((h.AllowedMask&(1<<p.Slot))==0||h.TankOnly&&p.Slot>1||h.RequiredEyeColor!=""&&p.EyeColor!=h.RequiredEyeColor)Fail(p.Slot,h.Label+"：角色/狀態不允許承接");
                     // Four simultaneous two-person stacks cannot reuse one soaker.
                     // Read the current target positions, including stacks not yet
                     // visited by Tick, so list order cannot hide overlapping hits.
                     if(h.ActionId==25575&&Hazards.Count(other=>other.ActionId==25575&&other.Shape==Shape.Stack&&Math.Abs(other.Resolve-h.Resolve)<.001f&&other.TargetSlot>=0&&Vec2.Distance(p.Position,Party[other.TargetSlot].Position)<=other.Radius)>1)
-                        Fail(p.Slot,h.Label+"：同时承接多个分摊");
+                        Fail(p.Slot,h.Label+"：同時承接多個分攤");
                 }
                 return;
             }
-            if(h.Shape==Shape.Gaze){foreach(var p in Party.Where(p=>p.Alive))if(Vec2.Dot(Vec2.Direction(p.Facing),(h.Origin-p.Position).Normalized)>0)Fail(p.Slot,h.Label+"：面向凝视源");return;}
+            if(h.Shape==Shape.Gaze){foreach(var p in Party.Where(p=>p.Alive))if(Vec2.Dot(Vec2.Direction(p.Facing),(h.Origin-p.Position).Normalized)>0)Fail(p.Slot,h.Label+"：面向凝視源");return;}
             if(h.Shape==Shape.Knockback){foreach(var p in Party.Where(p=>p.Alive)){if(ProtectedPractice||p.KnockbackImmuneUntil>Time||h.ActionId==25308&&ConfirmedKnockbackImmunity?.Invoke(p.Slot)==true)continue;p.Position+=(p.Position-h.Origin).Normalized*h.KnockbackDistance;CheckBoundary(p);}return;}
-            if(h.Shape==Shape.Spread){foreach(var p in inside)if(p.Slot!=h.TargetSlot)Fail(p.Slot,h.Label+"：分散重叠");return;}
+            if(h.Shape==Shape.Spread){foreach(var p in inside)if(p.Slot!=h.TargetSlot)Fail(p.Slot,h.Label+"：分散重疊");return;}
             foreach(var p in inside) {
                 if((h.ExemptMask&(1<<p.Slot))!=0)continue;
-                if(h.TargetSlot==p.Slot&&(h.Label.Contains("诱导")||h.Label.Contains("坦克"))){if(h.Label.Contains("坦克")&&(p.Slot>1||p.MitigationUntil<Time&&!p.ObservedDamageReduction))Fail(p.Slot,h.Label+"：非坦克或未减伤");if(h.ActionId==25541&&p.HeavenlyHeelVulnerable)Fail(p.Slot,"天踵后未换坦：原目标继续承接阿斯卡隆之威");if(h.ActionId==25543)p.HeavenlyHeelVulnerable=true;continue;}
+                if(h.TargetSlot==p.Slot&&(h.Label.Contains("誘導")||h.Label.Contains("坦克"))){if(h.Label.Contains("坦克")&&(p.Slot>1||p.MitigationUntil<Time&&!p.ObservedDamageReduction))Fail(p.Slot,h.Label+"：非坦克或未減傷");if(h.ActionId==25541&&p.HeavenlyHeelVulnerable)Fail(p.Slot,"天踵後未換坦：原目標繼續承接阿斯卡隆之威");if(h.ActionId==25543)p.HeavenlyHeelVulnerable=true;continue;}
                 Fail(p.Slot,h.Label+"：命中");
             }
         }
@@ -506,7 +506,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
         private void Spread(int aid,string name,float at,float radius,IEnumerable<int> slots=null) {foreach(int i in slots??Enumerable.Range(0,8)){var h=H(Shape.Spread,aid,name,Party[i].Position,at,radius,target:i);h.FollowTarget=true;}}
         private void Stack(int aid,string name,float at,float radius,int target,int count) {var h=H(Shape.Stack,aid,name,Party[target].Position,at,radius,target:target,required:count);h.FollowTarget=true;}
         private void Cone(int aid,string name,float at,Vec2 origin,int target,float radius,float degrees) {var h=H(Shape.Cone,aid,name,origin,at,radius,facing:Vec2.Angle(Party[target].Position-origin),angle:degrees*(float)Math.PI/180,target:target);h.FollowFacing=true;}
-        private void Raidwide(int aid,string name,string sourceKey="Boss",bool alreadyPresented=false) {var actor=FindActor(sourceKey);var cue=Emit(aid,"Raidwide",actor?.Key??sourceKey,name,actor?.Position??new Vec2(),-1);if(sourceKey=="Helper")cue.SourceActorOID=0x233C;cue.NativeCastAlreadyPresented=alreadyPresented;if(cue.MissingSourceActor){const string gap="原始AID26810怨念来源为Estinien(OID13119/c0501)；人族外观及面部动画尚未恢复，保留来源事件，不以龙眼或龙神代演。";if(!CoverageGaps.Contains(gap))CoverageGaps.Add(gap);}}
+        private void Raidwide(int aid,string name,string sourceKey="Boss",bool alreadyPresented=false) {var actor=FindActor(sourceKey);var cue=Emit(aid,"Raidwide",actor?.Key??sourceKey,name,actor?.Position??new Vec2(),-1);if(sourceKey=="Helper")cue.SourceActorOID=0x233C;cue.NativeCastAlreadyPresented=alreadyPresented;if(cue.MissingSourceActor){const string gap="原始AID26810怨念來源為Estinien(OID13119/c0501)；人族外觀及面部動畫尚未恢復，保留來源事件，不以龍眼或龍神代演。";if(!CoverageGaps.Contains(gap))CoverageGaps.Add(gap);}}
         private void AddSpec(int phase,float at,float duration,int aid,string kind,string actor,string name,string group,string component,string alternatives)
         {if(phase==(int)Phase)Timeline.Add(new MechanicEvent{At=at,Duration=duration,ActionId=aid,Kind=kind,ActorKey=actor,Name=name,Group=group,Component=component,Alternatives=alternatives});}
         private void Prepare(MechanicEvent e) { PrepareMechanic(e); }
@@ -523,20 +523,20 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 switch(castAction)
                 {
                     case 25306:
-                        H(Shape.Donut,25306,"空维斩",o,t,70,6);
+                        H(Shape.Donut,25306,"空維斬",o,t,70,6);
                         if(Phase==Phase.P1Knights&&e.Group=="Heavensblaze")
-                        {Vec2 source=FindActor("SerAdelphel").Position;var bash=H(Shape.Rect,25297,"圣盾猛击坦克诱导",source,t,facing:Vec2.Angle(Party[0].Position-source),length:80,width:4,target:0);bash.FollowFacing=true;for(int hit=0;hit<6;hit++)Cone(25299,"圣剑舞坦克",t+0.8f+hit*.8f,source,0,16,45);}
+                        {Vec2 source=FindActor("SerAdelphel").Position;var bash=H(Shape.Rect,25297,"聖盾猛擊坦克誘導",source,t,facing:Vec2.Angle(Party[0].Position-source),length:80,width:4,target:0);bash.FollowFacing=true;for(int hit=0;hit<6;hit++)Cone(25299,"聖劍舞坦克",t+0.8f+hit*.8f,source,0,16,45);}
                         break;
-                    case 25307:H(Shape.Circle,25307,"满维斩",o,t,6);break;
+                    case 25307:H(Shape.Circle,25307,"滿維斬",o,t,6);break;
                     case 25309:
                     {
-                        Stack(25309,"天火分摊",t,4,2,7);
+                        Stack(25309,"天火分攤",t,4,2,7);
                         var bash=Cues.LastOrDefault(cue=>cue.Kind=="Resolve"&&cue.ActionId==25297&&cue.At<t);
                         if(Phase==Phase.P1Knights&&e.Group=="Heavensblaze"&&bash is {TargetSlot:>=0}&&bash.TargetSlot<Party.Length)
                             Hazards[Hazards.Count-1].AllowedMask&=~(1<<bash.TargetSlot);
                         break;
                     }
-                    case 25308:H(Shape.Knockback,25308,"坚定信仰·击退16m",o,t);break;
+                    case 25308:H(Shape.Knockback,25308,"堅定信仰·擊退16m",o,t);break;
                     case 25543:
                     {
                         var castCue=Cues.LastOrDefault(cue=>cue.Kind=="CastStart"&&cue.ActionId==25543&&cue.ActorKey==actor?.Key&&Math.Abs(cue.ReleaseAt-t)<.01f);
@@ -550,7 +550,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                     }
                     case 27974:
                     {
-                        Stack(27974,"死亡轮回",t,6,2,8);
+                        Stack(27974,"死亡輪迴",t,6,2,8);
                         var castCue=Cues.LastOrDefault(cue=>cue.Kind=="CastStart"&&cue.ActionId==27974&&cue.ActorKey==actor?.Key&&Math.Abs(cue.ReleaseAt-t)<.01f);
                         if(castCue!=null)
                         {
@@ -561,9 +561,9 @@ namespace AnoMech.Scenarios.Dsr.Rules
                     }
                     case 27966:PrepareWildCharges(t);break;
                 }
-                if(e.ActionId==0&&e.Name=="Knockback"&&castAction!=25308)H(Shape.Knockback,25308,"坚定信仰",FindActor("SerGrinnaux")?.Position??new Vec2(),t);
+                if(e.ActionId==0&&e.Name=="Knockback"&&castAction!=25308)H(Shape.Knockback,25308,"堅定信仰",FindActor("SerGrinnaux")?.Position??new Vec2(),t);
                 if(e.Group=="EmptyFullDimension"&&e.Name=="Donut/circle"&&castAction is not (25306 or 25307))
-                { bool outside=random.Next(2)==0;H(outside?Shape.Circle:Shape.Donut,outside?25307:25306,outside?"满维斩":"空维斩",FindActor("SerGrinnaux")?.Position??o,t,outside?6:70,outside?0:6); }
+                { bool outside=random.Next(2)==0;H(outside?Shape.Circle:Shape.Donut,outside?25307:25306,outside?"滿維斬":"空維斬",FindActor("SerGrinnaux")?.Position??o,t,outside?6:70,outside?0:6); }
                 if(Phase==Phase.P1Knights&&castAction is (25306 or 25307 or 25308 or 25309))
                 {
                     var castCue=Cues.LastOrDefault(cue=>cue.Kind=="CastStart"&&cue.ActionId==castAction&&cue.ActorKey==ActorKey(e.ActorKey)&&Math.Abs(cue.ReleaseAt-t)<.01f);
@@ -574,36 +574,36 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(c=="HyperdimensionalSlash")
             {
                 o=FindActor("SerGrinnaux")?.Position??o;int[] marked=HyperdimensionalTargets(t);
-                foreach(int i in marked){var h=H(Shape.Rect,25303,"超维斩诱导",o,t,facing:Vec2.Angle(Party[i].Position-o),length:70,width:4,target:i);h.FollowFacing=true;Party[i].Status="超维斩标记";}
-                int rest=HyperdimensionalConeTarget(t,marked);Cone(25582,"超维斩扇形诱导",t,o,rest,40,60);
+                foreach(int i in marked){var h=H(Shape.Rect,25303,"超維斬誘導",o,t,facing:Vec2.Angle(Party[i].Position-o),length:70,width:4,target:i);h.FollowFacing=true;Party[i].Status="超維斬標記";}
+                int rest=HyperdimensionalConeTarget(t,marked);Cone(25582,"超維斬扇形誘導",t,o,rest,40,60);
                 if(SourcePureHeart){var cone=Hazards.Last();cone.RequiredCount=cone.MaxCount=4;cone.AllowedMask=Enumerable.Range(0,8).Where(slot=>!marked.Contains(slot)).Aggregate(0,(mask,slot)=>mask|(1<<slot));}
-                Schedule(t,()=>{foreach(int i in marked){Vec2 tear=o+(Party[i].Position-o).Normalized*20;var h=H(Shape.Circle,25304,"以太裂隙（9m）",tear,t+0.1f,9);h.PersistentUntil=90;if(Hazards.Any(other=>other!=h&&other.ActionId==25304&&Vec2.Distance(other.Origin,tear)<9))Fail(-1,"以太裂隙相距过近（9m待验证值）");}});
+                Schedule(t,()=>{foreach(int i in marked){Vec2 tear=o+(Party[i].Position-o).Normalized*20;var h=H(Shape.Circle,25304,"以太裂隙（9m）",tear,t+0.1f,9);h.PersistentUntil=90;if(Hazards.Any(other=>other!=h&&other.ActionId==25304&&Vec2.Distance(other.Origin,tear)<9))Fail(-1,"以太裂隙相距過近（9m待驗證值）");}});
             }
-            if(c=="ShiningBladeExecution")TankBuster(25301,"处决坦克死刑",t,0,5);
+            if(c=="ShiningBladeExecution")TankBuster(25301,"處決坦克死刑",t,0,5);
             // P1/P2 charge paths are generated at their starting cast, not flattened into a final marker.
             if(c=="HeavensflameAOE") { Spread(25311,"天火",t,10);Schedule(t,CheckChains); }
             if(c.Contains("Brightwing"))
             {
                 for(int rank=0;rank<2;rank++)
                 {
-                    var wing=H(Shape.Cone,25369,"光翼诱导",o,t,18,angle:(float)Math.PI/12);
+                    var wing=H(Shape.Cone,25369,"光翼誘導",o,t,18,angle:(float)Math.PI/12);
                     wing.FollowNearestActor="SerCharibert";wing.NearestRank=rank;wing.FollowFacing=true;
                 }
             }
-            if(c=="P2AscalonsMercyConcealed"||c=="P5WrathOfTheHeavensAscalonsMercyRevealed")foreach(var p in Party)Cone(c.StartsWith("P2")?25545:25547,"阿斯卡隆之慈悲诱导",t,o,p.Slot,50,15);
+            if(c=="P2AscalonsMercyConcealed"||c=="P5WrathOfTheHeavensAscalonsMercyRevealed")foreach(var p in Party)Cone(c.StartsWith("P2")?25545:25547,"阿斯卡隆之慈悲誘導",t,o,p.Slot,50,15);
             if(c=="P2AscalonMight"||c=="P5AscalonMight") {for(int i=0;i<3;i++){Cone(25541,"阿斯卡隆之威坦克",t-2.4f+i*1.2f,o,actor?.TargetSlot??0,50,30);Hazards[Hazards.Count-1].FollowActorTarget=actor?.Key??"";}Schedule(t+.1f,()=>{foreach(var p in Party)p.HeavenlyHeelVulnerable=false;});}
             if(c.Contains("HeavyImpact"))PrepareRings(e);
             if(c=="P2StrengthOfTheWard2SpreadStack")
             {
-                int[] leap=Shuffle(Enumerable.Range(2,6)).Take(3).ToArray();Spread(25565,"苍穹之跃",t,24,leap);
-                int stack=Enumerable.Range(2,6).First(i=>!leap.Contains(i));Stack(25551,"龙之怒分摊",t,8,stack,5);
-                for(int i=0;i<2;i++) {Vec2 from=new Vec2(i==0?-20:20,14);var h=H(Shape.Rect,25297,"圣盾猛击坦克诱导",from,t,facing:Vec2.Angle(Party[i].Position-from),length:50,width:4,target:i);h.FollowFacing=true;}
-                for(int i=0;i<3;i++)H(Shape.Circle,25564,"空间崩坏",Ring(i*2.0944f,12),t,9);
+                int[] leap=Shuffle(Enumerable.Range(2,6)).Take(3).ToArray();Spread(25565,"蒼穹之躍",t,24,leap);
+                int stack=Enumerable.Range(2,6).First(i=>!leap.Contains(i));Stack(25551,"龍之怒分攤",t,8,stack,5);
+                for(int i=0;i<2;i++) {Vec2 from=new Vec2(i==0?-20:20,14);var h=H(Shape.Rect,25297,"聖盾猛擊坦克誘導",from,t,facing:Vec2.Angle(Party[i].Position-from),length:50,width:4,target:i);h.FollowFacing=true;}
+                for(int i=0;i<3;i++)H(Shape.Circle,25564,"空間崩壞",Ring(i*2.0944f,12),t,9);
                 PrepareStrengthBladedance(t);
             }
             if(c=="P2StrengthOfTheWard2Towers")for(int i=0;i<8;i++)H(Shape.Tower,25567,"信仰塔",Ring(i*(float)Math.PI/4,15),t,3).MaxCount=1;
             if(c=="P2SanctityOfTheWard1Gaze"||c=="P5DeathOfTheHeavensGaze"&&n=="Gaze")
-            {H(Shape.Gaze,25553,"龙之眼",o,t,100);H(Shape.Gaze,25554,"龙之荣光",GazeEyePosition,t,100);}
+            {H(Shape.Gaze,25553,"龍之眼",o,t,100);H(Shape.Gaze,25554,"龍之榮光",GazeEyePosition,t,100);}
             if(c=="P2SanctityOfTheWard2HiemalStorm")
             {
                 // Pinned DSW2Enums:123 identifies all four DPS or all four supports.
@@ -611,64 +611,64 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 // The seeded choice is an exercise branch, not recovered server RNG.
                 bool dps=random.Next(2)==0;
                 foreach(int slot in Enumerable.Range(dps?4:0,4)) {
-                    var storm=H(Shape.Stack,25575,"冰霜风暴两人分摊",Party[slot].Position,t,7,target:slot,required:2);
+                    var storm=H(Shape.Stack,25575,"冰霜風暴兩人分攤",Party[slot].Position,t,7,target:slot,required:2);
                     storm.MaxCount=2;storm.FollowTarget=true;
                     storm.Evidence="Pinned P2SanctityOfTheWard2:22 two-man stack; DSW2Enums:123 radius7 and four DPS or four T/H targets. Role branch and snapshot clock are scenario assumptions; no prescribed partner.";
                 }
-                for(int i=0;i<4;i++)H(Shape.Circle,28591,"天之桩",Ring((i+0.5f)*(float)Math.PI/2,16),t,7);
-                H(Shape.Donut,28592,"天之桩环形",new Vec2(),t,30,15);
+                for(int i=0;i<4;i++)H(Shape.Circle,28591,"天之樁",Ring((i+0.5f)*(float)Math.PI/2,16),t,7);
+                H(Shape.Donut,28592,"天之樁環形",new Vec2(),t,30,15);
             }
             if(c=="P2SanctityOfTheWard2Towers1") {PrepareSanctityTowers(t);PrepareMeteors(t);}
-            if(c=="P2SanctityOfTheWard2Knockback")H(Shape.Knockback,25308,"坚定信仰",new Vec2(),t);
-            if(c=="P2SanctityOfTheWard2Towers2")for(int i=0;i<8;i++)H(Shape.Tower,28651,"陨石二塔",Ring(i*(float)Math.PI/4,15),t,3).MaxCount=1;
+            if(c=="P2SanctityOfTheWard2Knockback")H(Shape.Knockback,25308,"堅定信仰",new Vec2(),t);
+            if(c=="P2SanctityOfTheWard2Towers2")for(int i=0;i<8;i++)H(Shape.Tower,28651,"隕石二塔",Ring(i*(float)Math.PI/4,15),t,3).MaxCount=1;
             if(c=="P3GnashAndLash")
-            {bool circle=gnashCount++%2==0;H(circle?Shape.Circle:Shape.Donut,circle?26389:26390,circle?"牙轮":"尾轮",o,t,circle?8:40,circle?0:8);if(n.Contains("Towers"))PrepareDiveTowers(n.Contains("1")?1:3,t);}
+            {bool circle=gnashCount++%2==0;H(circle?Shape.Circle:Shape.Donut,circle?26389:26390,circle?"牙輪":"尾輪",o,t,circle?8:40,circle?0:8);if(n.Contains("Towers"))PrepareDiveTowers(n.Contains("1")?1:3,t);}
             if(c=="P3DiveFromGrace") {if(n.Contains("Jump"))PrepareJump(n.Contains("2")?2:3,t);if(n=="Towers 2")PrepareDiveTowers(2,t);}
-            if(c=="P3Geirskogul"&&n!="Dive resolve")for(int i=0;i<3;i++) {Vec2 source=Ring(i*2.0944f,14);int target=Party.OrderBy(p=>Vec2.Distance(p.Position,source)).First().Slot;var h=H(Shape.Rect,26378,"武神枪诱导",source,t+4.5f,facing:Vec2.Angle(Party[target].Position-source),length:62,width:4);}
-            if(c=="P3Drachenlance")H(Shape.Cone,26380,"龙枪",o,t,13,facing:Vec2.Angle(Party[0].Position-o),angle:(float)Math.PI/4);
-            if(c=="P3DarkdragonDiveCounter"&&n=="Towers") {int[] counts=Shuffle(new[]{1,2,2,3});for(int i=0;i<4;i++){var h=H(Shape.Tower,26390+counts[i],"人头塔 "+counts[i],Ring((i+0.5f)*(float)Math.PI/2,12),t,5,required:counts[i]);h.MaxCount=counts[i];}}
-            if(c=="P3SoulTether"&&SoulProfile==SoulTetherProfile.LegacyPractice)for(int i=0;i<2;i++)TankBuster(26396,"灵魂连线坦克",t,i,5);
+            if(c=="P3Geirskogul"&&n!="Dive resolve")for(int i=0;i<3;i++) {Vec2 source=Ring(i*2.0944f,14);int target=Party.OrderBy(p=>Vec2.Distance(p.Position,source)).First().Slot;var h=H(Shape.Rect,26378,"武神槍誘導",source,t+4.5f,facing:Vec2.Angle(Party[target].Position-source),length:62,width:4);}
+            if(c=="P3Drachenlance")H(Shape.Cone,26380,"龍槍",o,t,13,facing:Vec2.Angle(Party[0].Position-o),angle:(float)Math.PI/4);
+            if(c=="P3DarkdragonDiveCounter"&&n=="Towers") {int[] counts=Shuffle(new[]{1,2,2,3});for(int i=0;i<4;i++){var h=H(Shape.Tower,26390+counts[i],"人頭塔 "+counts[i],Ring((i+0.5f)*(float)Math.PI/2,12),t,5,required:counts[i]);h.MaxCount=counts[i];}}
+            if(c=="P3SoulTether"&&SoulProfile==SoulTetherProfile.LegacyPractice)for(int i=0;i<2;i++)TankBuster(26396,"靈魂連線坦克",t,i,5);
             if(c=="P4Hatebound"&&n.StartsWith("Pop"))PrepareEyeOrbs(t,n.Contains("yellow"));
             if(c=="P4MirageDive")
-            {foreach(var p in Party.Where(p=>p.EyeColor=="Red").Take(2)){Spread(26820,"幻象冲",t,4,new[]{p.Slot});int slot=p.Slot;Schedule(t,()=>RecordMirageHit(slot));}}
+            {foreach(var p in Party.Where(p=>p.EyeColor=="Red").Take(2)){Spread(26820,"幻象衝",t,4,new[]{p.Slot});int slot=p.Slot;Schedule(t,()=>RecordMirageHit(slot));}}
             if(c=="P5WrathOfTheHeavensSkywardLeap")PreparePinnedWrathPlan();
             if(c=="P5WrathOfTheHeavensSpiralPierce")
-            {int[] targets=Shuffle(Enumerable.Range(0,8));if(WrathProfile==WrathProfile.PinnedFirstTrio)return;Spread(29346,"苍穹之跃",t,24,new[]{targets[0]});for(int i=0;i<2;i++){Vec2 source=new Vec2(i==0?-20:20,18);var h=H(Shape.Rect,27530,"螺旋枪诱导",source,t,facing:Vec2.Angle(Party[targets[i+1]].Position-source),length:50,width:8,target:targets[i+1]);h.FollowFacing=true;}}
-            if(c=="P5WrathOfTheHeavensTwister"&&n=="Twisters")foreach(var p in Party){var h=H(Shape.Circle,27532,"旋风",p.Position,t+0.5f,2);h.PersistentUntil=t+5;}
-            if(c=="P5WrathOfTheHeavensEmptyDimension"&&n=="Trio 1 resolve")H(Shape.Donut,25306,"空维斩",new Vec2(0,-8),t,70,6);
+            {int[] targets=Shuffle(Enumerable.Range(0,8));if(WrathProfile==WrathProfile.PinnedFirstTrio)return;Spread(29346,"蒼穹之躍",t,24,new[]{targets[0]});for(int i=0;i<2;i++){Vec2 source=new Vec2(i==0?-20:20,18);var h=H(Shape.Rect,27530,"螺旋槍誘導",source,t,facing:Vec2.Angle(Party[targets[i+1]].Position-source),length:50,width:8,target:targets[i+1]);h.FollowFacing=true;}}
+            if(c=="P5WrathOfTheHeavensTwister"&&n=="Twisters")foreach(var p in Party){var h=H(Shape.Circle,27532,"旋風",p.Position,t+0.5f,2);h.PersistentUntil=t+5;}
+            if(c=="P5WrathOfTheHeavensEmptyDimension"&&n=="Trio 1 resolve")H(Shape.Donut,25306,"空維斬",new Vec2(0,-8),t,70,6);
             if(c=="P5Cauterize1"&&n=="Green marker bait")PrepareWrathBaits(t);
-            if(c=="P5TwistingDive") {H(Shape.Rect,27531,"旋转俯冲",new Vec2(0,-30),t,length:60,width:5);H(Shape.Rect,27533,"龙炎俯冲",new Vec2(-30,0),t,facing:(float)Math.PI/2,length:48,width:10);H(Shape.Rect,27539,"圣枪",new Vec2(30,10),t,facing:-(float)Math.PI/2,length:50,width:5);}
+            if(c=="P5TwistingDive") {H(Shape.Rect,27531,"旋轉俯衝",new Vec2(0,-30),t,length:60,width:5);H(Shape.Rect,27533,"龍炎俯衝",new Vec2(-30,0),t,facing:(float)Math.PI/2,length:48,width:10);H(Shape.Rect,27539,"聖槍",new Vec2(30,10),t,facing:-(float)Math.PI/2,length:50,width:5);}
             if(c=="P5DeathOfTheHeavensLightningStorm")Spread(25549,"雷暴",t,5);
             if(c=="P5DeathOfTheHeavensHeavensflame")
-            {if(n=="Knockback")H(Shape.Knockback,25308,"天火击退",new Vec2(),t);else {Spread(25311,"天火",t,10);Schedule(t,()=>{CheckChains();foreach(var p in Party.Where(p=>p.Doom))Fail(p.Slot,"死之宣告未净化");});}}
-            if(c=="P6SwirlingBlizzard")H(Shape.Donut,27960,"旋转暴风雪",new Vec2(),t,35,20);
+            {if(n=="Knockback")H(Shape.Knockback,25308,"天火擊退",new Vec2(),t);else {Spread(25311,"天火",t,10);Schedule(t,()=>{CheckChains();foreach(var p in Party.Where(p=>p.Doom))Fail(p.Slot,"死之宣告未淨化");});}}
+            if(c=="P6SwirlingBlizzard")H(Shape.Donut,27960,"旋轉暴風雪",new Vec2(),t,35,20);
             if(c=="P6Wyrmsbreath")PrepareWyrmsbreath(t,n.EndsWith("2"));
-            if(c=="P6AkhAfah") {Stack(27972,"圣龙吐息分摊",t,4,2,4);Stack(27970,"邪龙吐息分摊",t,4,3,4);Schedule(t,CheckDragonHP);}
+            if(c=="P6AkhAfah") {Stack(27972,"聖龍吐息分攤",t,4,2,4);Stack(27970,"邪龍吐息分攤",t,4,3,4);Schedule(t,CheckDragonHP);}
             if(c=="P6HallowedWings"||c=="P6HotWingTail"&&e.Group=="P6HallowedWingsPlume2")PrepareWings(t,e.Group.Contains("2"));
             if(c=="P6WrothFlames")
             {
                 if(n=="Line")
                 {
-                    var line=H(Shape.Rect,27967,"圣龙俯冲",new Vec2(-30,0),t,facing:(float)Math.PI/2,length:80,width:11);
-                    PlaceActor(FindActor("HraesvelgrP6"),line.Origin,line.Facing,"圣龙俯冲入口");
+                    var line=H(Shape.Rect,27967,"聖龍俯衝",new Vec2(-30,0),t,facing:(float)Math.PI/2,length:80,width:11);
+                    PlaceActor(FindActor("HraesvelgrP6"),line.Origin,line.Facing,"聖龍俯衝入口");
                 }
                 else foreach(var origin in WrothCrossOrigins(n))H(Shape.Cross,26409,"邪念之炎",origin,t,length:44,width:3);
             }
-            if(c=="P6AkhMorn")Stack(27975,"死亡轮回连击",t,6,2,8);
+            if(c=="P6AkhMorn")Stack(27975,"死亡輪迴連擊",t,6,2,8);
             if(c=="P6HotWingTail"&&n=="Sides/center")PrepareHotWing(t);
-            if(c=="P6SpreadingEntangledFlames") {int[] slots=Shuffle(Enumerable.Range(0,8));Spread(29739,"散开之炎",t,5,slots.Take(4));for(int i=4;i<6;i++){Stack(29740,"缠绕之炎",t,4,slots[i],2);var h=Hazards[Hazards.Count-1];h.MaxCount=2;h.AllowedMask=(1<<slots[i])|(1<<slots[i+2]);}PrepareSourceWroth(t);}
-            if(c=="P6Touchdown") {H(Shape.Proximity,28903,"俯冲落地距离衰减（上游20m待验证）",new Vec2(),t,20);H(Shape.Proximity,28903,"俯冲落地距离衰减（上游20m待验证）",new Vec2(0,25),t,20);}
+            if(c=="P6SpreadingEntangledFlames") {int[] slots=Shuffle(Enumerable.Range(0,8));Spread(29739,"散開之炎",t,5,slots.Take(4));for(int i=4;i<6;i++){Stack(29740,"纏繞之炎",t,4,slots[i],2);var h=Hazards[Hazards.Count-1];h.MaxCount=2;h.AllowedMask=(1<<slots[i])|(1<<slots[i+2]);}PrepareSourceWroth(t);}
+            if(c=="P6Touchdown") {H(Shape.Proximity,28903,"俯衝落地距離衰減（上游20m待驗證）",new Vec2(),t,20);H(Shape.Proximity,28903,"俯衝落地距離衰減（上游20m待驗證）",new Vec2(0,25),t,20);}
             if(c=="P7FlamesIceOfAscalon") {PrepareSwordWarning(e);bool fire=e.WarningAction==28049;H(fire?Shape.Circle:Shape.Donut,e.WarningAction,fire?"阿斯卡隆之炎":"阿斯卡隆之冰",o,t,fire?8:50,fire?0:8);}
             if(c=="P7Trinity")
             {
-                TankBuster(28063,"三位一体·暗坦克",t,0,3);TankBuster(28064,"三位一体·光坦克",t,1,3);
-                var nearest=H(Shape.Spread,28065,"三位一体·最近非坦克",o,t,3);
+                TankBuster(28063,"三位一體·暗坦克",t,0,3);TankBuster(28064,"三位一體·光坦克",t,1,3);
+                var nearest=H(Shape.Spread,28065,"三位一體·最近非坦克",o,t,3);
                 nearest.FollowNearestActor="BossP7";nearest.NearestAllowedMask=252;nearest.FollowTarget=true;
             }
             if(c=="P7ExaflaresEdge"&&n=="Exaflares 1")PrepareExaflares(t);
             if(c=="P7AkhMornsEdge"&&n=="Towers 1")PrepareAkhMornTowers(t);
-            if(c=="P7GigaflaresEdge") {int index=n.EndsWith("1")?0:n.EndsWith("2")?1:2;H(Shape.Proximity, index==0?28058:index==1?28114:28115,"十亿核爆距离衰减（20m训练阈值）",Ring(index*2.0944f,15),t,20);}
-            if(c=="P7MornAfahsEdge")for(int i=0;i<3;i++){var h=H(Shape.Tower,n.EndsWith("1")?29455+i:28208,"终幕·无尽顿悟",Ring(i*2.0944f,10),t,4,required:1);h.MaxCount=8;}
+            if(c=="P7GigaflaresEdge") {int index=n.EndsWith("1")?0:n.EndsWith("2")?1:2;H(Shape.Proximity, index==0?28058:index==1?28114:28115,"十億核爆距離衰減（20m訓練閾值）",Ring(index*2.0944f,15),t,20);}
+            if(c=="P7MornAfahsEdge")for(int i=0;i<3;i++){var h=H(Shape.Tower,n.EndsWith("1")?29455+i:28208,"終幕·無盡頓悟",Ring(i*2.0944f,10),t,4,required:1);h.MaxCount=8;}
         }
         private void PrepareSwordWarning(MechanicEvent e)
         {
@@ -676,7 +676,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             e.WarningPrepared=true;e.WarningAction=random.Next(2)==0?28049:28050;
             var boss=FindActor("BossP7");
             if(boss is not {HP:>0})return;
-            var cue=Emit(0,"ActorStatus",boss.Key,e.WarningAction==28049?"火剑预告":"冰剑预告",boss.Position,-1);
+            var cue=Emit(0,"ActorStatus",boss.Key,e.WarningAction==28049?"火劍預告":"冰劍預告",boss.Position,-1);
             cue.ActorStatusId=2056;cue.ActorStatusParam=(ushort)(e.WarningAction==28049?0x12A:0x12B);
             cue.ReleaseAt=e.At;
         }
@@ -695,7 +695,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 (a.Key=="NidhoggP6"&&aid==27973||a.Key=="HraesvelgrP6"&&aid==27969))
             {
                 a.Targetable=true;
-                PlaceActor(a,new Vec2(a.Key=="NidhoggP6"?-21:21,0),a.Key=="NidhoggP6"?(float)Math.PI/2:-(float)Math.PI/2,"后续正常施法站位");
+                PlaceActor(a,new Vec2(a.Key=="NidhoggP6"?-21:21,0),a.Key=="NidhoggP6"?(float)Math.PI/2:-(float)Math.PI/2,"後續正常施法站位");
             }
             var eventCue=Emit(aid,e.Kind,ActorKey(e.ActorKey),e.Name,a?.Position??new Vec2(),-1);
             if(e.Kind=="CastStart")eventCue.CastInstanceId=Timeline.IndexOf(e)+1;
@@ -725,15 +725,15 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 if(aid==26386||aid==26387) {gnashCount=aid==26386?0:1;if(e.Name.Contains("Jump 1"))PrepareJump(1,e.At+e.Duration);}
                 if(aid==25536||aid==25537)PrepareBroadSwing(e,a,aid,eventCue);
                 if(aid==27973)foreach(var p in Party)p.Status="邪念之炎待分配";
-                if(aid==28206)Schedule(e.At+17.2f,()=>{if(!Cleared)Fail(-1,"无尽顿悟终幕：未在最终打击前击破");});
+                if(aid==28206)Schedule(e.At+17.2f,()=>{if(!Cleared)Fail(-1,"無盡頓悟終幕：未在最終打擊前擊破");});
             }
             if(e.Kind=="CastEnd")
             {
                 Casts.RemoveAll(c=>c.ActorKey==ActorKey(e.ActorKey));
                 if(new[]{25300,25542,26377,26813,29156,29752}.Contains(aid))Raidwide(aid,e.Name,aid==26813?eventCue.ActorKey:"Boss",alreadyPresented:true);
-                if(new[]{25539,29750,27528,27937,26971}.Contains(aid)) {if(aid==26971){if(!ProtectedPractice)HaurchefantHP=0;Fail(-1,"救援失败：圣枪贯穿");}else Fail(-1,e.Name+"：狂暴时仍未击破");}
+                if(new[]{25539,29750,27528,27937,26971}.Contains(aid)) {if(aid==26971){if(!ProtectedPractice)HaurchefantHP=0;Fail(-1,"救援失敗：聖槍貫穿");}else Fail(-1,e.Name+"：狂暴時仍未擊破");}
                 if(e.Group=="PureHeartPhase"&&e.Name=="Raidwide"||e.Group=="P4IntermissionCharibert"&&e.Name=="Raidwide")
-                {pureHeartPassed=(FindActor("SerCharibert")?.HP??100)<=20;if(!pureHeartPassed)Fail(-1,"纯洁之心：沙里贝尔血量未压低（20%训练阈值）");Raidwide(25316,"纯洁之心",alreadyPresented:true);}
+                {pureHeartPassed=(FindActor("SerCharibert")?.HP??100)<=20;if(!pureHeartPassed)Fail(-1,"純潔之心：沙裡貝爾血量未壓低（20%訓練閾值）");Raidwide(25316,"純潔之心",alreadyPresented:true);}
                 if(e.Group=="PureHeartPhase"&&e.Kind=="CastEnd")Schedule(SourcePureHeart?42.77f:e.At+2.1f,()=>{if(!Failed&&(pureHeartPassed||ProtectedPractice))CompletePhase();});
             }
             if(e.Component=="P4Haurchefant")
@@ -742,7 +742,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 if(ally!=null)
                 {
                     ally.Targetable=true;
-                    Emit(0,"ActionTimeline",ally.Key,"奥尔什方出现",ally.Position,-1).TimelineId=0x11D3;
+                    Emit(0,"ActionTimeline",ally.Key,"奧爾什方出現",ally.Position,-1).TimelineId=0x11D3;
                 }
                 var pureHeartEnd=Timeline.FirstOrDefault(t=>t.Group==e.Group&&t.Kind=="CastEnd"&&t.Name=="Raidwide");
                 if(pureHeartEnd!=null)
@@ -754,10 +754,10 @@ namespace AnoMech.Scenarios.Dsr.Rules
                             if(HaurchefantHP<=0||FindActor("Haurchefant") is not {HP:>0,Targetable:true}||FindActor("Spear") is not {HP:>0})return;
                             bool mitigated=lbUntil>=Time;
                             if(EnableNominalRescueDamage&&!ProtectedPractice)HaurchefantHP-=mitigated?6:35;
-                            var pulse=Emit(mitigated?25368:25315,"Resolve","Spear","冲击波",new Vec2(2,0),-1);
+                            var pulse=Emit(mitigated?25368:25315,"Resolve","Spear","衝擊波",new Vec2(2,0),-1);
                             pulse.ResolvedHitSlots=Party.Where(p=>p.Alive).Select(p=>p.Slot).ToArray();
                             pulse.ResolvedActorKeys=new[]{"Haurchefant"};
-                            if(HaurchefantHP<=0){HaurchefantHP=0;Fail(-1,"救援失败：奥尔什方死于冲击波");}
+                            if(HaurchefantHP<=0){HaurchefantHP=0;Fail(-1,"救援失敗：奧爾什方死於衝擊波");}
                         });
                     }
             }
@@ -773,15 +773,15 @@ namespace AnoMech.Scenarios.Dsr.Rules
                     if(SoulMarkedSlot>=0&&Party[SoulMarkedSlot].Alive)
                     {
                         var at=Party[SoulMarkedSlot].Position;
-                        var friendship=Emit(26821,"Resolve","Haurchefant","魂之友谊",at,SoulMarkedSlot);
+                        var friendship=Emit(26821,"Resolve","Haurchefant","魂之友誼",at,SoulMarkedSlot);
                         friendship.ResolvedHitSlots=Party.Where(p=>p.Alive&&Vec2.Distance(p.Position,at)<=SoulRules.Radius).Select(p=>p.Slot).ToArray();
                     }
-                    var devotion=Emit(26822,"Resolve","Ysayle","魂之奉献",SoulRules.AlphinaudPosition,-1);
+                    var devotion=Emit(26822,"Resolve","Ysayle","魂之奉獻",SoulRules.AlphinaudPosition,-1);
                     devotion.ResolvedHitSlots=Party.Where(p=>p.Alive&&Vec2.Distance(p.Position,SoulRules.AlphinaudPosition)<=SoulRules.Radius).Select(p=>p.Slot).ToArray();
                     devotion.ResolvedActorKeys=new[]{"Alphinaud"};
                 }
             }
-            if(e.Component=="P4Hatebound"&&e.Name=="Colors") {int[] slots=Shuffle(Enumerable.Range(0,8));for(int i=0;i<8;i++){Party[slots[i]].EyeColor=i<4?"Red":"Blue";Party[slots[i]].Status=Party[slots[i]].EyeColor+" 龙眼连线";}}
+            if(e.Component=="P4Hatebound"&&e.Name=="Colors") {int[] slots=Shuffle(Enumerable.Range(0,8));for(int i=0;i<8;i++){Party[slots[i]].EyeColor=i<4?"Red":"Blue";Party[slots[i]].Status=Party[slots[i]].EyeColor+" 龍眼連線";}}
             if(e.Component=="P6ElementTransformation")TransformDragonElements();
             if(e.Component=="P6MortalVow") {if(e.Name.Contains("apply")){MortalVowHolder=(4+random.Next(4));Party[MortalVowHolder].Status="致死誓言";Emit(27952,"Resolve","NidhoggP6",e.Name,Party[MortalVowHolder].Position,MortalVowHolder);}else ResolveMortalVow();}
             if(e.Component=="P5WrathOfTheHeavensSkywardLeap")RevealPinnedWrathSignals();
@@ -794,7 +794,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 {
                     foreach(var member in Party.Where(p=>p.Alive&&!p.Doom))
                     {
-                        var pool=H(Shape.Circle,27542,"净化池",member.Position,131.8f,4);
+                        var pool=H(Shape.Circle,27542,"淨化池",member.Position,131.8f,4);
                         pool.ReadyAt=132.65f;pool.PersistentUntil=138.5f;
                         pool.Evidence="Original helper cast at non-doomed players' locations; nominal observer clock aligned with fixed-reference puddle enable delay; one cleanse consumes one pool.";
                     }
@@ -809,24 +809,24 @@ namespace AnoMech.Scenarios.Dsr.Rules
                     if(surviving.Length==0)return;
                     foreach(var meteor in surviving)
                     {
-                        var impact=Emit(27544,"Resolve",meteor.Key,"圣陨石冲击：狂暴",meteor.Position,-1);
+                        var impact=Emit(27544,"Resolve",meteor.Key,"聖隕石衝擊：狂暴",meteor.Position,-1);
                         impact.ResolvedHitSlots=Party.Where(p=>p.Alive&&Vec2.Distance(p.Position,meteor.Position)<=60).Select(p=>p.Slot).ToArray();
                         meteor.Targetable=false;
                     }
-                    Fail(-1,"圣陨石未全部击破");
+                    Fail(-1,"聖隕石未全部擊破");
                     if(ProtectedPractice)FinishP5Meteors(true);
                 });
             }
             if(e.Component=="P4Resentment")Raidwide(26810,"怨念","Estinien");
-            if(e.Component=="P7Shockwave")Raidwide(29156,"冲击波","Helper");
+            if(e.Component=="P7Shockwave")Raidwide(29156,"衝擊波","Helper");
             // P7 Trinity observer checkpoints track helper hits; the original
             // boss action supplies the omitted animation / visual / SCD cue.
-            if(e.Component=="P7Trinity")Emit(28062,"Resolve","BossP7","三位一体",FindActor("BossP7")?.Position??new Vec2(),-1);
-            if(e.Component=="P7AlternativeEnd")Raidwide(29752,"终结之诗","Helper");
-            if(e.Component=="P2UltimateEnd")Raidwide(25534,"万物终结","Helper");
-            if(e.Component=="P4SteepInRage"||Phase==Phase.P4Eyes&&e.Name=="Enrage")Fail(-1,"龙眼狂暴：未完成击破");
-            if(e.Name=="Heal"&&e.Group=="HoliestHallowing"&&interruptUntil<Time){var target=FindActor("SerGrinnaux");if(target!=null)target.HP=Math.Min(100,target.HP+25);Fail(-1,"至圣未打断：骑士回复生命");}
-            if(e.Name=="Adelphel/Grinnaux Enrage")Fail(-1,"双骑士狂暴：未完成击破");
+            if(e.Component=="P7Trinity")Emit(28062,"Resolve","BossP7","三位一體",FindActor("BossP7")?.Position??new Vec2(),-1);
+            if(e.Component=="P7AlternativeEnd")Raidwide(29752,"終結之詩","Helper");
+            if(e.Component=="P2UltimateEnd")Raidwide(25534,"萬物終結","Helper");
+            if(e.Component=="P4SteepInRage"||Phase==Phase.P4Eyes&&e.Name=="Enrage")Fail(-1,"龍眼狂暴：未完成擊破");
+            if(e.Name=="Heal"&&e.Group=="HoliestHallowing"&&interruptUntil<Time){var target=FindActor("SerGrinnaux");if(target!=null)target.HP=Math.Min(100,target.HP+25);Fail(-1,"至聖未打斷：騎士回覆生命");}
+            if(e.Name=="Adelphel/Grinnaux Enrage")Fail(-1,"雙騎士狂暴：未完成擊破");
         }
         internal static Vec2[] WrothCrossOrigins(string name)
             =>Enumerable.Range(0,3).Select(i=>new Vec2((i-1)*12,name=="Cross 2"?12:-12)).ToArray();
@@ -834,7 +834,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
         {var h=H(Shape.Circle,aid,name,Party[target].Position,at,radius,target:target);h.FollowTarget=true;}
         private void AssignChains()
         {
-            int[] order=Shuffle(Enumerable.Range(0,8));for(int i=0;i<4;i++){Party[order[i*2]].Pair=order[i*2+1];Party[order[i*2+1]].Pair=order[i*2];Party[order[i*2]].Status=Party[order[i*2+1]].Status="天火连线 "+(i+1);}
+            int[] order=Shuffle(Enumerable.Range(0,8));for(int i=0;i<4;i++){Party[order[i*2]].Pair=order[i*2+1];Party[order[i*2+1]].Pair=order[i*2];Party[order[i*2]].Status=Party[order[i*2+1]].Status="天火連線 "+(i+1);}
             int bearing=0;foreach(var p in Party.Where(p=>p.Pair>p.Slot)){p.ChainBearing=Party[p.Pair].ChainBearing=bearing++;}
         }
         private void BreakStretchedChains()
@@ -845,7 +845,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 {
                     var partner=Party[p.Pair];
                     p.Pair=partner.Pair=-1;
-                    p.Status=partner.Status="天火连线已拉断";
+                    p.Status=partner.Status="天火連線已拉斷";
                 }
         }
         private void CheckChains()
@@ -855,10 +855,10 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(Phase==Phase.P5Thordan)
                 foreach(var member in unbroken.SelectMany(p=>new[]{p,Party[p.Pair]}).Where(p=>p.Alive))
                 {
-                    var cue=Emit(25312,"HolyChainFailure","Helper","圣锁：未断锁链原生失败效果",member.Position,member.Slot);
+                    var cue=Emit(25312,"HolyChainFailure","Helper","聖鎖：未斷鎖鏈原生失敗效果",member.Position,member.Slot);
                     cue.SourceActorOID=0x233C;cue.ResolvedHitSlots=new[]{member.Slot};
                 }
-            foreach(var p in unbroken)Fail(p.Slot,"天火连线未拉断（32m上游待验证值）");
+            foreach(var p in unbroken)Fail(p.Slot,"天火連線未拉斷（32m上游待驗證值）");
             foreach(var p in Party)p.Pair=-1;
         }
         private void PrepareRings(MechanicEvent e)
@@ -869,7 +869,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(e.Component.StartsWith("P5")) {if(Math.Abs(e.At-119.9f)<0.2f)ring=1;if(Math.Abs(e.At-127.5f)<0.2f)ring=5;}
             if(ring==0)return;
             Vec2 origin=new Vec2(0,16);
-            H(ring==1?Shape.Circle:Shape.Donut,25557+ring,"重冲击 "+ring,origin,e.At,ring*6,(ring-1)*6);
+            H(ring==1?Shape.Circle:Shape.Donut,25557+ring,"重衝擊 "+ring,origin,e.At,ring*6,(ring-1)*6);
             if(ring==1&&e.Component.StartsWith("P2"))
             {for(int i=0;i<3;i++){float angle=i*2.0944f;Vec2 start=Ring(angle,24);H(Shape.Rect,25556,"螺旋刺",start,e.At,facing:angle+(float)Math.PI,length:52,width:8);}Spread(25549,"雷暴",e.At+0.2f,5);}
         }
@@ -881,11 +881,11 @@ namespace AnoMech.Scenarios.Dsr.Rules
             var remaining=Math.Max(0,deadlineAt-Time);
             if(expiredPractice)
             {
-                const string gap="保护训练：流星狂暴后退出目标并清理模型，恢复Boss；原版失败退场事件未源证，不视为击杀。";
+                const string gap="保護訓練：流星狂暴後退出目標並清理模型，恢復Boss；原版失敗退場事件未源證，不視為擊殺。";
                 if(!CoverageGaps.Contains(gap))CoverageGaps.Add(gap);
                 foreach(var meteor in Actors.Where(x=>x.Key.StartsWith("Meteor")).ToArray())
                 {
-                    Emit(0,"RetirePracticeActor",meteor.Key,"过期流星训练清理（非击杀）",meteor.Position,-1);
+                    Emit(0,"RetirePracticeActor",meteor.Key,"過期流星訓練清理（非擊殺）",meteor.Position,-1);
                     Actors.Remove(meteor);
                 }
             }
@@ -901,8 +901,8 @@ namespace AnoMech.Scenarios.Dsr.Rules
             int[] slots=Shuffle(Enumerable.Range(0,8)).Take(2).ToArray();
             foreach(int slot in slots)
             {
-                Party[slot].Status="陨石点名";Party[slot].MeteorUntil=at+9.1f;Vec2? previous=null;
-                for(int j=0;j<8;j++){float drop=at+0.5f+j*1.2f;Schedule(drop,()=>{Vec2 current=Party[slot].Position;if(previous.HasValue&&Vec2.Distance(previous.Value,current)<5)Fail(slot,"陨石落点间距不足5m（上游近似值）");previous=current;var h=H(Shape.Spread,25577,"陨石落点",current,Time+0.1f,20,target:slot);});}
+                Party[slot].Status="隕石點名";Party[slot].MeteorUntil=at+9.1f;Vec2? previous=null;
+                for(int j=0;j<8;j++){float drop=at+0.5f+j*1.2f;Schedule(drop,()=>{Vec2 current=Party[slot].Position;if(previous.HasValue&&Vec2.Distance(previous.Value,current)<5)Fail(slot,"隕石落點間距不足5m（上游近似值）");previous=current;var h=H(Shape.Spread,25577,"隕石落點",current,Time+0.1f,20,target:slot);});}
             }
         }
         private void AssignJumps()
@@ -911,7 +911,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             for(int i=0;i<8;i++){var p=Party[slots[i]];p.JumpOrder=order[i];p.JumpDirection=0;}
             foreach(int wave in new[]{1,3})
             {var group=Party.Where(p=>p.JumpOrder==wave).ToArray();if(random.Next(2)==0){group[0].JumpDirection=-1;group[1].JumpDirection=1;}}
-            foreach(var p in Party)p.Status="第"+p.JumpOrder+"跳 "+(p.JumpDirection<0?"后跳":p.JumpDirection>0?"前跳":"原地");
+            foreach(var p in Party)p.Status="第"+p.JumpOrder+"跳 "+(p.JumpDirection<0?"後跳":p.JumpDirection>0?"前跳":"原地");
         }
         private readonly Dictionary<int,List<Vec2>> jumpTowerPositions=new Dictionary<int,List<Vec2>>();
         private readonly HashSet<int> preparedDiveTowerWaves=new HashSet<int>();
@@ -924,10 +924,10 @@ namespace AnoMech.Scenarios.Dsr.Rules
             foreach(int slot in slots)
             {
                 var p=Party[slot];int aid=p.JumpDirection<0?26384:p.JumpDirection>0?26383:26382;
-                var jump=H(Shape.Spread,aid,"龙眼跳跃 "+wave,p.Position,at,5,target:slot);
+                var jump=H(Shape.Spread,aid,"龍眼跳躍 "+wave,p.Position,at,5,target:slot);
                 jump.FollowTarget=true;jump.NativeCastAlreadyPresented=true;jumps.Add(slot,jump);
             }
-            Stack(26388,"暴君之眼分摊",at,6,Party.First(p=>p.JumpOrder!=wave).Slot,8-slots.Length);
+            Stack(26388,"暴君之眼分攤",at,6,Party.First(p=>p.JumpOrder!=wave).Slot,8-slots.Length);
             Hazards[Hazards.Count-1].AllowedMask=Party.Where(p=>p.JumpOrder!=wave).Aggregate(0,(mask,p)=>mask|(1<<p.Slot));
             Schedule(at,()=>{var points=new List<Vec2>();foreach(int slot in slots){var p=Party[slot];Vec2 point=p.Position+Vec2.Direction(p.Facing)*(p.JumpDirection*14);points.Add(point);var jump=jumps[slot];jump.Origin=p.Position;jump.ActionId=p.JumpDirection<0?26384:p.JumpDirection>0?26383:26382;var cue=Emit(jump.ActionId,"Resolve","NidhoggDrake","第"+wave+"跳",jump.Origin,slot);cue.AssociatedHazard=jump;cue.Facing=p.Facing+(p.JumpDirection<0?(float)Math.PI:0);cue.HasFacing=true;}jumpTowerPositions[wave]=points;var tower=Timeline.FirstOrDefault(e=>e.Group=="P3Dives"&&e.Name.StartsWith("Towers "+wave));if(tower!=null)PrepareDiveTowers(wave,tower.At);});
         }
@@ -937,13 +937,13 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(wave<3){var next=Timeline.FirstOrDefault(e=>e.Component=="P3DiveFromGrace"&&e.Name.Contains("Jump "+(wave+1)));if(next!=null)Schedule(at+.01f,()=>PrepareJump(wave+1,next.At));}
             List<Vec2> points;
             if(!jumpTowerPositions.TryGetValue(wave,out points))points=Party.Where(p=>p.JumpOrder==wave).Select(p=>p.Position+Vec2.Direction(p.Facing)*(p.JumpDirection*14)).ToList();
-            foreach(var point in points){int order=wave==1?3:wave==2?1:point.Y>Math.Abs(point.X)?1:2;int allowed=0;foreach(var member in Party)if(member.JumpOrder==order)allowed|=1<<member.Slot;var h=H(Shape.Tower,26385,"第"+wave+"轮龙塔",point,at,5);h.MaxCount=1;h.AllowedMask=allowed;}
+            foreach(var point in points){int order=wave==1?3:wave==2?1:point.Y>Math.Abs(point.X)?1:2;int allowed=0;foreach(var member in Party)if(member.JumpOrder==order)allowed|=1<<member.Slot;var h=H(Shape.Tower,26385,"第"+wave+"輪龍塔",point,at,5);h.MaxCount=1;h.AllowedMask=allowed;}
         }
         private void PrepareEyeOrbs(float at,bool yellow)
         {
             if(EnableContactEyeOrbs)return;
             for(int i=0;i<(yellow?2:4);i++)
-            {Vec2 p=Ring(i*(yellow?(float)Math.PI:(float)Math.PI/2)+0.7854f,12);var h=H(Shape.Tower,yellow?26817:26815,yellow?"金球接触（红线）":"蓝球接触（红线）",p,at,6,required:yellow?2:1);h.MaxCount=yellow?2:1;h.RequiredEyeColor="Red";}
+            {Vec2 p=Ring(i*(yellow?(float)Math.PI:(float)Math.PI/2)+0.7854f,12);var h=H(Shape.Tower,yellow?26817:26815,yellow?"金球接觸（紅線）":"藍球接觸（紅線）",p,at,6,required:yellow?2:1);h.MaxCount=yellow?2:1;h.RequiredEyeColor="Red";}
         }
         private void PrepareContactEyeOrbs()
         {
@@ -953,7 +953,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 var positions=gilded?new[]{new Vec2(-17,0),new Vec2(17,0)}:new[]{new Vec2(-10,-7),new Vec2(10,-7),new Vec2(-10,7),new Vec2(10,7)};
                 foreach(var position in positions)
                 {
-                    var h=H(Shape.Tower,gilded?26817:26815,gilded?"成熟金球接触（红线）":"成熟蓝球接触（红线）",position,EyeOrbRules.SpawnAt+EyeOrbRules.BurstAge(gilded),6,required:gilded?2:1);
+                    var h=H(Shape.Tower,gilded?26817:26815,gilded?"成熟金球接觸（紅線）":"成熟藍球接觸（紅線）",position,EyeOrbRules.SpawnAt+EyeOrbRules.BurstAge(gilded),6,required:gilded?2:1);
                     h.ContactOrb=true;h.GildedOrb=gilded;h.Start=EyeOrbRules.SpawnAt;h.ReadyAt=h.Start+EyeOrbRules.ReadyAge(gilded);h.MaxCount=h.RequiredCount;h.RequiredEyeColor="Red";
                     h.Evidence="Reference growth/contact profile; initial radius0.5 and touch margin1 are explicitly unverified; no original incoming HP amount is asserted.";
                 }
@@ -968,9 +968,9 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(touchers.Length==0)
             {
                 h.ActionId=h.GildedOrb?26818:26816;h.Shape=Shape.Circle;h.Radius=65;
-                Fail(-1,(h.GildedOrb?"金球":"蓝球")+"超时未承接");
+                Fail(-1,(h.GildedOrb?"金球":"藍球")+"超時未承接");
             }
-            else if(Time<h.ReadyAt)foreach(var p in touchers)Fail(p.Slot,"龙眼球未成熟即接触");
+            else if(Time<h.ReadyAt)foreach(var p in touchers)Fail(p.Slot,"龍眼球未成熟即接觸");
             h.Resolve=Time;
             ResolveHazard(h);
         }
@@ -978,18 +978,18 @@ namespace AnoMech.Scenarios.Dsr.Rules
         {
             if(Phase!=Phase.P4Eyes||slot<0||slot>7||partner<0||partner>7||slot==partner)return false;
             var a=Party[slot];var b=Party[partner];if(a.EyeColor==b.EyeColor||a.SwapLockedUntil>Time||b.SwapLockedUntil>Time||Vec2.Distance(a.Position,b.Position)>3)return false;
-            string color=a.EyeColor;a.EyeColor=b.EyeColor;b.EyeColor=color;a.SwapLockedUntil=b.SwapLockedUntil=Time+3;a.Status=a.EyeColor+" 龙眼连线";b.Status=b.EyeColor+" 龙眼连线";return true;
+            string color=a.EyeColor;a.EyeColor=b.EyeColor;b.EyeColor=color;a.SwapLockedUntil=b.SwapLockedUntil=Time+3;a.Status=a.EyeColor+" 龍眼連線";b.Status=b.EyeColor+" 龍眼連線";return true;
         }
         private void PrepareWrathBaits(float at)
         {
             int target=random.Next(8);Vec2 source=new Vec2(0,-28);Vec2 point=Party[target].Position;
             if(PrepareSourceWrathBaits(at,target)){Shuffle(Enumerable.Range(0,8));return;}
-            H(Shape.Rect,27533,"龙炎俯冲诱导",source,at+6,facing:Vec2.Angle(point-source),length:48,width:10,target:target);
-            H(Shape.Rect,27534,"龙炎俯冲固定",new Vec2(-28,10),at+6,facing:(float)Math.PI/2,length:48,width:10);
+            H(Shape.Rect,27533,"龍炎俯衝誘導",source,at+6,facing:Vec2.Angle(point-source),length:48,width:10,target:target);
+            H(Shape.Rect,27534,"龍炎俯衝固定",new Vec2(-28,10),at+6,facing:(float)Math.PI/2,length:48,width:10);
             var legacyLightning=Shuffle(Enumerable.Range(0,8)).Take(2).ToArray();
-            Spread(27536,"连环闪电",at+5.2f,5,WrathProfile==WrathProfile.PinnedFirstTrio?wrathLightningApplied.Where(slot=>Party[slot].Alive):legacyLightning);
-            for(int i=0;i<5;i++) {float time=at+i*1.1f;Schedule(time,()=>{var h=H(Shape.Circle,27537,"液态天狱",Party[target].Position,Time+1.1f,6);h.PersistentFrom=h.Resolve+1.5f;h.PersistentUntil=h.Resolve+10.8f;h.Evidence="Fixed-reference puddle enable/disable window; original periodic HP amount and server tick phase remain uncalibrated.";});}
-            for(int i=0;i<4;i++){int slot=i*2;float time=at+i;Schedule(time,()=>H(Shape.Circle,25573,"祭坛火焰",Party[slot].Position,Time+4,8));}
+            Spread(27536,"連環閃電",at+5.2f,5,WrathProfile==WrathProfile.PinnedFirstTrio?wrathLightningApplied.Where(slot=>Party[slot].Alive):legacyLightning);
+            for(int i=0;i<5;i++) {float time=at+i*1.1f;Schedule(time,()=>{var h=H(Shape.Circle,27537,"液態天獄",Party[target].Position,Time+1.1f,6);h.PersistentFrom=h.Resolve+1.5f;h.PersistentUntil=h.Resolve+10.8f;h.Evidence="Fixed-reference puddle enable/disable window; original periodic HP amount and server tick phase remain uncalibrated.";});}
+            for(int i=0;i<4;i++){int slot=i*2;float time=at+i;Schedule(time,()=>H(Shape.Circle,25573,"祭壇火焰",Party[slot].Position,Time+4,8));}
         }
         private void PrepareWyrmsbreath(float at,bool second)
         {
@@ -1000,33 +1000,33 @@ namespace AnoMech.Scenarios.Dsr.Rules
             var breaths=new List<Hazard>();
             for(int j=0;j<6;j++)
             {
-                int slot=slots[j];Vec2 origin=new Vec2(j<3?-21:21,0);var h=H(Shape.Cone,j<3?27958:27959,"龙息诱导",origin,at,100,facing:Vec2.Angle(Party[slot].Position-origin),angle:10*(float)Math.PI/180,target:slot);h.FollowFacing=true;
+                int slot=slots[j];Vec2 origin=new Vec2(j<3?-21:21,0);var h=H(Shape.Cone,j<3?27958:27959,"龍息誘導",origin,at,100,facing:Vec2.Angle(Party[slot].Position-origin),angle:10*(float)Math.PI/180,target:slot);h.FollowFacing=true;
                 h.AllowOppositeBreath=!second;
                 breaths.Add(h);
-                Party[slot].Status=j<3?"炎息连线":"冰息连线";
-                Schedule(at,()=>{if(!WyrmsbreathRules.Stretched(Party[slot].Position,origin))Fail(slot,"龙息连线未拉长（20m训练值）");});
+                Party[slot].Status=j<3?"炎息連線":"冰息連線";
+                Schedule(at,()=>{if(!WyrmsbreathRules.Stretched(Party[slot].Position,origin))Fail(slot,"龍息連線未拉長（20m訓練值）");});
             }
             Schedule(at+.025f,()=>ApplyBreathElements(breaths,second));
-            if(branch==0)for(int tank=0;tank<2;tank++){var h=H(Shape.Stack,27961+tank,"双发光·坦克分摊",Party[tank].Position,at,6,target:tank,required:2);h.TankOnly=true;h.MaxCount=2;h.FollowTarget=true;}
-            else {int solo=branch==1?1:0;TankBuster(27965,"龙息坦克死刑",at,solo,15);int other=1-solo;H(Shape.Cone,other==0?27963:27964,"发光龙息固定扇形",new Vec2(other==0?-21:21,0),at,50,facing:other==0?(float)Math.PI/2:-(float)Math.PI/2,angle:(float)Math.PI/12);}
+            if(branch==0)for(int tank=0;tank<2;tank++){var h=H(Shape.Stack,27961+tank,"雙發光·坦克分攤",Party[tank].Position,at,6,target:tank,required:2);h.TankOnly=true;h.MaxCount=2;h.FollowTarget=true;}
+            else {int solo=branch==1?1:0;TankBuster(27965,"龍息坦克死刑",at,solo,15);int other=1-solo;H(Shape.Cone,other==0?27963:27964,"發光龍息固定扇形",new Vec2(other==0?-21:21,0),at,50,facing:other==0?(float)Math.PI/2:-(float)Math.PI/2,angle:(float)Math.PI/12);}
         }
         private void CheckDragonHP()
-        {var n=FindActor("NidhoggP6");var h=FindActor("HraesvelgrP6");if(n!=null&&h!=null&&Math.Abs(n.HP-h.HP)>5)Fail(-1,"双龙血量差超过5%（训练阈值）");}
+        {var n=FindActor("NidhoggP6");var h=FindActor("HraesvelgrP6");if(n!=null&&h!=null&&Math.Abs(n.HP-h.HP)>5)Fail(-1,"雙龍血量差超過5%（訓練閾值）");}
         private void PrepareWings(float at,bool second)
         {
             int action=MechanicCastAction(at,"HraesvelgrP6",27939,27940,27942,27943);
             bool left=action==27939||action==27940,far=action==27940||action==27943;
-            H(Shape.Rect,left?27941:27944,left?"圣翼·左":"圣翼·右",new Vec2(22,left?11:-11),at,facing:-(float)Math.PI/2,length:50,width:11);
+            H(Shape.Rect,left?27941:27944,left?"聖翼·左":"聖翼·右",new Vec2(22,left?11:-11),at,facing:-(float)Math.PI/2,length:50,width:11);
             for(int rank=0;rank<2;rank++)
             {
-                var plume=H(Shape.Circle,27945,far?"圣羽最远坦克":"圣羽最近坦克",new Vec2(),at,10);
+                var plume=H(Shape.Circle,27945,far?"聖羽最遠坦克":"聖羽最近坦克",new Vec2(),at,10);
                 plume.FollowNearestActor="HraesvelgrP6";plume.NearestRank=rank;plume.NearestFarthest=far;plume.FollowTarget=true;
             }
             if(second)PrepareHotWing(at);
             else
             {
-                var dive=H(Shape.Rect,27966,"邪龙俯冲",new Vec2(random.Next(2)==0?-11:11,-34),at,length:80,width:11);
-                PlaceActor(FindActor("NidhoggP6"),dive.Origin,dive.Facing,"邪龙俯冲入口");
+                var dive=H(Shape.Rect,27966,"邪龍俯衝",new Vec2(random.Next(2)==0?-11:11,-34),at,length:80,width:11);
+                PlaceActor(FindActor("NidhoggP6"),dive.Origin,dive.Facing,"邪龍俯衝入口");
             }
         }
         private void PlaceActor(Actor actor,Vec2 position,float facing,string label)
@@ -1037,8 +1037,8 @@ namespace AnoMech.Scenarios.Dsr.Rules
         private void PrepareHotWing(float at)
         {
             bool wing=MechanicCastAction(at,"NidhoggP6",27947,27949)==27947;
-            if(wing){H(Shape.Rect,27948,"燃烧之翼·左",new Vec2(-20,-25),at,length:50,width:10.5f);H(Shape.Rect,27948,"燃烧之翼·右",new Vec2(20,-25),at,length:50,width:10.5f);}
-            else H(Shape.Rect,27950,"燃烧之尾",new Vec2(0,-25),at,length:50,width:8);
+            if(wing){H(Shape.Rect,27948,"燃燒之翼·左",new Vec2(-20,-25),at,length:50,width:10.5f);H(Shape.Rect,27948,"燃燒之翼·右",new Vec2(20,-25),at,length:50,width:10.5f);}
+            else H(Shape.Rect,27950,"燃燒之尾",new Vec2(0,-25),at,length:50,width:8);
         }
         public bool CanPassMortalVow(int recipient)
         {
@@ -1053,15 +1053,15 @@ namespace AnoMech.Scenarios.Dsr.Rules
             // The original mechanic transfers on expiration. A manual call is not a button to bypass four deadlines.
             if(!resolvingMortalVow||!CanPassMortalVow(recipient))return false;
             var source=Party[MortalVowHolder];var target=Party[recipient];
-            source.AtonementUntil=Time+60;source.Status="誓言赎罪";MortalVowHolder=recipient;target.Status="致死誓言";MortalVowPasses++;return true;
+            source.AtonementUntil=Time+60;source.Status="誓言贖罪";MortalVowHolder=recipient;target.Status="致死誓言";MortalVowPasses++;return true;
         }
         private void ResolveMortalVow()
         {
             if(MortalVowHolder<0){Fail(-1,"致死誓言不存在");return;}
             var source=Party[MortalVowHolder];int[] targets=Party.Where(p=>p.Slot!=MortalVowHolder&&p.Alive&&Vec2.Distance(p.Position,source.Position)<=5).Select(p=>p.Slot).ToArray();
-            Emit(27953,"Resolve","Helper","致死誓言传递",source.Position,targets.Length==1?targets[0]:-1).ResolvedHitSlots=targets;
+            Emit(27953,"Resolve","Helper","致死誓言傳遞",source.Position,targets.Length==1?targets[0]:-1).ResolvedHitSlots=targets;
             resolvingMortalVow=true;
-            if(targets.Length!=1||!PassMortalVow(targets[0]))Fail(MortalVowHolder,"致死誓言：需唯一且无赎罪状态的接毒者");
+            if(targets.Length!=1||!PassMortalVow(targets[0]))Fail(MortalVowHolder,"致死誓言：需唯一且無贖罪狀態的接毒者");
             resolvingMortalVow=false;
         }
         private void PrepareExaflares(float at)
@@ -1071,8 +1071,8 @@ namespace AnoMech.Scenarios.Dsr.Rules
             {
                 Vec2 start=Ring(rotation+i*2.0944f,10);float forward=rotation+i*2.0944f+(float)Math.PI;
                 // First explosion is shared by the three rays. Remaining five explosions advance 7m every 1.9s.
-                H(Shape.Circle,28060,"百京核爆·起点",start,at,6,facing:forward);
-                foreach(float offset in new[]{0f,(float)Math.PI/2,-(float)Math.PI/2})for(int j=1;j<6;j++)H(Shape.Circle,28061,"百京核爆·行进",start+Vec2.Direction(forward+offset)*(7*j),at+1.9f*j,6);
+                H(Shape.Circle,28060,"百京核爆·起點",start,at,6,facing:forward);
+                foreach(float offset in new[]{0f,(float)Math.PI/2,-(float)Math.PI/2})for(int j=1;j<6;j++)H(Shape.Circle,28061,"百京核爆·行進",start+Vec2.Direction(forward+offset)*(7*j),at+1.9f*j,6);
             }
         }
         private void PrepareAkhMornTowers(float at)
@@ -1080,7 +1080,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             int count=at<100?5:at<200?6:7;
             for(int hit=0;hit<count;hit++)for(int i=0;i<3;i++)
             {
-                float time=at+(hit==0?0:2.2f+(hit-1)*1.1f);var h=H(Shape.Tower,hit==0?29452+i:i==2?28055:28054,"死亡轮回塔 "+(hit+1)+"/"+count,Ring(i*2.0944f,10),time,4,required:i==2?2:3);h.MaxCount=h.RequiredCount;h.TankOnly=i==2;h.AllowedMask=i==2?3:252;
+                float time=at+(hit==0?0:2.2f+(hit-1)*1.1f);var h=H(Shape.Tower,hit==0?29452+i:i==2?28055:28054,"死亡輪迴塔 "+(hit+1)+"/"+count,Ring(i*2.0944f,10),time,4,required:i==2?2:3);h.MaxCount=h.RequiredCount;h.TankOnly=i==2;h.AllowedMask=i==2?3:252;
             }
         }
         private void PrepareShiningBlade(float at)
@@ -1088,7 +1088,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             float angle=random.Next(4)*(float)Math.PI/2;Vec2 a=Ring(angle,22),b=Ring(angle+(random.Next(2)==0?1:-1)*(float)Math.PI/2,22);
             Vec2[] points={a,(a+b)/2,b,b*(7.5f/22),b*(-7.5f/22),b*-1,(b*-1-a)/2,a*-1,a*(-7.5f/22),a*(7.5f/22),a};
             for(int i=0;i<points.Length;i++)H(Shape.Circle,25295,"光球爆炸 "+(i+1),points[i],at+.5f+i*.8f,9);
-            Vec2[] charge={a,b,b*-1,a*-1,a};for(int i=0;i<4;i++){Vec2 d=charge[i+1]-charge[i];H(Shape.Rect,25294,"光刃冲锋 "+(i+1),charge[i],at+i*2.1f,facing:Vec2.Angle(d),length:d.Length,width:3);}
+            Vec2[] charge={a,b,b*-1,a*-1,a};for(int i=0;i<4;i++){Vec2 d=charge[i+1]-charge[i];H(Shape.Rect,25294,"光刃衝鋒 "+(i+1),charge[i],at+i*2.1f,facing:Vec2.Angle(d),length:d.Length,width:3);}
         }
         private void PrepareSanctityCharges(float at)
         {
@@ -1100,13 +1100,13 @@ namespace AnoMech.Scenarios.Dsr.Rules
             {
                 Vec2 p0=new Vec2(side==0?-5:5,0);float angle=(side==0?0:(float)Math.PI)+(clockwise?0:(float)Math.PI);
                 Vec2 p1=Ring(angle,21),p2=Ring(angle+step,21),p3=Ring(angle+step*2,21);
-                Vec2[] route={p0,p1,p2,p3};for(int i=0;i<3;i++){Vec2 d=route[i+1]-route[i];H(Shape.Rect,25570,"圣杖光刃冲锋",route[i],at+i*2.1f,facing:Vec2.Angle(d),length:d.Length,width:3);}
+                Vec2[] route={p0,p1,p2,p3};for(int i=0;i<3;i++){Vec2 d=route[i+1]-route[i];H(Shape.Rect,25570,"聖杖光刃衝鋒",route[i],at+i*2.1f,facing:Vec2.Angle(d),length:d.Length,width:3);}
                 Vec2[] orbs={p0,(p0+p1)/2,p1,p1+(p2-p1)/3,p1+(p2-p1)*(2f/3),p2,p2+(p3-p2)/3,p2+(p3-p2)*(2f/3),p3};
-                for(int i=0;i<orbs.Length;i++)H(Shape.Circle,25295,"圣杖光球",orbs[i],at+.8f+i*.8f,9);
+                for(int i=0;i<orbs.Length;i++)H(Shape.Circle,25295,"聖杖光球",orbs[i],at+.8f+i*.8f,9);
             }
             }
             int[] targets=Shuffle(Enumerable.Range(0,8)).Take(2).ToArray();
-            for(int hit=0;hit<4;hit++) {int slot=targets[hit%2];Stack(25571,"神圣斩破 "+(hit%2+1),at+.3f+hit*1.8f,6,slot,4);Party[slot].Status="神圣斩破点名 "+(hit%2+1);}
+            for(int hit=0;hit<4;hit++) {int slot=targets[hit%2];Stack(25571,"神聖斬破 "+(hit%2+1),at+.3f+hit*1.8f,6,slot,4);Party[slot].Status="神聖斬破點名 "+(hit%2+1);}
         }
         // Observer source only supplies incoming active tower coordinates, not the server RNG distribution.
         // Exact eight-index observations can be injected; the default is an explicitly seeded exercise on the real sixteen-position lattice.
@@ -1121,15 +1121,15 @@ namespace AnoMech.Scenarios.Dsr.Rules
                 // One real outer candidate per quadrant; remaining four are a seeded exercise, not a claimed legal server pattern distribution.
                 selected.AddRange(Shuffle(Enumerable.Range(0,16).Where(i=>!selected.Contains(i))).Take(4));active=selected.ToArray();
             }
-            if(active.Length!=8||active.Distinct().Count()!=8||active.Any(i=>i<0||i>15)){Fail(-1,"观测圣杖塔阵数据无效：应为0..15中8个互异索引");return;}
-            foreach(int index in active){var h=H(Shape.Tower,29564,"陨石一塔 #"+index,SanctityTowerPosition(index),at,3);h.MaxCount=1;h.Evidence=ObservedSanctityTowerIndices==null?"source-derived candidate lattice; seeded practice subset, server distribution unknown":"injected observed active tower index; source-derived candidate geometry";}
+            if(active.Length!=8||active.Distinct().Count()!=8||active.Any(i=>i<0||i>15)){Fail(-1,"觀測聖杖塔陣資料無效：應為0..15中8個互異索引");return;}
+            foreach(int index in active){var h=H(Shape.Tower,29564,"隕石一塔 #"+index,SanctityTowerPosition(index),at,3);h.MaxCount=1;h.Evidence=ObservedSanctityTowerIndices==null?"source-derived candidate lattice; seeded practice subset, server distribution unknown":"injected observed active tower index; source-derived candidate geometry";}
         }
         private readonly Queue<int> recentMirageTargets=new Queue<int>();
         public IReadOnlyCollection<int> RecentMirageTargets => recentMirageTargets.ToArray();
         public bool RecordMirageHit(int slot)
         {
             if(slot<0||slot>7)return false;bool valid=!recentMirageTargets.Contains(slot);
-            if(!valid)Fail(slot,"幻象冲重复承伤：最近4次目标仍在禁止列表，需要换线");
+            if(!valid)Fail(slot,"幻象衝重複承傷：最近4次目標仍在禁止列表，需要換線");
             recentMirageTargets.Enqueue(slot);while(recentMirageTargets.Count>4)recentMirageTargets.Dequeue();return valid;
         }
         public void ObserveStatus(int slot,int statusId,int stacks,float duration)
@@ -1151,8 +1151,8 @@ namespace AnoMech.Scenarios.Dsr.Rules
         private void RefreshElement(PartyMember p)
         {
             p.Element=p.StatusStacks.ContainsKey(960)?"Pyretic":p.StatusStacks.ContainsKey(3480)?"DeepFreeze":p.StatusStacks.ContainsKey(2898)?"Boiling":p.StatusStacks.ContainsKey(2899)?"Freezing":"";
-            var status=p.Element switch {"Pyretic"=>"热病：禁止暗龙侧","DeepFreeze"=>"深度冻结：禁止圣龙侧","Boiling"=>"沸腾：禁止暗龙侧","Freezing"=>"冻结：禁止圣龙侧",_=>""};
-            if(status!=""||p.Status is "热病：禁止暗龙侧" or "深度冻结：禁止圣龙侧" or "沸腾：禁止暗龙侧" or "冻结：禁止圣龙侧")p.Status=status;
+            var status=p.Element switch {"Pyretic"=>"熱病：禁止暗龍側","DeepFreeze"=>"深度凍結：禁止聖龍側","Boiling"=>"沸騰：禁止暗龍側","Freezing"=>"凍結：禁止聖龍側",_=>""};
+            if(status!=""||p.Status is "熱病：禁止暗龍側" or "深度凍結：禁止聖龍側" or "沸騰：禁止暗龍側" or "凍結：禁止聖龍側")p.Status=status;
         }
         private void ExpireStatus(PartyMember p,int statusId)
         {
@@ -1160,7 +1160,7 @@ namespace AnoMech.Scenarios.Dsr.Rules
             ObserveStatus(p.Slot,statusId,0,0);
             if(!unbalanced)return;
             ObserveStatus(p.Slot,statusId==2898?960:3480,1,30);
-            Fail(p.Slot,"首轮龙息元素失衡到期："+(statusId==2898?"沸腾转为热病":"冻结转为深度冻结"));
+            Fail(p.Slot,"首輪龍息元素失衡到期："+(statusId==2898?"沸騰轉為熱病":"凍結轉為深度凍結"));
         }
         private void ApplyBreathElements(List<Hazard> breaths,bool second)
         {
@@ -1188,20 +1188,20 @@ namespace AnoMech.Scenarios.Dsr.Rules
             if(Hazards.Any(h=>h.IsWildCharge&&Math.Abs(h.Resolve-at)<.01f))return;
             bool nLeft=random.Next(2)==0;
             var n=FindActor("NidhoggP6");var h=FindActor("HraesvelgrP6");
-            PlaceActor(n,new Vec2(nLeft?-11:11,-34),0,"暗龙挡线俯冲入口");
-            PlaceActor(h,new Vec2(nLeft?11:-11,-34),0,"圣龙挡线俯冲入口");
-            var dark=H(Shape.Rect,27966,"暗龙挡线俯冲",n.Position,at,length:80,width:11);dark.IsWildCharge=true;dark.ActorKey=n.Key;
-            var light=H(Shape.Rect,27967,"圣龙挡线俯冲",h.Position,at,length:80,width:11);light.IsWildCharge=true;light.ActorKey=h.Key;
+            PlaceActor(n,new Vec2(nLeft?-11:11,-34),0,"暗龍擋線俯衝入口");
+            PlaceActor(h,new Vec2(nLeft?11:-11,-34),0,"聖龍擋線俯衝入口");
+            var dark=H(Shape.Rect,27966,"暗龍擋線俯衝",n.Position,at,length:80,width:11);dark.IsWildCharge=true;dark.ActorKey=n.Key;
+            var light=H(Shape.Rect,27967,"聖龍擋線俯衝",h.Position,at,length:80,width:11);light.IsWildCharge=true;light.ActorKey=h.Key;
         }
         private void ResolveWildCharge(Hazard h,PartyMember[] inside)
         {
-            if(inside.Length==0){Fail(-1,h.Label+"：无坦克挡线");return;}
+            if(inside.Length==0){Fail(-1,h.Label+"：無坦克擋線");return;}
             var nearest=inside.OrderBy(p=>Vec2.Dot(p.Position-h.Origin,Vec2.Direction(h.Facing))).First();
-            if(nearest.Slot>1)Fail(nearest.Slot,h.Label+"：最靠近龙的玩家必须为坦克");
+            if(nearest.Slot>1)Fail(nearest.Slot,h.Label+"：最靠近龍的玩家必須為坦克");
             foreach(var p in inside)
             {
-                if(p.Slot<2&&p.Slot!=nearest.Slot)Fail(p.Slot,h.Label+"：坦克未处于本侧最前方");
-                if(h.ActionId==27966&&p.Element is "Boiling" or "Pyretic"||h.ActionId==27967&&p.Element is "Freezing" or "DeepFreeze"){Fail(p.Slot,h.Label+"：元素抗性错误侧");continue;}
+                if(p.Slot<2&&p.Slot!=nearest.Slot)Fail(p.Slot,h.Label+"：坦克未處於本側最前方");
+                if(h.ActionId==27966&&p.Element is "Boiling" or "Pyretic"||h.ActionId==27967&&p.Element is "Freezing" or "DeepFreeze"){Fail(p.Slot,h.Label+"：元素抗性錯誤側");continue;}
                 if(h.ActionId==27967){ObserveStatus(p.Slot,960,0,0);ObserveStatus(p.Slot,2898,0,0);}
                 else {ObserveStatus(p.Slot,3480,0,0);ObserveStatus(p.Slot,2899,0,0);}
             }

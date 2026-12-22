@@ -24,7 +24,7 @@ public sealed class DsrPierceExecutionTests
         Assert.That(haur.Health,Is.GreaterThan(0));
         protect=protectedAtExecution;
         for(var i=0;i<90;i++)Frame();
-        Assert.That(scenario.Encounter.Failures.Any(f=>f.Reason.Contains("圣枪贯穿")),Is.True);
+        Assert.That(scenario.Encounter.Failures.Any(f=>f.Reason.Contains("聖槍貫穿")),Is.True);
         Assert.That(haur.Health>0,Is.EqualTo(protectedAtExecution));
         Assert.That(haur.Dead,Is.EqualTo(!protectedAtExecution));
         Assert.That(scenario.Encounter.HaurchefantHP>0,Is.EqualTo(protectedAtExecution));

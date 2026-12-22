@@ -67,7 +67,7 @@ public sealed class DesktopRoomTests
         guest.Frame(.01f);
         Assert.That(mp.InSession || mp.IsConnected || mp.IsReconnecting, Is.False);
         Assert.That(link.JoinAttempts, Is.EqualTo(retry ? 2 : 1));
-        Assert.That(mp.SessionEndReason, Does.Contain(kind == "refused" ? "房间已满" : "R114"));
+        Assert.That(mp.SessionEndReason, Does.Contain(kind == "refused" ? "房間已滿" : "R114"));
     }
 
     [TestCase(false)]
@@ -235,7 +235,7 @@ public sealed class DesktopRoomTests
         Assert.That(mp.InSession || mp.IsReconnecting || mp.IsConnected, Is.False);
         Assert.That(mp.FullInvite, Is.Null);
         if (mode == "leave") Assert.That(mp.ConnectionError, Is.Null);
-        else if (mode == "expired") Assert.That(mp.ConnectionError, Does.Contain("超时"));
+        else if (mode == "expired") Assert.That(mp.ConnectionError, Does.Contain("超時"));
         else Assert.That(mp.ConnectionError, Is.Not.Empty);
         host.Do(mp.LeaveSession);
     }
@@ -269,7 +269,7 @@ public sealed class DesktopRoomTests
         late.SetResult("ABCDEF");
         host.Frame(.01f);
         Assert.That(mp.FullInvite, Is.EqualTo(replace ? "TESTRM" : null));
-        if (!replace) Assert.That(mp.ConnectionError, Does.Contain("超时"));
+        if (!replace) Assert.That(mp.ConnectionError, Does.Contain("超時"));
         host.Do(mp.LeaveSession);
     }
 

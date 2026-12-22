@@ -87,10 +87,10 @@ public sealed class DragonsongP3WheelTests
             if (effect != null)
                 Assert.That(System.Text.Encoding.ASCII.GetString(track!.Data), Does.Contain(effect), name);
         }
-        Check(ActionId.GnashAndLash, "牙尾连旋", 76, 1, 0, 1378);
-        Check(ActionId.LashAndGnash, "尾牙连旋", 76, 1, 0, 1378);
+        Check(ActionId.GnashAndLash, "牙尾連旋", 76, 1, 0, 1378);
+        Check(ActionId.LashAndGnash, "尾牙連旋", 76, 1, 0, 1378);
         Check(ActionId.EyeOfTheTyrant, "暴君之瞳", 0, 2, 6, 3204, "m0285sp_18");
-        Check(ActionId.GnashingWheel, "锐牙大回旋", 0, 2, 8, 3205, "m0711sp_05c0x");
+        Check(ActionId.GnashingWheel, "銳牙大回旋", 0, 2, 8, 3205, "m0711sp_05c0x");
         Check(ActionId.LashingWheel, "邪尾大回旋", 0, 10, 40, 3207, "m0711sp_07c0x");
     }
 

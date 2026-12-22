@@ -91,8 +91,8 @@ public sealed class DragonsongConsoleFlowTests
         for (int step = 0; step < 2000; step++)
         {
             Frame();
-            if (step % 5 != 0 || game.World.Teaching.Read() is not { } cue || !cue.title.StartsWith("多维空间斩")) continue;
-            truth[cue.title] = cue.instruction.Contains("你有点名");
+            if (step % 5 != 0 || game.World.Teaching.Read() is not { } cue || !cue.title.StartsWith("多維空間斬")) continue;
+            truth[cue.title] = cue.instruction.Contains("你有點名");
             Assert.That(cue.hasPoint, Is.True);
             var actors = game.World.Party.FilledSlots().Select(s => new { role = (int)s.role, you = s.member == game.Player,
                 name = "", x = s.member.Position.X, z = s.member.Position.Z }).Concat(game.World.Children.OfType<SimEnemy>()
@@ -111,14 +111,14 @@ public sealed class DragonsongConsoleFlowTests
     {
         Start(entry);
         Until(14.6f);
-        Assert.That(messages, Is.EqualTo(new[] { 15, 10, 5, 4, 3, 2, 1 }.Select(n => $"距离开战还有 {n} 秒。")));
+        Assert.That(messages, Is.EqualTo(new[] { 15, 10, 5, 4, 3, 2, 1 }.Select(n => $"距離開戰還有 {n} 秒。")));
         var boss = Boss(bossId);
         Assert.That(boss.Health, Is.EqualTo(boss.MaxHealth));
         CombatDamageAdmissionState Admission() => DragonsongFight.QuoteOutgoingDamage(game.World, game.Player!, boss,
             CombatDamageCategory.Direct, 152).State;
         Assert.That(Admission(), Is.EqualTo(CombatDamageAdmissionState.Denied));
         Until(15.2f);
-        Assert.That(messages.Count(m => m == "开战！"), Is.EqualTo(1));
+        Assert.That(messages.Count(m => m == "開戰！"), Is.EqualTo(1));
         Assert.That(Admission(), Is.EqualTo(CombatDamageAdmissionState.Allowed));
         Assert.That(game.World.Party.LimitBreak.CurrentUnits, Is.Zero);
         Assert.That(Boss(bossId), Is.SameAs(boss));
@@ -139,7 +139,7 @@ public sealed class DragonsongConsoleFlowTests
         opening.OpeningCastStarted(game.World, game.Player!, 152, 3);
         Until(15.25f);
         Assert.That(knights.StartedAt, Is.InRange(release, release + .08f));
-        Assert.That(messages.Count(m => m == "开战！"), Is.EqualTo(1));
+        Assert.That(messages.Count(m => m == "開戰！"), Is.EqualTo(1));
     }
 
     [Test]
@@ -151,7 +151,7 @@ public sealed class DragonsongConsoleFlowTests
         Until(20.5f);
         Assert.That(knights.PreparationFailed, Is.True);
         Assert.That(knights.StartedAt, Is.Null);
-        Assert.That(messages, Does.Not.Contain("开战！"));
+        Assert.That(messages, Does.Not.Contain("開戰！"));
         Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.SerGrinnaux), Is.False);
         Assert.That(game.World.Party.LimitBreak.CurrentUnits, Is.Zero);
     }
@@ -167,7 +167,7 @@ public sealed class DragonsongConsoleFlowTests
         Assert.That(Tracks(), Is.Zero);
         Until(15.25f);
         Assert.That(Tracks(), Is.EqualTo(muted ? 0 : 1));
-        Assert.That(messages.Count(m => m == "开战！"), Is.EqualTo(1));
+        Assert.That(messages.Count(m => m == "開戰！"), Is.EqualTo(1));
     }
 
     [Test]
@@ -178,7 +178,7 @@ public sealed class DragonsongConsoleFlowTests
         int before = messages.Count;
         Start(nameof(DragonsongP3DiveFromGraceScenario));
         Until(16);
-        Assert.That(messages.Skip(before).Any(m => m.Contains("开战")), Is.False);
+        Assert.That(messages.Skip(before).Any(m => m.Contains("開戰")), Is.False);
         Assert.That(duty.Describe().phases.Any(p => p.id == DragonsongControlDuty.ResumeId), Is.False);
     }
 

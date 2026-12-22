@@ -207,7 +207,7 @@ public sealed partial class MultiplayerManager
         }
         if (SupportsSeatAi(scenario) && !OwnAiConfirmed)
         {
-            AbortStart("个人 AI 托管设置尚未同步，请重新开始");
+            AbortStart("個人 AI 託管設定尚未同步，請重新開始");
             return;
         }
         var zone = scenario.Phase.Zone;
@@ -359,7 +359,7 @@ public sealed partial class MultiplayerManager
         if (msg.Packets is { Count: > NetGuard.MaxPacketsPerMessage } ||
             !peerEnteredInstance && earlyPackets.Count + (msg.Packets?.Count ?? 0) > NetGuard.MaxQueuedMessages)
         {
-            const string reason = "入场或技能数据超出同步上限，请房主重新带队入场。";
+            const string reason = "入場或技能資料超出同步上限，請房主重新帶隊入場。";
             AbortStart(reason);
             OnEndReceived(new EndMessage(ReturnedToInn: true, reason, Session.PullId));
             return;

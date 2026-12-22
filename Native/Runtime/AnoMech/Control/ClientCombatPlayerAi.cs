@@ -38,19 +38,19 @@ public sealed partial class ClientCombatRuntime
     private bool ownsPlayerBotControl;
     private CombatAutomaticInput playerAiInput = new();
     private (uint Action, ulong Target, ushort Sequence)? lastPlayerAiRequest;
-    public string PlayerAiStatus => !PlayerAiEnabled ? "已关闭" :
-        playerAiInput.Failure ?? playerModelFailure ?? (game.ActiveScenario == null ? "等待开始" :
-        game.Paused ? "已暂停" : IsP1Preparing ? "开场准备：仙女与全队护盾" : DragonsongPartyCombat.CeaseFire(game.World) ? "托尔丹投降，停手" :
-        EdenParty is { DragoonAiActive: true } drg ? drg.DragoonInputs.Failure ?? $"伊甸龙骑 · 已接受 {drg.DragoonInputs.Accepted} 次主控请求" :
+    public string PlayerAiStatus => !PlayerAiEnabled ? "已關閉" :
+        playerAiInput.Failure ?? playerModelFailure ?? (game.ActiveScenario == null ? "等待開始" :
+        game.Paused ? "已暫停" : IsP1Preparing ? "開場準備：仙女與全隊護盾" : DragonsongPartyCombat.CeaseFire(game.World) ? "托爾丹投降，停手" :
+        EdenParty is { DragoonAiActive: true } drg ? drg.DragoonInputs.Failure ?? $"伊甸龍騎 · 已接受 {drg.DragoonInputs.Accepted} 次主控請求" :
         EdenParty is { } party && game.Player is { } alternate && Scenarios.Fru.Encounter.FruPartyCombat.UsesAlternateRotation(alternate)
-            ? $"伊甸{CombatJobCatalog.Find(alternate.Proxy.ClassJob)?.Key} · 已接受 {party.AcceptedPlayerRequests} 次主控请求" :
+            ? $"伊甸{CombatJobCatalog.Find(alternate.Proxy.ClassJob)?.Key} · 已接受 {party.AcceptedPlayerRequests} 次主控請求" :
         EdenParty is { } eden ? game.Player is { Proxy: { Exists: true } proxy } seat &&
             !Scenarios.Fru.Encounter.FruRecordedParty.Matches(seat.Role, proxy.ClassJob)
-            ? "伊甸走位已开启 · 当前职业无固定队输出记录，请手动释放技能"
-            : $"伊甸固定队 · 已接受 {eden.AcceptedPlayerRequests} 次主控请求" :
-        game.Zone == Scenarios.Fru.FruZone.Instance ? "伊甸专项练习 · 机制走位" :
-        !DragonsongPlayerReady ? "等待玩家战斗模型" : BossModTrainingActive ? $"BossMod 黑魔90木桩 · 原生请求 {playerAiInput.Accepted}" :
-        LocalSummonerPetStatus() ?? $"自动走位与基础输出 · 原生请求 {playerAiInput.Accepted}");
+            ? "伊甸走位已開啟 · 當前職業無固定隊輸出記錄，請手動釋放技能"
+            : $"伊甸固定隊 · 已接受 {eden.AcceptedPlayerRequests} 次主控請求" :
+        game.Zone == Scenarios.Fru.FruZone.Instance ? "伊甸專項練習 · 機制走位" :
+        !DragonsongPlayerReady ? "等待玩家戰鬥模型" : BossModTrainingActive ? $"BossMod 黑魔90木樁 · 原生請求 {playerAiInput.Accepted}" :
+        LocalSummonerPetStatus() ?? $"自動走位與基礎輸出 · 原生請求 {playerAiInput.Accepted}");
 
     private string? LocalSummonerPetStatus()
     {
@@ -59,7 +59,7 @@ public sealed partial class ClientCombatRuntime
             Natives.BattleCharas is not ICombatPetCommandContext reader) return null;
         var context = reader.ReadPetCommandContext(game.Player.EntityId);
         return context.LocalCarbuncleListed == false && context.LookupPet?.EntityId == pet.EntityId
-            ? "宝石兽已出现，客户端宠物栏尚未识别它" : null;
+            ? "寶石獸已出現，客戶端寵物欄尚未識別它" : null;
     }
     public bool CanEnablePlayerAi => game.Mode == SessionMode.Local && (game.Zone == DragonsongZone.Instance || game.Zone == Scenarios.Fru.FruZone.Instance || BossModTrainingSelected) &&
         ZoneControl.Current?.IsContained == true && game.ActiveScenario == null && Natives.BattleCharas.LocalPlayer is { Exists: true };

@@ -15,7 +15,7 @@ namespace AnoMech.Scenarios.Dragonsong.P5DeathOfTheHeavens;
 // 子言横排法, BV1ML4y1w7S6, 22:17–23:50. Queue order and destinations are relative to Guerrique.
 public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5DeathOfTheHeavensState>
 {
-    public string Name => "国服 · 子言横排法";
+    public string Name => "國服 · 子言橫排法";
     public string Group => "CN";
 
     private const float Spoke = 2.5f;
@@ -55,18 +55,18 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IScenarioAi<DragonsongP5De
         Vector3 Regroup(PartyRole role) => Doom(role)
             ? End(role) ? Relative(Side(role) * 9.2f, 0) : Relative(Side(role) * 2.3f, -4.6f)
             : Relative(Side(role) * (End(role) ? 6.5f : 2f), End(role) ? 4.5f : 6f);
-        string Rank(PartyRole role) => $"{(Doom(role) ? "死宣" : "无死宣")}左起第 {order[role] + 1} 位";
-        world.Teaching.Explain(GuerriqueRevealAt, DoomAt - GuerriqueRevealAt, "二运 · 横排",
-            "面对锤骑士，从左到右排成一行。", _ => "按 MT、ST、H1、H2、D1、D2、D3、D4 排队。", role => Line(role, 0));
-        world.Teaching.Explain(DoomAt, SpreadAt - DoomAt, "二运 · 分两排", "死宣向前，无死宣向后。",
-            role => $"你是{Rank(role)}。{(Doom(role) ? "向前" : "后退")}一步，记住本排次序。");
-        world.Teaching.Explain(SpreadAt, LightningStormAt - SpreadAt, "二运 · 横排散开",
-            "面向锤骑士，两排分别从左向右数。", role => $"{Rank(role)}，去{(Side(role) < 0 ? "左" : "右")}" +
-                (End(role) ? Doom(role) ? "侧内点。" : "侧外点放白圈。" : Doom(role) ? "前方场边。" : "后方场边放白圈。"), role => Spread(role));
-        world.Teaching.Explain(LightningStormAt, IconsAt - LightningStormAt, "二运 · 月环与旋风",
-            "避开脚下旋风，跟在月环后面回场。", role => Doom(role) ? "穿进锤骑士脚下的安全区，再回场等图形。" : "先横移躲旋风，等月环过去，从后方空隙回场。");
-        world.Teaching.Explain(IconsAt, GazeAt - IconsAt, "二运 · 圣锁与双凝视",
-            "按图形拉断锁链，背对眼睛和托尔丹。", role => Doom(role) ? "对准白圈，背对双凝视，等击退净化死宣。" : "让出白圈，背对双凝视，等击退拉断锁链。",
+        string Rank(PartyRole role) => $"{(Doom(role) ? "死宣" : "無死宣")}左起第 {order[role] + 1} 位";
+        world.Teaching.Explain(GuerriqueRevealAt, DoomAt - GuerriqueRevealAt, "二運 · 橫排",
+            "面對錘騎士，從左到右排成一行。", _ => "按 MT、ST、H1、H2、D1、D2、D3、D4 排隊。", role => Line(role, 0));
+        world.Teaching.Explain(DoomAt, SpreadAt - DoomAt, "二運 · 分兩排", "死宣向前，無死宣向後。",
+            role => $"你是{Rank(role)}。{(Doom(role) ? "向前" : "後退")}一步，記住本排次序。");
+        world.Teaching.Explain(SpreadAt, LightningStormAt - SpreadAt, "二運 · 橫排散開",
+            "面向錘騎士，兩排分別從左向右數。", role => $"{Rank(role)}，去{(Side(role) < 0 ? "左" : "右")}" +
+                (End(role) ? Doom(role) ? "側內點。" : "側外點放白圈。" : Doom(role) ? "前方場邊。" : "後方場邊放白圈。"), role => Spread(role));
+        world.Teaching.Explain(LightningStormAt, IconsAt - LightningStormAt, "二運 · 月環與旋風",
+            "避開腳下旋風，跟在月環後面回場。", role => Doom(role) ? "穿進錘騎士腳下的安全區，再回場等圖形。" : "先橫移躲旋風，等月環過去，從後方空隙回場。");
+        world.Teaching.Explain(IconsAt, GazeAt - IconsAt, "二運 · 聖鎖與雙凝視",
+            "按圖形拉斷鎖鏈，背對眼睛和托爾丹。", role => Doom(role) ? "對準白圈，背對雙凝視，等擊退淨化死宣。" : "讓出白圈，背對雙凝視，等擊退拉斷鎖鏈。",
             role => KnockbackSpot(role));
         ai.Move(0f, () => ByRole(role => Bearing((int)role * 45f, 3f) + new Vector3(0, 0, 3)));
         ai.Move(GuerriqueRevealAt, () => ByRole(role => Line(role, 0)), jitter: 0, precise: true);

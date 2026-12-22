@@ -255,7 +255,7 @@ public sealed class FruLateMechanicTests
             Until(51.6f);
             Assert.That(party.All(m => m.Position.Length() < 3), Is.True);
             world.Teaching.Enabled = true;
-            Assert.That(world.Teaching.Read()?.title, Is.EqualTo("时间压缩 · 回中背对"));
+            Assert.That(world.Teaching.Read()?.title, Is.EqualTo("時間壓縮 · 回中背對"));
             var fires = fake.BattleCharas.ActionEffects.Where(p => p.Effect.ActionId == ActionId.DarkFire).ToArray();
             Assert.That(fires, Has.Length.EqualTo(7));
             foreach (var (_, fire) in fires)
@@ -264,7 +264,7 @@ public sealed class FruLateMechanicTests
                 Assert.That(fire.Targets, Has.Count.EqualTo(1));
             }
             Until(55.65f);
-            Assert.That(world.Teaching.Read()?.title, Is.EqualTo("时间压缩 · 回返判定"));
+            Assert.That(world.Teaching.Read()?.title, Is.EqualTo("時間壓縮 · 回返判定"));
             Assert.That(world.Teaching.Read()?.hasPoint, Is.False);
             Assert.That(party.All(m => m.IsAlive()), Is.True);
             foreach (var (member, position) in saved)
@@ -517,8 +517,8 @@ public sealed class FruLateMechanicTests
             {
                 if (p.Crossed(8.7f))
                 {
-                    var cue = p.World.Teaching.ReadCues().items.Single(c => c.title == "乐园再生 · 双翼与踩塔");
-                    Assert.That(cue.instruction, Does.Contain(rotation switch { 1 => "西北", 2 => "东北", _ => "正南" }).And.Contain("12 点"));
+                    var cue = p.World.Teaching.ReadCues().items.Single(c => c.title == "樂園再生 · 雙翼與踩塔");
+                    Assert.That(cue.instruction, Does.Contain(rotation switch { 1 => "西北", 2 => "東北", _ => "正南" }).And.Contain("12 點"));
                 }
                 if (!p.Crossed(15.55f)) return;
                 var player = p.Member(PartyRole.MeleeDpsA)!;

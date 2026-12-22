@@ -44,7 +44,7 @@ public sealed class DsrPlanarPrisonRulesTests
         foreach(var p in e.Party)p.Position=new Vec2(-11,0);
         e.Party[0].Position=new Vec2(-1.9f,0);
         while(e.Time<6)e.Advance(.05f);
-        Assert.That(e.Failures.Any(f=>f.Slot==0&&f.Reason.Contains("牢狱")),Is.True);
+        Assert.That(e.Failures.Any(f=>f.Slot==0&&f.Reason.Contains("牢獄")),Is.True);
     }
     [TestCase(false)] [TestCase(true)]
     public void StrictEscapeFailsAndProtectedEscapeRecordsWithoutKillingOrPausing(bool protection)
@@ -53,7 +53,7 @@ public sealed class DsrPlanarPrisonRulesTests
         e.SelectPhase(Phase.P1PureHeart);e.SetPaused(false);foreach(var p in e.Party)p.Position=new(-11,0);
         e.Party[0].Position=new(-1.99f,0);
         while(e.Time<6&&!e.Paused)e.Advance(.05f);
-        Assert.That(e.Failures.Count(f=>f.Slot==0&&f.Reason.Contains("牢狱")),Is.EqualTo(1));
+        Assert.That(e.Failures.Count(f=>f.Slot==0&&f.Reason.Contains("牢獄")),Is.EqualTo(1));
         Assert.That(e.Party[0].Alive,Is.EqualTo(protection));Assert.That(e.Paused,Is.EqualTo(!protection));
     }
     [Test]
@@ -64,12 +64,12 @@ public sealed class DsrPlanarPrisonRulesTests
             var e=new DsrEncounter(9,sourcePureHeart:enabled){ProtectedPractice=true,TrainingAssist=false,EnableNominalAutoAttacks=false};
             e.SelectPhase(Phase.P1PureHeart);e.SetPaused(false);foreach(var p in e.Party)p.Position=new(-11,0);
             e.Party[0].Position=new(-2,0);while(e.Time<6)e.Advance(.05f);
-            Assert.That(e.Failures.Any(f=>f.Reason.Contains("牢狱")),Is.False);
+            Assert.That(e.Failures.Any(f=>f.Reason.Contains("牢獄")),Is.False);
             e.Party[0].Position=new(-1.9f,0);while(e.Time<6.2f)e.Advance(.05f);
-            Assert.That(e.Failures.Any(f=>f.Reason.Contains("牢狱")),Is.EqualTo(enabled));
+            Assert.That(e.Failures.Any(f=>f.Reason.Contains("牢獄")),Is.EqualTo(enabled));
             e.Party[0].Position=new(-11,0);while(e.Time<36.6f)e.Advance(.05f);
-            var count=e.Failures.Count(f=>f.Reason.Contains("牢狱"));e.Party[0].Position=new(0,10);
-            while(e.Time<38)e.Advance(.05f);Assert.That(e.Failures.Count(f=>f.Reason.Contains("牢狱")),Is.EqualTo(count));
+            var count=e.Failures.Count(f=>f.Reason.Contains("牢獄"));e.Party[0].Position=new(0,10);
+            while(e.Time<38)e.Advance(.05f);Assert.That(e.Failures.Count(f=>f.Reason.Contains("牢獄")),Is.EqualTo(count));
         }
     }
     [TestCase(.05f)] [TestCase(.7f)] [TestCase(2.5f)]

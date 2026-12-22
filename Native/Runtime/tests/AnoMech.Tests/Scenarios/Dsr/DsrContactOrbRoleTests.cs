@@ -80,7 +80,7 @@ public sealed class DsrContactOrbRoleTests
         Assert.That(Vec2.Distance(roles.Goals[0], orb.Origin), Is.GreaterThan(3));
         encounter.Party[0].Position = orb.Origin;
         encounter.Advance(.025f);
-        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("人数错误（1/2）")), Is.True);
+        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("人數錯誤（1/2）")), Is.True);
     }
 
     [Test]

@@ -64,7 +64,7 @@ public sealed partial class Game
         DeferredForStay(() =>
         {
             if (instance is not { Mode: SessionMode.Local } || !ZoneReady || instance.Zone != p.Scenario.Phase.Zone)
-                return "请先进入选择的练习场地。";
+                return "請先進入選擇的練習場地。";
             if (ScenarioSession.Create(World, instance, p, out var reason) == null) return reason;
             ResetForPreparation();
             PrepareRunNow(p, manual: true);
@@ -141,7 +141,7 @@ public sealed partial class Game
         opening.Resolved = null;
         Resolve(() =>
         {
-            if (!ReferenceEquals(Opening, opening)) return "练习起点已改变。";
+            if (!ReferenceEquals(Opening, opening)) return "練習起點已改變。";
             var error = StartScenarioNow(opening.Parameters);
             if (error != null)
             {

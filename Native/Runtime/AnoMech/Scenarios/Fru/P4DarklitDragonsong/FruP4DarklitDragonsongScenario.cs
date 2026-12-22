@@ -271,7 +271,7 @@ public sealed class FruP4DarklitDragonsongScenario : IScenario
     private void MarkWaters(uint lockonId)
     {
         foreach (var role in state.Waters)
-            (lockonId == LockonId.Stack ? water.Mark(role) : water.Current(role))?.AttachLockonVfx(lockonId, "黑暗之水分摊");
+            (lockonId == LockonId.Stack ? water.Mark(role) : water.Current(role))?.AttachLockonVfx(lockonId, "黑暗之水分攤");
     }
 
     private void AkhRhai()

@@ -329,9 +329,9 @@ public sealed class DragonsongP2MoguTests
         });
         Assert.That(run.Passed && checkedBar, Is.True, run.ToString);
         Assert.That(instructions, Has.Count.EqualTo(3));
-        Assert.That(instructions[0], Does.Contain("留在 C 点"));
-        Assert.That(instructions[1], Does.Contain(shouldResist ? "踩中塔" : "左内塔"));
-        Assert.That(instructions[2], Does.Contain(shouldResist ? "开防击退" : "让击退送你进塔"));
+        Assert.That(instructions[0], Does.Contain("留在 C 點"));
+        Assert.That(instructions[1], Does.Contain(shouldResist ? "踩中塔" : "左內塔"));
+        Assert.That(instructions[2], Does.Contain(shouldResist ? "開防擊退" : "讓擊退送你進塔"));
     }
 
     private static int SingleSouthTowerSeed(int south, int outerCount) => Enumerable.Range(0, 1000).First(seed =>

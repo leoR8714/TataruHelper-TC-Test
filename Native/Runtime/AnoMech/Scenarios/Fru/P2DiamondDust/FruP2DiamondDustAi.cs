@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.P2DiamondDust;
 
 public sealed class FruP2DiamondDustAi : IScenarioAi<FruP2DiamondDustState>
 {
-    public string Name => "国服 · 冰花换位，双组同向跑圈";
+    public string Name => "國服 · 冰花換位，雙組同向跑圈";
     public string Group => "CN";
 
     private static readonly int[] Clocks = [0, 2, 6, 4, 5, 3, 7, 1];
@@ -37,18 +37,18 @@ public sealed class FruP2DiamondDustAi : IScenarioAi<FruP2DiamondDustState>
         startedAt = world.Events.Elapsed;
         puddles.Clear();
         var ai = new AiManager(world);
-        world.Teaching.Explain(15.3f, 8f, "钻石星尘 · 踢击与冰石", "本轮点名整组 T/H 或整组 DPS。", role =>
-            (state.Axe ? "斧踢打近处，先远离。" : "镰踢是月环，先靠近。") +
-            (state.Marked(role) ? "你有冰石，避开首轮冰柱方向，" : "你无冰石，沿首轮冰柱方向，") +
-            $"去{FruConstants.OctantName(Clock(role))}侧{(state.Marked(role) ? "向外放圈" : "留在内侧")}。");
-        world.Teaching.Explain(23.35f, 8f, "钻石星尘 · 击退", "按机制位分成两组。", role =>
-            $"你在第 {(GroupOne(role) ? 1 : 2)} 组，靠中朝{FruConstants.OctantName(KnockbackOctant(role))}侧吃击退，落点避开冰石十字。");
-        world.Teaching.Explain(30.1f, 9.9f, "钻石星尘 · 连续分摊", "每次分摊后留地火。", role =>
-            $"{(MirrorOffset == 0 ? "冰花判定后立即沿内圈" : "第一轮分摊后沿场边")}{(RunDegrees > 0 ? "顺" : "逆")}时针跑 {Math.Abs(RunDegrees)}°，" +
-            $"到{FruConstants.OctantName(FinishOctant(role))}侧，结冰前背对场边的首领。");
-        world.Teaching.Explain(43f, 6.5f, "钻石星尘 · 滑冰", "两次攻击的安全侧相反。", _ =>
-            $"以{FruConstants.OctantName(state.MirrorOctant)}侧镜像的朝向为准，" +
-            (state.Stillness ? "先打身前，躲到背后，第一击后滑到身前。" : "先打背后，留在身前，第一击后滑到背后。"));
+        world.Teaching.Explain(15.3f, 8f, "鑽石星塵 · 踢擊與冰石", "本輪點名整組 T/H 或整組 DPS。", role =>
+            (state.Axe ? "斧踢打近處，先遠離。" : "鐮踢是月環，先靠近。") +
+            (state.Marked(role) ? "你有冰石，避開首輪冰柱方向，" : "你無冰石，沿首輪冰柱方向，") +
+            $"去{FruConstants.OctantName(Clock(role))}側{(state.Marked(role) ? "向外放圈" : "留在內側")}。");
+        world.Teaching.Explain(23.35f, 8f, "鑽石星塵 · 擊退", "按機制位分成兩組。", role =>
+            $"你在第 {(GroupOne(role) ? 1 : 2)} 組，靠中朝{FruConstants.OctantName(KnockbackOctant(role))}側吃擊退，落點避開冰石十字。");
+        world.Teaching.Explain(30.1f, 9.9f, "鑽石星塵 · 連續分攤", "每次分攤後留地火。", role =>
+            $"{(MirrorOffset == 0 ? "冰花判定後立即沿內圈" : "第一輪分攤後沿場邊")}{(RunDegrees > 0 ? "順" : "逆")}時針跑 {Math.Abs(RunDegrees)}°，" +
+            $"到{FruConstants.OctantName(FinishOctant(role))}側，結冰前背對場邊的首領。");
+        world.Teaching.Explain(43f, 6.5f, "鑽石星塵 · 滑冰", "兩次攻擊的安全側相反。", _ =>
+            $"以{FruConstants.OctantName(state.MirrorOctant)}側映象的朝向為準，" +
+            (state.Stillness ? "先打身前，躲到背後，第一擊後滑到身前。" : "先打背後，留在身前，第一擊後滑到背後。"));
         ai.Move(15.3f, () => ByRole(KickSpot), arrivalTime: 20.6f);
         ai.Move(20.7f, () => ByRole(StoneSpot), arrivalTime: 23.3f);
         ai.Move(23.35f, () => ByRole(KnockbackSpot), jitter: 0f, arrivalTime: 27.4f);

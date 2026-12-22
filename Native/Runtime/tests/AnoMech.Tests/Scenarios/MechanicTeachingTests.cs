@@ -61,7 +61,7 @@ public sealed class MechanicTeachingTests
             Assert.That(World.Teaching.Read(), Is.Null);
             var cues = World.Teaching.ReadCues();
             var active = cues.items.Single(c => !c.cast && c.from <= cues.seconds && c.until > cues.seconds);
-            Assert.That(active.instruction, Does.Contain(marked.Contains(role) ? "你有点名" : "四人分摊"));
+            Assert.That(active.instruction, Does.Contain(marked.Contains(role) ? "你有點名" : "四人分攤"));
             Assert.That(cues.items.Where(c => c.from > cues.seconds).All(c => c.instruction == null), Is.True);
             World.Teaching.Enabled = true;
             foreach (bool first in new[] { true, false })
@@ -70,8 +70,8 @@ public sealed class MechanicTeachingTests
                 var wave = first ? state.FirstSlashMarked : state.SecondSlashMarked;
                 int index = wave.ToList().IndexOf(role);
                 var frame = World.Teaching.Read()!;
-                Assert.That(frame.title, Does.Contain(first ? "第一轮" : "第二轮"));
-                Assert.That(frame.instruction, Does.Contain(index >= 0 ? "你有点名" : "四人分摊"));
+                Assert.That(frame.title, Does.Contain(first ? "第一輪" : "第二輪"));
+                Assert.That(frame.instruction, Does.Contain(index >= 0 ? "你有點名" : "四人分攤"));
                 Assert.That(frame.hasPoint, Is.True);
                 Vector2 expected;
                 if (index >= 0)
@@ -106,7 +106,7 @@ public sealed class MechanicTeachingTests
         Assert.That(World.Party.IsBotDriven(player), Is.False);
         var previous = player.Position;
         scope.Run(() => {
-            World.Teaching.Explain(0, 4f, "测试机制", "两种分工", role => role.ToString());
+            World.Teaching.Explain(0, 4f, "測試機制", "兩種分工", role => role.ToString());
             movement.Move(_ => new Vector3(-6, 0, 3));
             movement.Move(_ => new Vector3(2, 0, 8), role => role.IsTank());
         });
@@ -129,8 +129,8 @@ public sealed class MechanicTeachingTests
         World.Events.Tick(15.35f);
         var frame = World.Teaching.Read()!;
         bool marked = state.Marked(role);
-        Assert.That(frame.instruction, Does.Contain(marked ? "有冰石" : "无冰石"));
-        Assert.That(frame.instruction, Does.Contain(axe ? "远离" : "靠近"));
+        Assert.That(frame.instruction, Does.Contain(marked ? "有冰石" : "無冰石"));
+        Assert.That(frame.instruction, Does.Contain(axe ? "遠離" : "靠近"));
         Assert.That(frame.hasPoint, Is.True);
         Assert.That(new Vector2(frame.x, frame.z).Length(), Is.EqualTo((axe ? 16 : 0) + (marked ? 3 : 1)).Within(.002f));
     }

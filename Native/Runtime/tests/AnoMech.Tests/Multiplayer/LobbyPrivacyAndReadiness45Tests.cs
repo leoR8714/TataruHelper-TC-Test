@@ -23,7 +23,7 @@ public class LobbyPrivacyAndReadiness45Tests
         public readonly TestClient Host;
         public MultiplayerManager Manager => Host.Multiplayer;
         public Guid Guest => RelayWire.PeerId(secret);
-        public HelloMessage Hello => new(Guest, "队员乙", PluginBuildInfo.Version, PluginBuildInfo.Checksum, 28, StreamEpoch: 7);
+        public HelloMessage Hello => new(Guest, "隊員乙", PluginBuildInfo.Version, PluginBuildInfo.Checksum, 28, StreamEpoch: 7);
         public LobbyStateMessage Latest => Host.StreamSent.Select(s => s.Message).OfType<LobbyStateMessage>().Last();
 
         public Room()
@@ -115,20 +115,20 @@ public class LobbyPrivacyAndReadiness45Tests
         var exposed = false;
         mp.LobbyChanged += () => exposed |= mp.Session.Names.Values.Contains(GameName);
         room.Deliver(legacy, new ClaimRoleMessage(id, GuestSeat));
-        Assert.That(mp.Session.NameOf(id), Is.EqualTo("冒险者"));
-        Assert.That(room.Latest.Names[id], Is.EqualTo("冒险者"));
+        Assert.That(mp.Session.NameOf(id), Is.EqualTo("冒險者"));
+        Assert.That(room.Latest.Names[id], Is.EqualTo("冒險者"));
         Assert.That(mp.Session.RoleOf(id), Is.Null);
         room.SeatGuest();
-        var renamed = room.Hello with { DisplayName = "新昵称", DebugBot = true };
+        var renamed = room.Hello with { DisplayName = "新暱稱", DebugBot = true };
         room.Deliver(renamed);
         room.Reconnect(renamed);
-        Assert.That(room.Latest.Names[id], Is.EqualTo("新昵称"));
+        Assert.That(room.Latest.Names[id], Is.EqualTo("新暱稱"));
         Assert.That(room.Latest.ClaimedBy[GuestSeat], Is.EqualTo(id));
         Assert.That(mp.Session.DebugBots, Does.Contain(id));
         room.Begin();
         room.Deliver(legacy);
         room.AssertCancelled();
-        Assert.That(mp.Session.NameOf(id), Is.EqualTo("冒险者"));
+        Assert.That(mp.Session.NameOf(id), Is.EqualTo("冒險者"));
         Assert.That(mp.Session.RoleOf(id), Is.Null);
         Assert.That(mp.Session.DebugBots.Contains(id), Is.False);
         Assert.That(exposed, Is.False);
@@ -147,18 +147,18 @@ public class LobbyPrivacyAndReadiness45Tests
         source.Builds[host] = current;
         source.Names[guest] = GameName;
         var snapshot = source.ToMessage();
-        Assert.That(snapshot.Names[guest], Is.EqualTo("冒险者"));
+        Assert.That(snapshot.Names[guest], Is.EqualTo("冒險者"));
         snapshot.Names[guest] = GameName;
         var client = new MultiplayerSession();
         client.ApplyLobbyState(snapshot);
         Assert.That(client.NameOf(host), Is.EqualTo("房主甲"));
-        Assert.That(client.NameOf(guest), Is.EqualTo("冒险者"));
+        Assert.That(client.NameOf(guest), Is.EqualTo("冒險者"));
         snapshot.Builds[guest] = current;
         snapshot.Builds[host] = current with { Checksum = "unknown" };
         client.ApplyLobbyState(snapshot);
-        Assert.That(client.Names.Values, Is.All.EqualTo("冒险者"));
+        Assert.That(client.Names.Values, Is.All.EqualTo("冒險者"));
         client.ApplyLobbyState(snapshot with { Builds = null! });
-        Assert.That(client.Names.Values, Is.All.EqualTo("冒险者"));
+        Assert.That(client.Names.Values, Is.All.EqualTo("冒險者"));
     }
 
     [Test]
@@ -197,7 +197,7 @@ public class LobbyPrivacyAndReadiness45Tests
         var old = room.Begin();
         var changed = field switch
         {
-            "alias" => room.Hello with { DisplayName = "新昵称" },
+            "alias" => room.Hello with { DisplayName = "新暱稱" },
             "job" => room.Hello with { ClassJob = 24 },
             _ => room.Hello with { DebugBot = true }
         };
@@ -224,7 +224,7 @@ public class LobbyPrivacyAndReadiness45Tests
         Assert.That(wire, Does.Not.Contain("LocalPreview"));
         var session = new MultiplayerSession();
         session.ApplyLobbyState((LobbyStateMessage)JsonSerializer.Deserialize<MpMessage>(wire)!);
-        Assert.That(session.NameOf(id), Is.EqualTo("冒险者"));
+        Assert.That(session.NameOf(id), Is.EqualTo("冒險者"));
     }
 
     [Test]

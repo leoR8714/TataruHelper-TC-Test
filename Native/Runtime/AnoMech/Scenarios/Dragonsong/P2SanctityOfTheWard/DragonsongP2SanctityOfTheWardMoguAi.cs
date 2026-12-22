@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard;
 
 public sealed class DragonsongP2SanctityOfTheWardMoguAi : IScenarioAi<DragonsongP2SanctityOfTheWardState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private const float RimSpot = 20f;
@@ -29,11 +29,11 @@ public sealed class DragonsongP2SanctityOfTheWardMoguAi : IScenarioAi<Dragonsong
         var turnAt = world.Events.Elapsed + moveOn;
         bool NearKnight(PartyRole role) => east[role] == (state.ZephirinBearing < 180);
         bool ChangedGroup(PartyRole role) => NearKnight(role) == StartsWithOffTank(role);
-        world.Teaching.Explain(9.5f, 14f, "圣杖 · 分组与凝视", "一刀远离泽菲兰，二刀靠近泽菲兰。同组双点名由另一组近战补位。",
+        world.Teaching.Explain(9.5f, 14f, "聖杖 · 分組與凝視", "一刀遠離澤菲蘭，二刀靠近澤菲蘭。同組雙點名由另一組近戰補位。",
             role => (role == state.FirstSever ? "一刀，" : role == state.SecondSever ? "二刀，" :
-                    ChangedGroup(role) ? "跨组补位，" : "留在本组，") +
-                (NearKnight(role) ? "靠近泽菲兰。" : "远离泽菲兰。") +
-                (state.Clockwise ? "顺时针" : "逆时针") + "绕球，背对双眼。",
+                    ChangedGroup(role) ? "跨組補位，" : "留在本組，") +
+                (NearKnight(role) ? "靠近澤菲蘭。" : "遠離澤菲蘭。") +
+                (state.Clockwise ? "順時針" : "逆時針") + "繞球，背對雙眼。",
             role => Bearing(state.SafeBearing(east[role], world.Events.Elapsed < turnAt ? firstOffset : 33.3f), RimSpot));
 
         ai.Move(0f, () => ByRole(role => new Vector3(StartsWithOffTank(role) ? 3 : -3, 0, .5f + (int)role / 2)), jitter: 0);

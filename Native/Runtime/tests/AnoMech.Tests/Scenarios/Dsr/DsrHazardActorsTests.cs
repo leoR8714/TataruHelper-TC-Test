@@ -69,7 +69,7 @@ public sealed class DsrHazardActorsTests
         FakeGame.Install(); using var world = new SimWorld(new EventScheduler());
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => world.Events.Elapsed));
         var encounter = new DsrEncounter(7) { ProtectedPractice = true }; encounter.SetPaused(false);
-        var hazard = new Hazard { ActionId = action, Resolve = 1, PersistentUntil = 5, Label = action == 27542 ? "净化池" : "" };
+        var hazard = new Hazard { ActionId = action, Resolve = 1, PersistentUntil = 5, Label = action == 27542 ? "淨化池" : "" };
         encounter.Hazards.Add(hazard);
         var presentation = new DsrHazardActors(); presentation.Update(encounter, world);
         Assert.That(world.Children.OfType<SimEventObject>(), Is.Empty);
@@ -156,7 +156,7 @@ public sealed class DsrHazardActorsTests
         Assert.That(hazard.Resolved, Is.True);
         Assert.That(scenario.Encounter.Cues.Count(cue => cue.Kind == "Resolve" && cue.ActionId == action), Is.EqualTo(1));
         Assert.That(fake.Timeline.Rows.Count(row => row["kind"] == "ability" && row["id"] == action.ToString()), Is.EqualTo(1));
-        Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason.Contains("人数错误")), Is.True,
+        Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason.Contains("人數錯誤")), Is.True,
             "Precasting cannot suppress the actual mechanic or failure checks.");
     }
 
@@ -211,8 +211,8 @@ public sealed class DsrHazardActorsTests
         FakeGame.Install(); using var world = new SimWorld(new EventScheduler());
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => world.Events.Elapsed));
         var encounter = new DsrEncounter(7) { ProtectedPractice = true }; encounter.SetPaused(false);
-        var first = new Hazard { ActionId = 27542, Label = "净化池", Resolve = 1, ReadyAt = 1.85f, PersistentUntil = 5 };
-        var second = new Hazard { ActionId = 27542, Label = "净化池", Resolve = 1, ReadyAt = 1.85f, PersistentUntil = 5, Origin = new(10,0) };
+        var first = new Hazard { ActionId = 27542, Label = "淨化池", Resolve = 1, ReadyAt = 1.85f, PersistentUntil = 5 };
+        var second = new Hazard { ActionId = 27542, Label = "淨化池", Resolve = 1, ReadyAt = 1.85f, PersistentUntil = 5, Origin = new(10,0) };
         encounter.Hazards.Add(first); encounter.Hazards.Add(second);
         var presentation = new DsrHazardActors(); presentation.Update(encounter, world);
         encounter.Hazards.Clear(); encounter.Advance(1.9f); presentation.Update(encounter, world);

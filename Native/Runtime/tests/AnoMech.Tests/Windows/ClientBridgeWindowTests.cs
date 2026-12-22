@@ -46,7 +46,7 @@ public sealed class ClientBridgeWindowTests
         Assert.That(Confirm(""), Is.Null);
         Assert.That(Confirm("unknown"), Is.Null);
         var preview = Confirm(controls.EntryPreview("dragonsong"));
-        Assert.That(preview?.Label, Is.EqualTo("P6 双龙"));
+        Assert.That(preview?.Label, Is.EqualTo("P6 雙龍"));
         Assert.That(game.CanPull, Is.False);
         // The fake inn has no native gear. Exercise seating and the manual pull through the duty.
         duty.Start(preview!.Id, 2026, result => Assert.That(result.Succeeded, Is.True, result.Message));

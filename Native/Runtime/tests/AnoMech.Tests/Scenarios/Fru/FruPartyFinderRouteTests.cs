@@ -117,17 +117,17 @@ public sealed class FruPartyFinderRouteTests
                             Assert.That(text.Length, Is.LessThanOrEqualTo(Multiplayer.NetGuard.MaxStringLength));
                             if (role == north || role == south)
                             {
-                                Assert.That(text, Does.Contain(role == north ? "A 偏 2" : "C 偏 4").And.Contain("顺时针 30°"));
+                                Assert.That(text, Does.Contain(role == north ? "A 偏 2" : "C 偏 4").And.Contain("順時針 30°"));
                                 Assert.That(text, Does.Contain(circles == 2 ? role == north ? "左圈" : "右圈" : "唯一的圈"));
                             }
                             else
                             {
                                 var column = Seats.Count(r => r.IsDps() == role.IsDps() && r < role && r != north && r != south);
                                 string[] towers = role.IsDps() ? ["3", "A", "4", "2"] : ["1", "C", "2", "4"];
-                                Assert.That(text, Does.Contain($"踩 {towers[column]}（").And.Contain($"从西数第 {Math.Min(column + 1, 3)} 位"));
-                                if (column == 3) Assert.That(text, Does.Contain("跨排补位"));
+                                Assert.That(text, Does.Contain($"踩 {towers[column]}（").And.Contain($"從西數第 {Math.Min(column + 1, 3)} 位"));
+                                if (column == 3) Assert.That(text, Does.Contain("跨排補位"));
                                 if (role == MeleeDpsA && circles == 0)
-                                    Assert.That(text, Does.Contain("D4 跨排补位").And.Contain("踩 3（东南）").And.Contain("等第五锤"));
+                                    Assert.That(text, Does.Contain("D4 跨排補位").And.Contain("踩 3（東南）").And.Contain("等第五錘"));
                             }
                             briefed++;
                         }
@@ -162,10 +162,10 @@ public sealed class FruPartyFinderRouteTests
                     CheckBrief(p, "光之失控 · 中央塔", (role, text) =>
                     {
                         var stacks = p.Member(role)!.FindStatus(FruConstants.StatusId.Lightsteeped)?.Stacks ?? 0;
-                        Assert.That(text, Does.Contain($"{stacks} 层过量光").And.Contain(stacks == 2 ? "进场中" : "塔外"));
+                        Assert.That(text, Does.Contain($"{stacks} 層過量光").And.Contain(stacks == 2 ? "進場中" : "塔外"));
                     });
                 if (p.Crossed(34f))
-                    CheckBrief(p, "光之失控 · 强放逐", (role, text) =>
+                    CheckBrief(p, "光之失控 · 強放逐", (role, text) =>
                     {
                         string[] partners = ["D3", "D4", "D1", "D2", "H1", "H2", "MT", "ST"];
                         Assert.That(text, Does.Contain((int)south % 2 == 0 ? $"和 {partners[(int)role]} " : "分散圈"));
@@ -215,20 +215,20 @@ public sealed class FruPartyFinderRouteTests
             {
                 Vector3 At(PartyRole role) => p.Member(role)!.Position;
                 if (p.Crossed(13.1f))
-                    CheckBrief(p, "启示录 · 黑暗之水", (role, text) =>
+                    CheckBrief(p, "啟示錄 · 黑暗之水", (role, text) =>
                     {
                         bool changed = west.Contains(role) == role.IsDps();
-                        Assert.That(text, Does.Contain(changed ? "排在后面" : "排在前面"));
-                        Assert.That(text, Does.Contain(west.Contains(role) ? "西组" : "东组"));
+                        Assert.That(text, Does.Contain(changed ? "排在後面" : "排在前面"));
+                        Assert.That(text, Does.Contain(west.Contains(role) ? "西組" : "東組"));
                     });
                 if (p.Crossed(25f))
-                    CheckBrief(p, "启示录 · 人群车头", (role, text) =>
+                    CheckBrief(p, "啟示錄 · 人群車頭", (role, text) =>
                     {
                         var group = west.Contains(role) ? west : east;
                         var slot = Array.IndexOf(group, role) + (group == west ? 0 : 4);
                         Assert.That(text, Does.Contain($"按 {FruConstants.SeatName((PartyRole)slot)} 位"));
-                        Assert.That(text, Does.Contain(group[0] == role ? "单独引圈" : "人群"));
-                        Assert.That(text, Does.Contain((slot % 4) switch { 0 => "第二下地火后", 1 => "等红圈判定", _ => "先横移" }));
+                        Assert.That(text, Does.Contain(group[0] == role ? "單獨引圈" : "人群"));
+                        Assert.That(text, Does.Contain((slot % 4) switch { 0 => "第二下地火後", 1 => "等紅圈判定", _ => "先橫移" }));
                     });
                 if (p.Crossed(22.75f) || p.Crossed(24.75f))
                     foreach (var role in Seats)
@@ -310,15 +310,15 @@ public sealed class FruPartyFinderRouteTests
                         if ((int)role % 4 > 0) Assert.That(At(role).X, Is.GreaterThan(At(role - 1).X));
                     }
                 if (p.Crossed(22.2f))
-                    CheckBrief(p, "光与暗的龙诗 · 翻花绳", (role, text) =>
+                    CheckBrief(p, "光與暗的龍詩 · 翻花繩", (role, text) =>
                     {
-                        string[] shapes = ["蝴蝶结", "矩形", "沙漏"];
+                        string[] shapes = ["蝴蝶結", "矩形", "沙漏"];
                         int pos = Array.IndexOf(chained, role);
                         if (pos >= 0)
                             Assert.That(text, Does.Contain(shapes[shape]).And.Contain(pos < 2 ? "北塔" : "南塔"));
                         else
-                            Assert.That(text, Does.Contain(moveWater ? "两水同侧" : "南北各一水")
-                                .And.Contain(Array.IndexOf(free, role) < 2 ? "北半场" : "南半场"));
+                            Assert.That(text, Does.Contain(moveWater ? "兩水同側" : "南北各一水")
+                                .And.Contain(Array.IndexOf(free, role) < 2 ? "北半場" : "南半場"));
                     });
                 if (p.Crossed(24.15f))
                     for (int i = 0; i < initial.Length; i++)
@@ -368,25 +368,25 @@ public sealed class FruPartyFinderRouteTests
             {
                 Vector3 At(PartyRole role) => p.Member(role)!.Position;
                 if (p.Crossed(12.1f))
-                    CheckBrief(p, "时间结晶", (role, text) =>
+                    CheckBrief(p, "時間結晶", (role, text) =>
                     {
-                        Assert.That(text, Does.Not.Contain("西北").And.Not.Contain("东北").And.Not.Contain("西南").And.Not.Contain("东南"));
+                        Assert.That(text, Does.Not.Contain("西北").And.Not.Contain("東北").And.Not.Contain("西南").And.Not.Contain("東南"));
                         if (p.Member(role)!.HasStatus(FruConstants.StatusId.Wyrmclaw))
                             Assert.That(text, Does.Contain("按 H1、H2、MT、ST").And.Contain("去"));
                     });
                 if (p.Crossed(15.7f))
-                    CheckBrief(p, "时间结晶 · 龙头与沙漏", (role, text) =>
+                    CheckBrief(p, "時間結晶 · 龍頭與沙漏", (role, text) =>
                     {
                         bool Has(ushort id) => p.Member(role)!.HasStatus(id);
                         duties[(int)role] = text;
                         if (Has(FruConstants.StatusId.Wyrmclaw))
                         {
-                            Assert.That(text, Does.Contain(Has(FruConstants.StatusId.DarkAeroWaiting) ? "第二次龙头" : "第一次龙头"));
+                            Assert.That(text, Does.Contain(Has(FruConstants.StatusId.DarkAeroWaiting) ? "第二次龍頭" : "第一次龍頭"));
                             return;
                         }
-                        var source = Has(FruConstants.StatusId.DarkEruptionWaiting) ? "西侧红冰" :
-                            Has(FruConstants.StatusId.DarkBlizzardWaiting) ? "西侧红风" :
-                            Has(FruConstants.StatusId.DarkWaterWaiting) ? "东侧红风" : "东侧红冰";
+                        var source = Has(FruConstants.StatusId.DarkEruptionWaiting) ? "西側紅冰" :
+                            Has(FruConstants.StatusId.DarkBlizzardWaiting) ? "西側紅風" :
+                            Has(FruConstants.StatusId.DarkWaterWaiting) ? "東側紅風" : "東側紅冰";
                         Assert.That(text, Does.Contain(source).And.Contain("消牙"));
                     });
                 if (p.Crossed(22.65f))
@@ -397,18 +397,18 @@ public sealed class FruPartyFinderRouteTests
                         var point = At(role);
                         var text = duties[(int)role];
                         var west = point.X < 0;
-                        if (text.StartsWith("红冰")) Assert.That(text, Does.Contain(west ? "西侧" : "东侧"));
-                        else Assert.That(text, Does.Contain(point.Z < 0 ? west ? "西北" : "东北" : west ? "西南" : "东南"));
-                        if (text.StartsWith("红风"))
-                            Assert.That(text, Does.Contain(Vector3.Distance(point, At(water)) < 3f ? "和蓝水组分摊" : "和蓝水组拉开"));
+                        if (text.StartsWith("紅冰")) Assert.That(text, Does.Contain(west ? "西側" : "東側"));
+                        else Assert.That(text, Does.Contain(point.Z < 0 ? west ? "西北" : "東北" : west ? "西南" : "東南"));
+                        if (text.StartsWith("紅風"))
+                            Assert.That(text, Does.Contain(Vector3.Distance(point, At(water)) < 3f ? "和藍水組分攤" : "和藍水組拉開"));
                     }
                 }
                 if (p.Crossed(41.4f))
-                    CheckBrief(p, "时间结晶 · Y 字回返", (role, text) =>
+                    CheckBrief(p, "時間結晶 · Y 字回返", (role, text) =>
                     {
                         Assert.That(text, Does.Contain(corner is CrystallizeCorner.NE or CrystallizeCorner.NW ? "A 起" : "C 起"));
-                        Assert.That(text, Does.Contain(corner is CrystallizeCorner.NE or CrystallizeCorner.SE ? "起点 B" : "起点 D"));
-                        Assert.That(text, Does.Contain("两次击退"));
+                        Assert.That(text, Does.Contain(corner is CrystallizeCorner.NE or CrystallizeCorner.SE ? "起點 B" : "起點 D"));
+                        Assert.That(text, Does.Contain("兩次擊退"));
                         returnInstructions[(int)role] = text;
                     });
                 if (p.Crossed(44.8f))
@@ -417,8 +417,8 @@ public sealed class FruPartyFinderRouteTests
                     foreach (var role in Seats)
                     {
                         var point = At(role);
-                        var expected = !role.IsTank() ? "两坦之间" :
-                            Math.Abs(point.X) > Math.Abs(point.Z) ? "靠第一组" : "靠第二组";
+                        var expected = !role.IsTank() ? "兩坦之間" :
+                            Math.Abs(point.X) > Math.Abs(point.Z) ? "靠第一組" : "靠第二組";
                         Assert.That(returnInstructions[(int)role], Does.Contain(expected));
                     }
                     Assert.That(Vector3.Distance(At(MainTank), At(OffTank)), Is.GreaterThan(7.5f));
@@ -474,22 +474,22 @@ public sealed class FruPartyFinderRouteTests
             {
                 Vector3 At(PartyRole role) => p.Member(role)!.Position;
                 if (p.Crossed(6.3f))
-                    CheckBrief(p, "乐园再生 · 人群无脑塔", (role, text) =>
+                    CheckBrief(p, "樂園再生 · 人群無腦塔", (role, text) =>
                     {
-                        Assert.That(text, Does.Contain("以首塔为 6 点").And.Contain(role.IsTank() ? "引双翼" :
+                        Assert.That(text, Does.Contain("以首塔為 6 點").And.Contain(role.IsTank() ? "引雙翼" :
                             melee.Contains(role) ? "固定踩首塔" : healers.Contains(role) ? "固定踩左上塔" : "固定踩右上塔"));
                         Assert.That(text, Does.Not.Contain("暗先").And.Not.Contain("光先"));
                     });
                 if (p.Crossed(8.8f))
-                    CheckBrief(p, "乐园再生 · 双翼与踩塔", (_, text) =>
-                        Assert.That(text, Does.Contain(darkFirst ? "暗先点最近" : "光先点最远")));
+                    CheckBrief(p, "樂園再生 · 雙翼與踩塔", (_, text) =>
+                        Assert.That(text, Does.Contain(darkFirst ? "暗先點最近" : "光先點最遠")));
                 if (p.Crossed(30.2f))
-                    CheckBrief(p, "极化打击 · 直线与回响", (role, text) =>
+                    CheckBrief(p, "極化打擊 · 直線與迴響", (role, text) =>
                     {
-                        Assert.That(text, Does.Contain((int)role % 2 == 0 ? "西南组" : "东南组").And.Contain("易伤").And.Contain("回响"));
-                        Assert.That(text, Does.Contain(role.IsTank() ? "第 1 轮" : melee.Contains(role) ? "第 2 轮" :
-                            ranged.Contains(role) ? "第 3 轮" : "第 4 轮"));
-                        Assert.That(text, Does.Contain("分摊后换边"));
+                        Assert.That(text, Does.Contain((int)role % 2 == 0 ? "西南組" : "東南組").And.Contain("易傷").And.Contain("迴響"));
+                        Assert.That(text, Does.Contain(role.IsTank() ? "第 1 輪" : melee.Contains(role) ? "第 2 輪" :
+                            ranged.Contains(role) ? "第 3 輪" : "第 4 輪"));
+                        Assert.That(text, Does.Contain("分攤後換邊"));
                     });
                 if (soaks < 3 && p.Crossed(FruP5ParadiseRegainedState.TowerHitAt(soaks) - .05f))
                 {

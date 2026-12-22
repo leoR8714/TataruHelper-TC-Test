@@ -45,7 +45,7 @@ public sealed partial class DsrEncounter
         {
             if(Vec2.Distance(member.Position,plan.Centre)>PlanarPrisonPlan.UnverifiedRadius)
             {
-                if(escapedPrison.Add(member.Slot))Fail(member.Slot,"牢狱边界：越出原作者9m练习范围（未校准）");
+                if(escapedPrison.Add(member.Slot))Fail(member.Slot,"牢獄邊界：越出原作者9m練習範圍（未校準）");
             }
             else escapedPrison.Remove(member.Slot);
         }

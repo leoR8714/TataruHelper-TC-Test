@@ -29,7 +29,7 @@ public sealed partial class GameRuntimeControlAdapter
         if (running && !level90 && !practiceJob.Active) return false;
         var job = practiceJob.EffectiveJob;
         if (level90 && (job <= 0 || CombatJobCatalog.Find((uint)job) == null))
-            throw new InvalidOperationException("请先选择支持的战斗职业。");
+            throw new InvalidOperationException("請先選擇支援的戰鬥職業。");
         var reuse90 = KeepTrainingLevel90(current, entryId, practiceJob.ConfirmedProfile is { Level: 90 });
         var useActual = reuse90 && practiceJob.OwnsActualDsr;
         var withParty = useActual && practiceJob.ConfirmedActualDsr?.ConfiguredPartyJobs != null;
@@ -51,7 +51,7 @@ public sealed partial class GameRuntimeControlAdapter
             try
             {
                 if (reuse90 && (practiceJob.ConfirmedProfile?.JobId != job || practiceJob.EffectiveLevel != 90))
-                    throw new InvalidOperationException("未能确认木人练习的职业与 90 级配装。");
+                    throw new InvalidOperationException("未能確認木人練習的職業與 90 級配裝。");
                 Begin(next, FinishStart);
             }
             catch (InvalidOperationException error) { FinishStart(new(false, error.Message)); }

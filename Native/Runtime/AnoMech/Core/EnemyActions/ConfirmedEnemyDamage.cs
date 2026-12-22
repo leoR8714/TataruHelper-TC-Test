@@ -93,7 +93,7 @@ internal sealed class ConfirmedEnemyDamage
                     effective = currentHp > 0 ? currentHp - 1 : 0;
             }
         }
-        return target.Actor.ApplyDamage(effective, action, explanation ?? $"受到 {effective} 点伤害", damageSource, execution);
+        return target.Actor.ApplyDamage(effective, action, explanation ?? $"受到 {effective} 點傷害", damageSource, execution);
     }
 
     internal void ConfirmDeathProtection(uint sequence, Guid execution)

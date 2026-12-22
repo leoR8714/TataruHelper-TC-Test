@@ -10,20 +10,20 @@ namespace AnoMech.Scenarios.Fru;
 
 public sealed class FruControlDuty : IControlDuty
 {
-    private const string MechanicValidation = "从所选机制开始，仅练习这一段。";
-    private const string DevelopmentValidation = "开发验证中：准备倒数可选 5～30 秒，默认 15 秒，从 P1 连续开战。五阶段实跑、双首领收尾和最终击杀／狂暴待验收。";
+    private const string MechanicValidation = "從所選機制開始，僅練習這一段。";
+    private const string DevelopmentValidation = "開發驗證中：準備倒數可選 5～30 秒，預設 15 秒，從 P1 連續開戰。五階段實跑、雙首領收尾和最終擊殺／狂暴待驗收。";
     private const string DevelopmentId = nameof(FruEncounterScenario);
     private const string ResumeId = DevelopmentId + ".ResumePractice";
-    private const string StageValidation = "阶段开发验证。固定队从本阶段开场，最终击杀只记为阶段练习完成。";
+    private const string StageValidation = "階段開發驗證。固定隊從本階段開場，最終擊殺只記為階段練習完成。";
     private sealed record DevelopmentEntry(string Id, string Name, EdenPhase Phase, string Validation);
     private static readonly DevelopmentEntry[] Entries =
     [
-        new(DevelopmentId, "整本连续练习 · P1–P5（开发验证）", EdenPhase.Fatebreaker, DevelopmentValidation),
-        new(DevelopmentId + ".P2", "P2 开场·阶段验证", EdenPhase.Usurper, StageValidation),
-        new(DevelopmentId + ".Ice", "P2.5 冰晶转场·阶段练习", EdenPhase.Ice, StageValidation),
-        new(DevelopmentId + ".P3", "P3 开场·阶段验证", EdenPhase.Oracle, StageValidation),
-        new(DevelopmentId + ".P4", "P4 开场·阶段验证", EdenPhase.Both, StageValidation),
-        new(DevelopmentId + ".P5", "P5 开场·阶段验证", EdenPhase.Pandora, StageValidation)
+        new(DevelopmentId, "整本連續練習 · P1–P5（開發驗證）", EdenPhase.Fatebreaker, DevelopmentValidation),
+        new(DevelopmentId + ".P2", "P2 開場·階段驗證", EdenPhase.Usurper, StageValidation),
+        new(DevelopmentId + ".Ice", "P2.5 冰晶轉場·階段練習", EdenPhase.Ice, StageValidation),
+        new(DevelopmentId + ".P3", "P3 開場·階段驗證", EdenPhase.Oracle, StageValidation),
+        new(DevelopmentId + ".P4", "P4 開場·階段驗證", EdenPhase.Both, StageValidation),
+        new(DevelopmentId + ".P5", "P5 開場·階段驗證", EdenPhase.Pandora, StageValidation)
     ];
     private readonly Game game;
     private readonly bool developmentEntry;
@@ -50,10 +50,10 @@ public sealed class FruControlDuty : IControlDuty
 
     public DutyInfo Describe() => new()
     {
-        id = "fru", name = "伊甸绝境战", available = true, validation = "8 个专项练习可用。整本另列开发验证状态。",
+        id = "fru", name = "伊甸絕境戰", available = true, validation = "8 個專項練習可用。整本另列開發驗證狀態。",
         phases = Scenarios.Select(s => new PhaseInfo
         {
-            id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name, name = "专项 · " + s.DisplayName(), available = true, validation = MechanicValidation
+            id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name, name = "專項 · " + s.DisplayName(), available = true, validation = MechanicValidation
         }).Concat(Entries.Select(entry => new PhaseInfo
         {
             id = entry.Id, strategy = FruEncounterScenario.StrategyName, name = entry.Name, available = DevelopmentAvailable, validation = entry.Validation
@@ -65,8 +65,8 @@ public sealed class FruControlDuty : IControlDuty
     private IEnumerable<PhaseInfo> SavedPractice()
     {
         if (DevelopmentAvailable && SavedEntry() is { } saved)
-            yield return new PhaseInfo { id = ResumeId, resumePhaseId = saved.Id, strategy = FruEncounterScenario.StrategyName, name = "继续上次进度 · " + saved.Name,
-                available = true, validation = $"从已到达的阶段开场重新练习，使用存档种子 {Plugin.Config.EdenPracticeCheckpointSeed}。" };
+            yield return new PhaseInfo { id = ResumeId, resumePhaseId = saved.Id, strategy = FruEncounterScenario.StrategyName, name = "繼續上次進度 · " + saved.Name,
+                available = true, validation = $"從已到達的階段開場重新練習，使用存檔種子 {Plugin.Config.EdenPracticeCheckpointSeed}。" };
     }
 
     private void RecordProgress(EdenPhase phase, int seed)
@@ -100,7 +100,7 @@ public sealed class FruControlDuty : IControlDuty
         {
             if (!DevelopmentAvailable || SavedEntry() is not { } saved)
             {
-                completed(new(false, "没有可恢复的绝伊甸阶段存档。"));
+                completed(new(false, "沒有可恢復的絕伊甸階段存檔。"));
                 return;
             }
             phaseId = saved.Id;
@@ -127,7 +127,7 @@ public sealed class FruControlDuty : IControlDuty
         game.SelectPractice(Create, error =>
         {
             if (error == null) lastPhaseId = phaseId;
-            completed(new(error == null, error ?? (game.Opening != null ? "已就位，请在游戏内点击倒计时。" : "Started " + phaseId)));
+            completed(new(error == null, error ?? (game.Opening != null ? "已就位，請在遊戲內點選倒計時。" : "Started " + phaseId)));
         });
     }
 

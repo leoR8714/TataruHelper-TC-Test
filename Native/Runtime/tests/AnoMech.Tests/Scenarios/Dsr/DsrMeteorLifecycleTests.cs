@@ -41,7 +41,7 @@ public sealed class DsrMeteorLifecycleTests
         var impacts=scenario.Encounter.Cues.Where(c=>c.ActionId==27544).ToArray();
         Assert.That(impacts.Length,Is.EqualTo(outcome=="killed"?0:outcome=="partial-protected"?5:8));
         Assert.That(fake.BattleCharas.Timeline.Rows.Count(r=>r["kind"]=="ability" && r["id"]=="27544"),Is.EqualTo(outcome=="killed"?0:outcome=="partial-protected"?5:8));
-        Assert.That(scenario.Encounter.Failures.Any(f=>f.Reason=="圣陨石未全部击破"),Is.EqualTo(outcome!="killed"));
+        Assert.That(scenario.Encounter.Failures.Any(f=>f.Reason=="聖隕石未全部擊破"),Is.EqualTo(outcome!="killed"));
         if(outcome=="normal-timeout")
         {
             Assert.That(scenario.Encounter.Failed,Is.True);
@@ -55,7 +55,7 @@ public sealed class DsrMeteorLifecycleTests
             Assert.That(boss.Targetable,Is.True);
             Assert.That(meteors.All(m=>!m.IsActive),Is.True);
             Assert.That(scenario.Encounter.Actors.Any(a=>a.Key.StartsWith("Meteor")),Is.False);
-            Assert.That(scenario.Encounter.CoverageGaps.Any(g=>g.Contains("非击杀")||g.Contains("不视为击杀")),Is.True);
+            Assert.That(scenario.Encounter.CoverageGaps.Any(g=>g.Contains("非擊殺")||g.Contains("不視為擊殺")),Is.True);
             Assert.That(DsrNpcCombat.SelectTarget(scenario.Encounter,0),Is.EqualTo("BossP5"));
         }
     }

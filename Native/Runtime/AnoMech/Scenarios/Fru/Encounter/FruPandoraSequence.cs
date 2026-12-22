@@ -130,7 +130,7 @@ internal sealed class FruPandoraSequence : IWorldEventListener, IDisposable
     {
         EndBlock();
         if (original?.IsCurrent != true) return;
-        world.Teaching.Explain(0, 7f, "潘多拉之匣", "全队受到伤害。", _ => "集合，开减伤。");
+        world.Teaching.Explain(0, 7f, "潘多拉之匣", "全隊受到傷害。", _ => "集合，開減傷。");
         pandora.Cast(Box);
         Talk(34);
         actors.At(5f, () => Talk(38));

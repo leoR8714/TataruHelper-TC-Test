@@ -15,39 +15,39 @@ internal sealed class UwuControlDuty(Game game) : IControlDuty
     public string CurrentPhaseId => OwnsCurrentSession && game.ActiveScenario is { } active ? active.GetType().Name : "";
     public DutyInfo Describe() => new()
     {
-        id = "uwu", name = "究极神兵绝境战", available = true, validation = "70 级 · 装等同步 375 · 专项练习",
+        id = "uwu", name = "究極神兵絕境戰", available = true, validation = "70 級 · 裝等同步 375 · 專項練習",
         phases = Practices().Select(s => new PhaseInfo { id = s.GetType().Name, strategy = s.AiStrats.FirstOrDefault()?.Name, name = s switch
         {
-            UwuGarudaOpening => "迦楼罗开场",
-            UwuGarudaThermal => "迦楼罗觉醒 · 低气压与连线",
-            UltimatePredation.UltimatePredationScenario => "究极追击",
-            UltimateSuppression.UltimateSuppressionScenario => "究极压制",
+            UwuGarudaOpening => "迦樓羅開場",
+            UwuGarudaThermal => "迦樓羅覺醒 · 低氣壓與連線",
+            UltimatePredation.UltimatePredationScenario => "究極追擊",
+            UltimateSuppression.UltimateSuppressionScenario => "究極壓制",
             _ => s.DisplayName()
         }, available = true, validation = s switch
         {
-            UwuGarudaOpening => "副坦接刺羽 · 集火柔羽 · 摩擦消层 · 姐妹连线觉醒",
-            UwuGarudaThermal => "从刺羽致死开始 · 场中消层 · 双线接取",
-            _ => "独立机制练习"
+            UwuGarudaOpening => "副坦接刺羽 · 集火柔羽 · 摩擦消層 · 姐妹連線覺醒",
+            UwuGarudaThermal => "從刺羽致死開始 · 場中消層 · 雙線接取",
+            _ => "獨立機制練習"
         } }).ToArray()
     };
 
     public void Enter(Action<ControlOutcome> completed)
     {
-        if (OwnsCurrentSession && game.ZoneReady && game.Mode == SessionMode.Local) { completed(new(true, "已进入究极神兵绝境战")); return; }
-        game.ZoneIn(UwuZone.Instance, SessionMode.Local, error => completed(new(error == null, error ?? "已进入究极神兵绝境战")));
+        if (OwnsCurrentSession && game.ZoneReady && game.Mode == SessionMode.Local) { completed(new(true, "已進入究極神兵絕境戰")); return; }
+        game.ZoneIn(UwuZone.Instance, SessionMode.Local, error => completed(new(error == null, error ?? "已進入究極神兵絕境戰")));
     }
 
     public void Start(string phaseId, int seed, Action<ControlOutcome> completed)
     {
         var practice = Practices().FirstOrDefault(s => s.GetType().Name == phaseId);
-        if (practice == null || !OwnsCurrentSession) { completed(new(false, practice == null ? "未找到所选练习" : "请先进入究极神兵绝境战")); return; }
+        if (practice == null || !OwnsCurrentSession) { completed(new(false, practice == null ? "未找到所選練習" : "請先進入究極神兵絕境戰")); return; }
         int role = NpcControlService.For(game).PlayerRoleOverride;
         var roster = new UwuPracticeParty(role >= 0 ? (PartyRole)role : null);
         if (practice is UwuGarudaOpening) practice = new UwuGarudaOpening { PartyAttacks = true };
         game.StartScenario(new RunScenarioParams(practice, roster, 0, 0, seed), error =>
         {
             if (error == null) lastPhase = phaseId;
-            completed(new(error == null, error ?? "已启动练习"));
+            completed(new(error == null, error ?? "已啟動練習"));
         });
     }
     public void Restart(int seed, Action<ControlOutcome> completed) => Start(lastPhase, seed, completed);

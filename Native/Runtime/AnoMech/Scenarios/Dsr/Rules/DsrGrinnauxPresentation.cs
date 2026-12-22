@@ -27,7 +27,7 @@ public sealed partial class DsrEncounter
             sourceGrinnauxTeleportAttempted = true;
             if (actor is { HP: > 0 } && Time < cast.At)
             {
-                var cue = Emit(25321, "GrinnauxTeleport", actor.Key, "格里诺回到场中", new Vec2(), -1);
+                var cue = Emit(25321, "GrinnauxTeleport", actor.Key, "格里諾回到場中", new Vec2(), -1);
                 cue.SourceActorOID = actor.OID; cue.HasFacing = true; cue.Facing = actor.Facing;
                 cue.ReleaseAt = cast.At;
             }
@@ -35,14 +35,14 @@ public sealed partial class DsrEncounter
         if (!sourceGrinnauxCentered && Time >= cast.At)
         {
             sourceGrinnauxCentered = true;
-            if (actor is { HP: > 0 }) PlaceActor(actor, new Vec2(), actor.Facing, "超维斩场中来源");
+            if (actor is { HP: > 0 }) PlaceActor(actor, new Vec2(), actor.Facing, "超維斬場中來源");
         }
         if (!sourceSecondSlashPresented && Time >= waves[1].At - 1.2f)
         {
             sourceSecondSlashPresented = true;
             if (actor is { HP: > 0 } && Time < waves[1].At)
             {
-                var cue = Emit(25365, "GrinnauxSecondSlash", actor.Key, "第二轮超维斩动作", actor.Position, -1);
+                var cue = Emit(25365, "GrinnauxSecondSlash", actor.Key, "第二輪超維斬動作", actor.Position, -1);
                 cue.SourceActorOID = actor.OID; cue.HasFacing = true; cue.Facing = actor.Facing;
                 cue.ReleaseAt = waves[1].At;
             }

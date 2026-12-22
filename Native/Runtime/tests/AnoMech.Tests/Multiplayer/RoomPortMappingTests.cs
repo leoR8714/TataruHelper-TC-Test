@@ -102,7 +102,7 @@ public sealed class RoomPortMappingTests
         var manager = new MultiplayerManager();
         var manual = Manual();
         manual.publicAddress = address;
-        Assert.That(manager.CreateRoom(Lan, Local.Port, manual), Does.Contain("公网 IPv4"));
+        Assert.That(manager.CreateRoom(Lan, Local.Port, manual), Does.Contain("公網 IPv4"));
         Assert.That(manager.Embedded.IsRunning, Is.False);
     }
 
@@ -188,7 +188,7 @@ public sealed class RoomPortMappingTests
             router.Address = IPAddress.Parse("100.80.0.1");
             clock.AdvanceTo(15.1);
             await Until(() => mp.FullInvite == null, () => host.Frame(.01f));
-            Assert.That(mp.RoomMappingDetail, Does.Contain("映射已中断"));
+            Assert.That(mp.RoomMappingDetail, Does.Contain("對映已中斷"));
             Assert.That(PracticeFault.Prefix(mp.RoomMappingDetail), Is.SameAs(PracticeFault.Renewal));
             Assert.That(mp.SessionCode, Is.EqualTo(original));
             Assert.That(mp.IsConnected && mp.Embedded.IsRunning, Is.True);
@@ -343,7 +343,7 @@ public sealed class RoomPortMappingTests
             Assert.That(mp.FullInvite, Is.Null);
             Assert.That(mp.Embedded.IsRunning, Is.False);
             await Until(() => mp.RoomMappingDetail != null, () => host.Frame(.01f));
-            Assert.That(mp.RoomMappingDetail, Does.Contain("未能确认"));
+            Assert.That(mp.RoomMappingDetail, Does.Contain("未能確認"));
             Assert.That(PracticeFault.Prefix(mp.RoomMappingDetail), Is.SameAs(PracticeFault.Cleanup));
         }
         finally { host.Do(() => { mp.Dispose(); host.Game.Dispose(); }); }
@@ -370,7 +370,7 @@ public sealed class RoomPortMappingTests
             return device!.Discover(local, token);
         }
         var host = new TestClient("房主", PartyRole.MainTank, 20, clock, true, 0, (0, 0), useRoomSockets: true, discoverRoomGateway: Discover);
-        var guest = new TestClient("队友", PartyRole.OffTank, 20, clock, false, 0, (0, 0), useRoomSockets: true);
+        var guest = new TestClient("隊友", PartyRole.OffTank, 20, clock, false, 0, (0, 0), useRoomSockets: true);
         var mp = host.Multiplayer;
         var previousClientState = Plugin.ClientState;
         GameRuntimeControlAdapter controls = null!;

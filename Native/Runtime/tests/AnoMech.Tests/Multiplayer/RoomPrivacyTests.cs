@@ -11,8 +11,8 @@ public class RoomPrivacyTests
     [Test]
     public void EmptyAliasesAreAnonymousAndWireNamesHaveAStableFallback()
     {
-        Assert.That(RoomAlias.ForLocal(null), Does.Match("^冒险者[0-9a-f]{6}$"));
-        Assert.That(RoomAlias.ForLocal("  "), Does.Match("^冒险者[0-9a-f]{6}$"));
+        Assert.That(RoomAlias.ForLocal(null), Does.Match("^冒險者[0-9a-f]{6}$"));
+        Assert.That(RoomAlias.ForLocal("  "), Does.Match("^冒險者[0-9a-f]{6}$"));
         var limit = new string('甲', 10) + "A";
         Assert.That(RoomAlias.ForLocal(" " + limit + " "), Is.EqualTo(limit));
         Assert.Throws<ArgumentException>(() => RoomAlias.ForLocal(limit + "B"));
@@ -25,8 +25,8 @@ public class RoomPrivacyTests
         var peer = new MultiplayerSession();
         peer.ApplyLobbyState(lobby);
         Assert.That(peer.NameOf(owner), Is.EqualTo(limit));
-        Assert.That(peer.NameOf(guest), Is.EqualTo("冒险者"));
-        Assert.That(RoomAlias.FromPeer(limit + "B"), Is.EqualTo("冒险者"));
+        Assert.That(peer.NameOf(guest), Is.EqualTo("冒險者"));
+        Assert.That(RoomAlias.FromPeer(limit + "B"), Is.EqualTo("冒險者"));
         Assert.That(lobby.Checking, Is.False);
     }
 
@@ -49,11 +49,11 @@ public class RoomPrivacyTests
                     checkedAfterReply = true;
                     Assert.That(mp.LobbyLocked, Is.True);
                     Assert.That(mp.SetDebugBotControlled(!delegated), Is.False);
-                    Assert.Throws<InvalidOperationException>(() => mp.SetRoomAlias("迟到的改名"));
+                    Assert.Throws<InvalidOperationException>(() => mp.SetRoomAlias("遲到的改名"));
                 };
             }, inLobby: c =>
             {
-                c.Multiplayer.SetRoomAlias(c.IsHost ? "房主甲" : "队员乙");
+                c.Multiplayer.SetRoomAlias(c.IsHost ? "房主甲" : "隊員乙");
                 c.Multiplayer.SelectRoomJob(c.IsHost ? 30 : 28);
             }, inputs: [
                 (4, 0, c =>
@@ -61,14 +61,14 @@ public class RoomPrivacyTests
                     var party = c.Game.World.Party;
                     var guest = party.Get(PartyRole.ShieldHealer)!;
                     Assert.That(party.IsBotDriven(guest), Is.EqualTo(delegated));
-                    Assert.That(guest switch { SimPartyNpc bot => bot.DisplayName, SimNetworkPuppet peer => peer.DisplayName, _ => "" }, Is.EqualTo("队员乙"));
+                    Assert.That(guest switch { SimPartyNpc bot => bot.DisplayName, SimNetworkPuppet peer => peer.DisplayName, _ => "" }, Is.EqualTo("隊員乙"));
                     Assert.That(c.Multiplayer.OwnRoomName, Is.EqualTo("房主甲"));
                 }),
                 (4, 1, c =>
                 {
                     var host = c.Game.World.Party.Get(PartyRole.MeleeDpsA) as SimNetworkPuppet;
                     Assert.That(host?.DisplayName, Is.EqualTo("房主甲"));
-                    Assert.That(c.Multiplayer.OwnRoomName, Is.EqualTo("队员乙"));
+                    Assert.That(c.Multiplayer.OwnRoomName, Is.EqualTo("隊員乙"));
                     Assert.That(c.Multiplayer.LobbyLocked, Is.True);
                 }),
                 (5, 0, c => c.Game.Reset())]);
@@ -76,8 +76,8 @@ public class RoomPrivacyTests
         Assert.That(run.InputsLeft, Is.Zero);
         Assert.That(checkedAfterReply, Is.True);
         var hellos = run.Relay.Sends.Select(s => s.Message).OfType<HelloMessage>().ToArray();
-        Assert.That(hellos.Select(h => h.DisplayName).Distinct(), Is.EquivalentTo(new[] { "初始乙", "队员乙" }));
-        Assert.That(hellos.Last(h => h.DisplayName == "队员乙").DebugBot, Is.EqualTo(delegated));
+        Assert.That(hellos.Select(h => h.DisplayName).Distinct(), Is.EquivalentTo(new[] { "初始乙", "隊員乙" }));
+        Assert.That(hellos.Last(h => h.DisplayName == "隊員乙").DebugBot, Is.EqualTo(delegated));
         var states = run.Host.StreamSent.Select(s => s.Message).OfType<LobbyStateMessage>().ToArray();
         Assert.That(states.SelectMany(s => s.Names.Values).Any(name => name is "Host" or "Peer1"), Is.False);
         Assert.That(states.Any(s => s.Checking && !s.Started), Is.True);
@@ -95,7 +95,7 @@ public class RoomPrivacyTests
                 c.Fake.BattleCharas.Player.Level = c.IsHost ? (byte)100 : (byte)90;
                 c.Fake.BattleCharas.Player.ClassJob = c.IsHost ? (byte)30 : (byte)28;
             });
-        Assert.That(run.Failure, Does.Contain("无法开始"));
+        Assert.That(run.Failure, Does.Contain("無法開始"));
         var states = run.Host.StreamSent.Select(s => s.Message).OfType<LobbyStateMessage>().ToArray();
         Assert.That(states.Any(s => s.Checking), Is.True);
         Assert.That(states.Last().Checking || states.Last().Started, Is.False);

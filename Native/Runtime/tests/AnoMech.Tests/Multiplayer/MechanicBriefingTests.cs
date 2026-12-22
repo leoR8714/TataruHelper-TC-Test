@@ -25,22 +25,22 @@ public sealed class MechanicBriefingTests
         {
             Assert.That(id, Is.GreaterThan(previous));
             previous = id;
-            Assert.That(instruction(PartyRole.MainTank), Is.EqualTo("接线"));
-            Assert.That(instruction(PartyRole.CasterDps), Is.EqualTo("分摊"));
+            Assert.That(instruction(PartyRole.MainTank), Is.EqualTo("接線"));
+            Assert.That(instruction(PartyRole.CasterDps), Is.EqualTo("分攤"));
             count++;
         }
         Assert.That(teaching.BriefEnabled, Is.False);
         for (var phase = 0; phase < 2; ++phase)
         {
             teaching.Clear();
-            teaching.Explain(0, 4, "点名", "", role => role.IsTank() ? "接线" : "分摊");
+            teaching.Explain(0, 4, "點名", "", role => role.IsTank() ? "接線" : "分攤");
             teaching.DrainBriefings(Capture);
             teaching.BriefEnabled = !teaching.BriefEnabled;
             teaching.DrainBriefings(Capture);
         }
         using (var scope = game.Events.CreateScope())
-            scope.Run(() => teaching.Explain(0, 5, "废弃", "", _ => throw new InvalidOperationException()));
-        teaching.Explain(4, 5, "未来", "", _ => throw new InvalidOperationException());
+            scope.Run(() => teaching.Explain(0, 5, "廢棄", "", _ => throw new InvalidOperationException()));
+        teaching.Explain(4, 5, "未來", "", _ => throw new InvalidOperationException());
         teaching.DrainBriefings(Capture);
         Assert.That(count, Is.EqualTo(2));
         Assert.That(teaching.Enabled, Is.False);
@@ -53,8 +53,8 @@ public sealed class MechanicBriefingTests
         var other = (PartyRole)(((int)role + 1) % 8);
         var inbox = new PeerBriefings();
         inbox.Begin("one", role);
-        var brief = RoundTrip(new BriefingMessage("one", 7, 3, "机制",
-            [new(Guid.NewGuid(), role, "其他玩家"), new(peer, other, "旧席位"), new(peer, role, "踩塔")]));
+        var brief = RoundTrip(new BriefingMessage("one", 7, 3, "機制",
+            [new(Guid.NewGuid(), role, "其他玩家"), new(peer, other, "舊席位"), new(peer, role, "踩塔")]));
         Assert.That(inbox.Take(brief, peer, other, 1), Is.Null);
         Assert.That(inbox.Take(brief with { Lesson = 8 }, peer, role, 3), Is.Null);
         Assert.That(inbox.Take(brief, peer, role, 1), Is.EqualTo("踩塔"));
@@ -72,9 +72,9 @@ public sealed class MechanicBriefingTests
     {
         var inbox = new PeerBriefings();
         inbox.Begin("one", PartyRole.CasterDps);
-        var original = new LastRunSnapshot { runId = "one", duty = "龙诗", phase = "P1", seconds = 42,
-            outcome = "团灭", summary = "踩塔", rows = [new() { role = 0, player = true },
-                new() { role = 7, job = 25, damage = 5000000000L, advice = "进塔" }] };
+        var original = new LastRunSnapshot { runId = "one", duty = "龍詩", phase = "P1", seconds = 42,
+            outcome = "團滅", summary = "踩塔", rows = [new() { role = 0, player = true },
+                new() { role = 7, job = 25, damage = 5000000000L, advice = "進塔" }] };
         var message = RoundTrip(RunReportMessage.From(original));
         Assert.That(inbox.TakeReport(message with { RunId = "old" }, PartyRole.CasterDps), Is.Null);
         Assert.That(inbox.TakeReport(message, PartyRole.MainTank), Is.Null);
@@ -82,7 +82,7 @@ public sealed class MechanicBriefingTests
         Assert.That(received.rows[0].player, Is.False);
         Assert.That(received.rows[1].player, Is.True);
         Assert.That(received.rows[1].damage, Is.EqualTo(5000000000L));
-        Assert.That(received.rows[1].advice, Is.EqualTo("进塔"));
+        Assert.That(received.rows[1].advice, Is.EqualTo("進塔"));
         Assert.That(original.rows[0].player, Is.True);
         Assert.That(inbox.TakeReport(message, PartyRole.CasterDps), Is.Null);
     }

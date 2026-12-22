@@ -99,7 +99,7 @@ public sealed partial class NpcControlService
         var slots = BaseParty().Roster(job);
         if (!SupportsPartySetup || command.dutyId != (Eden ? "fru" : "dragonsong") || command.playerJob != job ||
             command.partyJobs is not { Length: 8 } jobs || command.role is < 0 or > 7 || slots[command.role] is not PlayerSlot)
-            throw new InvalidOperationException("副本或主控位置已改变，请重新选择配队。");
+            throw new InvalidOperationException("副本或主控位置已改變，請重新選擇配隊。");
         var replacements = new Dictionary<int, byte>();
         for (int i = 0; i < slots.Count; i++)
         {
@@ -109,11 +109,11 @@ public sealed partial class NpcControlService
                 if (jobs[i] != bot.Preset.ClassJob) replacements.Add(home, (byte)jobs[i]);
             }
             else if (slots[i] is not PlayerSlot || jobs[i] != job)
-                throw new InvalidOperationException("所选职业不适用于这个席位。");
+                throw new InvalidOperationException("所選職業不適用於這個席位。");
         }
         var partner = command.dancePartnerSeat ?? -1;
         if (partner is < -2 or > 7 || partner >= 0 && slots[partner] is BotSlot && jobs[partner] == 38)
-            throw new InvalidOperationException("AI 舞者不能选择自己作为舞伴。");
+            throw new InvalidOperationException("AI 舞者不能選擇自己作為舞伴。");
         formations[Eden] = new(replacements, partner);
     }
 }

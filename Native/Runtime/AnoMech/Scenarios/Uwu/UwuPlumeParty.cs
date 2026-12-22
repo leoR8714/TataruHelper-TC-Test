@@ -107,7 +107,7 @@ internal sealed class UwuPlumeParty : IDisposable
         {
             failed = true;
             Plugin.Log.Warning($"UWU plume input failed at {now:F3}: {error}");
-            world.Fail("刺羽转火时职业技能未能结算。", freeze: true);
+            world.Fail("刺羽轉火時職業技能未能結算。", freeze: true);
         }
     }
 

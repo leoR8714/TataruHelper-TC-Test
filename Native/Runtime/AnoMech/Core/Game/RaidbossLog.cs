@@ -30,7 +30,7 @@ internal sealed class RaidbossLog(SimWorld world)
     private static string Id(SimCharacter? actor) => (actor?.EntityId ?? 0xE0000000u).ToString("X8");
     private string Name(SimCharacter? actor) => actor switch
     {
-        SimPlayer when RoomMode == SessionMode.Host => Plugin.Multiplayer?.OwnRoomName ?? "冒险者",
+        SimPlayer when RoomMode == SessionMode.Host => Plugin.Multiplayer?.OwnRoomName ?? "冒險者",
         SimNetworkPuppet peer => peer.DisplayName,
         SimPartyNpc npc => npc.DisplayName, SimEnemy enemy => enemy.DisplayName, _ => actor?.Proxy?.Name ?? ""
     };

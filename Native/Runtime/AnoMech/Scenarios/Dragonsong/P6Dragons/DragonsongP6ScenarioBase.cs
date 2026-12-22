@@ -323,7 +323,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
             }
             if (Vector3.DistanceSquared(Flat(member), start.At) <= .7f * .7f) continue;
             pyretic.Remove(member);
-            Kill(member, Actions.Fatal(ActionId.CauterizeNidhogg, "过热期间移动"));
+            Kill(member, Actions.Fatal(ActionId.CauterizeNidhogg, "過熱期間移動"));
         }
     }
 

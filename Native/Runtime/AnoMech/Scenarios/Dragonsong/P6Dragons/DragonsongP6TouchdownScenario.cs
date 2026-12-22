@@ -375,7 +375,7 @@ public sealed class DragonsongP6TouchdownScenario : DragonsongP6ScenarioBase
                 var damage = IncomingDamage.Taken(member, hit, DamageKind.Magic, rng, out _,
                     numbers.EnemyDebuffs(dragon), numbers.HpScale(member), includeShields: false, numbers: numbers, deferHpFloor: true);
                 origin.ApplyTick(owner, status, ordinal, damage, DamageKind.Magic,
-                    added.StatusId == StatusId.Burns ? "邪炎俯冲的火伤" : "圣力俯冲的冻伤");
+                    added.StatusId == StatusId.Burns ? "邪炎俯衝的火傷" : "聖力俯衝的凍傷");
             });
         }
     }

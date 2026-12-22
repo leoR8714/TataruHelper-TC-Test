@@ -69,7 +69,7 @@ internal static class DsrRoleGoals
             var claimedPools = new HashSet<Rules.Hazard>();
             foreach (var p in e.Party.Where(p => p.Alive && p.Doom))
             {
-                var pool = e.Hazards.Where(h => h.Label == "净化池" && !h.Consumed && !claimedPools.Contains(h))
+                var pool = e.Hazards.Where(h => h.Label == "淨化池" && !h.Consumed && !claimedPools.Contains(h))
                     .OrderBy(h => Rules.Vec2.Distance(p.Position, h.Origin)).FirstOrDefault();
                 if (pool != null) { goals[p.Slot] = new(pool.Origin, 2000); claimedPools.Add(pool); }
             }

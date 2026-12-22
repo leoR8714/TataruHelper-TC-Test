@@ -481,7 +481,7 @@ public unsafe class MainWindow : Window, IDisposable
     internal static void StartDesktopScenario(string id, Moniqi.Control.Protocol.DragonsongTarget[]? targets)
     {
         var duty = ProjectRoomDuty.ListedDuties.FirstOrDefault(entry => entry.Id == id)
-            ?? throw new InvalidOperationException("请选择房间中的项目副本。");
+            ?? throw new InvalidOperationException("請選擇房間中的專案副本。");
         var scenario = Plugin.Multiplayer.RoomChoice(duty);
         // Match a fresh selection without constructing or registering any game windows.
         var strat = 0;
@@ -579,7 +579,7 @@ public unsafe class MainWindow : Window, IDisposable
         {
             var botControlled = mp.DebugBotControlled;
             ImGui.BeginDisabled(mp.LobbyLocked);
-            if (ImGui.Checkbox("我的 AI 托管##bot-controls-player", ref botControlled))
+            if (ImGui.Checkbox("我的 AI 託管##bot-controls-player", ref botControlled))
                 mp.SetDebugBotControlled(botControlled);
             ImGui.EndDisabled();
         }

@@ -115,7 +115,7 @@ public sealed class TrainingControlDuty(Game game) : IControlDuty
 
     public DutyInfo Describe() => new()
     {
-        id = "training", name = "木人练习场", available = true, validation = Validation,
+        id = "training", name = "木人練習場", available = true, validation = Validation,
         phases = Layouts(false).Concat(Layouts(true)).ToArray()
     };
 
@@ -124,12 +124,12 @@ public sealed class TrainingControlDuty(Game game) : IControlDuty
         PhaseInfo Entry(string id, string name) => new()
         {
             id = level90 ? Level90Prefix + id : id,
-            name = level90 ? $"90 级 · 装等 605 · {name}" : name,
+            name = level90 ? $"90 級 · 裝等 605 · {name}" : name,
             available = true, validation = Validation
         };
-        foreach (var count in TrainingScenario.Counts) yield return Entry(Id(count), $"{count} 个木人");
-        yield return Entry("close1", "近距离木人");
-        yield return Entry("movement1", "移动木人");
+        foreach (var count in TrainingScenario.Counts) yield return Entry(Id(count), $"{count} 個木人");
+        yield return Entry("close1", "近距離木人");
+        yield return Entry("movement1", "移動木人");
     }
 
     internal static bool RequiresLevel90(string? phaseId) => phaseId?.StartsWith(Level90Prefix, StringComparison.Ordinal) == true;
@@ -149,7 +149,7 @@ public sealed class TrainingControlDuty(Game game) : IControlDuty
         if (!movement && !close && !TrainingScenario.Counts.Any(c => Id(c) == layout)) { completed(new(false, "Unknown dummy count")); return; }
         if (!OwnsCurrentSession) { completed(new(false, "Enter the training ground before starting")); return; }
         var level = ClientCombatRuntime.NumericalTrainingLevel;
-        if (level90 && level != 90) { completed(new(false, "请先确认 90 级装等 605 练习配装。")); return; }
+        if (level90 && level != 90) { completed(new(false, "請先確認 90 級裝等 605 練習配裝。")); return; }
         var count = movement || close ? 1 : TrainingScenario.Counts.First(c => Id(c) == layout);
         // One owned-model path for training: default Lv.100 reads the same i735 gear contract as
         // an explicitly selected profile; the level-90 preset path stays the same owned runtime.
@@ -166,5 +166,5 @@ public sealed class TrainingControlDuty(Game game) : IControlDuty
     public void Jump(string phaseId, int seed, Action<ControlOutcome> completed) => Start(phaseId, seed, completed);
 
     private static string Id(int count) => "dummies" + count;
-    private const string Validation = "默认使用当前职业的 100 级装等 735 配装，或准备时已选的练习配装。选择 90 级入口会自动准备当前职业的装等 605 配装。";
+    private const string Validation = "預設使用當前職業的 100 級裝等 735 配裝，或準備時已選的練習配裝。選擇 90 級入口會自動準備當前職業的裝等 605 配裝。";
 }

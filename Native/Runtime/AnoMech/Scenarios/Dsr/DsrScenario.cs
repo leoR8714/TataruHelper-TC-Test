@@ -427,7 +427,7 @@ public sealed class DsrScenario : IScenario
             }
             if (cue.ActionId == 26971 && cue.Kind == "CastEnd" && !Encounter.ProtectedPractice &&
                 actors.TryGetValue("Haurchefant", out var haurchefant) && haurchefant.IsActive)
-                haurchefant.ApplyDamage(haurchefant.Health, 26971, "圣枪贯穿：明确处决");
+                haurchefant.ApplyDamage(haurchefant.Health, 26971, "聖槍貫穿：明確處決");
             if (hyperdimensionalScene.Present(cue, Encounter, PresentedAction(cue, 0))) continue;
             if (hazardActors.PresentMercy(cue, Encounter, world, PresentedAction(cue, 0))) continue;
             if(broadSwingScene.Present(cue,Encounter,world,PresentedAction(cue,0)))continue;

@@ -36,7 +36,7 @@ public sealed class DsrSoulTetherRulesTests
         var hits=e.Cues.Where(c=>c.ActionId==26396&&c.Kind=="Resolve").ToArray();Assert.That(hits,Has.Length.EqualTo(2));
         Assert.That(hits.Select(c=>c.TargetSlot),Is.EqualTo(new[]{0,1}));Assert.That(hits.Select(c=>c.SourceActorOID),Is.EqualTo(new uint[]{0x313D,0x313E}));
         Assert.That(hits[0].ResolvedHitSlots,Is.EqualTo(new[]{0}));Assert.That(hits[1].ResolvedHitSlots,Is.EqualTo(new[]{1}));
-        Assert.That(e.Failures.Any(f=>f.Reason.StartsWith("灵魂连线")),Is.False);
+        Assert.That(e.Failures.Any(f=>f.Reason.StartsWith("靈魂連線")),Is.False);
     }
 
     [TestCase(.501f,10,false)] [TestCase(.5f,10,true)] [TestCase(0,1.99f,false)] [TestCase(0,2.01f,true)] [TestCase(0,18,false)]
@@ -53,7 +53,7 @@ public sealed class DsrSoulTetherRulesTests
         var other=Enumerable.Range(2,6).First(i=>!selected.Contains(i));e.Party[other].Position=new(0,10);Advance(e,85);
         Assert.That(e.SoulTethers[0].Locked,Is.False);Advance(e,91.3f);
         Assert.That(e.Cues.Where(c=>c.ActionId==26396).Select(c=>c.TargetSlot),Is.EqualTo(selected));
-        Assert.That(e.Failures.Where(f=>f.Reason=="灵魂连线：必须由坦克承接").Select(f=>f.Slot),Is.EquivalentTo(selected));
+        Assert.That(e.Failures.Where(f=>f.Reason=="靈魂連線：必須由坦克承接").Select(f=>f.Slot),Is.EquivalentTo(selected));
     }
 
     [TestCase(false)] [TestCase(true)]

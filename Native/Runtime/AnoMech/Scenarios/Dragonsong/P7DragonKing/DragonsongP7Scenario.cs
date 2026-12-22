@@ -78,7 +78,7 @@ public sealed class DragonsongP7Scenario : IScenario
     {
         if (thordan is not { IsActive: true, PacketSpawnFailed: false } || world.Events.Elapsed >= deadline)
         {
-            world.Fail("P7 龙王模型未能加载，已暂停练习，请重新开始本阶段。", freeze: true);
+            world.Fail("P7 龍王模型未能載入，已暫停練習，請重新開始本階段。", freeze: true);
             return;
         }
         if (thordan.Proxy is not { Exists: true, IsModelReady: true })
@@ -297,7 +297,7 @@ public sealed class DragonsongP7Scenario : IScenario
             helpers.At(hit.Origin.Position)?.Cast(new EnemyAction(ActionId.AkhMornsEdgeFail)
             {
                 Effects = [EnemyActionEffects.Damage(Severity.Lethal)],
-                DeathExplanation = "死亡轮回有空塔",
+                DeathExplanation = "死亡輪迴有空塔",
             });
         }
     }
@@ -716,7 +716,7 @@ public sealed class DragonsongP7Scenario : IScenario
             Timing = new() { DamageDelay = release + (tankTower ? .179f : .224f) },
             Effects = [tankTower ? EnemyActionEffects.Damage(Severity.TankBuster)
                 : EnemyActionEffects.Damage(split: Distribution.Stack(2, Severity.TankBuster))],
-            DeathExplanation = tankTower ? "死亡轮回后方重伤塔" : "死亡轮回普通塔分摊",
+            DeathExplanation = tankTower ? "死亡輪迴後方重傷塔" : "死亡輪迴普通塔分攤",
         };
     }
 

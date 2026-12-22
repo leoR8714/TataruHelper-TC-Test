@@ -9,7 +9,7 @@ public sealed class ZoneEntryConditionTests
     public void DisconnectExplainsTheSafetyStopAndKeepsTheDiagnosticPath()
     {
         var message = ZoneControl.SafetyStopMessage("logout", "fatal.txt", 90002);
-        Assert.That(message, Does.Contain("连接已中断（90002）").And.Contain("重新登录").And.Contain("关闭游戏").And.Contain("fatal.txt"));
+        Assert.That(message, Does.Contain("連線已中斷（90002）").And.Contain("重新登入").And.Contain("關閉遊戲").And.Contain("fatal.txt"));
     }
 
     [TestCase(null)]

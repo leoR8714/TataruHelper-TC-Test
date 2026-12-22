@@ -150,7 +150,7 @@ internal sealed class DragonsongP6Vows
         {
             var roll = 1 + TickVariance * (2 * world.Stream("dsr-mortal-vow-damage").NextDouble() - 1);
             var amount = (uint)Math.Round(vow.Holder.MaxHealth * TickFraction * roll);
-            origin.ApplyTick(world, vow.Status, vow.Ticks++, amount, DamageKind.Magic, "灭杀的誓言持续伤害");
+            origin.ApplyTick(world, vow.Status, vow.Ticks++, amount, DamageKind.Magic, "滅殺的誓言持續傷害");
         }
     }
 
@@ -159,7 +159,7 @@ internal sealed class DragonsongP6Vows
         active = null;
         if (DarkEnraged || ended) return;
         DarkEnraged = true;
-        world.Announce("灭杀的誓言消失，尼德霍格狂暴。");
+        world.Announce("滅殺的誓言消失，尼德霍格狂暴。");
     }
 
     internal void BreakSolemnVow(SimWorld world, SimEnemy? light)
@@ -167,7 +167,7 @@ internal sealed class DragonsongP6Vows
         if (LightEnraged || ended) return;
         LightEnraged = true;
         light?.RemoveStatus(StatusId.SolemnVow);
-        world.Announce("圣龙杀死了队员，不杀的誓言解除。");
+        world.Announce("聖龍殺死了隊員，不殺的誓言解除。");
     }
 
     internal void End(SimWorld world)

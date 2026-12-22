@@ -364,7 +364,7 @@ public sealed class DragonsongWrothSnapshotTests
         {
             var death = run.Deaths.Single();
             Assert.That(death.StatusId, Is.EqualTo(DragonsongP6State.AkhMornBleeding));
-            Assert.That(death.Cause, Does.Contain("第 1 滩死亡轮回残火"));
+            Assert.That(death.Cause, Does.Contain("第 1 灘死亡輪迴殘火"));
             Assert.That(death.Time + Offset, Is.EqualTo(83f).Within(.04f));
         }
         Assert.That(((FakeBattleCharas)Natives.BattleCharas).ActionEffects

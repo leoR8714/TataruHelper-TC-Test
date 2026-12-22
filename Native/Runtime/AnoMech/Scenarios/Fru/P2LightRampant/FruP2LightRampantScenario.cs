@@ -168,7 +168,7 @@ public sealed class FruP2LightRampantScenario : IScenario
             if (world.Party.Get(role) is not { } member || !member.IsAlive()) continue;
             if (state.InitialStacks(role) is > 0 and var stacks && usurper is not null)
                 member.AddStatus(StatusId.Lightsteeped, 36f, stacks, overrideStacks: true)?.ShownAsFrom(usurper);
-            if (state.BaitsHammer(role)) member.AttachLockonVfx(LockonId.LuminousHammer, "光锤，连续地火");
+            if (state.BaitsHammer(role)) member.AttachLockonVfx(LockonId.LuminousHammer, "光錘，連續地火");
         }
         foreach (var role in state.Weights)
             if (world.Party.Get(role) is { } recipient && recipient.IsAlive()) recipient.AddStatus(StatusId.WeightOfLight, 16f);

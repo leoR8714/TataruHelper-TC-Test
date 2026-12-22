@@ -45,12 +45,12 @@ public sealed class DsrP6ContinuousRoleAuditTests
         Assert.That(e.Cues.Any(c => c.ActionId == 27967 && c.Kind == "Resolve"), Is.True);
         Assert.That(e.Cues.Count(c => c.ActionId == 27974 && c.Kind == "Resolve"), Is.EqualTo(1));
         Assert.That(e.Cues.Count(c => c.ActionId == 27975 && c.Kind == "Resolve"), Is.EqualTo(3));
-        Assert.That(e.Failures.Where(f => f.Reason.Contains("死亡轮回") || f.Reason.Contains("邪念之炎")), Is.Empty);
-        Assert.That(e.Failures.Where(f => f.Reason.Contains("挡线俯冲")), Is.Empty);
-        Assert.That(e.Failures.Where(f => f.Reason.Contains("散开之炎") || f.Reason.Contains("缠绕之炎")), Is.Empty);
+        Assert.That(e.Failures.Where(f => f.Reason.Contains("死亡輪迴") || f.Reason.Contains("邪念之炎")), Is.Empty);
+        Assert.That(e.Failures.Where(f => f.Reason.Contains("擋線俯衝")), Is.Empty);
+        Assert.That(e.Failures.Where(f => f.Reason.Contains("散開之炎") || f.Reason.Contains("纏繞之炎")), Is.Empty);
         Assert.That(e.MortalVowPasses, Is.EqualTo(4));
-        Assert.That(e.Failures.Where(f => f.Reason.Contains("龙息") && !f.Reason.Contains("未减伤") || f.Reason.Contains("双发光")), Is.Empty);
-        Assert.That(e.Failures.Where(f => !f.Reason.Contains("未减伤") && !f.Reason.Contains("狂暴时仍未击破")), Is.Empty,
+        Assert.That(e.Failures.Where(f => f.Reason.Contains("龍息") && !f.Reason.Contains("未減傷") || f.Reason.Contains("雙發光")), Is.Empty);
+        Assert.That(e.Failures.Where(f => !f.Reason.Contains("未減傷") && !f.Reason.Contains("狂暴時仍未擊破")), Is.Empty,
             "Only unmodelled job mitigation and the no-DPS enrage are isolated from these actual positioning checks.");
         foreach (var slot in Enumerable.Range(2, 6))
         {
@@ -58,7 +58,7 @@ public sealed class DsrP6ContinuousRoleAuditTests
             Assert.That(e.Cues.Count(c => c.Kind == "Resolve" && c.ActionId == 27959 && c.At < 50 && c.ResolvedHitSlots.Contains(slot)), Is.EqualTo(1));
             Assert.That(e.Cues.Count(c => c.Kind == "Resolve" && c.ActionId is 27958 or 27959 && c.At > 150 && c.ResolvedHitSlots.Contains(slot)), Is.EqualTo(1));
         }
-        Assert.That(e.Failures.Where(f => f.Reason.Contains("吐息分摊")), Is.Empty,
+        Assert.That(e.Failures.Where(f => f.Reason.Contains("吐息分攤")), Is.Empty,
             "Both healer groups must assemble during the actual cast, including after earlier mechanics.");
     }
 }

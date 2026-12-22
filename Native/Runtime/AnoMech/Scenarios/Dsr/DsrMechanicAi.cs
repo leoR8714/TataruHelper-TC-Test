@@ -137,7 +137,7 @@ public sealed class DsrMechanicAi : IScenarioAi
                     if (h.ActionId == 27965 && h.FollowTarget && h.TargetSlot == slot) continue;
                     if (h.ActionId is 27961 or 27962 && slot < 2 && assignments.TryGetValue(slot, out var shared) && shared.ActionId is 27961 or 27962) continue;
                     if (h.ActionId == 27945 && h.FollowTarget && h.TargetSlot == slot) continue;
-                    if (h.Label == "净化池") continue;
+                    if (h.Label == "淨化池") continue;
                     if (h.Shape == Rules.Shape.Gaze) continue;
                     if (h.Shape == Rules.Shape.Knockback)
                     {

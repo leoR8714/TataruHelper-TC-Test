@@ -34,7 +34,7 @@ public sealed class DsrBurningChainBreakTests
         while (e.Time < Deadline(start) + .2f) e.Advance(.025f);
         Assert.That(holder.Pair, Is.EqualTo(-1));
         Assert.That(partner.Pair, Is.EqualTo(-1));
-        Assert.That(e.Failures.Where(f => f.Slot == holder.Slot && f.Reason.Contains("天火连线未拉断")), Is.Empty);
+        Assert.That(e.Failures.Where(f => f.Slot == holder.Slot && f.Reason.Contains("天火連線未拉斷")), Is.Empty);
         Assert.That(e.Cues.Count(c => c.Kind == "Resolve" && c.ActionId == 25311), Is.EqualTo(8), "The original spreads still resolve even after terminal chain success.");
     }
 
@@ -48,7 +48,7 @@ public sealed class DsrBurningChainBreakTests
         e.ProtectedPractice = protectedPractice;
         var before = e.Failures.Count;
         while (e.Time < Deadline(start) + .1f && !e.Paused) e.Advance(.025f);
-        Assert.That(e.Failures.Skip(before).Any(f => f.Reason.Contains("天火连线未拉断")), Is.True);
+        Assert.That(e.Failures.Skip(before).Any(f => f.Reason.Contains("天火連線未拉斷")), Is.True);
         Assert.That(e.Failed, Is.EqualTo(!protectedPractice));
         Assert.That(e.Paused, Is.EqualTo(!protectedPractice));
     }

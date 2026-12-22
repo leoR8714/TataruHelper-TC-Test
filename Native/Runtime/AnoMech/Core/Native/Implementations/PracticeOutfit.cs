@@ -18,15 +18,15 @@ internal sealed unsafe class PracticeOutfit
 
     internal string Update(bool enabled)
     {
-        if (!enabled && owner == default) return "使用客户端外观";
+        if (!enabled && owner == default) return "使用客戶端外觀";
         if (Plugin.ObjectTable.LocalPlayer is not { } player || player.Address == 0 ||
             Plugin.PlayerState.ContentId == 0 || player.EntityId is 0 or 0xE0000000)
-            return enabled ? "等待本地角色" : "等待恢复原外观";
+            return enabled ? "等待本地角色" : "等待恢復原外觀";
 
         var identity = (Plugin.PlayerState.ContentId, player.EntityId, player.Address);
         var actor = (BattleChara*)player.Address;
         if (actor->EntityId != player.EntityId || actor->DrawData.OwnerObject != (Character*)actor)
-            return "等待角色绘制数据";
+            return "等待角色繪製資料";
         if (identity != owner) owner = default;
         var current = (int)player.ClassJob.RowId;
         ref var draw = ref actor->DrawData;
@@ -36,11 +36,11 @@ internal sealed unsafe class PracticeOutfit
             {
                 for (var i = 0; i < Slots.Length; i++)
                     if (draw.Equipment(Slots[i]).Value != target[i].Value) { restoring = true; break; }
-                if (!restoring) return "已应用本地职业装";
+                if (!restoring) return "已應用本地職業裝";
             }
             Restore(ref draw);
         }
-        if (!enabled) return "使用客户端外观";
+        if (!enabled) return "使用客戶端外觀";
         if (!BattleCharaProxy.ReadModelReady(actor) || current == 0) return "等待角色模型";
         var gear = PracticePresentation.Gear(current);
         var sheet = Plugin.DataManager.GetExcelSheet<Item>();
@@ -59,7 +59,7 @@ internal sealed unsafe class PracticeOutfit
                     Slot.Head => category.Head, Slot.Body => category.Body, Slot.Hands => category.Gloves,
                     Slot.Legs => category.Legs, Slot.Feet => category.Feet, _ => 0
                 }) <= 0)
-                throw new InvalidOperationException($"职业装数据无效 · {slot}");
+                throw new InvalidOperationException($"職業裝資料無效 · {slot}");
             target[i] = new EquipmentModelId { Id = (ushort)item.ModelMain, Variant = (byte)(item.ModelMain >> 16) };
             original[i] = draw.Equipment(slot);
             owned[i] = false;
@@ -81,7 +81,7 @@ internal sealed unsafe class PracticeOutfit
             Restore(ref draw);
             throw;
         }
-        return "已应用本地职业装";
+        return "已應用本地職業裝";
     }
 
     private void Restore(ref DrawDataContainer draw)
@@ -99,7 +99,7 @@ internal sealed unsafe class PracticeOutfit
             }
             catch (Exception e) { error ??= e; }
         }
-        if (error != null) throw new InvalidOperationException("恢复原外观失败", error);
+        if (error != null) throw new InvalidOperationException("恢復原外觀失敗", error);
         owner = default;
     }
 
@@ -109,6 +109,6 @@ internal sealed unsafe class PracticeOutfit
     {
         var expected = model.Value;
         draw.LoadEquipment(slot, &model, true);
-        if (draw.Equipment(slot).Value != expected) throw new InvalidOperationException($"外观刷新失败 · {slot}");
+        if (draw.Equipment(slot).Value != expected) throw new InvalidOperationException($"外觀重新整理失敗 · {slot}");
     }
 }

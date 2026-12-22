@@ -336,7 +336,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
                     var before = native.Health;
                     var maximum = native.MaxHealth;
                     var protectedTarget = who.PracticeProtected;
-                    var applied = who.ApplyDamage(amount, action.ActionId, Explain(action.DeathExplanation, $"受到 {amount} 点伤害"), caster,
+                    var applied = who.ApplyDamage(amount, action.ActionId, Explain(action.DeathExplanation, $"受到 {amount} 點傷害"), caster,
                         delivery.ExecutionId);
                     if (outcome.RequireOriginalRelease)
                         DiagnosticLog.Info($"[RangedLimitBreak] exec={delivery.ExecutionId} seq={delivery.Sequence} source={caster.EntityId:X} target={who.EntityId:X} hp={before}->{native.Health} applied={applied}.");

@@ -94,8 +94,8 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
         cleanDives.Clear();
         releasedDives.Clear();
         state = new DragonsongP5WrathOfTheHeavensState(world.Rng, overrides, DragonsongTargets.For(world));
-        world.Teaching.Explain(TethersAt, SkywardLeapAt - TethersAt, "风枪 · 跳跃与双线", "跳跃、骑士连线或无点名。", role => role == state.LeapTarget
-            ? "你有跳跃点名，远离队伍放圈。" : state.SpiralTargets.Contains(role) ? "你有冲锋连线，向外拉开。" : "无点名，躲跳跃和冲锋。");
+        world.Teaching.Explain(TethersAt, SkywardLeapAt - TethersAt, "風槍 · 跳躍與雙線", "跳躍、騎士連線或無點名。", role => role == state.LeapTarget
+            ? "你有跳躍點名，遠離隊伍放圈。" : state.SpiralTargets.Contains(role) ? "你有衝鋒連線，向外拉開。" : "無點名，躲跳躍和衝鋒。");
         tethers.Clear(); twisters.Clear(); pools.Clear(); struck.Clear();
         twistersUp = poolsUp = false;
         twisterEffects.Clear(); poolEffects.Clear();
@@ -167,7 +167,7 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
         world.Events.Add(ChainLightningAt, () => darkscale?.Cast(Actions.ChainLightning(Members(state.Thunderstruck).ToArray())));
         world.Events.Add(SkywardLeapAt, SkywardLeap);
         world.Events.Add(SpiralPierceAt, SpiralPierce);
-        world.Events.Add(GreenMarkerAt, () => Member(state.GreenTarget)?.AttachLockonVfx(LockonId.Cauterize, "绿点，龙冲"));
+        world.Events.Add(GreenMarkerAt, () => Member(state.GreenTarget)?.AttachLockonVfx(LockonId.Cauterize, "綠點，龍衝"));
         world.Events.Add(SpiralPierceAt + 0.2f, () => vedrfolnir?.SetPosition(new Placement(Bearing(state.DiveBearing + 180f, KnightRadius), Facing(state.DiveBearing))));
         world.Events.Add(TwisterSnapshotAt, () =>
         {
@@ -292,7 +292,7 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     private void MarkTargets()
     {
         paulecrain?.SetVisibleInEnemyList(true);
-        Member(state.LeapTarget)?.AttachLockonVfx(LockonId.SkywardLeapP5, "蓝点，苍穹跳跃");
+        Member(state.LeapTarget)?.AttachLockonVfx(LockonId.SkywardLeapP5, "藍點，蒼穹跳躍");
         SimEnemy?[] knights = [vellguine, ignasse];
         for (var i = 0; i < 2; i++)
             if (knights[i] is { } knight && Member(state.SpiralTargets[i]) is { } target)

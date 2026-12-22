@@ -16,7 +16,7 @@ public static class CombatSecondaryEffects
 {
     public const string CureFreecure = "cure-freecure-v1";
     public const string UnknownDescription = "unsupported-description-tail-v1";
-    public const string CureFreecureDescription = "<if([gnum72>=32],<if([gnum68==6],\n追加效果（发动几率15%）：令下次发动的救疗不消耗魔力\n持续时间：15秒,<if([gnum68==24],\n追加效果（发动几率15%）：令下次发动的救疗不消耗魔力\n持续时间：15秒,)>)>,)>";
+    public const string CureFreecureDescription = "<if([gnum72>=32],<if([gnum68==6],\n追加效果（發動機率15%）：令下次發動的救療不消耗魔力\n持續時間：15秒,<if([gnum68==24],\n追加效果（發動機率15%）：令下次發動的救療不消耗魔力\n持續時間：15秒,)>)>,)>";
 
     public static string DescriptionKey(uint actionId, string normalizedTail) =>
         actionId == 120 && normalizedTail == CureFreecureDescription ? CureFreecure : UnknownDescription;

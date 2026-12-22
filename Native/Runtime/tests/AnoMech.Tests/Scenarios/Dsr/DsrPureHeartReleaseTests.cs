@@ -70,7 +70,7 @@ public sealed class DsrPureHeartReleaseTests
         var expected = game.World.Party.AllMembers().Where(actor => !actor.Dead).Select(actor => actor.EntityId.ToString("X8"))
             .Concat(ally is { Dead: false } ? new[] { ally.EntityId.ToString("X8") } : Array.Empty<string>());
         Assert.That(release["targets"].Split(' ', StringSplitOptions.RemoveEmptyEntries), Is.EquivalentTo(expected));
-        Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason.Contains("20%训练阈值")), Is.True,
+        Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason.Contains("20%訓練閾值")), Is.True,
             "Native presentation must not remove the retained uncalibrated training check.");
 
         Dictionary<string, string>[] Releases() => fake.Timeline.Rows.Where(row => row["kind"] == "ability" && row["id"] == "25316").ToArray();
@@ -89,7 +89,7 @@ public sealed class DsrPureHeartReleaseTests
         while (encounter.Time < 25) encounter.Advance(.025f);
         encounter.DamageBoss("SerCharibert", 80);
         while (encounter.Time < at + .1f) encounter.Advance(.025f);
-        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("20%训练阈值")), Is.False);
+        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("20%訓練閾值")), Is.False);
         Assert.That(encounter.Cues.Single(cue => cue.Kind == "CastEnd" && cue.ActionId == 25316).At, Is.EqualTo(at).Within(.05f));
     }
 }

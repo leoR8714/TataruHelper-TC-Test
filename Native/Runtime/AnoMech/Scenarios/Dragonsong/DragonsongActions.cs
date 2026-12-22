@@ -878,7 +878,7 @@ public static class DragonsongActions
         Timing = new() { DamageDelay = WyrmsbreathDamageDelay },
         Effects = [new WyrmsbreathHit(fire), ApplyStatus(fire ? StatusId.FireResistanceDown : StatusId.IceResistanceDown, 3f),
             ApplyStatus(StatusId.PhysicalVulnerabilityUp, 10f, delayToEffectResult: true)],
-        DeathExplanation = fire ? "被火焰吐息击中" : "被寒冰吐息击中",
+        DeathExplanation = fire ? "被火焰吐息擊中" : "被寒冰吐息擊中",
     };
 
     // Both glowing: a 6y orb on each tank, shared by the two.
@@ -921,7 +921,7 @@ public static class DragonsongActions
         CaptureActorState = true,
         Timing = new() { DamageDelay = .89f, ConfirmStatusesOnRelease = true },
         Effects = [Damage(), new P6Dragons.DragonsongP6Vows.VowEffect()],
-        DeathExplanation = "灭杀的誓言初次点名",
+        DeathExplanation = "滅殺的誓言初次點名",
     };
     internal const float MortalVowPassDelay = .31f;
     public static EnemyAction PassMortalVow(SimCharacter giver) => MortalVowP6 with
@@ -930,7 +930,7 @@ public static class DragonsongActions
         Effects = [Damage(), new P6Dragons.DragonsongP6Vows.VowEffect()],
         Timing = new() { DamageDelay = MortalVowPassDelay, ConfirmStatusesOnRelease = true },
         Area = new() { AdjustTargets = (_, hits) => hits.Where(m => m != giver).ToArray() },
-        DeathExplanation = "灭杀的誓言交接",
+        DeathExplanation = "滅殺的誓言交接",
     };
 
     // Each healer's 4y stack: the two groups share the dragons' damage.
@@ -950,7 +950,7 @@ public static class DragonsongActions
 
     // Mogu P6 at 00:30. No failed-pull multiplier is in the clear logs.
     internal static EnemyAction DragonAttack(EnemyAction action, bool enraged) => enraged
-        ? action with { Effects = [Damage(Lethal)], DeathExplanation = "誓言失效后的龙族狂暴攻击" }
+        ? action with { Effects = [Damage(Lethal)], DeathExplanation = "誓言失效後的龍族狂暴攻擊" }
         : action;
 
     // Half the arena (50y x 22y) from Hraesvelgr's side.
@@ -1032,7 +1032,7 @@ public static class DragonsongActions
         Area = new() { AdjustTargets = (_, hits) => hits.Where(m => m != holder).ToArray() },
         Effects = [Push(15f, 20f), Damage(VulnToFire), ApplyStatus(StatusId.FireResistanceDown, 3f)],
         KeepPracticeKnockback = true,
-        DeathExplanation = "受到他人的复仇之炎波及",
+        DeathExplanation = "受到他人的復仇之炎波及",
     };
 
     // All six logged releases hit two players and applied 2902 for three seconds.
@@ -1040,13 +1040,13 @@ public static class DragonsongActions
     {
         Timing = new() { DamageDelay = .625f },
         Effects = [Damage(VulnToFire), ApplyStatus(StatusId.FireResistanceDown, 3f)],
-        DeathExplanation = "同归于尽之炎分摊",
+        DeathExplanation = "同歸於盡之炎分攤",
     };
 
     internal static readonly EnemyAction EntangledPyre = new(ActionId.EntangledPyre)
     {
         Effects = [Damage(Lethal)],
-        DeathExplanation = "同归于尽之炎范围内不是恰好两人，引发全屏爆炎",
+        DeathExplanation = "同歸於盡之炎範圍內不是恰好兩人，引發全屏爆炎",
     };
 
     // Contact fails a pass/fail drill. With a damage quote, HP and mitigation decide survival.

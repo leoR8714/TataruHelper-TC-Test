@@ -17,7 +17,7 @@ public sealed class DsrControlDuty(Game game, Func<bool>? entryReady = null, Fun
     public string CurrentPhaseId => game.ActiveScenario is DsrScenario scenario ? scenario.CurrentRouteId : "";
     public DutyInfo Describe() => new()
     {
-        id = "dsr", name = "龙诗绝境战", available = entryReady(), validation = DsrDuty.Validation,
+        id = "dsr", name = "龍詩絕境戰", available = entryReady(), validation = DsrDuty.Validation,
         phases = DsrDuty.Starts.Select(start => new PhaseInfo
         { id = start.Id, strategy = DsrMechanicAi.StrategyName, name = start.Name, available = entryReady() && presetsReady(), validation = start.ProfileSet==DsrProfileSet.PinnedDevelopment?DsrDuty.DevelopmentValidation:DsrDuty.Validation }).ToArray()
     };

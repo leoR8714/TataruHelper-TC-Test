@@ -78,7 +78,7 @@ public sealed class HostRoomTests
         using var scope = new TestClient.RoomScope();
         var clock = new TestRelay(20, _ => TestRelay.Perfect);
         var host = new TestClient("房主", PartyRole.MainTank, 20, clock, true, 0, (0, 0), useRoomSockets: true);
-        var guest = new TestClient("队友", PartyRole.OffTank, 20, clock, false, 0, (0, 0), useRoomSockets: true);
+        var guest = new TestClient("隊友", PartyRole.OffTank, 20, clock, false, 0, (0, 0), useRoomSockets: true);
         async Task Until(Func<bool> ready)
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -146,7 +146,7 @@ public sealed class HostRoomTests
         peer.Disconnected += error => failure = error;
         await peer.ConnectAsync(invite!.RelayUrl, invite.Code).WaitAsync(timeout);
         Assert.That(peer.IsConnected, Is.True, failure?.Message ?? "Guest did not complete the room greeting.");
-        await peer.SendAsync(new HelloMessage(RelayWire.PeerId(peerSecret), "队友", "1", "test"));
+        await peer.SendAsync(new HelloMessage(RelayWire.PeerId(peerSecret), "隊友", "1", "test"));
         Assert.That(await heardGuest.Task.WaitAsync(timeout), Is.EqualTo(RelayWire.PeerId(peerSecret)));
         await host.SendAsync(new PingMessage(1));
         Assert.That(await heardHost.Task.WaitAsync(timeout), Is.True);

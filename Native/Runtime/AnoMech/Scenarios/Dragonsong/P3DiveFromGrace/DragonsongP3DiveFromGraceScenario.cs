@@ -211,7 +211,7 @@ public sealed class DragonsongP3DiveFromGraceScenario : IScenario
         foreach (var (role, order) in state.Order)
             if (Member(role) is { } m)
             {
-                m.AttachLockonVfx(LockonId.FirstInLine + (uint)order - 1, $"第{order}组塔");
+                m.AttachLockonVfx(LockonId.FirstInLine + (uint)order - 1, $"第{order}組塔");
                 m.AddStatus((ushort)(StatusId.FirstInLine + order - 1), 9999f);
             }
     }

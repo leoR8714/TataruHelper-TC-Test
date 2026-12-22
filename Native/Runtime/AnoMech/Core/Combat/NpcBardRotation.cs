@@ -39,7 +39,7 @@ public sealed class NpcBardRotation
     {
         spec = null;
         if (!plan.Supported || plan.Action != (plan.IsGlobalCooldown ? BurstShot : Bloodletter)) return false;
-        spec = new(plan.Action.ActionId, plan.IsGlobalCooldown ? "爆发射击" : "失血箭",
+        spec = new(plan.Action.ActionId, plan.IsGlobalCooldown ? "爆發射擊" : "失血箭",
             new[] { new CombatEffectSpec(CombatEffectKind.Damage, plan.Action.Potency.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 CombatDataConfidence.ClientDescription, new("2026.10.06.0000.0000", "ActionTransient", plan.Action.ActionId,
                     "Description/direct damage clause at job23 level90", "Direct damage only; " + Evidence)) },

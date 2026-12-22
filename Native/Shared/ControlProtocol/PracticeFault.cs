@@ -25,71 +25,71 @@ namespace Moniqi.Control.Protocol
             Catalog.Add(Code, this);
         }
 
-        public static readonly PracticeFault Load = new("P101", "插件未能加载", "在对应的蓝月或橙月环境检查更新，重启练习客户端。仍失败时请查看本机 dalamud.log。");
-        public static readonly PracticeFault Compatibility = new("P102", "练习环境未通过兼容检查", "核对游戏版本与登录入口，在「环境设置」检查更新。没有匹配版本时请等待适配。");
-        public static readonly PracticeFault Initialize = new("P103", "插件初始化失败", "检查游戏与卫月版本，更新对应环境后重启练习客户端。");
-        public static readonly PracticeFault GameBuild = new("P104", "繁中游戏文件与练习版本不匹配", "请核对游戏版本和安装路径，更新对应练习组件后重启游戏。");
-        public static readonly PracticeFault FrameworkBuild = new("P105", "卫月核心文件未通过版本校验", "请从帮手的蓝月或橙月登录入口更新对应环境并重启游戏。");
-        public static readonly PracticeFault StructsBuild = new("P106", "FFXIVClientStructs.dll 与卫月不配套", "请通过对应登录入口更新整套卫月组件并重启游戏。");
-        public static readonly PracticeFault PluginTarget = new("P107", "插件与当前卫月渠道不配套", "请从实际使用的蓝月或橙月登录入口重新安装对应插件并重启游戏。");
-        public static readonly PracticeFault Run = new("P201", "练习流程更新失败", "请确认队伍和当前阶段。若进度停滞，返回准备后重新选择起点。");
-        public static readonly PracticeFault Simulation = new("P202", "战斗模拟更新失败", "本轮判定可能不完整。请先记录阶段和发生时机，再返回准备。");
-        public static readonly PracticeFault Presentation = new("P203", "场地表现更新失败", "检查场地载入和演出。若反复出现，请结束本轮并重新入场。");
-        public static readonly PracticeFault Music = new("P204", "战斗音乐同步失败", "请核对音乐与机制时序，持续异常时重新入场。");
-        public static readonly PracticeFault Camera = new("P205", "观战镜头更新失败", "请退出观战并重新检查视角。");
-        public static readonly PracticeFault Multiplayer = new("P206", "联机同步更新失败", "请确认房主和队员的版本一致，检查房间连接状态。");
-        public static readonly PracticeFault Countdown = new("P207", "开场倒计时更新失败", "先核对游戏内倒计时。若未开战，请取消倒计时后重新就位。");
-        public static readonly PracticeFault Panel = new("P208", "游戏内面板操作失败", "请确认场地和队伍状态，等当前操作结束后再选择。");
-        public static readonly PracticeFault Control = new("P209", "插件控制服务异常", "请查看游戏内面板，核实练习状态后再连接控制台。");
-        public static readonly PracticeFault Observation = new("P210", "无法读取练习状态", "操作结果可能未确认。请先核对游戏内状态，等连接恢复后再操作。");
-        public static readonly PracticeFault CommandTimeout = new("P211", "等待练习操作完成超时", "请查看游戏内载入、职业和队伍状态，确认结果前不要重复提交。");
-        public static readonly PracticeFault Native = new("P212", "游戏状态同步失败", "请暂停操作，确认角色及场地恢复正常。持续异常时退出练习并重启客户端。");
+        public static readonly PracticeFault Load = new("P101", "外掛未能載入", "在對應的藍月或橙月環境檢查更新，重啟練習客戶端。仍失敗時請檢視本機 dalamud.log。");
+        public static readonly PracticeFault Compatibility = new("P102", "練習環境未通過相容檢查", "核對遊戲版本與登入入口，在「環境設定」檢查更新。沒有匹配版本時請等待適配。");
+        public static readonly PracticeFault Initialize = new("P103", "外掛初始化失敗", "檢查遊戲與衛月版本，更新對應環境後重啟練習客戶端。");
+        public static readonly PracticeFault GameBuild = new("P104", "繁中遊戲檔案與練習版本不匹配", "請核對遊戲版本和安裝路徑，更新對應練習元件後重啟遊戲。");
+        public static readonly PracticeFault FrameworkBuild = new("P105", "衛月核心檔案未通過版本校驗", "請從幫手的藍月或橙月登入入口更新對應環境並重啟遊戲。");
+        public static readonly PracticeFault StructsBuild = new("P106", "FFXIVClientStructs.dll 與衛月不配套", "請通過對應登入入口更新整套衛月元件並重啟遊戲。");
+        public static readonly PracticeFault PluginTarget = new("P107", "外掛與當前衛月渠道不配套", "請從實際使用的藍月或橙月登入入口重新安裝對應外掛並重啟遊戲。");
+        public static readonly PracticeFault Run = new("P201", "練習流程更新失敗", "請確認隊伍和當前階段。若進度停滯，返回準備後重新選擇起點。");
+        public static readonly PracticeFault Simulation = new("P202", "戰鬥模擬更新失敗", "本輪判定可能不完整。請先記錄階段和發生時機，再返回準備。");
+        public static readonly PracticeFault Presentation = new("P203", "場地表現更新失敗", "檢查場地載入和演出。若反覆出現，請結束本輪並重新入場。");
+        public static readonly PracticeFault Music = new("P204", "戰鬥音樂同步失敗", "請核對音樂與機制時序，持續異常時重新入場。");
+        public static readonly PracticeFault Camera = new("P205", "觀戰鏡頭更新失敗", "請退出觀戰並重新檢查視角。");
+        public static readonly PracticeFault Multiplayer = new("P206", "聯機同步更新失敗", "請確認房主和隊員的版本一致，檢查房間連線狀態。");
+        public static readonly PracticeFault Countdown = new("P207", "開場倒計時更新失敗", "先核對遊戲內倒計時。若未開戰，請取消倒計時後重新就位。");
+        public static readonly PracticeFault Panel = new("P208", "遊戲內面板操作失敗", "請確認場地和隊伍狀態，等當前操作結束後再選擇。");
+        public static readonly PracticeFault Control = new("P209", "外掛控制服務異常", "請檢視遊戲內面板，核實練習狀態後再連線控制台。");
+        public static readonly PracticeFault Observation = new("P210", "無法讀取練習狀態", "操作結果可能未確認。請先核對遊戲內狀態，等連線恢復後再操作。");
+        public static readonly PracticeFault CommandTimeout = new("P211", "等待練習操作完成超時", "請檢視遊戲內載入、職業和隊伍狀態，確認結果前不要重複提交。");
+        public static readonly PracticeFault Native = new("P212", "遊戲狀態同步失敗", "請暫停操作，確認角色及場地恢復正常。持續異常時退出練習並重啟客戶端。");
 
-        public static readonly PracticeFault PipeOpen = new("C101", "无法连接练习插件", "确认已在对应登录环境启用塔塔露帮手，选择正确的游戏进程后重新连接。");
-        public static readonly PracticeFault PipeLost = new("C102", "与练习插件的连接已中断", "确认游戏仍在运行，等待插件重载完成后重新连接。");
-        public static readonly PracticeFault PipeTimeout = new("C103", "等待插件响应超时", "检查游戏是否仍在载入、插件是否已启用，稍后重新连接。");
-        public static readonly PracticeFault PipeOwner = new("C104", "连接与所选游戏进程不符", "请重新选择对应的游戏进程，并确认没有其他窗口占用连接。");
-        public static readonly PracticeFault Protocol = new("C105", "插件返回的控制数据无效", "请同时更新控制台和对应的插件，重启练习客户端后再连接。");
-        public static readonly PracticeFault PipeAccess = new("C106", "无法访问本机控制连接", "确认控制台与游戏由同一用户以相同权限启动。");
-        public static readonly PracticeFault Unconfirmed = new("C107", "命令结果尚未确认", "重连后只查询回执，不会重复执行。请先在游戏中确认操作结果。");
-        public static readonly PracticeFault Stale = new("C108", "练习状态已变化", "请等待界面刷新，重新确认场地、职业或队伍后再操作。");
-        public static readonly PracticeFault Rejected = new("C109", "当前状态不支持该操作", "请确认插件版本、操作权限与场地状态，等当前操作结束后再试。");
-        public static readonly PracticeFault Command = new("C110", "练习操作未完成", "请查看当前操作提示，确认游戏内状态后再试。");
-        public static readonly PracticeFault Busy = new("C111", "插件控制队列已满", "请停止连续提交，等待已发送的操作完成。");
-        public static readonly PracticeFault Entry = new("C112", "未能进入练习场地", "确认角色已进入旅馆、未在切换地图，并检查职业与装备要求。");
-        public static readonly PracticeFault Opening = new("C113", "练习起点或倒计时未能就绪", "确认职业、阵容和起点。联机时请等全队入场并同步，由房主开始倒计时。");
-        public static readonly PracticeFault Job = new("C114", "练习职业切换失败", "请在准备阶段核对职业、等级和装备，等待技能队列空闲。");
+        public static readonly PracticeFault PipeOpen = new("C101", "無法連線練習外掛", "確認已在對應登入環境啟用塔塔露幫手，選擇正確的遊戲行程後重新連線。");
+        public static readonly PracticeFault PipeLost = new("C102", "與練習外掛的連線已中斷", "確認遊戲仍在執行，等待外掛重新載入完成後重新連線。");
+        public static readonly PracticeFault PipeTimeout = new("C103", "等待外掛響應超時", "檢查遊戲是否仍在載入、外掛是否已啟用，稍後重新連線。");
+        public static readonly PracticeFault PipeOwner = new("C104", "連線與所選遊戲行程不符", "請重新選擇對應的遊戲行程，並確認沒有其他視窗佔用連線。");
+        public static readonly PracticeFault Protocol = new("C105", "外掛返回的控制資料無效", "請同時更新控制台和對應的外掛，重啟練習客戶端後再連線。");
+        public static readonly PracticeFault PipeAccess = new("C106", "無法存取本機控制連線", "確認控制台與遊戲由同一使用者以相同權限啟動。");
+        public static readonly PracticeFault Unconfirmed = new("C107", "命令結果尚未確認", "重連後只查詢回執，不會重複執行。請先在遊戲中確認操作結果。");
+        public static readonly PracticeFault Stale = new("C108", "練習狀態已變化", "請等待介面重新整理，重新確認場地、職業或隊伍後再操作。");
+        public static readonly PracticeFault Rejected = new("C109", "當前狀態不支援該操作", "請確認外掛版本、操作權限與場地狀態，等當前操作結束後再試。");
+        public static readonly PracticeFault Command = new("C110", "練習操作未完成", "請檢視當前操作提示，確認遊戲內狀態後再試。");
+        public static readonly PracticeFault Busy = new("C111", "外掛控制佇列已滿", "請停止連續提交，等待已傳送的操作完成。");
+        public static readonly PracticeFault Entry = new("C112", "未能進入練習場地", "確認角色已進入旅館、未在切換地圖，並檢查職業與裝備要求。");
+        public static readonly PracticeFault Opening = new("C113", "練習起點或倒計時未能就緒", "確認職業、陣容和起點。聯機時請等全隊入場並同步，由房主開始倒計時。");
+        public static readonly PracticeFault Job = new("C114", "練習職業切換失敗", "請在準備階段核對職業、等級和裝備，等待技能佇列空閒。");
 
-        public static readonly PracticeFault Startup = new("D101", "控制台无法启动", "请将完整 Windows 包解压到可写目录，并检查本机缓存目录的读写权限。");
-        public static readonly PracticeFault Desktop = new("D102", "控制台运行异常", "请记录刚才的操作，重新打开控制台并核对游戏内状态。");
-        public static readonly PracticeFault Shortcut = new("D103", "无法创建登录快捷方式", "请选择可写的保存位置，确认旧快捷方式未被占用。");
-        public static readonly PracticeFault Login = new("D104", "练习登录未能启动", "核对登录入口和繁中游戏路径，在对应环境检查更新后重试。");
-        public static readonly PracticeFault LocalLogin = new("D105", "本地练习环境启动失败", "核对游戏路径和蓝月组件，或使用蓝月登录、橙月登录。");
-        public static readonly PracticeFault Inspect = new("D106", "游戏连接检查失败", "确认游戏进程仍在运行，检查程序权限并重新选择游戏窗口。");
-        public static readonly PracticeFault Overlay = new("D107", "无法重载 Cactbot", "请确认 ACT 正在运行，检查本机 WebSocket 地址及 raidboss 悬浮窗。");
-        public static readonly PracticeFault Check = new("U101", "检查更新失败", "请核对繁中游戏路径和更新源，稍后在消息中心重新检查。");
-        public static readonly PracticeFault Download = new("U102", "无法取得在线组件", "请检查网络和更新源。下载线路均不可用时，可使用完整 Windows 包。");
-        public static readonly PracticeFault Integrity = new("U103", "组件数据或版本校验失败", "请确认游戏与登录环境匹配，重新获取完整包。请勿混用蓝月和橙月插件。");
-        public static readonly PracticeFault Update = new("U104", "环境更新未完成", "检查当前登录环境、磁盘空间及文件占用，再运行「一键检查更新」。");
-        public static readonly PracticeFault Write = new("U105", "文件访问被拒绝", "请使用可写目录，并检查文件占用和本机安全软件的拦截记录。");
-        public static readonly PracticeFault Missing = new("U106", "找不到所需文件或目录", "请核对游戏路径，完整解压 Windows 包并保留同目录下的所有文件。");
-        public static readonly PracticeFault Unsupported = new("U107", "当前游戏暂无匹配的练习包", "请确认选中了正确的繁中客户端，等待对应版本适配。");
-        public static readonly PracticeFault DownloadTimeout = new("U108", "等待在线组件超时", "请检查网络连接和更新源，稍后重试或使用完整 Windows 包。");
+        public static readonly PracticeFault Startup = new("D101", "控制台無法啟動", "請將完整 Windows 包解壓到可寫目錄，並檢查本機快取目錄的讀寫權限。");
+        public static readonly PracticeFault Desktop = new("D102", "控制台執行異常", "請記錄剛才的操作，重新打開控制台並核對遊戲內狀態。");
+        public static readonly PracticeFault Shortcut = new("D103", "無法建立登入快捷方式", "請選擇可寫的儲存位置，確認舊快捷方式未被佔用。");
+        public static readonly PracticeFault Login = new("D104", "練習登入未能啟動", "核對登入入口和繁中遊戲路徑，在對應環境檢查更新後重試。");
+        public static readonly PracticeFault LocalLogin = new("D105", "本地練習環境啟動失敗", "核對遊戲路徑和藍月元件，或使用藍月登入、橙月登入。");
+        public static readonly PracticeFault Inspect = new("D106", "遊戲連線檢查失敗", "確認遊戲行程仍在執行，檢查程式權限並重新選擇遊戲視窗。");
+        public static readonly PracticeFault Overlay = new("D107", "無法重新載入 Cactbot", "請確認 ACT 正在執行，檢查本機 WebSocket 地址及 raidboss 懸浮窗。");
+        public static readonly PracticeFault Check = new("U101", "檢查更新失敗", "請核對繁中遊戲路徑和更新源，稍後在訊息中心重新檢查。");
+        public static readonly PracticeFault Download = new("U102", "無法取得線上元件", "請檢查網路和更新源。下載線路均不可用時，可使用完整 Windows 包。");
+        public static readonly PracticeFault Integrity = new("U103", "元件資料或版本校驗失敗", "請確認遊戲與登入環境匹配，重新獲取完整包。請勿混用藍月和橙月外掛。");
+        public static readonly PracticeFault Update = new("U104", "環境更新未完成", "檢查當前登入環境、磁碟空間及檔案佔用，再執行「一鍵檢查更新」。");
+        public static readonly PracticeFault Write = new("U105", "檔案存取被拒絕", "請使用可寫目錄，並檢查檔案佔用和本機安全軟體的攔截記錄。");
+        public static readonly PracticeFault Missing = new("U106", "找不到所需檔案或目錄", "請核對遊戲路徑，完整解壓 Windows 包並保留同目錄下的所有檔案。");
+        public static readonly PracticeFault Unsupported = new("U107", "當前遊戲暫無匹配的練習包", "請確認選中了正確的繁中客戶端，等待對應版本適配。");
+        public static readonly PracticeFault DownloadTimeout = new("U108", "等待線上元件超時", "請檢查網路連線和更新源，稍後重試或使用完整 Windows 包。");
 
-        public static readonly PracticeFault Host = new("R101", "创建房间失败", "请确认上一个房间已关闭，稍后重试。使用直连时请检查高级选项。");
-        public static readonly PracticeFault Listen = new("R102", "无法监听房间端口", "请更换未被占用的本机 TCP 端口。使用手动映射时也要修改转发规则。");
-        public static readonly PracticeFault Invite = new("R103", "无法识别房间邀请码", "请向房主索取最新的 6 位邀请码或完整直连邀请码。");
-        public static readonly PracticeFault Join4 = new("R104", "连接 IPv4 房主超时", "请确认房间仍开放，检查 TCP 入站与公网映射。异地也可使用 IPv6 或互通的虚拟局域网。");
-        public static readonly PracticeFault Join6 = new("R105", "连接 IPv6 房主超时", "确认双方 IPv6 可达，房主的路由器与电脑允许 TCP 入站。地址变化后需重新建房。");
-        public static readonly PracticeFault HostSilent = new("R106", "已连到房间服务器，房主未应答", "请房主确认仍在线，然后重新分享当前邀请码。");
-        public static readonly PracticeFault Mapping = new("R107", "未能建立 UPnP 映射", "检查路由器 UPnP、宽带公网 IPv4 和端口占用。也可改用手动映射或 IPv6 直连。");
-        public static readonly PracticeFault Renewal = new("R108", "公网映射续租失败", "旧邀请码可能已失效。已连接的队员可继续练习，本轮结束后请重新建房。");
-        public static readonly PracticeFault Cleanup = new("R109", "未能确认临时映射已移除", "请在路由器中检查并关闭本房间遗留的 Moniqi 规则。");
-        public static readonly PracticeFault Address6 = new("R110", "所选 IPv6 地址不可用", "请重新检测本机地址。地址变更时，请在本轮结束后重新建房。");
-        public static readonly PracticeFault RoomStart = new("R111", "房间开场检查未通过", "核对插件版本和站位，确认所有队员均在旅馆且已就绪。");
-        public static readonly PracticeFault Disconnect = new("R112", "房间连接中断", "请检查房主状态和网络，等待自动重连。房间已关闭时请使用新邀请码。");
-        public static readonly PracticeFault Refused = new("R113", "房间服务器拒绝了连接", "请确认房间仍开放、有空位且允许加入，再向房主索取当前邀请码。");
-        public static readonly PracticeFault Relay = new("R114", "暂时连不上房间服务", "请检查网络并稍后重试，或请房主在高级选项中使用直连。");
+        public static readonly PracticeFault Host = new("R101", "建立房間失敗", "請確認上一個房間已關閉，稍後重試。使用直連時請檢查進階選項。");
+        public static readonly PracticeFault Listen = new("R102", "無法監聽房間埠", "請更換未被佔用的本機 TCP 埠。使用手動對映時也要修改轉發規則。");
+        public static readonly PracticeFault Invite = new("R103", "無法識別房間邀請碼", "請向房主索取最新的 6 位邀請碼或完整直連邀請碼。");
+        public static readonly PracticeFault Join4 = new("R104", "連線 IPv4 房主超時", "請確認房間仍開放，檢查 TCP 入站與公網對映。異地也可使用 IPv6 或互通的虛擬區域網。");
+        public static readonly PracticeFault Join6 = new("R105", "連線 IPv6 房主超時", "確認雙方 IPv6 可達，房主的路由器與電腦允許 TCP 入站。地址變化後需重新建房。");
+        public static readonly PracticeFault HostSilent = new("R106", "已連到房間伺服器，房主未應答", "請房主確認仍線上，然後重新分享當前邀請碼。");
+        public static readonly PracticeFault Mapping = new("R107", "未能建立 UPnP 對映", "檢查路由器 UPnP、寬頻公網 IPv4 和埠佔用。也可改用手動對映或 IPv6 直連。");
+        public static readonly PracticeFault Renewal = new("R108", "公網對映續租失敗", "舊邀請碼可能已失效。已連線的隊員可繼續練習，本輪結束後請重新建房。");
+        public static readonly PracticeFault Cleanup = new("R109", "未能確認臨時對映已移除", "請在路由器中檢查並關閉本房間遺留的 Moniqi 規則。");
+        public static readonly PracticeFault Address6 = new("R110", "所選 IPv6 地址不可用", "請重新檢測本機地址。地址變更時，請在本輪結束後重新建房。");
+        public static readonly PracticeFault RoomStart = new("R111", "房間開場檢查未通過", "核對外掛版本和站位，確認所有隊員均在旅館且已就緒。");
+        public static readonly PracticeFault Disconnect = new("R112", "房間連線中斷", "請檢查房主狀態和網路，等待自動重連。房間已關閉時請使用新邀請碼。");
+        public static readonly PracticeFault Refused = new("R113", "房間伺服器拒絕了連線", "請確認房間仍開放、有空位且允許加入，再向房主索取當前邀請碼。");
+        public static readonly PracticeFault Relay = new("R114", "暫時連不上房間服務", "請檢查網路並稍後重試，或請房主在進階選項中使用直連。");
 
         public static PracticeFault? Find(string? code) =>
             code != null && Catalog.TryGetValue(code, out var fault) ? fault : null;
@@ -116,15 +116,15 @@ namespace Moniqi.Control.Protocol
         public string Report(DiagnosticSnapshot incident, string? consoleVersion, string? pluginVersion,
             string? framework, string? pluginBuildId)
         {
-            var report = new StringBuilder("塔塔露帮手 · 错误报告").AppendLine().AppendLine(Summary);
+            var report = new StringBuilder("塔塔露幫手 · 錯誤報告").AppendLine().AppendLine(Summary);
             if (incident.utcTicks > 0 && incident.utcTicks <= DateTime.MaxValue.Ticks)
-                report.AppendLine("时间  " + new DateTime(incident.utcTicks, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture));
+                report.AppendLine("時間  " + new DateTime(incident.utcTicks, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture));
             if (Version.TryParse(consoleVersion, out var desktop)) report.AppendLine("控制台  " + desktop);
-            if (Version.TryParse(pluginVersion, out var plugin)) report.AppendLine("插件  " + plugin);
-            if (framework == "blue" || framework == "soil") report.AppendLine("练习环境  " + (framework == "soil" ? "橙月" : "蓝月"));
-            if (Guid.TryParseExact(pluginBuildId, "D", out var build)) report.AppendLine("插件构建  " + build.ToString("D"));
+            if (Version.TryParse(pluginVersion, out var plugin)) report.AppendLine("外掛  " + plugin);
+            if (framework == "blue" || framework == "soil") report.AppendLine("練習環境  " + (framework == "soil" ? "橙月" : "藍月"));
+            if (Guid.TryParseExact(pluginBuildId, "D", out var build)) report.AppendLine("外掛構建  " + build.ToString("D"));
             if (incident.hresult != 0) report.AppendLine("HRESULT  0x" + incident.hresult.ToString("X8", CultureInfo.InvariantCulture));
-            return report.Append("处理建议  ").Append(Advice).ToString();
+            return report.Append("處理建議  ").Append(Advice).ToString();
         }
     }
 }

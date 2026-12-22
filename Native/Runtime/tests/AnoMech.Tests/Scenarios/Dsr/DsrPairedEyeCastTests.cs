@@ -77,9 +77,9 @@ public sealed class DsrPairedEyeCastTests
             var expectedRuleOwners = cues.Select(cue => cue.ActorKey).Where(key => key != "LeftEyeP4" || !left.Dead);
             Assert.That(ruleHits.Select(cue => cue.ActorKey), Is.EquivalentTo(expectedRuleOwners));
             Assert.That(ruleHits.All(cue => cue.NativeCastAlreadyPresented), Is.True);
-            Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason.Contains("龙眼狂暴")), Is.False);
+            Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason.Contains("龍眼狂暴")), Is.False);
             AdvanceTo(92.4f);
-            Assert.That(scenario.Encounter.Failures.Single(failure => failure.Reason.Contains("龙眼狂暴")).At, Is.EqualTo(92.3f).Within(.05f));
+            Assert.That(scenario.Encounter.Failures.Single(failure => failure.Reason.Contains("龍眼狂暴")).At, Is.EqualTo(92.3f).Within(.05f));
             Assert.That(Releases(), Has.Length.EqualTo(expectedSources.Length));
         }
         if (action == 26814 && operation == "complete")

@@ -15,7 +15,7 @@ internal enum CrystallizeTimeAssignment { AeroWest, IceWest, Eruption, Ice, Dark
 
 public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeState>
 {
-    public string Name => "国服 · 17Y（Y 字击退、死亡轮回一七）";
+    public string Name => "國服 · 17Y（Y 字擊退、死亡輪迴一七）";
     public string Group => "CN";
 
     private const float RunSpeed = 6f;
@@ -53,17 +53,17 @@ public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeSta
         holdingFang.Clear();
         moveOrders.Clear();
         AssignSidesByPriority();
-        world.Teaching.Explain(DebuffsAt, 15.5f - DebuffsAt, "时间结晶", "红风、红冰、蓝火、蓝冰、蓝暗或蓝水。", role => assignments[role] switch
+        world.Teaching.Explain(DebuffsAt, 15.5f - DebuffsAt, "時間結晶", "紅風、紅冰、藍火、藍冰、藍暗或藍水。", role => assignments[role] switch
         {
-            CrystallizeTimeAssignment.AeroWest or CrystallizeTimeAssignment.AeroEast => RedPair(role, "红风"),
-            CrystallizeTimeAssignment.IceWest or CrystallizeTimeAssignment.IceEast => RedPair(role, "红冰"),
-            CrystallizeTimeAssignment.Eruption => "蓝火要单独放地火，等北侧慢沙漏连线。",
-            CrystallizeTimeAssignment.Ice => "蓝冰是月环，和蓝水、蓝暗抱团分摊，等慢沙漏连线。",
-            CrystallizeTimeAssignment.Darkness => "蓝暗要先分摊水，再带队分摊暗，等慢沙漏连线。",
-            _ => "蓝水要和蓝暗、蓝冰分摊，等慢沙漏连线。"
+            CrystallizeTimeAssignment.AeroWest or CrystallizeTimeAssignment.AeroEast => RedPair(role, "紅風"),
+            CrystallizeTimeAssignment.IceWest or CrystallizeTimeAssignment.IceEast => RedPair(role, "紅冰"),
+            CrystallizeTimeAssignment.Eruption => "藍火要單獨放地火，等北側慢沙漏連線。",
+            CrystallizeTimeAssignment.Ice => "藍冰是月環，和藍水、藍暗抱團分攤，等慢沙漏連線。",
+            CrystallizeTimeAssignment.Darkness => "藍暗要先分攤水，再帶隊分攤暗，等慢沙漏連線。",
+            _ => "藍水要和藍暗、藍冰分攤，等慢沙漏連線。"
         });
-        world.Teaching.Explain(15.5f, StopCleansingAt - 15.5f, "时间结晶 · 龙头与沙漏",
-            "红色接龙头消爪，蓝色踩龙头留下的圈消牙。", DragonInstruction);
+        world.Teaching.Explain(15.5f, StopCleansingAt - 15.5f, "時間結晶 · 龍頭與沙漏",
+            "紅色接龍頭消爪，藍色踩龍頭留下的圈消牙。", DragonInstruction);
 
         world.Events.Add(15.5f, () => FollowRoute(state.SlowNorthwest ? PRE_HG_1_NW : PRE_HG_1_NE, arriveBy: 22.7f));
         world.Events.Add(23.3f, () => FollowRoute(state.SlowNorthwest ? POST_HG_1_NW : POST_HG_1_NE, arriveBy: 25.9f));
@@ -90,25 +90,25 @@ public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeSta
             _ => POST_EXA_4_SW,
         }, arriveBy: 40.5f));
         var resistFirst = encounterReturn && world.PrepareEnemyDamageAbsorption != null;
-        world.Teaching.Explain(StopCleansingAt, ReturnSavedAt - StopCleansingAt, "时间结晶 · Y 字回返",
-            $"以第二组地火起点{(state.North ? " A" : " C")}为 12 点。", role =>
-            $"第二组地火从 {(state.North ? "A" : "C")} 起，把它当 12 点。" +
+        world.Teaching.Explain(StopCleansingAt, ReturnSavedAt - StopCleansingAt, "時間結晶 · Y 字回返",
+            $"以第二組地火起點{(state.North ? " A" : " C")}為 12 點。", role =>
+            $"第二組地火從 {(state.North ? "A" : "C")} 起，把它當 12 點。" +
             RewindInstruction(role, resistFirst));
-        world.Teaching.Explain(ReturnSavedAt, StunAt - ReturnSavedAt, "时间结晶 · 碎灵一击",
-            "碎灵一击点一人，所有人按相对方向分散。", role => "避免重叠，" + (role switch
+        world.Teaching.Explain(ReturnSavedAt, StunAt - ReturnSavedAt, "時間結晶 · 碎靈一擊",
+            "碎靈一擊點一人，所有人按相對方向分散。", role => "避免重疊，" + (role switch
             {
-                PartyRole.MainTank => "沿左前方去场边。",
-                PartyRole.OffTank => "沿右前方去场边。",
+                PartyRole.MainTank => "沿左前方去場邊。",
+                PartyRole.OffTank => "沿右前方去場邊。",
                 PartyRole.PhysRangedDps => "去左上。",
                 PartyRole.CasterDps => "去右上。",
                 PartyRole.RegenHealer => "去正左。",
                 PartyRole.ShieldHealer => "去正右。",
                 PartyRole.MeleeDpsA => "去左下。",
                 _ => "去右下。"
-            }) + (resistFirst ? "碎灵一击后开防击退，挡第一下，吃第二下。" : "回返后吃两次击退。"));
-        world.Teaching.Explain(StunEndsAt, 11.5f, "死亡轮回 · 一七分摊", "回中后再分组，四次判定结束再集合。", role =>
-            role != PartyRole.MainTank ? "去东侧与 ST 七人分摊。" :
-                resistFirst ? "MT 去西侧单吃，提前安排减伤。" : "MT 去西侧单吃，和东组保持距离。");
+            }) + (resistFirst ? "碎靈一擊後開防擊退，擋第一下，吃第二下。" : "回返後吃兩次擊退。"));
+        world.Teaching.Explain(StunEndsAt, 11.5f, "死亡輪迴 · 一七分攤", "回中後再分組，四次判定結束再集合。", role =>
+            role != PartyRole.MainTank ? "去東側與 ST 七人分攤。" :
+                resistFirst ? "MT 去西側單吃，提前安排減傷。" : "MT 去西側單吃，和東組保持距離。");
         world.Events.Add(StopCleansingAt, () => MoveEveryBot(role => RewindSpot(role, resistFirst), arriveBy: 42.5f));
         world.Events.Add(ReturnSavedAt + .05f, () => MoveEveryBot(SpiritTakerSpread, arriveBy: 48.5f));
         if (encounterReturn)
@@ -152,32 +152,32 @@ public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeSta
     private string RedPair(PartyRole role, string debuff)
     {
         var other = Priority.First(r => r != role && state.Debuff(r) == state.Debuff(role));
-        return $"你和 {SeatName(other)} 都是{debuff}。按 H1、H2、MT、ST、D1 至 D4 排序，你{(IsWestOfPair(role) ? "在前，去西侧" : "在后，去东侧")}。";
+        return $"你和 {SeatName(other)} 都是{debuff}。按 H1、H2、MT、ST、D1 至 D4 排序，你{(IsWestOfPair(role) ? "在前，去西側" : "在後，去東側")}。";
     }
 
     private string DragonInstruction(PartyRole role)
     {
-        var slow = state.SlowNorthwest ? "西北" : "东北";
-        var opposite = state.SlowNorthwest ? "东南" : "西南";
+        var slow = state.SlowNorthwest ? "西北" : "東北";
+        var opposite = state.SlowNorthwest ? "東南" : "西南";
         var assignment = assignments[role];
         if (assignment is CrystallizeTimeAssignment.IceWest or CrystallizeTimeAssignment.IceEast)
-            return $"红冰的爪先到期，去{(assignment == CrystallizeTimeAssignment.IceWest ? "西" : "东")}侧接第一次龙头，同时放冰，随后让出地面圈。";
+            return $"紅冰的爪先到期，去{(assignment == CrystallizeTimeAssignment.IceWest ? "西" : "東")}側接第一次龍頭，同時放冰，隨後讓出地面圈。";
         if (assignment is CrystallizeTimeAssignment.AeroWest or CrystallizeTimeAssignment.AeroEast)
         {
             bool west = assignment == CrystallizeTimeAssignment.AeroWest;
-            string water = west != state.SlowNorthwest ? "和蓝水组分摊" : "和蓝水组拉开";
-            return $"红风去{(west ? "西南" : "东南")}，{water}。让红冰先消爪，放风后接第二次龙头消爪。";
+            string water = west != state.SlowNorthwest ? "和藍水組分攤" : "和藍水組拉開";
+            return $"紅風去{(west ? "西南" : "東南")}，{water}。讓紅冰先消爪，放風後接第二次龍頭消爪。";
         }
-        var side = assignment is CrystallizeTimeAssignment.Eruption or CrystallizeTimeAssignment.Ice ? "西" : "东";
-        var source = assignment is CrystallizeTimeAssignment.Eruption or CrystallizeTimeAssignment.Darkness ? "红冰" : "红风";
+        var side = assignment is CrystallizeTimeAssignment.Eruption or CrystallizeTimeAssignment.Ice ? "西" : "東";
+        var source = assignment is CrystallizeTimeAssignment.Eruption or CrystallizeTimeAssignment.Darkness ? "紅冰" : "紅風";
         var duty = assignment switch
         {
-            CrystallizeTimeAssignment.Eruption => $"蓝火去{slow}慢沙漏单独放地火",
-            CrystallizeTimeAssignment.Ice => $"蓝冰去{opposite}慢沙漏，分摊水后和队友贴紧躲月环",
-            CrystallizeTimeAssignment.Darkness => $"蓝暗去{opposite}慢沙漏，先分摊水，击退后再分摊暗",
-            _ => $"蓝水去{opposite}慢沙漏，和蓝暗、蓝冰、同侧红风四人分摊"
+            CrystallizeTimeAssignment.Eruption => $"藍火去{slow}慢沙漏單獨放地火",
+            CrystallizeTimeAssignment.Ice => $"藍冰去{opposite}慢沙漏，分攤水後和隊友貼緊躲月環",
+            CrystallizeTimeAssignment.Darkness => $"藍暗去{opposite}慢沙漏，先分攤水，擊退後再分攤暗",
+            _ => $"藍水去{opposite}慢沙漏，和藍暗、藍冰、同側紅風四人分攤"
         };
-        return $"{duty}。随后踩{side}侧{source}留下的圈消牙。";
+        return $"{duty}。隨後踩{side}側{source}留下的圈消牙。";
     }
 
     private bool IsWestOfPair(PartyRole role) => Priority.First(r => state.Debuff(r) == state.Debuff(role)) == role;
@@ -306,16 +306,16 @@ public sealed class FruP4CrystallizeTimeAi : IScenarioAi<FruP4CrystallizeTimeSta
         if (resistFirst)
             return role switch
             {
-                PartyRole.MainTank => "双坦在前引圣翼，你在左前记录，开大减伤。",
-                PartyRole.OffTank => "双坦在前引圣翼，你在右前记录，开大减伤。",
-                _ => "双坦在前引圣翼，你在人群中线、双坦身后记录回返。"
+                PartyRole.MainTank => "雙坦在前引聖翼，你在左前記錄，開大減傷。",
+                PartyRole.OffTank => "雙坦在前引聖翼，你在右前記錄，開大減傷。",
+                _ => "雙坦在前引聖翼，你在人群中線、雙坦身後記錄回返。"
             };
 
         var first = FirstWaveSide;
-        return $"没有职业防击退，向第一组地火起点{(state.East ? " B" : " D")} 偏移，留出两次击退的距离。" +
-            (!role.IsTank() ? "在两坦之间抱团记录。" :
-                (role == PartyRole.MainTank ? -1 : 1) == first ? "你靠第一组地火起点记录，引圣翼。" :
-                "你靠第二组地火起点记录，引圣翼。");
+        return $"沒有職業防擊退，向第一組地火起點{(state.East ? " B" : " D")} 偏移，留出兩次擊退的距離。" +
+            (!role.IsTank() ? "在兩坦之間抱團記錄。" :
+                (role == PartyRole.MainTank ? -1 : 1) == first ? "你靠第一組地火起點記錄，引聖翼。" :
+                "你靠第二組地火起點記錄，引聖翼。");
     }
 
     private Vector3 RewindSpot(PartyRole role, bool resistFirst)

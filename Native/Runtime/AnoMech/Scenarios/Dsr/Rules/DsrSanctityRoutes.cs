@@ -38,10 +38,10 @@ public sealed partial class DsrEncounter
             for(var i=0;i<3;i++)
             {
                 var delta=p[i+1]-p[i];
-                H(Shape.Rect,25570,"圣杖光刃冲锋",p[i],at+i*2.1f,facing:Vec2.Angle(delta),length:delta.Length,width:3).ActorKey=route.ActorKey;
+                H(Shape.Rect,25570,"聖杖光刃衝鋒",p[i],at+i*2.1f,facing:Vec2.Angle(delta),length:delta.Length,width:3).ActorKey=route.ActorKey;
             }
             Vec2[] orbs=[p[0],(p[0]+p[1])/2,p[1],p[1]+(p[2]-p[1])/3,p[1]+(p[2]-p[1])*(2f/3),p[2],p[2]+(p[3]-p[2])/3,p[2]+(p[3]-p[2])*(2f/3),p[3]];
-            for(var i=0;i<orbs.Length;i++)H(Shape.Circle,25295,"圣杖光球",orbs[i],at+.8f+i*.8f,9);
+            for(var i=0;i<orbs.Length;i++)H(Shape.Circle,25295,"聖杖光球",orbs[i],at+.8f+i*.8f,9);
         }
     }
 }

@@ -229,13 +229,13 @@ public sealed partial class MultiplayerManager : IDisposable
     // reconnect loop sends.
     private string? relayAccessToken;
     private string peerSecret = "";
-    private string displayName = "冒险者";
+    private string displayName = "冒險者";
     public string DisplayName { get => RoomAlias.FromPeer(displayName, PluginBuildInfo.Local); init => displayName = RoomAlias.ForLocal(value); }
     internal string OwnRoomName => Session.Names.GetValueOrDefault(MyPeerId, DisplayName);
 
     internal void SetRoomAlias(string? value)
     {
-        if (InSession && LobbyLocked) throw new InvalidOperationException("请在开战前修改联机角色名。");
+        if (InSession && LobbyLocked) throw new InvalidOperationException("請在開戰前修改聯機角色名。");
         displayName = RoomAlias.ForLocal(value);
         if (!InSession) return;
         if (IsHost)
@@ -402,7 +402,7 @@ public sealed partial class MultiplayerManager : IDisposable
     private void ExpireRelayHost()
     {
         LeaveSessionInternal(notifyOthers: false);
-        ConnectionError = PracticeFault.Host.WithDetail("创建房间超时，请稍后重试，或在高级选项中使用直连。");
+        ConnectionError = PracticeFault.Host.WithDetail("建立房間超時，請稍後重試，或在進階選項中使用直連。");
         LobbyChanged?.Invoke();
     }
 
@@ -424,7 +424,7 @@ public sealed partial class MultiplayerManager : IDisposable
         if (projectRelayRoom && !RelayWire.IsValidCode(code))
         {
             LeaveSessionInternal(notifyOthers: false);
-            ConnectionError = PracticeFault.Host.WithDetail("房间服务没有返回有效邀请码，请重新创建房间。");
+            ConnectionError = PracticeFault.Host.WithDetail("房間服務沒有返回有效邀請碼，請重新建立房間。");
             LobbyChanged?.Invoke();
             return;
         }
@@ -502,20 +502,20 @@ public sealed partial class MultiplayerManager : IDisposable
     private string JoinTimedOutReason()
     {
         if (projectRelayRoom) return joinReachedRelay
-            ? PracticeFault.HostSilent.WithDetail("房主没有应答，请确认房间仍然开放，再用最新邀请码加入。")
+            ? PracticeFault.HostSilent.WithDetail("房主沒有應答，請確認房間仍然開放，再用最新邀請碼加入。")
             : PracticeFault.Relay.Message;
         var seconds = JoinDeadlineMs / 1000;
         if (directRoomGuest && joinReachedRelay)
-            return PracticeFault.HostSilent.WithDetail($"已经连到房间服务器，但房主在 {seconds} 秒内没有应答。请确认房主仍在线，并重新粘贴最新邀请码。");
+            return PracticeFault.HostSilent.WithDetail($"已經連到房間伺服器，但房主在 {seconds} 秒內沒有應答。請確認房主仍線上，並重新貼上最新邀請碼。");
         if (joinReachedRelay)
             return $"Reached the server, but the host of session {SessionCode} didn't answer within {seconds} seconds. "
                    + "Check the code, or ask the host whether their session is still up.";
         if (directRoomGuest && Uri.TryCreate(RelayUrl, UriKind.Absolute, out var endpoint) && endpoint.HostNameType == UriHostNameType.IPv6)
-            return PracticeFault.Join6.WithDetail($"未能在 {seconds} 秒内连接 IPv6 房主。请确认双方网络均支持 IPv6，房主的路由器和电脑允许该 TCP 端口入站。" +
-                   "若房主地址已变化，请重新建房并发送新邀请码。仅有 IPv4 的队友请改用 IPv4 房间或虚拟局域网。");
+            return PracticeFault.Join6.WithDetail($"未能在 {seconds} 秒內連線 IPv6 房主。請確認雙方網路均支援 IPv6，房主的路由器和電腦允許該 TCP 埠入站。" +
+                   "若房主地址已變化，請重新建房併傳送新邀請碼。僅有 IPv4 的隊友請改用 IPv4 房間或虛擬區域網。");
         if (directRoomGuest)
-            return PracticeFault.Join4.WithDetail($"未能在 {seconds} 秒内连接房主。请确认房间仍开放，房主防火墙允许本机 TCP 端口入站。" +
-                   "异地联机可用公网 IPv4 映射、IPv6 直连或双方已连通的虚拟局域网。重新建房后请复制新邀请码。");
+            return PracticeFault.Join4.WithDetail($"未能在 {seconds} 秒內連線房主。請確認房間仍開放，房主防火牆允許本機 TCP 埠入站。" +
+                   "異地聯機可用公網 IPv4 對映、IPv6 直連或雙方已連通的虛擬區域網。重新建房後請複製新邀請碼。");
         var detail = ConnectionError is { } error ? $" ({error})" : "";
         return $"Couldn't reach the server at {RelayUrl} within {seconds} seconds{detail}. "
                + "Check the address, and that the server is running and reachable.";
@@ -539,10 +539,10 @@ public sealed partial class MultiplayerManager : IDisposable
         SessionEndReason = failure is RelaySessionRejectedException refused
             ? PracticeFault.Refused.WithDetail(refused.Message switch
             {
-                "session full" => "房间已满，请等待空位。",
-                "banned from room" => "房主已禁止本次加入，请联系房主确认。",
-                "session not found" => "房间不存在或已关闭，请向房主索取新邀请码。",
-                _ => "无法加入该房间，请向房主确认最新的六位邀请码。"
+                "session full" => "房間已滿，請等待空位。",
+                "banned from room" => "房主已禁止本次加入，請聯絡房主確認。",
+                "session not found" => "房間不存在或已關閉，請向房主索取新邀請碼。",
+                _ => "無法加入該房間，請向房主確認最新的六位邀請碼。"
             })
             : PracticeFault.Relay.Message;
         LobbyChanged?.Invoke();
@@ -967,9 +967,9 @@ public sealed partial class MultiplayerManager : IDisposable
     internal void SelectRoomScenario(string id)
     {
         if (!InSession || !IsHost || !IsConnected || LobbyLocked)
-            throw new InvalidOperationException("仅房主可在准备期间修改副本。");
+            throw new InvalidOperationException("僅房主可在準備期間修改副本。");
         var duty = ProjectRoomDuty.ListedDuties.FirstOrDefault(item => item.Id == id)
-            ?? throw new InvalidOperationException("请选择房间支持的副本和阶段。");
+            ?? throw new InvalidOperationException("請選擇房間支援的副本和階段。");
         PublishSelectedScenario(RoomChoice(duty));
     }
 
@@ -1152,23 +1152,23 @@ public sealed partial class MultiplayerManager : IDisposable
     {
         if (Natives.Zone.StartBlockedReason(out settling) is { } blocked) return blocked;
         var resolved = TryResolveScenario();
-        if (MyClaimedRole == null) return "请先选择队伍位置";
-        if (IsVersionMismatched(Session.HostId) || IsVersionMismatched(MyPeerId)) return "请确认与房主使用同一版本";
-        if (Session.JobOf(MyPeerId) != LocalClassJob) return "正在同步联机职业，请稍后重试";
-        if (Session.Names.GetValueOrDefault(MyPeerId) != DisplayName) return "正在同步联机角色名，请稍后重试";
-        if (SupportsSeatAi(resolved) && !OwnAiConfirmed) return "正在同步个人 AI 托管，请稍后重试";
+        if (MyClaimedRole == null) return "請先選擇隊伍位置";
+        if (IsVersionMismatched(Session.HostId) || IsVersionMismatched(MyPeerId)) return "請確認與房主使用同一版本";
+        if (Session.JobOf(MyPeerId) != LocalClassJob) return "正在同步聯機職業，請稍後重試";
+        if (Session.Names.GetValueOrDefault(MyPeerId) != DisplayName) return "正在同步聯機角色名，請稍後重試";
+        if (SupportsSeatAi(resolved) && !OwnAiConfirmed) return "正在同步個人 AI 託管，請稍後重試";
         if (resolved != null && ProjectRoomDuty.FromWire(Session.ScenarioIndex) != null &&
-            Plugin.Game.Zone is { } zone && zone != resolved.Phase.Zone) return "正在退出上一个场地，请稍后重试";
+            Plugin.Game.Zone is { } zone && zone != resolved.Phase.Zone) return "正在退出上一個場地，請稍後重試";
         if (resolved is IRoomCombatScenario { AllowsJobOverride: false, RequiredLevel: var reqLevel })
         {
             if (RoomJob > 0)
-                return $"该副本联机需使用当前已装备的 {reqLevel} 级职业，请将房间职业切回「当前职业」。";
+                return $"該副本聯機需使用當前已裝備的 {reqLevel} 級職業，請將房間職業切回「當前職業」。";
             var local = Natives.BattleCharas.LocalPlayer;
             if (local.Level != reqLevel)
-                return $"{ProjectRoomDuty.FromWire(Session.ScenarioIndex)?.Title} 需要当前装备的 {reqLevel} 级战斗职业，当前为 {local.Level} 级。请切换职业后重试。";
+                return $"{ProjectRoomDuty.FromWire(Session.ScenarioIndex)?.Title} 需要當前裝備的 {reqLevel} 級戰鬥職業，當前為 {local.Level} 級。請切換職業後重試。";
         }
         else if (RoomJob > 0 && resolved is not RoomDragonsongRun)
-            return "房间切职目前支持龙诗 90 级练习。其他练习请选择使用当前职业。";
+            return "房間切職目前支援龍詩 90 級練習。其他練習請選擇使用當前職業。";
         if (MyClaimedRole is { } role && role.IsTank())
         {
             var jobId = LocalClassJob;
@@ -1223,7 +1223,7 @@ public sealed partial class MultiplayerManager : IDisposable
         // ApplyClaim already rejects these; this closes the race.
         if (Session.ClaimedBy.Values.Any(IsVersionMismatched))
         {
-            StartCheckFailureReason = "无法开始 · 请确认所有已占位成员的插件版本一致。";
+            StartCheckFailureReason = "無法開始 · 請確認所有已佔位成員的外掛版本一致。";
             DiagnosticLog.Warn("[Multiplayer] Cannot start: one or more claimed players have an unverified or different plugin build.");
             LobbyChanged?.Invoke();
             return;
@@ -1242,7 +1242,7 @@ public sealed partial class MultiplayerManager : IDisposable
                 return;
             }
             startWait.Cancel();
-            StartCheckFailureReason = $"无法开始 · {ownReason}";
+            StartCheckFailureReason = $"無法開始 · {ownReason}";
             DiagnosticLog.Info($"[Multiplayer] Cannot start: {ownReason}.");
             LobbyChanged?.Invoke();
             return;
@@ -1284,7 +1284,7 @@ public sealed partial class MultiplayerManager : IDisposable
             return;
         }
         startCheckReplyWaited = null;
-        StartCheckFailureReason = reason == null ? null : $"无法开始 · {reason}";
+        StartCheckFailureReason = reason == null ? null : $"無法開始 · {reason}";
         _ = Send(new StartCheckResponseMessage(MyPeerId, reason == null, reason, startCheckId));
         LobbyChanged?.Invoke();
     }
@@ -1297,7 +1297,7 @@ public sealed partial class MultiplayerManager : IDisposable
         pendingStartResponses = null;
         startCheckId = Guid.Empty;
         startCheckFailures.Clear();
-        StartCheckFailureReason = "无法开始 · 房间成员或设置已变化，请确认后重新开始。";
+        StartCheckFailureReason = "無法開始 · 房間成員或設定已變化，請確認後重新開始。";
         DiagnosticLog.Info("[Multiplayer] Start check cancelled after a lobby change.");
     }
 
@@ -1316,7 +1316,7 @@ public sealed partial class MultiplayerManager : IDisposable
         if (startCheckFailures.Count > 0)
         {
             var summary = string.Join(", ", startCheckFailures.Select(kv => $"{Session.NameOf(kv.Key)} ({kv.Value})"));
-            StartCheckFailureReason = $"无法开始 · {summary}";
+            StartCheckFailureReason = $"無法開始 · {summary}";
             DiagnosticLog.Info($"[Multiplayer] Start check failed: {StartCheckFailureReason}");
             BroadcastLobbyState();
             return;
@@ -1425,7 +1425,7 @@ public sealed partial class MultiplayerManager : IDisposable
         if (refusal != null)
         {
             DiagnosticLog.Warn($"[Multiplayer] Host's own start was refused: {refusal}.");
-            StartCheckFailureReason = $"无法开始 · {refusal}";
+            StartCheckFailureReason = $"無法開始 · {refusal}";
             if (Plugin.Game.World.Map.IsInInstance) Plugin.Game.Leave();
             // Any lobby broadcast made while the start was queued carried Started.
             BroadcastRunEnded(returnedToInn: true);
@@ -1583,9 +1583,9 @@ public sealed partial class MultiplayerManager : IDisposable
     {
         if (!InSession || LobbyLocked ||
             job < 0 || job != 0 && !Core.Combat.PracticeJobProfile.TryGet((uint)job, 90, out _))
-            throw new InvalidOperationException("请在房间准备期间选择可用的 90 级练习职业。");
+            throw new InvalidOperationException("請在房間準備期間選擇可用的 90 級練習職業。");
         if (job != 0 && TryResolveScenario() is IRoomCombatScenario { AllowsJobOverride: false })
-            throw new InvalidOperationException("本副本使用当前已装备的职业。");
+            throw new InvalidOperationException("本副本使用當前已裝備的職業。");
         RoomJob = job;
         if (!IsHost) { helloAcknowledged = false; helloRetryTimer = 0; }
         AnnounceOwnJobIfChanged();
@@ -1647,7 +1647,7 @@ public sealed partial class MultiplayerManager : IDisposable
         var session = Session;
         var job = session.JobOf(MyPeerId);
         if (PrepareCombatJob == null || job == 0 || job != LocalClassJob)
-        { ready("房间职业尚未同步，请重新确认职业后开始。"); return; }
+        { ready("房間職業尚未同步，請重新確認職業後開始。"); return; }
         PrepareCombatJob(!numbers && RoomJob == 0 ? (byte)0 : job, error =>
         {
             if (!running || !ReferenceEquals(Session, session) || !ReferenceEquals(currentRoomRun, parameters.Scenario)) return;

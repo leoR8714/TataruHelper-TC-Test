@@ -33,7 +33,7 @@ public sealed class DsrMortalVowPresentationTests
         Assert.That(cue.ResolvedHitSlots, Is.EquivalentTo(Enumerable.Range(0, count)));
         Assert.That(encounter.MortalVowPasses, Is.EqualTo(count == 1 && !atoned ? 1 : 0));
         Assert.That(encounter.MortalVowHolder, Is.EqualTo(count == 1 && !atoned ? 0 : holder));
-        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("需唯一且无赎罪")), Is.EqualTo(count != 1 || atoned));
+        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("需唯一且無贖罪")), Is.EqualTo(count != 1 || atoned));
     }
 
     [TestCase(1)] [TestCase(2)]

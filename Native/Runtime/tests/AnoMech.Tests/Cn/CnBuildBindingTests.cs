@@ -78,8 +78,8 @@ public sealed class CnBuildBindingTests
         var structs = isSoil ? Build.Soil.FfcsSha256 : Build.FfcsSha256;
         var failure = Assert.Throws<InvalidOperationException>(() => CnBuildBinding.Validate("ffxiv_dx11.exe",
             Build.ExecutableSha256, structs, new string('0', 64), target, new Version(7, 58, 1, 9792)));
-        Assert.That(failure!.Message, Does.Contain($"已加载 Dalamud {target}").And.Contain("文件校验")
-            .And.Contain(isSoil ? Build.Soil.Release : "蓝月"));
+        Assert.That(failure!.Message, Does.Contain($"已載入 Dalamud {target}").And.Contain("檔案校驗")
+            .And.Contain(isSoil ? Build.Soil.Release : "藍月"));
     }
 
     [Test]

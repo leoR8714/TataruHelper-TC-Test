@@ -6,7 +6,7 @@ namespace AnoMech.Multiplayer;
 internal static class RoomAlias
 {
     internal static string ForLocal(string? value) => string.IsNullOrWhiteSpace(value)
-        ? "冒险者" + Guid.NewGuid().ToString("N")[..6]
+        ? "冒險者" + Guid.NewGuid().ToString("N")[..6]
         : PracticePresentation.NormalizeAlias(value);
 
     // A legacy Hello can contain the game name even when it is a valid room alias.
@@ -19,13 +19,13 @@ internal static class RoomAlias
         return new(cleanVersion, cleanVersion == version && cleanChecksum == checksum ? cleanChecksum : "unknown");
     }
 
-    internal static string FromPeer(string? value, PeerBuildInfo? build) => Verified(build) ? FromPeer(value) : "冒险者";
+    internal static string FromPeer(string? value, PeerBuildInfo? build) => Verified(build) ? FromPeer(value) : "冒險者";
 
     // Invalid wire names need the same safe fallback on every client and every lobby refresh.
     internal static string FromPeer(string? value)
     {
-        if (value is not { Length: <= 31 }) return "冒险者";
+        if (value is not { Length: <= 31 }) return "冒險者";
         var name = value.Trim();
-        return PracticePresentation.IsValidAlias(name) ? name : "冒险者";
+        return PracticePresentation.IsValidAlias(name) ? name : "冒險者";
     }
 }

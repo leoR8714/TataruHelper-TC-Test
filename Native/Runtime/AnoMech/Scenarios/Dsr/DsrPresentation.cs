@@ -28,7 +28,7 @@ internal sealed class DsrPresentation
         if (targeted.Any(h => h.ActionId == 25565)) icon = 330;
         if (targeted.Any(h => h.ActionId == 29346)&&encounter.WrathProfile!=WrathProfile.PinnedFirstTrio) icon = 14;
         if (targeted.Any(h => h.ActionId == 27533)) icon = 20;
-        if (targeted.Any(h => h.ActionId == 25571) && p.Status.StartsWith("神圣斩破点名", StringComparison.Ordinal))
+        if (targeted.Any(h => h.ActionId == 25571) && p.Status.StartsWith("神聖斬破點名", StringComparison.Ordinal))
             icon = p.Status.EndsWith("1", StringComparison.Ordinal) ? 50u : 51u;
         if (encounter.Phase == Rules.Phase.P3Nidhogg && p.JumpOrder is >= 1 and <= 3 &&
             !encounter.Cues.Any(cue => cue.Kind == "Resolve" && cue.TargetSlot == slot && cue.ActionId is 26382 or 26383 or 26384))

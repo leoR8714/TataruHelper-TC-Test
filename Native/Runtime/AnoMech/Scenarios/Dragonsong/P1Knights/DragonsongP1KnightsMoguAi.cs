@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Dragonsong.P1Knights;
 
 public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     // Stand this far from Ser Grinnaux toward the landing spot, so Faith Unmoving's 16y push picks
@@ -92,11 +92,11 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
             ai.Move(time,()=>Selected(world)?ByRole(_=>null):positions(),jitter,arrivalTime:originalArrival??deadline-2f,precise:precise);
         }
 
-        world.Teaching.Explain(0, 16f, "双骑士 · 开场", "把两名骑士拉到场中重叠。", role => role switch
+        world.Teaching.Explain(0, 16f, "雙騎士 · 開場", "把兩名騎士拉到場中重疊。", role => role switch
         {
-            PartyRole.MainTank => "接右侧战争狂，拉到场中。",
-            PartyRole.OffTank => "接左侧光辉剑，拉到场中。",
-            _ => "在骑士背后集合，准备分摊。"
+            PartyRole.MainTank => "接右側戰爭狂，拉到場中。",
+            PartyRole.OffTank => "接左側光輝劍，拉到場中。",
+            _ => "在騎士背後集合，準備分攤。"
         });
         ai.Move(0f, () => ByRole(role=>Uptime(world.Party.SwapJobSeat(role),Selected(world))));
         SimEnemy? Knight(uint baseId) => world.Children.OfType<SimEnemy>().FirstOrDefault(e => e.IsAlive() && e.BNpcBaseId == baseId);
@@ -128,8 +128,8 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
             if (side.LengthSquared() < .001f) return Vector3.UnitZ;
             return Vector3.Normalize(side.Z < 0 ? -side : side);
         }
-        world.Teaching.Explain(16f, 12.8f, "盾连 · 苍穹炽炎", "靠近战争狂，避开月环和北侧扇形。",
-            role => role == PartyRole.MainTank ? "截住光辉剑的连线，去战争狂北侧开无敌单吃死刑。" : "在战争狂南侧集合，七人分摊。");
+        world.Teaching.Explain(16f, 12.8f, "盾連 · 蒼穹熾炎", "靠近戰爭狂，避開月環和北側扇形。",
+            role => role == PartyRole.MainTank ? "截住光輝劍的連線，去戰爭狂北側開無敵單吃死刑。" : "在戰爭狂南側集合，七人分攤。");
         DeadlineMove(16f, () =>
         {
             var center = AxePosition();
@@ -152,10 +152,10 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         {
             var marked = first ? state.FirstSlashMarked : state.SecondSlashMarked;
             Vector3 Spot(PartyRole role) => SlashSpot(role, marked, first);
-            world.Teaching.Explain(showAt, hitAt - showAt, first ? "多维空间斩 · 第一轮" : "多维空间斩 · 第二轮",
-                "所有位置都可能先放直线或先分摊，两轮交换。", role => marked.Contains(role)
-                    ? $"你有点名，{(first ? "北" : "南")}侧向外放直线。"
-                    : $"{(first ? "南" : "北")}侧集合，四人分摊扇形。", role => Spot(role));
+            world.Teaching.Explain(showAt, hitAt - showAt, first ? "多維空間斬 · 第一輪" : "多維空間斬 · 第二輪",
+                "所有位置都可能先放直線或先分攤，兩輪交換。", role => marked.Contains(role)
+                    ? $"你有點名，{(first ? "北" : "南")}側向外放直線。"
+                    : $"{(first ? "南" : "北")}側集合，四人分攤扇形。", role => Spot(role));
             DeadlineMove(moveAt, () => ByRole(role => Spot(role)), deadline);
         }
         SlashWave(true, 38.4f, 38.6f, 44.2f, 44.87f);
@@ -189,13 +189,13 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
 
         void Hallowing(float at, string owner)
         {
-            world.Teaching.Explain(at, 4f, "光辉剑 · 至圣祥光", $"由 {owner} 优先打断。",
+            world.Teaching.Explain(at, 4f, "光輝劍 · 至聖祥光", $"由 {owner} 優先打斷。",
                 role => role == InterruptSeat(world, at)
-                    ? "选中光辉剑，打断至圣祥光。"
-                    : $"{owner} 优先打断，留意读条是否中断。");
+                    ? "選中光輝劍，打斷至聖祥光。"
+                    : $"{owner} 優先打斷，留意讀條是否中斷。");
         }
         Hallowing(72.09f, "ST");
-        Hallowing(90.17f, "物理远程");
+        Hallowing(90.17f, "物理遠端");
         Hallowing(109.24f, "MT");
 
         for (var at = 81.05f; at < 83.15f; at += .1f)
@@ -205,17 +205,17 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
             ? null : Bearing(PlaystationBearing(role), Selected(world) && IsSteeredPlayer(world, role) ? PlayerKnockbackLean : KnockbackLean);
         var shapes = world.Party.PlayerRole switch
         {
-            PartyRole.MainTank or PartyRole.OffTank => "十字或方块",
+            PartyRole.MainTank or PartyRole.OffTank => "十字或方塊",
             PartyRole.RegenHealer or PartyRole.ShieldHealer => "十字或三角",
-            _ => "方块、三角或圆圈"
+            _ => "方塊、三角或圓圈"
         };
-        world.Teaching.Explain(81f, 5f, "苍穹刻印 · 图形击退", shapes, role =>
+        world.Teaching.Explain(81f, 5f, "蒼穹刻印 · 圖形擊退", shapes, role =>
         {
             if (state.Playstation[role] == PlaystationShape.Circle && westCircle == null)
-                return "圆圈，两名 DPS 在场中向东、西两侧偏移，先到先得。";
-            var symbol = state.Playstation[role] switch { PlaystationShape.Cross => "十字", PlaystationShape.Square => "方块",
-                PlaystationShape.Triangle => "三角", _ => "圆圈" };
-            return $"{symbol}，从场中向{KnockbackDirections[(int)PlaystationBearing(role) / 45]}偏移，击退拉线。";
+                return "圓圈，兩名 DPS 在場中向東、西兩側偏移，先到先得。";
+            var symbol = state.Playstation[role] switch { PlaystationShape.Cross => "十字", PlaystationShape.Square => "方塊",
+                PlaystationShape.Triangle => "三角", _ => "圓圈" };
+            return $"{symbol}，從場中向{KnockbackDirections[(int)PlaystationBearing(role) / 45]}偏移，擊退拉線。";
         }, ShapeSpot);
         foreach (var circle in new[] { false, true })
             DeadlineMove(circle ? 83.2f : 81.2f, () => ByRole(role =>
@@ -237,8 +237,8 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
             });
         ai.Move(94f, () => ByRole(role => Selected(world) && InterruptTank(role) ? Center(role, true, world.Party.SwapJobSeat(role)) : null), jitter: 0f);
 
-        world.Teaching.Explain(99.21f, 4.8f, "战争狂 · 钢铁或月环", "看战争狂读条。",
-            _ => state.FullDimension ? "全维空间，远离战争狂。" : "无维空间，靠近战争狂。");
+        world.Teaching.Explain(99.21f, 4.8f, "戰爭狂 · 鋼鐵或月環", "看戰爭狂讀條。",
+            _ => state.FullDimension ? "全維空間，遠離戰爭狂。" : "無維空間，靠近戰爭狂。");
         ai.Move(99.25f, () => ByRole(role => Selected(world) && IsLocalMelee(world, role) && world.Party.Get(role) is { } player
             ? LocalDimensionSpot(player.Position, role, state.FullDimension) : null), jitter: 0f, precise: true);
         DeadlineMove(99.25f, () => ByRole(role => Selected(world) && IsLocalMelee(world, role) ? null :
@@ -339,14 +339,14 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         Vector3? Cover(bool tank = false) => !state.FirstChargeReleased ? null :
             Bearing(state.AdelphelBearing + 180f, tank ? 5.5f : 12.4f) + Bearing(state.FirstChargeBearing, tank ? 11f : 8.7f);
 
-        world.Teaching.Explain(52.4f, 2.5f, "光辉剑 · 集合", "观察光辉剑返场的正点。",
-            _ => "黑洞放完后回场中，观察光辉剑。", _ => Vector3.Zero);
-        world.Teaching.Explain(54.9f, 8.9f, "光辉剑 · 击退", "站到光辉剑对面，准备防击退。",
-            _ => "在光辉剑对侧开防击退，等第一冲再选左右。", _ => state.AdelphelAtWall ? Waiting() : null);
-        world.Teaching.Explain(63.8f, 2.85f, "光辉剑 · 冲锋", "跟第一冲同侧。",
-            _ => "到第一冲同侧的标点后方，避开黑洞和黄圈。", _ => Cover());
-        world.Teaching.Explain(66.65f, 2.25f, "光辉剑 · 处刑", "ST 单独引导落地。",
-            role => role == PartyRole.OffTank ? "避开最后一冲，向前走，开无敌单吃处刑。" : "留在标点后，远离 ST。",
+        world.Teaching.Explain(52.4f, 2.5f, "光輝劍 · 集合", "觀察光輝劍返場的正點。",
+            _ => "黑洞放完後回場中，觀察光輝劍。", _ => Vector3.Zero);
+        world.Teaching.Explain(54.9f, 8.9f, "光輝劍 · 擊退", "站到光輝劍對面，準備防擊退。",
+            _ => "在光輝劍對側開防擊退，等第一衝再選左右。", _ => state.AdelphelAtWall ? Waiting() : null);
+        world.Teaching.Explain(63.8f, 2.85f, "光輝劍 · 衝鋒", "跟第一衝同側。",
+            _ => "到第一衝同側的標點後方，避開黑洞和黃圈。", _ => Cover());
+        world.Teaching.Explain(66.65f, 2.25f, "光輝劍 · 處刑", "ST 單獨引導落地。",
+            role => role == PartyRole.OffTank ? "避開最後一衝，向前走，開無敵單吃處刑。" : "留在標點後，遠離 ST。",
             role => Cover(role == PartyRole.OffTank));
 
         bool CurrentSelection() => selected is { Phase: "P1", SourceOwnsActions: true, SourceOwnsP1Support: true } &&
@@ -464,7 +464,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         return new Vector3(side, 0, first ? SlashStackRadius : -SlashStackRadius);
     }
 
-    private static readonly string[] KnockbackDirections = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+    private static readonly string[] KnockbackDirections = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
 
     private void ObserveCircleSide(SimWorld world, bool settle = false)
     {

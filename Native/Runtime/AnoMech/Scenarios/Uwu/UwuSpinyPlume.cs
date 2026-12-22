@@ -63,7 +63,7 @@ internal sealed class UwuSpinyPlume : IDisposable
         moves?.Move(0, () => AiMove.All(escape), jitter: 0);
         world.Events.Add(8f, () =>
         {
-            if (!plume.Dead) world.Fail("刺羽的大气爆发未释放。");
+            if (!plume.Dead) world.Fail("刺羽的大氣爆發未釋放。");
         });
     }
 
@@ -102,7 +102,7 @@ internal sealed class UwuSpinyPlume : IDisposable
         world.Events.Add(29f, () =>
         {
             thermal.CloseField();
-            if (!garuda.HasStatus(StatusId.AetheriallyCharged) && !garuda.HasStatus(StatusId.Woken)) world.Fail("刺羽未能给迦楼罗提供第一次双层充能。");
+            if (!garuda.HasStatus(StatusId.AetheriallyCharged) && !garuda.HasStatus(StatusId.Woken)) world.Fail("刺羽未能給迦樓羅提供第一次雙層充能。");
         });
     }
 
@@ -111,7 +111,7 @@ internal sealed class UwuSpinyPlume : IDisposable
         if (!timedOut && elapsed >= 74.1f && (holder != null || party != null) && plume.IsAlive() && plume.Health > 0)
         {
             timedOut = true;
-            world.Fail("刺羽未在本次开场练习中被击倒。", freeze: true);
+            world.Fail("刺羽未在本次開場練習中被擊倒。", freeze: true);
         }
         if (!timedOut) party?.Tick(holder);
         thermal.Tick(delta, elapsed);

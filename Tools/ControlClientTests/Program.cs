@@ -81,7 +81,7 @@ using (var client = new ControlClient(Encode, s => JsonSerializer.Deserialize<Co
     var id = client.Submit(caller); caller.dutyId = "mutated";
     await Until(() => client.View.State == "error");
     Check(client.View.Receipts.Single().status == "unknown", "lost acknowledgement becomes unknown instead of failed or completed");
-    Check(client.View.Message.Contains(PracticeFault.Unconfirmed.Code) && client.View.Message.Contains("不会重复执行"),
+    Check(client.View.Message.Contains(PracticeFault.Unconfirmed.Code) && client.View.Message.Contains("不會重複執行"),
         "uncertain delivery has its own code and preserves the no-retry warning");
     Check(commandCount == 1, "timeout does not retransmit command");
     Check(received.runtimeId == "runtime-A" && received.expectedGeneration == 10, "command uses latest authoritative runtime and generation");
@@ -284,7 +284,7 @@ using (var absent = new ControlClient(Encode, s => JsonSerializer.Deserialize<Co
 {
     absent.Connect(); await Until(() => absent.View.State == "error");
     Check(absent.View.Diagnostic?.code == PracticeFault.PipeTimeout.Code, "unanswered control pipe has a timeout diagnosis");
-    Check(!absent.View.Message.Contains("结果尚未确认") && absent.View.Receipts.Length == 0, "initial connection timeout does not invent an uncertain command");
+    Check(!absent.View.Message.Contains("結果尚未確認") && absent.View.Receipts.Length == 0, "initial connection timeout does not invent an uncertain command");
 }
 {
     var sharedPipe = "Moniqi.Control.Test." + Guid.NewGuid().ToString("N");

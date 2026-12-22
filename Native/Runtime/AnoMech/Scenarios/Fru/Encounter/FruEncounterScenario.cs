@@ -19,7 +19,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
 {
     public byte RequiredLevel => 100;
     public bool AllowsJobOverride => false;
-    internal const string StrategyName = "国服野队（双竖排 / 正六芒星顺 30° / 人群车头 / 翻花绳 17Y / 无脑塔近一奶左远右）";
+    internal const string StrategyName = "國服野隊（雙豎排 / 正六芒星順 30° / 人群車頭 / 翻花繩 17Y / 無腦塔近一奶左遠右）";
     private sealed class DefaultMovement : IScenarioAi { public string Name => StrategyName; }
     private FruEncounterNumbers? numbers;
     private bool gaugeStarted;
@@ -138,7 +138,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
         {
             ApplyArena(FruZone.P2);
             world.SetDamageContext("Eden Oracle practice preparation");
-            AnnouncePull("暗之巫女即将登场，请在转场期间做好准备。");
+            AnnouncePull("暗之巫女即將登場，請在轉場期間做好準備。");
             At(FruPartyProfile.OraclePreparationMs / 1000f - PullCountdown.Duration(world), StartPullCountdown);
             At(FruPartyProfile.OraclePracticeLeadMs / 1000f, () => BeginOracleTransition(null));
             return;
@@ -187,7 +187,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
             }
             Begin(StartingPhase);
             CountdownTarget = null;
-            world.Announce("战斗开始！");
+            world.Announce("戰鬥開始！");
             if (StartingPhase == EdenPhase.Fatebreaker && selectedAi != null) At(.22f, () => new FruPositioning(world).ApproachFatebreaker());
         });
     }
@@ -292,7 +292,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
                 defeatedPandora = null;
                 RetireStage();
                 if (!Plugin.Config.SuppressBgm) world.PlayBgm(18); // InstanceContent 30143.WinBGM
-                world.Announce(CombatPhase == EdenPhase.Clear ? "光暗未来绝境战通关！" : "阶段练习完成。");
+                world.Announce(CombatPhase == EdenPhase.Clear ? "光暗未來絕境戰通關！" : "階段練習完成。");
             }
             return;
         }
@@ -595,7 +595,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
         }
         RetireStage();
         world.SetDamageContext(CombatPhase.ToString());
-        if (CombatPhase == EdenPhase.Wipe) world.Fail(rules.FailureAction == 0 ? "小队全灭。" : $"首领狂暴（{rules.FailureAction}）。", freeze: true);
+        if (CombatPhase == EdenPhase.Wipe) world.Fail(rules.FailureAction == 0 ? "小隊全滅。" : $"首領狂暴（{rules.FailureAction}）。", freeze: true);
     }
 
     private void RetireStage()

@@ -59,13 +59,13 @@ public sealed partial class DsrEncounter
         if (hazard.ActionId == 25582)
         {
             if (inside.Length != hazard.RequiredCount)
-                Fail(-1, "超维斩扇形分摊：人数错误（" + inside.Length + "/" + hazard.RequiredCount + "）");
+                Fail(-1, "超維斬扇形分攤：人數錯誤（" + inside.Length + "/" + hazard.RequiredCount + "）");
             foreach (var member in inside)
-                if ((hazard.AllowedMask & (1 << member.Slot)) == 0) Fail(member.Slot, "超维斩：激光点名者重复承接扇形");
+                if ((hazard.AllowedMask & (1 << member.Slot)) == 0) Fail(member.Slot, "超維斬：雷射點名者重複承接扇形");
         }
         else
             foreach (var member in inside)
-                if (member.Slot != hazard.TargetSlot) Fail(member.Slot, "超维斩：承接他人激光");
+                if (member.Slot != hazard.TargetSlot) Fail(member.Slot, "超維斬：承接他人雷射");
         return true;
     }
 }

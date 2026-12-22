@@ -45,7 +45,7 @@ internal sealed class PullStatistics(string runId, string duty, string phase)
 
     private static string ActionLabel(uint id)
     {
-        if (id == 0) return "伤害";
+        if (id == 0) return "傷害";
         try { return Natives.Data?.ActionName(id) ?? id.ToString(); }
         catch (Exception) { return id.ToString(); }
     }
@@ -107,14 +107,14 @@ internal sealed class PullStatistics(string runId, string duty, string phase)
         if (!prevented) deaths[role] = (time, cause);
         rows[role].advice = cause switch
         {
-            _ when cause.Contains("跌落") || cause.Contains("场外") => "远离场边",
-            _ when cause.Contains("面向凝视源") => "背对凝视",
-            _ when cause.Contains("分散重叠") => "拉开分散",
-            _ when cause.Contains("连线未拉长") => "拉长连线",
-            _ when cause.Contains("坦克未处于本侧最前方") => "站本侧最前",
-            _ when cause.Contains("元素抗性错误侧") => "核对元素侧",
-            _ when IsEnrage(cause) => "优化爆发",
-            _ => "复盘致死技能"
+            _ when cause.Contains("跌落") || cause.Contains("場外") => "遠離場邊",
+            _ when cause.Contains("面向凝視源") => "背對凝視",
+            _ when cause.Contains("分散重疊") => "拉開分散",
+            _ when cause.Contains("連線未拉長") => "拉長連線",
+            _ when cause.Contains("坦克未處於本側最前方") => "站本側最前",
+            _ when cause.Contains("元素抗性錯誤側") => "核對元素側",
+            _ when IsEnrage(cause) => "最佳化爆發",
+            _ => "復盤致死技能"
         };
     }
 
@@ -129,9 +129,9 @@ internal sealed class PullStatistics(string runId, string duty, string phase)
         if (!Terminal) failure = reason;
         terminalAt ??= time;
         // Only a seat-specific rule violation echoed by the encounter at the same instant is evidence.
-        if (!(reason.EndsWith("：面向凝视源", StringComparison.Ordinal) ||
-            reason.EndsWith("：元素抗性错误侧", StringComparison.Ordinal) || reason.EndsWith("：坦克未处于本侧最前方", StringComparison.Ordinal) ||
-            reason == "龙眼球未成熟即接触")) return;
+        if (!(reason.EndsWith("：面向凝視源", StringComparison.Ordinal) ||
+            reason.EndsWith("：元素抗性錯誤側", StringComparison.Ordinal) || reason.EndsWith("：坦克未處於本側最前方", StringComparison.Ordinal) ||
+            reason == "龍眼球未成熟即接觸")) return;
         for (var i = 0; i < deaths.Length; i++)
         {
             if (deaths[i] is not { } death || death.Time != time || death.Cause != reason) continue;
@@ -152,16 +152,16 @@ internal sealed class PullStatistics(string runId, string duty, string phase)
 
     private static string Describe(string cause) => cause switch
     {
-        EmptyTower => "龙王剑塔无人承接",
-        "Morn Afah's Edge: all party members fell to the swords." => "龙王剑塔后无人存活",
-        "Meteor Impact: a Holy Meteor survived its detonation." => "圣陨石爆炸前未被击破",
-        "Haurchefant was defeated before the spear was destroyed." => "长枪击破前奥尔什方已倒下",
-        "Pierce: the spear was not defeated before Haurchefant was pierced." => "长枪未及时击破，奥尔什方被贯穿",
-        "首领狂暴（40263）。" => "保护目标失败（碎片或暗水晶被击破）",
+        EmptyTower => "龍王劍塔無人承接",
+        "Morn Afah's Edge: all party members fell to the swords." => "龍王劍塔後無人存活",
+        "Meteor Impact: a Holy Meteor survived its detonation." => "聖隕石爆炸前未被擊破",
+        "Haurchefant was defeated before the spear was destroyed." => "長槍擊破前奧爾什方已倒下",
+        "Pierce: the spear was not defeated before Haurchefant was pierced." => "長槍未及時擊破，奧爾什方被貫穿",
+        "首領狂暴（40263）。" => "保護目標失敗（碎片或暗水晶被擊破）",
         "P1: party preparation did not finish; the encounter was not pulled." or
-        "P2: party preparation timed out before pull." => "开战前小队准备超时",
-        _ when cause.EndsWith("the opening caster did not start a spell within ten seconds.", StringComparison.Ordinal) => "开场十秒内未开始读条",
-        _ when cause.Contains("an execution tower was empty", StringComparison.Ordinal) => "龙王剑塔无人承接",
+        "P2: party preparation timed out before pull." => "開戰前小隊準備超時",
+        _ when cause.EndsWith("the opening caster did not start a spell within ten seconds.", StringComparison.Ordinal) => "開場十秒內未開始讀條",
+        _ when cause.Contains("an execution tower was empty", StringComparison.Ordinal) => "龍王劍塔無人承接",
         _ => cause
     };
 
@@ -174,10 +174,10 @@ internal sealed class PullStatistics(string runId, string duty, string phase)
         var (outcome, summary) = Result(cleared, failed, wiped, exited, mistakes, endTime);
         var end = terminalAt ?? endTime;
         var seconds = firstHit.HasValue ? Math.Max(0, end - firstHit.Value) : 0;
-        if (!ambiguous && responsible is int seat && failure == Describe(EmptyTower)) rows[seat].advice = "按顺序进塔";
+        if (!ambiguous && responsible is int seat && failure == Describe(EmptyTower)) rows[seat].advice = "按順序進塔";
         foreach (var row in rows)
-            if (string.IsNullOrEmpty(row.advice)) row.advice = row.job == 0 ? "" : outcome == "enrage" ? "对齐爆发" :
-                row.damage == 0 && seconds >= 10 ? "检查目标" : "保持节奏";
+            if (string.IsNullOrEmpty(row.advice)) row.advice = row.job == 0 ? "" : outcome == "enrage" ? "對齊爆發" :
+                row.damage == 0 && seconds >= 10 ? "檢查目標" : "保持節奏";
         return new LastRunSnapshot { runId = runId, duty = duty, startPhase = this.startPhase, phase = currentPhase,
             outcome = outcome, summary = summary, seconds = seconds, logs = FreezeLogs(seconds),
             logsTruncated = order > recent.Length,
@@ -186,22 +186,22 @@ internal sealed class PullStatistics(string runId, string duty, string phase)
 
     private (string, string) Result(bool cleared, bool failed, bool wiped, bool exited, bool mistakes, float endTime)
     {
-        if (cleared) return ("clear", mistakes ? "练习完成，有失误记录" : "练习完成");
-        if (failure != null && IsEnrage(failure)) return ("enrage", "首领狂暴，团队未及时击破");
+        if (cleared) return ("clear", mistakes ? "練習完成，有失誤記錄" : "練習完成");
+        if (failure != null && IsEnrage(failure)) return ("enrage", "首領狂暴，團隊未及時擊破");
         if (Terminal || failed || wiped)
         {
-            if (failure is { Length: > 0 } reason && reason != "小队全灭。")
-                return (wiped ? "wipe" : "failed", !ambiguous && responsible is int seat ? $"{reason}（{Seats[seat]}）" : $"{reason}（责任未明）");
-            if (wiped || failure == "小队全灭。")
+            if (failure is { Length: > 0 } reason && reason != "小隊全滅。")
+                return (wiped ? "wipe" : "failed", !ambiguous && responsible is int seat ? $"{reason}（{Seats[seat]}）" : $"{reason}（責任未明）");
+            if (wiped || failure == "小隊全滅。")
             {
                 var causes = deaths.Where(d => d.HasValue && d.Value.Time == (terminalAt ?? endTime)).Select(d => d!.Value.Cause).ToArray();
                 if (causes.Length >= 2 && causes.Length == deaths.Count(d => d.HasValue) && causes.All(c => c == causes[0]) && causes[0].Length > 0)
-                    return ("wipe", $"小队全灭，共同死因：{Describe(causes[0])}（责任未明）");
-                return ("wipe", "小队全灭，原因及责任未明");
+                    return ("wipe", $"小隊全滅，共同死因：{Describe(causes[0])}（責任未明）");
+                return ("wipe", "小隊全滅，原因及責任未明");
             }
-            if (issue is { Length: > 0 }) return ("unknown", $"练习失败，责任未明。曾记录：{issue}");
-            return ("unknown", "练习失败，原因及责任未明");
+            if (issue is { Length: > 0 }) return ("unknown", $"練習失敗，責任未明。曾記錄：{issue}");
+            return ("unknown", "練習失敗，原因及責任未明");
         }
-        return exited ? ("exited", "场景已退出") : ("stopped", "主动结束练习");
+        return exited ? ("exited", "場景已退出") : ("stopped", "主動結束練習");
     }
 }

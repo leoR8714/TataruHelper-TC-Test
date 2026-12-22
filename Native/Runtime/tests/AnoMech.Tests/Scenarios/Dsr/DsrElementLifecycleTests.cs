@@ -74,11 +74,11 @@ public sealed class DsrElementLifecycleTests
         e.Party[4].Position = new(light.Origin.X, -4);
         e.ObserveStatus(4, 2898, 1, 11); Until(e, 167);
         e.Failures.Clear(); e.MovePlayer(4, new(.1f, 0));
-        Assert.That(e.Failures.Count(f => f.Slot == 4 && f.Reason == "热病期间移动"), Is.EqualTo(1));
+        Assert.That(e.Failures.Count(f => f.Slot == 4 && f.Reason == "熱病期間移動"), Is.EqualTo(1));
         Assert.That(e.Paused || e.Failed, Is.False);
         Until(e, 168.6f); e.MovePlayer(4, new(.1f, 0));
         Assert.That(e.Party[4].PyreticUntil, Is.Zero);
-        Assert.That(e.Failures.Count(f => f.Slot == 4 && f.Reason == "热病期间移动"), Is.EqualTo(1));
+        Assert.That(e.Failures.Count(f => f.Slot == 4 && f.Reason == "熱病期間移動"), Is.EqualTo(1));
     }
 
     [TestCase("cleanse")] [TestCase("retry")] [TestCase("jump")]
@@ -116,7 +116,7 @@ public sealed class DsrElementLifecycleTests
         e.Failures.Clear(); Until(e, 168.6f);
         Assert.That(e.Party[4].StatusStacks.ContainsKey(960), Is.EqualTo(wrongSide));
         Assert.That(e.Party[5].StatusStacks.ContainsKey(3480), Is.EqualTo(wrongSide));
-        Assert.That(e.Failures.Any(f => f.Reason.Contains("元素抗性错误侧")), Is.EqualTo(wrongSide));
+        Assert.That(e.Failures.Any(f => f.Reason.Contains("元素抗性錯誤側")), Is.EqualTo(wrongSide));
     }
 
     [TestCase(false)] [TestCase(true)]

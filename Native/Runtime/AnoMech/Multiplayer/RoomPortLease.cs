@@ -92,10 +92,10 @@ internal sealed class RoomPortLease(IPEndPoint local, int port, Func<IPAddress, 
             gateway ??= await discover(local.Address, token);
             var wan = await gateway.ExternalAddressAsync(token);
             if (!RoomInvite.PublicIPv4(wan))
-                throw new RoomMappingException("路由器没有可用的公网 IPv4，可能存在多层路由或运营商共享地址（CGNAT）。请检查上级路由、申请公网 IPv4，或改用 IPv6 直连或虚拟局域网。");
+                throw new RoomMappingException("路由器沒有可用的公網 IPv4，可能存在多層路由或運營商共享地址（CGNAT）。請檢查上級路由、申請公網 IPv4，或改用 IPv6 直連或虛擬區域網。");
             var prior = await gateway.ReadAsync(port, token);
             if (prior != null && (!attemptedAdd || !Owns(prior) || !prior.Enabled))
-                throw new RoomMappingException($"公网 TCP 端口 {port} 已有其他规则，请更换公网端口或选择已手动映射。");
+                throw new RoomMappingException($"公網 TCP 埠 {port} 已有其他規則，請更換公網埠或選擇已手動對映。");
 
             // Once Add has been sent, wait for its bounded result even on Leave. A cancelled
             // HTTP request does not imply that the router cancelled the mutation.
@@ -105,15 +105,15 @@ internal sealed class RoomPortLease(IPEndPoint local, int port, Func<IPAddress, 
             await gateway.AddAsync(port, requested, adding.Token);
             var entry = await gateway.ReadAsync(port, token);
             if (entry == null || !Owns(entry) || !entry.Enabled || entry.Seconds is < 30 or > LeaseSeconds)
-                throw new RoomMappingException("路由器未确认本房间的临时转发规则，请检查路由器或改用手动映射。");
+                throw new RoomMappingException("路由器未確認本房間的臨時轉發規則，請檢查路由器或改用手動對映。");
             return new(new IPEndPoint(wan, port), entry.Seconds, null);
         }
         catch (RoomMappingException error) { return new(null, 0, error.Message); }
         catch (Exception error) when (error is OperationCanceledException or HttpRequestException)
         {
-            return new(null, 0, "网关连接中断或响应超时，请检查本机 IPv4 和路由器的 UPnP 设置，或改用手动映射。", Transient: true);
+            return new(null, 0, "閘道器連線中斷或響應超時，請檢查本機 IPv4 和路由器的 UPnP 設定，或改用手動對映。", Transient: true);
         }
-        catch (Exception) { return new(null, 0, "无法读取路由器的 UPnP 服务，请检查本机 IPv4 和 UPnP 设置，或改用手动映射。"); }
+        catch (Exception) { return new(null, 0, "無法讀取路由器的 UPnP 服務，請檢查本機 IPv4 和 UPnP 設定，或改用手動對映。"); }
     }
 
     internal void CancelBeforeStart() => stop.Dispose();

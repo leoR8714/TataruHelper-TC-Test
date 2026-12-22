@@ -281,7 +281,7 @@ public sealed class UwuGarudaSeatTests
             Assert.That(garuda.HasStatus(StatusId.Woken), Is.False);
             Assert.That(garuda.FindStatus(StatusId.AetheriallyCharged)?.Stacks, Is.EqualTo(3));
             Assert.That(game.World.Party.Get(PartyRole.OffTank)!.FindStatus(StatusId.ThermalLow)?.Stacks, Is.EqualTo(2));
-            Assert.That(game.LastRun!.Issues.Select(i => i.Description), Has.One.Contains("未觉醒"));
+            Assert.That(game.LastRun!.Issues.Select(i => i.Description), Has.One.Contains("未覺醒"));
         });
     }
 
@@ -309,7 +309,7 @@ public sealed class UwuGarudaSeatTests
             Assert.That(fake.BattleCharas.ActionEffects.Any(r => r.Effect.Targets?.Any(t => t.Id == plume.GameObjectId && t.Effects?.Any(e => e.Type == 3) == true) == true), Is.False);
             var garuda = game.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == BNpcBaseId.Garuda);
             Assert.That(garuda.HasStatus(StatusId.AetheriallyCharged), Is.False);
-            Assert.That(game.LastRun!.Issues.Select(x => x.Description), Is.EquivalentTo(new[] { "刺羽未在本次开场练习中被击倒。" }));
+            Assert.That(game.LastRun!.Issues.Select(x => x.Description), Is.EquivalentTo(new[] { "刺羽未在本次開場練習中被擊倒。" }));
         }
         finally { DebugBotControl.Enabled = previous; }
     }
@@ -348,7 +348,7 @@ public sealed class UwuGarudaSeatTests
             Assert.That(far.ActionsLocked || far.ActiveStatuses.Any(s => s.StatusId == StatusId.Sleep), Is.False);
             advance(47.7f);
             Assert.That(Releases(), Is.EqualTo(new[] { sourceId, sourceId }));
-            Assert.That(game.LastRun!.Issues.Count(i => i.Description.Contains("热流")), Is.EqualTo(1));
+            Assert.That(game.LastRun!.Issues.Count(i => i.Description.Contains("熱流")), Is.EqualTo(1));
             survivor.ApplyDamage(1, 16143, source: party.Player);
             advance(55f);
             Assert.That(Releases(), Has.Length.EqualTo(2));
@@ -543,7 +543,7 @@ public sealed class UwuGarudaSeatTests
         Assert.That(rejected, Is.EqualTo(1));
         Assert.That(woken, Is.False);
         Assert.That(finalStacks, Is.EqualTo(3));
-        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("未觉醒")), Is.True, run.ToString());
+        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("未覺醒")), Is.True, run.ToString());
     }
 
     [Test]

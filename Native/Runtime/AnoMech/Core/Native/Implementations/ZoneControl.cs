@@ -129,7 +129,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
         var heartbeatOpcode = (ushort)Marshal.ReadInt32(
             Plugin.SigScanner.ScanText("C7 44 24 ?? ?? ?? ?? ?? 48 F7 F1") + 0x4);
         if (heartbeatOpcode != CnFrozenKeepalive.Constants.Opcode)
-            return new UnavailablePracticeZone("旧版场地服务与当前客户端的心跳格式不匹配。", IsInInn);
+            return new UnavailablePracticeZone("舊版場地服務與當前客戶端的心跳格式不匹配。", IsInInn);
         return new ZoneControl(heartbeatOpcode);
     }
 
@@ -939,7 +939,7 @@ public sealed unsafe partial class ZoneControl : IZoneControl
 
     bool IZoneControl.IsInInn() => IsInInn();
     string? IZoneControl.StartBlockedReason(out string? settling) => StartBlockedReason(out settling)
-        ?? (!IsActive && !KeepaliveReady ? "等待旅馆内正常在线心跳后再进入本地练习。" : null);
+        ?? (!IsActive && !KeepaliveReady ? "等待旅館內正常線上心跳後再進入本地練習。" : null);
     void IZoneControl.Revert() => Revert();
     void IZoneControl.EndSpeedBuffs() => EndSpeedBuffs();
 

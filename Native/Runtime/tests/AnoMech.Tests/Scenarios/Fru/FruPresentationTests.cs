@@ -81,7 +81,7 @@ public sealed class FruPresentationTests
         Assert.That(original.ApplyDamage(original.MaxHealth, 1), Is.Zero);
         pull.Start(new FruEncounterScenario());
         Assert.That(pull.Scenario.CountdownTarget, Is.SameAs(original));
-        pull.Until(() => pull.Messages.Any(m => m.Text == "距离开战还有 1 秒。"), 15);
+        pull.Until(() => pull.Messages.Any(m => m.Text == "距離開戰還有 1 秒。"), 15);
         Assert.That(original.ApplyDamage(original.MaxHealth, 1), Is.Zero);
         Assert.That(pull.Scenario.DamageTargets, Is.Empty);
         Assert.That(pull.Fake.BattleCharas.ActionEffects.Any(x => x.Effect.ActionId == 40116), Is.False);
@@ -405,9 +405,9 @@ public sealed class FruPresentationTests
         using var pull = new Pull(mute);
         pull.Start(new FruEncounterScenario());
         int Cues() => pull.Fake.Timeline.Rows.Count(r => r["kind"] == "bgm" && r["id"] == "20134");
-        pull.Until(() => pull.Messages.Any(m => m.Text == "距离开战还有 1 秒。"), 15);
+        pull.Until(() => pull.Messages.Any(m => m.Text == "距離開戰還有 1 秒。"), 15);
         Assert.That(Cues(), Is.Zero);
-        pull.Until(() => pull.Messages.Any(m => m.Text == "战斗开始！"), 1.2f);
+        pull.Until(() => pull.Messages.Any(m => m.Text == "戰鬥開始！"), 1.2f);
         Assert.That(Cues(), Is.EqualTo(mute ? 0 : 1));
     }
 
@@ -416,18 +416,18 @@ public sealed class FruPresentationTests
     {
         using var pull = new Pull();
         pull.Start(new FruEncounterScenario());
-        pull.Until(() => pull.Messages.Any(m => m.Text == "距离开战还有 5 秒。"), 11);
+        pull.Until(() => pull.Messages.Any(m => m.Text == "距離開戰還有 5 秒。"), 11);
         Assert.That(pull.Scenario.PartyPreparation, Is.True);
         Assert.That(pull.Scenario.DamageTargets, Is.Empty);
         pull.Messages.Clear();
         pull.Start(new FruEncounterScenario());
-        pull.Until(() => pull.Messages.Any(m => m.Text == "距离开战还有 1 秒。"), 15);
+        pull.Until(() => pull.Messages.Any(m => m.Text == "距離開戰還有 1 秒。"), 15);
         Assert.That(pull.Scenario.PartyPreparation, Is.True);
         Assert.That(pull.Scenario.DamageTargets, Is.Empty);
-        pull.Until(() => pull.Messages.Any(m => m.Text == "战斗开始！"), 1.2f);
+        pull.Until(() => pull.Messages.Any(m => m.Text == "戰鬥開始！"), 1.2f);
         Assert.That(pull.Scenario.DamageTargets.Single().BNpcBaseId, Is.EqualTo((uint)EdenActor.Fatebreaker));
-        Assert.That(pull.Messages.Select(m => m.Text), Is.EqualTo(new[] { "距离开战还有 15 秒。", "距离开战还有 10 秒。",
-            "距离开战还有 5 秒。", "距离开战还有 4 秒。", "距离开战还有 3 秒。", "距离开战还有 2 秒。", "距离开战还有 1 秒。", "战斗开始！" }));
+        Assert.That(pull.Messages.Select(m => m.Text), Is.EqualTo(new[] { "距離開戰還有 15 秒。", "距離開戰還有 10 秒。",
+            "距離開戰還有 5 秒。", "距離開戰還有 4 秒。", "距離開戰還有 3 秒。", "距離開戰還有 2 秒。", "距離開戰還有 1 秒。", "戰鬥開始！" }));
         var due = new[] { 0, 5, 10, 11, 12, 13, 14, 15 };
         for (int i = 0; i < due.Length; i++) Assert.That(pull.Messages[i].Time, Is.EqualTo(due[i]).Within(.05));
     }
@@ -466,7 +466,7 @@ public sealed class FruPresentationTests
         Assert.That(pull.WinTracks, Is.EqualTo(mute ? 0 : 1));
         var closingMusic = pull.Fake.Timeline.Rows.Where(r => r["kind"] == "bgm" && r["id"] is "fade" or "18").ToArray();
         Assert.That(closingMusic.Select(r => r["id"]), Is.EqualTo(mute ? Array.Empty<string>() : new[] { "fade", "18" }));
-        Assert.That(pull.Messages.Select(m => m.Text), Is.EqualTo(new[] { "阶段练习完成。" }));
+        Assert.That(pull.Messages.Select(m => m.Text), Is.EqualTo(new[] { "階段練習完成。" }));
         Assert.That(GameRuntimeControlAdapter.DutyComplete(pull.Scenario, SessionStatus.Succeeded), Is.False);
         Assert.That(pull.Scenario.CanComplete, Is.False);
     }
@@ -480,7 +480,7 @@ public sealed class FruPresentationTests
         pull.Hit(old);
         pull.StartAfterCountdown(EdenPhase.Pandora);
         var current = pull.Target(EdenActor.Pandora, 1);
-        Assert.That(pull.Messages.Any(m => m.Text == "阶段练习完成。"), Is.False);
+        Assert.That(pull.Messages.Any(m => m.Text == "階段練習完成。"), Is.False);
         pull.Messages.Clear();
         var observeUntil = pull.Game.Events.Elapsed + 12;
         pull.Until(() => pull.Game.Events.Elapsed >= observeUntil, 13);
@@ -688,6 +688,6 @@ public sealed class FruPresentationTests
         Assert.That(boss.IsActive, Is.False);
         Assert.That(pull.Fake.Timeline.Rows.Where(r => r["kind"] == "bgm").Select(r => r["id"]),
             Is.EqualTo(new[] { "20134", "20135", "20136", "fade", "20105", "20137", "fade", "20099", "fade", "18" }));
-        Assert.That(pull.Messages.Count(m => m.Text == "光暗未来绝境战通关！"), Is.EqualTo(1));
+        Assert.That(pull.Messages.Count(m => m.Text == "光暗未來絕境戰通關！"), Is.EqualTo(1));
     }
 }

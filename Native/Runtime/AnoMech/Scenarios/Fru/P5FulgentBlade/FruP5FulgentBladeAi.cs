@@ -20,13 +20,13 @@ public sealed class FruP5FulgentBladeAi : IScenarioAi<FruP5FulgentBladeState>
     {
         state = stateParam;
         var ai = new AiManager(world);
-        var pocket = state.Origin switch { { X: > 0 } => "东", { X: < 0 } => "西", { Z: > 0 } => "南", _ => "北" };
-        world.Teaching.Explain(13.2f, 18.7f, "光尘之剑 · 连续直线", "八人一起躲避，随后分成两组。", _ =>
-            $"先在场中偏{pocket}集合。直线从剑痕向两边推进，每轮等身边的直线炸过，再穿进已炸区。");
-        world.Teaching.Explain(31.9f, 4f, "死亡轮回 · 四四分摊", "首领左右各点一人。", role =>
-            "首领左右各点一人。面向场中，" + (FruPositioning.FirstLightParty(role)
-                ? "你在左组（MT、H1、D1、D3），靠左四人分摊。"
-                : "你在右组（ST、H2、D2、D4），靠右四人分摊。"), LightPartyStack);
+        var pocket = state.Origin switch { { X: > 0 } => "東", { X: < 0 } => "西", { Z: > 0 } => "南", _ => "北" };
+        world.Teaching.Explain(13.2f, 18.7f, "光塵之劍 · 連續直線", "八人一起躲避，隨後分成兩組。", _ =>
+            $"先在場中偏{pocket}集合。直線從劍痕向兩邊推進，每輪等身邊的直線炸過，再穿進已炸區。");
+        world.Teaching.Explain(31.9f, 4f, "死亡輪迴 · 四四分攤", "首領左右各點一人。", role =>
+            "首領左右各點一人。面向場中，" + (FruPositioning.FirstLightParty(role)
+                ? "你在左組（MT、H1、D1、D3），靠左四人分攤。"
+                : "你在右組（ST、H2、D2、D4），靠右四人分攤。"), LightPartyStack);
         ai.Move(0f, () =>
         {
             var tank = (FruP5FulgentBladeScenario.ActiveTank(world) as ISimPartyMember)?.Role;

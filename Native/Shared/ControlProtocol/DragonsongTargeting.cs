@@ -51,56 +51,56 @@ namespace Moniqi.Control.Protocol
 
         private const int All = 255, Support = 15, NonTank = 252, Damage = 240;
         private static readonly int[] KnightPairs = { 3, 12, 3, Damage, 12, Damage, Damage, Damage };
-        private static readonly string[] Mark = { "yes=点名", "no=不点" };
-        private static readonly string[] Shapes = { "circle=圆", "cross=叉", "square=方", "triangle=三角" };
-        private static readonly string[] Waves = { "1=第 1 轮", "2=第 2 轮", "3=第 3 轮", "4=第 4 轮" };
-        private static readonly string[] Breath = { "fire=火线", "ice=冰线" };
-        private static readonly string[] Afah = { "dark=黑龙", "light=白龙" };
+        private static readonly string[] Mark = { "yes=點名", "no=不點" };
+        private static readonly string[] Shapes = { "circle=圓", "cross=叉", "square=方", "triangle=三角" };
+        private static readonly string[] Waves = { "1=第 1 輪", "2=第 2 輪", "3=第 3 輪", "4=第 4 輪" };
+        private static readonly string[] Breath = { "fire=火線", "ice=冰線" };
+        private static readonly string[] Afah = { "dark=黑龍", "light=白龍" };
         private static readonly string[] Towers = { "left=左前", "right=右前" };
         private static readonly string[] Dives = { "p4.dive1", "p4.dive2", "p4.dive3", "p4.dive4" };
         public static readonly IReadOnlyList<Row> Rows = Array.AsReadOnly(new[]
         {
-            new Row("P1", "p1.shield", "盾连", "非坦 1 人，坦克仍需截线", NonTank, Mark),
-            new Row("P1", "p1.blaze", "苍穹之火", "非坦 1 人分摊", NonTank, Mark),
-            new Row("P1", "p1.slash", "多维斩", "两轮各 4 人", All, "1=第一轮", "2=第二轮"),
-            new Row("P1", "p1.cone", "多维斩扇形", "各轮从当轮未中斩的 4 人中选 1 人", All, "1=第一轮", "2=第二轮", "no=不点"),
-            new Row("P1", "p1.shape", "圣锁图形", "叉为坦奶，方为坦 D，三角为奶 D，圆为双 D", All, Shapes),
-            new Row("P1.5", "p15.wing", "光翼诱导", "每轮 2 人，实际命中最近的两人", All, Waves),
-            new Row("P2", "p2.strength", "一运", "非坦 3 跳跃、1 分摊、2 无标", NonTank, "leap=跳跃", "stack=分摊", "no=无标"),
-            new Row("P2", "p2.bash", "一运冲锋初始线", "从无跳跃的 3 名非坦中选 2 人，双坦需实际截线", NonTank, "left=左骑士", "right=右骑士", "no=无线"),
-            new Row("P2", "p2.sever", "二运双斩", "一斩、二斩各 1 人", All, "1=一斩", "2=二斩", "no=无标"),
-            new Row("P2", "p2.meteor", "陨石", "同为坦奶或同为 D 的 2 人", All, Mark),
+            new Row("P1", "p1.shield", "盾連", "非坦 1 人，坦克仍需截線", NonTank, Mark),
+            new Row("P1", "p1.blaze", "蒼穹之火", "非坦 1 人分攤", NonTank, Mark),
+            new Row("P1", "p1.slash", "多維斬", "兩輪各 4 人", All, "1=第一輪", "2=第二輪"),
+            new Row("P1", "p1.cone", "多維斬扇形", "各輪從當輪未中斬的 4 人中選 1 人", All, "1=第一輪", "2=第二輪", "no=不點"),
+            new Row("P1", "p1.shape", "聖鎖圖形", "叉為坦奶，方為坦 D，三角為奶 D，圓為雙 D", All, Shapes),
+            new Row("P1.5", "p15.wing", "光翼誘導", "每輪 2 人，實際命中最近的兩人", All, Waves),
+            new Row("P2", "p2.strength", "一運", "非坦 3 跳躍、1 分攤、2 無標", NonTank, "leap=跳躍", "stack=分攤", "no=無標"),
+            new Row("P2", "p2.bash", "一運衝鋒初始線", "從無跳躍的 3 名非坦中選 2 人，雙坦需實際截線", NonTank, "left=左騎士", "right=右騎士", "no=無線"),
+            new Row("P2", "p2.sever", "二運雙斬", "一斬、二斬各 1 人", All, "1=一斬", "2=二斬", "no=無標"),
+            new Row("P2", "p2.meteor", "隕石", "同為坦奶或同為 D 的 2 人", All, Mark),
             new Row("P2", "p2.swing1", "大回旋 1", "面向 1 人", All, Mark),
-            new Row("P2", "p2.swing2", "大回旋 2", "完整阶段的第二次面向", All, Mark),
-            new Row("P3", "p3.order", "坠天编号", "一、二、三组各 3、2、3 人", All, "1=一组", "2=二组", "3=三组"),
-            new Row("P3", "p3.arrow", "坠天方向", "1 或 2 组有箭头，每组各 1 前、1 后", All, "high=原地", "forward=前跳", "backward=后跳"),
-            new Row("P3", "p3.tether", "灵魂连线", "非坦各 1 人接大龙、小龙初始线", NonTank, "boss=大龙", "drake=小龙", "no=无标"),
-            new Row("P4", "p4.color", "初始连线", "红、蓝各 4 人", All, "red=红线", "blue=蓝线"),
-            new Row("P4", Dives[0], "幻象冲 1", "按换线后坦奶持红线推算，点 2 人", Support, Mark),
-            new Row("P4", Dives[1], "幻象冲 2", "首轮换入 D1 和 D2，点当前红线 2 人", 63, Mark),
-            new Row("P4", Dives[2], "幻象冲 3", "第二轮换入 D3 和 D4，点当前红线 2 人", All, Mark),
-            new Row("P4", Dives[3], "幻象冲 4", "第三轮换回首轮两人，实际按红线结算", All, Mark),
-            new Row("P4.5", "p45.wing", "光翼诱导", "每轮 2 人，实际命中最近的两人", All, Waves),
-            new Row("P5", "p5.wrath", "一运点名", "跳跃、两条冲锋线、绿点和苍天火液各 1 人，互不重复", All,
-                "leap=跳跃", "line1=线 1", "line2=线 2", "green=绿点", "liquid=苍天火液", "no=无标"),
-            new Row("P5", "p5.altar", "一运圣坛核爆", "跳跃、冲锋连线或绿点中 1 人，排除雷翼", All, Mark),
-            new Row("P5", "p5.thunder", "一运雷翼", "全队 2 人，可与绿点重叠，不与圣坛核爆或苍天火液重叠", All, Mark),
-            new Row("P5", "p5.doom", "二运死宣", "子言横排，死宣和无死宣各 4 人", All, "yes=死宣", "no=无死宣"),
-            new Row("P5", "p5.shape", "二运圣锁", "默认最远两名死宣诱导圆。指定图形优先，无死宣为叉叉方三角", All, Shapes),
-            new Row("P6", "p6.breath1", "第一次冰火线", "非坦各 3 人", NonTank, Breath),
-            new Row("P6", "p6.vow", "首毒", "首毒 D → MT → ST → D1 / D2 → 另一近战，首毒 D1 时 D2 先接", Damage, Mark),
-            new Row("P6", "p6.afah1", "第一次双龙分摊", "两名治疗各被一条龙点名，H1 组北、H2 组南", 12, Afah),
-            new Row("P6", "p6.akh", "死亡轮回", "十字火期间 1 人带分摊", All, Mark),
-            new Row("P6", "p6.flames", "十字火标记", "4 分散、2 分摊、2 无标", All, "spread=分散", "stack=分摊", "no=无标"),
-            new Row("P6", "p6.afah2", "第二次双龙分摊", "两名治疗各被一条龙点名，与第一次独立", 12, Afah),
-            new Row("P6", "p6.breath2", "第二次冰火线", "非坦各 3 人", NonTank, Breath),
-            new Row("P7", "p7.trinity", "三位一体诱导", "非坦 6 人轮换，实际按距离和仇恨结算", NonTank,
+            new Row("P2", "p2.swing2", "大回旋 2", "完整階段的第二次面向", All, Mark),
+            new Row("P3", "p3.order", "墜天編號", "一、二、三組各 3、2、3 人", All, "1=一組", "2=二組", "3=三組"),
+            new Row("P3", "p3.arrow", "墜天方向", "1 或 2 組有箭頭，每組各 1 前、1 後", All, "high=原地", "forward=前跳", "backward=後跳"),
+            new Row("P3", "p3.tether", "靈魂連線", "非坦各 1 人接大龍、小龍初始線", NonTank, "boss=大龍", "drake=小龍", "no=無標"),
+            new Row("P4", "p4.color", "初始連線", "紅、藍各 4 人", All, "red=紅線", "blue=藍線"),
+            new Row("P4", Dives[0], "幻象衝 1", "按換線後坦奶持紅線推算，點 2 人", Support, Mark),
+            new Row("P4", Dives[1], "幻象衝 2", "首輪換入 D1 和 D2，點當前紅線 2 人", 63, Mark),
+            new Row("P4", Dives[2], "幻象衝 3", "第二輪換入 D3 和 D4，點當前紅線 2 人", All, Mark),
+            new Row("P4", Dives[3], "幻象衝 4", "第三輪換回首輪兩人，實際按紅線結算", All, Mark),
+            new Row("P4.5", "p45.wing", "光翼誘導", "每輪 2 人，實際命中最近的兩人", All, Waves),
+            new Row("P5", "p5.wrath", "一運點名", "跳躍、兩條衝鋒線、綠點和蒼天火液各 1 人，互不重複", All,
+                "leap=跳躍", "line1=線 1", "line2=線 2", "green=綠點", "liquid=蒼天火液", "no=無標"),
+            new Row("P5", "p5.altar", "一運聖壇核爆", "跳躍、衝鋒連線或綠點中 1 人，排除雷翼", All, Mark),
+            new Row("P5", "p5.thunder", "一運雷翼", "全隊 2 人，可與綠點重疊，不與聖壇核爆或蒼天火液重疊", All, Mark),
+            new Row("P5", "p5.doom", "二運死宣", "子言橫排，死宣和無死宣各 4 人", All, "yes=死宣", "no=無死宣"),
+            new Row("P5", "p5.shape", "二運聖鎖", "預設最遠兩名死宣誘導圓。指定圖形優先，無死宣為叉叉方三角", All, Shapes),
+            new Row("P6", "p6.breath1", "第一次冰火線", "非坦各 3 人", NonTank, Breath),
+            new Row("P6", "p6.vow", "首毒", "首毒 D → MT → ST → D1 / D2 → 另一近戰，首毒 D1 時 D2 先接", Damage, Mark),
+            new Row("P6", "p6.afah1", "第一次雙龍分攤", "兩名治療各被一條龍點名，H1 組北、H2 組南", 12, Afah),
+            new Row("P6", "p6.akh", "死亡輪迴", "十字火期間 1 人帶分攤", All, Mark),
+            new Row("P6", "p6.flames", "十字火標記", "4 分散、2 分攤、2 無標", All, "spread=分散", "stack=分攤", "no=無標"),
+            new Row("P6", "p6.afah2", "第二次雙龍分攤", "兩名治療各被一條龍點名，與第一次獨立", 12, Afah),
+            new Row("P6", "p6.breath2", "第二次冰火線", "非坦各 3 人", NonTank, Breath),
+            new Row("P7", "p7.trinity", "三位一體誘導", "非坦 6 人輪換，實際按距離和仇恨結算", NonTank,
                 "1=第 1 位", "2=第 2 位", "3=第 3 位", "4=第 4 位", "5=第 5 位", "6=第 6 位"),
-            new Row("P7", "p7.tower1", "死亡轮回 1", "以龙王为准，左右前各 3 人，双坦正后", NonTank, Towers),
-            new Row("P7", "p7.tower2", "死亡轮回 2", "以龙王为准，左右前各 3 人，双坦正后", NonTank, Towers),
-            new Row("P7", "p7.tower3", "死亡轮回 3", "以龙王为准，左右前各 3 人，双坦正后", NonTank, Towers),
-            new Row("P7", "p7.swords", "终局处刑塔", "按左前、右前、正后分配。默认首轮 H1、H2、ST，次轮 D3、D4、MT，D1 和 D2 留场", All,
-                "1=首轮左前", "2=首轮右前", "3=首轮正后", "4=次轮左前", "5=次轮右前", "6=次轮正后", "7=留场"),
+            new Row("P7", "p7.tower1", "死亡輪迴 1", "以龍王為準，左右前各 3 人，雙坦正後", NonTank, Towers),
+            new Row("P7", "p7.tower2", "死亡輪迴 2", "以龍王為準，左右前各 3 人，雙坦正後", NonTank, Towers),
+            new Row("P7", "p7.tower3", "死亡輪迴 3", "以龍王為準，左右前各 3 人，雙坦正後", NonTank, Towers),
+            new Row("P7", "p7.swords", "終局處刑塔", "按左前、右前、正後分配。預設首輪 H1、H2、ST，次輪 D3、D4、MT，D1 和 D2 留場", All,
+                "1=首輪左前", "2=首輪右前", "3=首輪正後", "4=次輪左前", "5=次輪右前", "6=次輪正後", "7=留場"),
         });
 
         private static readonly Dictionary<string, Row> ById = Rows.ToDictionary(r => r.Id);
@@ -184,13 +184,13 @@ namespace Moniqi.Control.Protocol
             {
                 if (pin == null || pin.mechanic == null || !ById.TryGetValue(pin.mechanic, out var row))
                 {
-                    error = "龙诗点名包含未知机制，请重置后重新选择。";
+                    error = "龍詩點名包含未知機制，請重置後重新選擇。";
                     return false;
                 }
                 if (!fixedRows.TryGetValue(row.Id, out var cells)) fixedRows.Add(row.Id, cells = new string[8]);
                 if (!row.Allows(pin.seat, pin.choice) || cells[pin.seat] != null)
                 {
-                    error = $"{row.Phase} {row.Title} 的席位或选项无效，或重复指定了同一人。";
+                    error = $"{row.Phase} {row.Title} 的席位或選項無效，或重複指定了同一人。";
                     return false;
                 }
                 cells[pin.seat] = pin.choice;
@@ -203,12 +203,12 @@ namespace Moniqi.Control.Protocol
                 var id = group.Ids[0];
                 if (Assign(group, fixedRows, random?.Invoke(id), result)) continue;
                 error = ById[id].Phase + " " + string.Join("、", group.Ids.Select(key => ById[key].Title)) +
-                    " 的指定冲突。请检查人数和分组，或把部分席位改回随机。";
+                    " 的指定衝突。請檢查人數和分組，或把部分席位改回隨機。";
                 return false;
             }
             if (Dives.Any(fixedRows.ContainsKey) && !AssignDives(fixedRows, random?.Invoke(Dives[0]), result))
             {
-                error = "P4 幻象冲点名冲突。每轮需有 2 名当前红线，依次换入 D1/D2、D3/D4、首轮两人。";
+                error = "P4 幻象衝點名衝突。每輪需有 2 名當前紅線，依次換入 D1/D2、D3/D4、首輪兩人。";
                 return false;
             }
             plan = result;

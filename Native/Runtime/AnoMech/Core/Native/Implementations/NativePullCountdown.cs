@@ -111,7 +111,7 @@ internal sealed unsafe class NativePullCountdown : IPullCountdownDisplay
         if (!announced && seconds > 0) cue = PullCountdown.DisplaySeconds(seconds);
         if (!unavailable && (fallback || !announced) && cue >= 0)
         {
-            var text = cue == 0 ? "战斗开始！" : announced && cue <= 5 ? cue.ToString() : $"距离战斗开始还有 {cue} 秒！";
+            var text = cue == 0 ? "戰鬥開始！" : announced && cue <= 5 ? cue.ToString() : $"距離戰鬥開始還有 {cue} 秒！";
             var ui = UIModule.Instance();
             if (ui != null)
             {

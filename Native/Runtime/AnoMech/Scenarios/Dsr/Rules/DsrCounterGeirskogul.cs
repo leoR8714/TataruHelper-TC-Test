@@ -42,7 +42,7 @@ public sealed partial class DsrEncounter
             var target=Party.Where(p=>p.Alive).OrderBy(p=>Vec2.Distance(p.Position,line.Origin)).ThenBy(p=>p.Slot).FirstOrDefault();
             if(target==null){line.Cancelled=true;continue;}
             line.BaitedSlot=target.Slot;
-            var h=H(Shape.Rect,26378,"人头塔后武神枪",line.Origin,line.ResolveAt,facing:Vec2.Angle(target.Position-line.Origin),length:62,width:4,target:target.Slot);
+            var h=H(Shape.Rect,26378,"人頭塔後武神槍",line.Origin,line.ResolveAt,facing:Vec2.Angle(target.Position-line.Origin),length:62,width:4,target:target.Slot);
             h.ActorKey="CounterGeirskogul:"+line.Tower;h.BaitedSlot=target.Slot;
             h.Evidence="Pinned original non-quiet counter-tower drake: closest living target at cast start, locked orientation,62m/fullwidth8. Source86.68/91.14 mapped relative to unchanged Soul91.2; no change to Legacy.";
             line.Hazard=h;
@@ -55,7 +55,7 @@ public sealed partial class DsrEncounter
     private bool ResolveCounterGeirskogul(Hazard h,PartyMember[] hits,Cue cue)
     {
         if(!IsCounterGeirskogul(h))return false;cue.SourceActorOID=0x313E;
-        foreach(var hit in hits)Fail(hit.Slot,"人头塔后武神枪：命中");
+        foreach(var hit in hits)Fail(hit.Slot,"人頭塔後武神槍：命中");
         return true;
     }
 }

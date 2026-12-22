@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Dragonsong.P1PureOfHeart;
 
 public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = null) : IScenarioAi<DragonsongP1PureOfHeartState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private static readonly Vector3[] Behind = [Charibert + Bearing(248f, 2f), Charibert + Bearing(292f, 2f)];
@@ -21,7 +21,7 @@ public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = 
         PrisonCenter + new Vector3(-6.2f, 0, -2.3f), PrisonCenter + new Vector3(6.2f, 0, -2.3f),
         Charibert + new Vector3(-4.8f, 0, .3f), Charibert + new Vector3(4.8f, 0, .3f)
     ];
-    private static readonly string[] DropNames = ["人群右侧", "人群左侧", "沙里贝尔背后", "沙里贝尔正面"];
+    private static readonly string[] DropNames = ["人群右側", "人群左側", "沙裡貝爾背後", "沙裡貝爾正面"];
 
     private DragonsongP1PureOfHeartState state = null!;
 
@@ -52,13 +52,13 @@ public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = 
                 (role == state.BaitPairs[w - 1].Item1 || role == state.BaitPairs[w - 1].Item2) &&
                 world.Party.Get(role)?.HasStatus(StatusId.Skyblind) == true;
             var until = w + 1 < BrightwingWaves ? state.WingAt(w + 1) - 3.5f : at + 5.65f;
-            world.Teaching.Explain(at - 3.5f, until - at + 3.5f, $"光翼闪 · 第 {w + 1} 轮", "面向沙里贝尔，最近的两人分开诱导扇形，判定后叠放刻印。",
+            world.Teaching.Explain(at - 3.5f, until - at + 3.5f, $"光翼閃 · 第 {w + 1} 輪", "面向沙裡貝爾，最近的兩人分開誘導扇形，判定後疊放刻印。",
                 role =>
                 {
-                    if (DroppingPrevious(role)) return $"在{DropNames[w - 1]}叠放刻印，黄圈出现后回人群。";
-                    if (role != first && role != second) return "在牢狱内集合，给诱导组让出近身位置。";
-                    if (world.Events.Elapsed < release) return $"靠近沙里贝尔{(w % 2 == 0 ? "背后" : "正面")}，两人拉开诱导。";
-                    return $"去{DropNames[w]}叠放刻印，黄圈出现后回人群。";
+                    if (DroppingPrevious(role)) return $"在{DropNames[w - 1]}疊放刻印，黃圈出現後回人群。";
+                    if (role != first && role != second) return "在牢獄內集合，給誘導組讓出近身位置。";
+                    if (world.Events.Elapsed < release) return $"靠近沙裡貝爾{(w % 2 == 0 ? "背後" : "正面")}，兩人拉開誘導。";
+                    return $"去{DropNames[w]}疊放刻印，黃圈出現後回人群。";
                 },
                 role => DroppingPrevious(role) ? Drop[w - 1] : role != first && role != second ? waiting :
                     world.Events.Elapsed >= release ? drop : bait[role == first ? 0 : 1]);

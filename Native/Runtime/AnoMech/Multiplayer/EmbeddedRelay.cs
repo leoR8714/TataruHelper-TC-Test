@@ -24,8 +24,8 @@ public sealed class EmbeddedRelay : IDisposable
     internal string? Start(int port, IPAddress? roomIPv6)
     {
         if (IsRunning) return null;
-        if (port is < 1 or > 65535) return "端口范围为 1 至 65535。";
-        if (roomIPv6 != null && !Socket.OSSupportsIPv6) return PracticeFault.Address6.WithDetail("此电脑没有启用 IPv6，请启用后重试或改用 IPv4。");
+        if (port is < 1 or > 65535) return "埠範圍為 1 至 65535。";
+        if (roomIPv6 != null && !Socket.OSSupportsIPv6) return PracticeFault.Address6.WithDetail("此電腦沒有啟用 IPv6，請啟用後重試或改用 IPv4。");
         var next = new RelayServer(new RelayOptions { BindAddress = roomIPv6 == null ? IPAddress.Any : IPAddress.IPv6Any,
             RoomIPv6Address = roomIPv6, Port = port,
             MaxTotalSessions = 1, LocalHostOnly = true }, log);
@@ -39,7 +39,7 @@ public sealed class EmbeddedRelay : IDisposable
         catch (SocketException e)
         {
             _ = next.DisposeAsync();
-            return PracticeFault.Listen.WithDetail($"无法在端口 {port} 创建房间（{e.SocketErrorCode}）。可更换端口后重试。");
+            return PracticeFault.Listen.WithDetail($"無法在埠 {port} 建立房間（{e.SocketErrorCode}）。可更換埠後重試。");
         }
     }
 

@@ -45,7 +45,7 @@ public sealed partial class DsrEncounter
                 if(Time>=mark.HitAt)mark.Cancelled=true;
                 continue;
             }
-            var h=H(Shape.Circle,25370,"天之盲目到期落点",Party[mark.Slot].Position,mark.HitAt,3);
+            var h=H(Shape.Circle,25370,"天之盲目到期落點",Party[mark.Slot].Position,mark.HitAt,3);
             h.Start=mark.DropAt;h.BaitedSlot=mark.Slot;mark.Puddle=h;
             h.Evidence="PinnedAsu: actual Brightwing hit -> Skyblind5s -> expired-owned-token+.48 -> current position -> 2.5s ground cast. Authored practice clock; audiovisual impact and base damage uncalibrated.";
         }

@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Dragonsong.P3DiveFromGrace;
 
 public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3DiveFromGraceState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private sealed class Assignment(SimCharacter member)
@@ -74,8 +74,8 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
     {
         if (active) End();
         this.world = world;
-        world.Teaching.Explain(OrdersAt, DirectionsAt - OrdersAt, "堕天 · 跳跃顺序", "一、二或三号。", role => $"你是 {state.Order[role]} 号，等待方向标记。");
-        world.Teaching.Explain(DirectionsAt, TowersAt[2] - DirectionsAt, "堕天 · 方向与踩塔", "原地跳、前跳或后跳。", role => JumpInstruction(state, role));
+        world.Teaching.Explain(OrdersAt, DirectionsAt - OrdersAt, "墮天 · 跳躍順序", "一、二或三號。", role => $"你是 {state.Order[role]} 號，等待方向標記。");
+        world.Teaching.Explain(DirectionsAt, TowersAt[2] - DirectionsAt, "墮天 · 方向與踩塔", "原地跳、前跳或後跳。", role => JumpInstruction(state, role));
         context = world.DamageContext;
         active = true;
         assignments.Clear();
@@ -275,18 +275,18 @@ public sealed class DragonsongP3DiveFromGraceMoguAi : IScenarioAi<DragonsongP3Di
 
     private static string JumpInstruction(DragonsongP3DiveFromGraceState state, PartyRole role)
     {
-        var jump = state.Kind[role] switch { JumpKind.Forward => "前跳，面朝西", JumpKind.Backward => "后跳，面朝西", _ => "原地跳" };
+        var jump = state.Kind[role] switch { JumpKind.Forward => "前跳，面朝西", JumpKind.Backward => "後跳，面朝西", _ => "原地跳" };
         if (state.Order[role] == 2)
         {
             var left = state.SecondLeft(role);
-            return $"二{(left ? "左" : "右")}，A 分摊后去{(left ? "西北" : "东北")}{jump}。回 A 分摊，再踩第三轮 {(left ? "D" : "B")} 塔并向外引枪。";
+            return $"二{(left ? "左" : "右")}，A 分攤後去{(left ? "西北" : "東北")}{jump}。回 A 分攤，再踩第三輪 {(left ? "D" : "B")} 塔並向外引槍。";
         }
         var letter = state.Letter(role) switch { 90 => "B", 180 => "C", _ => "D" };
         if (state.Order[role] == 3)
-            return $"三{letter}，A 分摊后踩第一轮 {letter} 塔并向外引枪。第三轮站 {letter} {jump}，分摊结束再回人群。";
-        var next = letter == "C" ? "第二次 A 分摊后踩第三轮 C 塔并向外引枪" :
-            $"踩第二轮{(letter == "B" ? "东北" : "西北")}塔并向外引枪，再回 A 分摊";
-        return $"一{letter}，站 {letter} {jump}，分摊结束再回人群。{next}。";
+            return $"三{letter}，A 分攤後踩第一輪 {letter} 塔並向外引槍。第三輪站 {letter} {jump}，分攤結束再回人群。";
+        var next = letter == "C" ? "第二次 A 分攤後踩第三輪 C 塔並向外引槍" :
+            $"踩第二輪{(letter == "B" ? "東北" : "西北")}塔並向外引槍，再回 A 分攤";
+        return $"一{letter}，站 {letter} {jump}，分攤結束再回人群。{next}。";
     }
 
     internal void RefreshJumpFacing(int order)

@@ -52,7 +52,7 @@ public sealed partial class DsrEncounter
             if(!state.Revealed)
             {
                 state.Revealed=true;
-                var h=H(Shape.Circle,26396,"灵魂连线坦克",Party[state.Target].Position,plan.ResolvesAt,5,target:state.Target);
+                var h=H(Shape.Circle,26396,"靈魂連線坦克",Party[state.Target].Position,plan.ResolvesAt,5,target:state.Target);
                 h.ActorKey=state.Index==0?"BossP3":"SoulQuietDrake";h.FollowTarget=true;state.Hazard=h;
                 h.Evidence="Pinned Asu physical tank interception:0.5m half-width/2m source clearance, one tank takeover. Current91.2hit/radius5/mitigation rehearsal retained; target and quiet-tower seed fork is not a measured server distribution.";
             }
@@ -79,8 +79,8 @@ public sealed partial class DsrEncounter
         if(SoulState(h)is not{} state)return false;
         state.Resolved=true;cue.SourceActorOID=state.Index==0?0x313Du:0x313Eu;
         foreach(var member in hits)
-            if(member.Slot>1)Fail(member.Slot,"灵魂连线：必须由坦克承接");
-            else if(member.MitigationUntil<Time&&!member.ObservedDamageReduction)Fail(member.Slot,"灵魂连线坦克：沿用练习减伤门槛");
+            if(member.Slot>1)Fail(member.Slot,"靈魂連線：必須由坦克承接");
+            else if(member.MitigationUntil<Time&&!member.ObservedDamageReduction)Fail(member.Slot,"靈魂連線坦克：沿用練習減傷門檻");
         return true;
     }
 }

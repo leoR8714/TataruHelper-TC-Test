@@ -93,9 +93,9 @@ public sealed partial class OwnedWorldCombatTransport
         var caster = Get(plan.Source);
         var job = caster.Proxy.ClassJob switch
         {
-            24 => "白魔法师", 28 => "学者", 27 => "召唤师", 33 => "占星术士", 40 => "贤者", 35 => "赤魔法师", _ => "队友"
+            24 => "白魔法師", 28 => "學者", 27 => "召喚師", 33 => "占星術士", 40 => "賢者", 35 => "赤魔法師", _ => "隊友"
         };
-        var spell = Natives.Data.Action(plan.ActionId)?.Name ?? "复活法术";
+        var spell = Natives.Data.Action(plan.ActionId)?.Name ?? "復活法術";
         _ = new CombatResurrectionOffer(Get(plan.Target).Actor, plan.ExecutionId, () => world.Events.Elapsed, job, spell, () =>
         {
             if (CorpseCurrent(plan, delivered: true))

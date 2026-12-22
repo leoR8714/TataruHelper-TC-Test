@@ -56,7 +56,7 @@ public sealed class DsrHallowedPlumeRoleAiTests
         Assert.That(plumes.Select(cue => cue.TargetSlot), Is.EquivalentTo(new[] { 0, 1 }));
         foreach (var plume in plumes) Assert.That(plume.ResolvedHitSlots, Is.EqualTo(new[] { plume.TargetSlot }));
         var failures = encounter.Failures.Where(failure => Math.Abs(failure.At - at) < .2f &&
-            (failure.Reason.Contains("圣羽") || failure.Reason.Contains("圣翼") || failure.Reason.Contains("邪龙俯冲") || failure.Reason.Contains("燃烧之"))).ToArray();
+            (failure.Reason.Contains("聖羽") || failure.Reason.Contains("聖翼") || failure.Reason.Contains("邪龍俯衝") || failure.Reason.Contains("燃燒之"))).ToArray();
         Assert.That(failures, Is.Empty, string.Join("; ", failures.Select(failure => failure.Reason)));
     }
 

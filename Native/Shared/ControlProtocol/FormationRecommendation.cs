@@ -17,7 +17,7 @@ namespace Moniqi.Control.Protocol
         internal static FormationRecommendation? ForDuty(string duty) =>
             duty == "fru" ? Eden : duty == "dragonsong" ? Dragonsong : null;
 
-        internal string Label => "推荐";
+        internal string Label => "推薦";
         private readonly int playerSeat;
         private readonly int[] jobs;
 
@@ -28,7 +28,7 @@ namespace Moniqi.Control.Protocol
         }
 
         internal string Describe(Func<int, string> jobName) => string.Join(" / ", jobs.Select(jobName)) +
-            "\n实测主控为" + jobName(jobs[playerSeat]) + "（D" + (playerSeat - 3) + "）。";
+            "\n實測主控為" + jobName(jobs[playerSeat]) + "（D" + (playerSeat - 3) + "）。";
 
         internal bool TryFill(PracticePartySeat[] seats, out int[] result, out bool exact)
         {

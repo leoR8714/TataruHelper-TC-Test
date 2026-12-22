@@ -51,8 +51,8 @@ public sealed class DsrHyperdimensionalRulesTests
         Advance(encounter, 44.1f);
         var resolved = encounter.Cues.Single(cue => cue.Kind == "Resolve" && cue.ActionId == 25582);
         Assert.That(resolved.ResolvedHitSlots, Has.Length.EqualTo(stackCount));
-        Assert.That(encounter.Failures.Any(failure => failure.Reason.StartsWith("超维斩扇形分摊")), Is.EqualTo(expectFailure));
-        Assert.That(encounter.Failures.Any(failure => failure.Reason == "超维斩扇形诱导：命中"), Is.False);
+        Assert.That(encounter.Failures.Any(failure => failure.Reason.StartsWith("超維斬扇形分攤")), Is.EqualTo(expectFailure));
+        Assert.That(encounter.Failures.Any(failure => failure.Reason == "超維斬扇形誘導：命中"), Is.False);
     }
 
     [Test]

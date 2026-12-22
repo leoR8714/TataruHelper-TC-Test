@@ -239,7 +239,7 @@ public sealed partial class MultiplayerManager
         {
             if (Plugin.Game.World.Map.IsInInstance) LeavePeerStay();
             LeaveSessionInternal(notifyOthers: false);
-            SessionEndReason = Moniqi.Control.Protocol.PracticeFault.Disconnect.WithDetail("已与房主断开连接。请确认房间仍然开放，再粘贴邀请码重连。");
+            SessionEndReason = Moniqi.Control.Protocol.PracticeFault.Disconnect.WithDetail("已與房主斷開連線。請確認房間仍然開放，再貼上邀請碼重連。");
             LobbyChanged?.Invoke();
             return;
         }
@@ -282,7 +282,7 @@ public sealed partial class MultiplayerManager
         else if (IsSessionNotFound)
         {
             DiagnosticLog.Warn($"[Multiplayer] No host responded within {NoHostFoundTimeoutMs / 1000}s of joining.");
-            var reason = projectRelayRoom || directRoomGuest ? "房主没有应答，请确认房间仍然开放，再用最新邀请码加入。" :
+            var reason = projectRelayRoom || directRoomGuest ? "房主沒有應答，請確認房間仍然開放，再用最新邀請碼加入。" :
                          $"Reached the server, but no host answered in session {SessionCode}. "
                          + "Check the code, or ask the host whether their session is still up.";
             LeaveSession();

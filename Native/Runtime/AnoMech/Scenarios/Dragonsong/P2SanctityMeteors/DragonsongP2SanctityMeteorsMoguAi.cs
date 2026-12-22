@@ -14,7 +14,7 @@ namespace AnoMech.Scenarios.Dragonsong.P2SanctityMeteors;
 
 public sealed class DragonsongP2SanctityMeteorsMoguAi : IScenarioAi<DragonsongP2SanctityMeteorsState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private readonly Dictionary<SimCharacter, (long Life, Vector3 Destination)> orders = [];
@@ -42,9 +42,9 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IScenarioAi<DragonsongP2
     {
         if (active) End();
         this.world = world;
-        world.Teaching.Explain(PreyAt + .1f, StormAt - PreyAt, "圣杖 · 陨石分组", "对点不换。相邻时，B、D 中有陨石的一组与 A、C 中没有陨石的一组互换。", TowerInstruction);
-        world.Teaching.Explain(StormAt + .1f, FirstTowersAt - StormAt, "圣杖 · 第一轮塔", "陨石优先，其次 DPS，最后坦奶。外塔按面向场外的中、左、右选。", TowerInstruction);
-        world.Teaching.Explain(FirstTowersAt + .1f, LastTowersAt - FirstTowersAt - .1f, "圣杖 · 击退与第二轮塔", "按换位后的分组踩塔。外圈看读条开防击退，内圈对准目标塔。", TowerInstruction);
+        world.Teaching.Explain(PreyAt + .1f, StormAt - PreyAt, "聖杖 · 隕石分組", "對點不換。相鄰時，B、D 中有隕石的一組與 A、C 中沒有隕石的一組互換。", TowerInstruction);
+        world.Teaching.Explain(StormAt + .1f, FirstTowersAt - StormAt, "聖杖 · 第一輪塔", "隕石優先，其次 DPS，最後坦奶。外塔按面向場外的中、左、右選。", TowerInstruction);
+        world.Teaching.Explain(FirstTowersAt + .1f, LastTowersAt - FirstTowersAt - .1f, "聖杖 · 擊退與第二輪塔", "按換位後的分組踩塔。外圈看讀條開防擊退，內圈對準目標塔。", TowerInstruction);
         zonesEnd = world.Events.Elapsed + VoidzonesEndAt;
         context = world.DamageContext;
         active = true;
@@ -180,20 +180,20 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IScenarioAi<DragonsongP2
 
     private string TowerInstruction(PartyRole role)
     {
-        if (!quadrant.TryGetValue(role, out var point)) return "观察陨石点名，A、C 或 B、D 对点不换。";
-        var group = $"{(point == HomePoint(role) ? "留在" : "整组换到")} {"ABCD"[point]} 点";
-        if (!stormsDone) return $"{group}分摊冰圈，{(prey.Contains(role) ? "你有陨石，优先外塔。" : "观察外塔数量。")}";
+        if (!quadrant.TryGetValue(role, out var point)) return "觀察隕石點名，A、C 或 B、D 對點不換。";
+        var group = $"{(point == HomePoint(role) ? "留在" : "整組換到")} {"ABCD"[point]} 點";
+        if (!stormsDone) return $"{group}分攤冰圈，{(prey.Contains(role) ? "你有隕石，優先外塔。" : "觀察外塔數量。")}";
         if (!firstTowersDone)
         {
-            if (!firstTowers.TryGetValue(role, out var tower)) return "等待八座塔出现。";
-            if (tower.Length() < 12) return "外塔留给搭档，面向场中先看左内塔，没有就补空塔。";
+            if (!firstTowers.TryGetValue(role, out var tower)) return "等待八座塔出現。";
+            if (tower.Length() < 12) return "外塔留給搭檔，面向場中先看左內塔，沒有就補空塔。";
             var offset = Signed(Angle(tower), point * 90);
             var side = MathF.Abs(offset) < 1 ? "中" : offset < 0 ? "左" : "右";
-            return $"面向场外踩{side}塔，{(prey.Contains(role) ? "塔判定后顺时针放陨石。" : "准备防击退。")}";
+            return $"面向場外踩{side}塔，{(prey.Contains(role) ? "塔判定後順時針放隕石。" : "準備防擊退。")}";
         }
-        if (prey.Contains(role)) return $"贴边顺时针放七颗陨石，读条时开防击退，去对面 {"ABCD"[(point + 2) % 4]} 点正塔。";
-        var destination = TakesDiagonal(role) ? $"{point + 1} 号斜塔" : $"{"ABCD"[point]} 点正塔";
-        return firstTowers[role].Length() < 12 ? $"场中对准{destination}，让击退送你进塔。" : $"开防击退，沿外圈去{destination}。";
+        if (prey.Contains(role)) return $"貼邊順時針放七顆隕石，讀條時開防擊退，去對面 {"ABCD"[(point + 2) % 4]} 點正塔。";
+        var destination = TakesDiagonal(role) ? $"{point + 1} 號斜塔" : $"{"ABCD"[point]} 點正塔";
+        return firstTowers[role].Length() < 12 ? $"場中對準{destination}，讓擊退送你進塔。" : $"開防擊退，沿外圈去{destination}。";
     }
 
     internal static Dictionary<PartyRole, Vector3> AssignFirstTowers(IReadOnlyDictionary<PartyRole, int> groups,

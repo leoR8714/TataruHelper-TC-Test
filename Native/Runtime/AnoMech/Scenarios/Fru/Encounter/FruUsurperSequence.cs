@@ -158,9 +158,9 @@ internal sealed class FruUsurperSequence : IWorldEventListener, IDisposable
         var living = world.Party.ActiveMembers().ToArray();
         if (living.Length == 0) return;
         var marked = living[world.Stream("eden.usurper.ray").Next(living.Length)];
-        world.Teaching.Explain(0, 6f, "神圣射线", "任一存活队员可能成为直线分摊目标。", role => world.Party.Get(role) == marked
-            ? "射线点名，和全队集合。" : "站在首领与点名队友之间分摊。");
-        marked.AttachLockonVfx(525, "神圣射线，直线分摊");
+        world.Teaching.Explain(0, 6f, "神聖射線", "任一存活隊員可能成為直線分攤目標。", role => world.Party.Get(role) == marked
+            ? "射線點名，和全隊集合。" : "站在首領與點名隊友之間分攤。");
+        marked.AttachLockonVfx(525, "神聖射線，直線分攤");
         var direction = marked.Position - boss.Position;
         if (direction.LengthSquared() < .01f) direction = Vector3.UnitZ;
         var stack = boss.Position + Vector3.Normalize(direction) * 2.5f;

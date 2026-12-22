@@ -180,9 +180,9 @@ public sealed class FruP2MirrorRouteTests
         game.World.Teaching.DrainBriefings((_, _, title, instruction) =>
         {
             blueBriefs++;
-            Assert.That(title, Is.EqualTo("镜中奇遇"));
-            Assert.That(instruction(PartyRole.MeleeDpsA), Does.Contain("最近四人").And.Contain("首领脚下"));
-            Assert.That(instruction(PartyRole.RegenHealer), Does.Contain("贴白镜").And.Contain("H1 D3 D4 H2"));
+            Assert.That(title, Is.EqualTo("鏡中奇遇"));
+            Assert.That(instruction(PartyRole.MeleeDpsA), Does.Contain("最近四人").And.Contain("首領腳下"));
+            Assert.That(instruction(PartyRole.RegenHealer), Does.Contain("貼白鏡").And.Contain("H1 D3 D4 H2"));
         });
         Assert.That(blueBriefs, Is.EqualTo(1));
         Until(28.10f);
@@ -200,15 +200,15 @@ public sealed class FruP2MirrorRouteTests
         var farSlot = MirrorSlot(red[1].Position);
         Assert.That(MirrorEffects(), Is.EquivalentTo(new[]
             { (blueSlot, "0x20001"), (nearSlot, "0x2000100"), (farSlot, "0x2000100") }));
-        string[] compass = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+        string[] compass = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
         var redBriefs = 0;
         game.World.Teaching.DrainBriefings((_, _, title, instruction) =>
         {
             redBriefs++;
-            Assert.That(title, Is.EqualTo("镜中奇遇 · 双红镜"));
+            Assert.That(title, Is.EqualTo("鏡中奇遇 · 雙紅鏡"));
             var equal = Math.Abs(Vector3.Distance(red[0].Position, blue.Position) - Vector3.Distance(red[1].Position, blue.Position)) < .01f;
-            Assert.That(instruction(PartyRole.MeleeDpsA), Does.Contain(equal ? "远程左、近战右" : "较远的").And.Contain($"{compass[farSlot - 1]}侧红镜"));
-            Assert.That(instruction(PartyRole.RegenHealer), Does.Contain(equal ? "远程左、近战右" : "较近的").And.Contain($"{compass[nearSlot - 1]}侧红镜"));
+            Assert.That(instruction(PartyRole.MeleeDpsA), Does.Contain(equal ? "遠端左、近戰右" : "較遠的").And.Contain($"{compass[farSlot - 1]}側紅鏡"));
+            Assert.That(instruction(PartyRole.RegenHealer), Does.Contain(equal ? "遠端左、近戰右" : "較近的").And.Contain($"{compass[nearSlot - 1]}側紅鏡"));
         });
         Assert.That(redBriefs, Is.EqualTo(1));
         var cones = scenario.Hits.Where(h => h.Action.ActionId == 40206).ToArray();

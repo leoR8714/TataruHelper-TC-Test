@@ -40,13 +40,13 @@ public sealed partial class DsrEncounter
     {
         if(!IsSourceWroth(h))return false;
         if(h.ActionId==29739)
-        {foreach(var p in inside.Where(p=>p.Slot!=h.TargetSlot))Fail(p.Slot,h.Label+"：分散重叠");return true;}
-        if(inside.Length<h.RequiredCount||inside.Length>h.MaxCount)Fail(-1,h.Label+"：人数错误（"+inside.Length+"/"+h.RequiredCount+"）");
+        {foreach(var p in inside.Where(p=>p.Slot!=h.TargetSlot))Fail(p.Slot,h.Label+"：分散重疊");return true;}
+        if(inside.Length<h.RequiredCount||inside.Length>h.MaxCount)Fail(-1,h.Label+"：人數錯誤（"+inside.Length+"/"+h.RequiredCount+"）");
         foreach(var p in inside)
         {
-            if((wrothSpreadMask&(1<<p.Slot))!=0)Fail(p.Slot,h.Label+"：散开状态不允许承接");
+            if((wrothSpreadMask&(1<<p.Slot))!=0)Fail(p.Slot,h.Label+"：散開狀態不允許承接");
             if(wrothHits.Count(pair=>pair.Key.ActionId==29740&&!wrothDeadTargets.Contains(pair.Key)&&pair.Value.Any(member=>member.Slot==p.Slot))>1)
-                Fail(p.Slot,h.Label+"：同时承接两个分摊");
+                Fail(p.Slot,h.Label+"：同時承接兩個分攤");
         }
         return true;
     }

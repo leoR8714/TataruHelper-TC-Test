@@ -19,7 +19,7 @@ internal sealed class DsrHazardRoutes
     {
         this.encounter = encounter; this.start = start;
         obstacles = hazards.Where(h => h.Resolved && h.Shape == Rules.Shape.Circle &&
-            h.Label != "净化池" && h.PersistentFrom <= encounter.Time && h.PersistentUntil > encounter.Time).ToArray();
+            h.Label != "淨化池" && h.PersistentFrom <= encounter.Time && h.PersistentUntil > encounter.Time).ToArray();
         Active = obstacles.Length > 0 && !obstacles.Any(h => Rules.Vec2.Distance(h.Origin, start) <= h.Radius + .05f);
         if (!Active) return;
         var queue = new PriorityQueue<(int X, int Z), float>();

@@ -12,14 +12,14 @@ namespace AnoMech.Scenarios.Dragonsong.P2StrengthOfTheWard;
 
 public sealed class DragonsongP2StrengthOfTheWardMoguAi : IScenarioAi<DragonsongP2StrengthOfTheWardState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private static readonly PartyRole[] MtGroup = [PartyRole.MainTank, PartyRole.RegenHealer, PartyRole.MeleeDpsA, PartyRole.PhysRangedDps];
     private static readonly PartyRole[] StGroup = [PartyRole.OffTank, PartyRole.ShieldHealer, PartyRole.MeleeDpsB, PartyRole.CasterDps];
-    private static readonly string[] LeapHints = ["蓝点去左侧，跳跃后进左塔。", "蓝点去后方，跳跃后进正下塔。", "蓝点去右侧，跳跃后进右塔。"];
+    private static readonly string[] LeapHints = ["藍點去左側，跳躍後進左塔。", "藍點去後方，跳躍後進正下塔。", "藍點去右側，跳躍後進右塔。"];
     private static readonly float[] LeapOffsets = [-100f, 180f, 100f];
-    private static readonly string[] StackHints = ["在托尔丹脚下靠左分摊，随后进左上塔。", "在托尔丹脚下居中分摊，随后进正上塔。", "在托尔丹脚下靠右分摊，随后进右上塔。"];
+    private static readonly string[] StackHints = ["在托爾丹腳下靠左分攤，隨後進左上塔。", "在托爾丹腳下居中分攤，隨後進正上塔。", "在托爾丹腳下靠右分攤，隨後進右上塔。"];
 
     private DragonsongP2StrengthOfTheWardState state = null!;
     private PartyRole[] leapOrder = [];
@@ -38,19 +38,19 @@ public sealed class DragonsongP2StrengthOfTheWardMoguAi : IScenarioAi<Dragonsong
         var mercyLockedAt = world.Events.Elapsed + MercyConesAt;
         var secondHalfTowerAt = world.Events.Elapsed + DragonsRageAt + .07f;
         var takeLinesUntil = world.Events.Elapsed + BashTethersAt + .75f;
-        world.Teaching.Explain(KnightsLandAt, SpiralThrustAt - KnightsLandAt, "雷枪 · 百雷", "MT 组找 4、D、3、C 半场，ST 组找 A、1、B、2 半场。",
-            role => "在安全区面向场中，" + (GroupOf(role).Index switch
+        world.Teaching.Explain(KnightsLandAt, SpiralThrustAt - KnightsLandAt, "雷槍 · 百雷", "MT 組找 4、D、3、C 半場，ST 組找 A、1、B、2 半場。",
+            role => "在安全區面向場中，" + (GroupOf(role).Index switch
             {
-                0 => "坦克贴外侧居中。", 1 => "治疗站内侧居中。",
-                2 => "D1、D2 站左侧。", _ => "D3、D4 站右侧。"
+                0 => "坦克貼外側居中。", 1 => "治療站內側居中。",
+                2 => "D1、D2 站左側。", _ => "D3、D4 站右側。"
             }), GapSpot);
-        world.Teaching.Explain(35f, 4.4f, "大地震 · 阿斯卡隆之仁·隐秘", "穿进内圈集合诱导扇形，读条结束立刻横向穿出。",
-            _ => world.Events.Elapsed < mercyLockedAt ? "随大地震穿进安全点内圈集合，集中诱导隐秘扇形。" : "隐秘扇形方向已锁定，立刻横向走出扇形。",
+        world.Teaching.Explain(35f, 4.4f, "大地震 · 阿斯卡隆之仁·隱秘", "穿進內圈集合誘導扇形，讀條結束立刻橫向穿出。",
+            _ => world.Events.Elapsed < mercyLockedAt ? "隨大地震穿進安全點內圈集合，集中誘導隱秘扇形。" : "隱秘扇形方向已鎖定，立刻橫向走出扇形。",
             role => world.Events.Elapsed < mercyLockedAt ? MercyBaitSpot(role) : MercyDodgeSpot(role));
-        world.Teaching.Explain(ObserveLeapAt, TowersAt - ObserveLeapAt, "苍穹骑士团 · 跳跃与冲锋", "以托尔丹为正北，双坦各接一条冲锋线。",
-            role => role.IsTank() ? role == PartyRole.MainTank ? "截左骑士的线，带到人群右侧贴边分摊。" : "截右骑士的线，带到人群左侧贴边分摊。" :
+        world.Teaching.Explain(ObserveLeapAt, TowersAt - ObserveLeapAt, "蒼穹騎士團 · 跳躍與衝鋒", "以托爾丹為正北，雙坦各接一條衝鋒線。",
+            role => role.IsTank() ? role == PartyRole.MainTank ? "截左騎士的線，帶到人群右側貼邊分攤。" : "截右騎士的線，帶到人群左側貼邊分攤。" :
                 !state.Leapers.Contains(role) ? StackHints[StackIndex(role)] :
-                world.Events.Elapsed < spreadAt || leapOrder.Length == 0 ? "蓝标先往下走，左、下、右各站一人，先到先得。" : LeapHints[LeaperIndex(role)],
+                world.Events.Elapsed < spreadAt || leapOrder.Length == 0 ? "藍標先往下走，左、下、右各站一人，先到先得。" : LeapHints[LeaperIndex(role)],
             role => world.Events.Elapsed >= secondHalfTowerAt ? TowerSpot(role)
                 : world.Events.Elapsed < spreadAt && state.Leapers.Contains(role) ? LeapApproach(role)
                 : world.Events.Elapsed < takeLinesUntil ? InterceptSpot(role) : SecondHalfSpot(role));

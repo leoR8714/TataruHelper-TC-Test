@@ -18,7 +18,7 @@ internal sealed class PracticePresentation : IDisposable
     private bool finished;
     private ScenarioSession? previousStay;
     private long retryAfter;
-    private string alias = "冒险者";
+    private string alias = "冒險者";
     private string shownAlias = "";
     public string Alias => Plugin.Multiplayer is { InSession: true } room ? room.OwnRoomName :
         game.Mode == SessionMode.Local && game.Zone != null ? alias : "";
@@ -52,9 +52,9 @@ internal sealed class PracticePresentation : IDisposable
     internal static string NormalizeAlias(string? value)
     {
         var name = (value ?? "").Trim();
-        if (name.Length == 0) name = "冒险者";
+        if (name.Length == 0) name = "冒險者";
         if (!IsValidAlias(name))
-            throw new ArgumentException("练习名限 31 个 UTF-8 字节，可用汉字、字母、数字、空格和间隔符。");
+            throw new ArgumentException("練習名限 31 個 UTF-8 位元組，可用漢字、字母、數字、空格和間隔符。");
         return name;
     }
 
@@ -88,7 +88,7 @@ internal sealed class PracticePresentation : IDisposable
         previousStay = game.LastRun;
         finished = false;
         Outfit = false;
-        alias = "冒险者";
+        alias = "冒險者";
         retryAfter = 0;
         Tick();
         Plugin.NamePlates.RequestRedraw();
@@ -112,14 +112,14 @@ internal sealed class PracticePresentation : IDisposable
         catch (Exception e)
         {
             retryAfter = Environment.TickCount64 + 3000;
-            Status = "职业装待处理 · " + e.Message;
+            Status = "職業裝待處理 · " + e.Message;
         }
     }
 
     internal static (uint Head, uint Body, uint Hands, uint Legs, uint Feet) Gear(int job)
     {
         var preset = AllJobPartyPresets.All.FirstOrDefault(p => p.Member.ClassJob == job)?.Member
-            ?? throw new InvalidOperationException("此职业没有练习外观。");
+            ?? throw new InvalidOperationException("此職業沒有練習外觀。");
         var set = TataruPartyAppearance.Dress(preset, job is 19 or 20 or 21 or 22 or 23 or 24 or 25 or 28 ? (byte)50 : (byte)90);
         return (set.Head, set.Body, set.Hands, set.Legs, set.Feet);
     }

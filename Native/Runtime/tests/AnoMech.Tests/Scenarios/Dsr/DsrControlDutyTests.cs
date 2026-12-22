@@ -67,7 +67,7 @@ public sealed class DsrControlDutyTests
     {
         FakeGame.Install(); using var game = new Game();
         var duty = new DsrControlDuty(game, () => true);
-        Assert.That(duty.Describe().phases.All(phase => phase.available && phase.validation.Contains("实验")), Is.True);
+        Assert.That(duty.Describe().phases.All(phase => phase.available && phase.validation.Contains("實驗")), Is.True);
         Assert.That(DsrDuty.NativeValidated, Is.False);
         Assert.That(DsrDuty.FullDutyReady, Is.False);
     }

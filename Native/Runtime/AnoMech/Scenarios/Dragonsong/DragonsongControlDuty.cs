@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Dragonsong;
 // select the same phase openings from this catalog.
 public sealed class DragonsongControlDuty : IControlDuty
 {
-    private const string Validation = "莫古力打法：从任一阶段开始都会连续打到P7，Boss只在被击杀或到达血量门槛时结束（玩家AI默认开启，可在开始前关闭）。";
+    private const string Validation = "莫古力打法：從任一階段開始都會連續打到P7，Boss只在被擊殺或到達血量門檻時結束（玩家AI預設開啟，可在開始前關閉）。";
     internal const string ResumeId = nameof(DragonsongRun) + ".ResumePractice";
     private readonly Game game;
     private readonly DragonsongPracticeSave progress;
@@ -41,7 +41,7 @@ public sealed class DragonsongControlDuty : IControlDuty
         var scenarios = Scenarios;
         return new()
         {
-            id = "dragonsong", name = "龙诗绝境战（重构）", available = true, validation = Validation,
+            id = "dragonsong", name = "龍詩絕境戰（重構）", available = true, validation = Validation,
             phases = scenarios.Select(s => new PhaseInfo
             {
                 id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name,
@@ -59,8 +59,8 @@ public sealed class DragonsongControlDuty : IControlDuty
     {
         if (progress.Saved is { } saved)
             yield return new PhaseInfo { id = ResumeId, resumePhaseId = SavedOpening(saved, scenarios),
-                strategy = scenarios[0].AiStrats.FirstOrDefault()?.Name, name = $"继续龙诗练习 · {saved.Phase}", available = true,
-                validation = $"从 {saved.Phase} 开场重新练习，使用存档种子 {saved.Seed} 和当前配队的初始资源。" };
+                strategy = scenarios[0].AiStrats.FirstOrDefault()?.Name, name = $"繼續龍詩練習 · {saved.Phase}", available = true,
+                validation = $"從 {saved.Phase} 開場重新練習，使用存檔種子 {saved.Seed} 和當前配隊的初始資源。" };
     }
 
     public void Enter(Action<ControlOutcome> completed) => Enter(nameof(DragonsongRun), completed);
@@ -82,7 +82,7 @@ public sealed class DragonsongControlDuty : IControlDuty
         var scenarios = Scenarios;
         if (phaseId == ResumeId)
         {
-            if (progress.Saved is not { } saved) { completed(new(false, "没有可恢复的龙诗阶段存档。")); return; }
+            if (progress.Saved is not { } saved) { completed(new(false, "沒有可恢復的龍詩階段存檔。")); return; }
             phaseId = SavedOpening(saved, scenarios);
             seed = saved.Seed;
         }
@@ -106,7 +106,7 @@ public sealed class DragonsongControlDuty : IControlDuty
         game.SelectPractice(Create, error =>
         {
             if (error == null) lastPhaseId = phaseId;
-            completed(new(error == null, error ?? (game.Opening != null ? "已就位，请在游戏内点击倒计时。" : "Started " + scenario.DisplayName())));
+            completed(new(error == null, error ?? (game.Opening != null ? "已就位，請在遊戲內點選倒計時。" : "Started " + scenario.DisplayName())));
         }, rerollOnRetry);
     }
 

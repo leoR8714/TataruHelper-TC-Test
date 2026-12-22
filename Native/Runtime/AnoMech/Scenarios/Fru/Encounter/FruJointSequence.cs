@@ -109,9 +109,9 @@ internal sealed class FruJointSequence : IWorldEventListener, IDisposable
             movement = positioning;
             // MMW Akh Rhai: party at 1/3, tanks at 2/4. Rotate both groups with the opening.
             float orientation = openingZ < 0 ? 1f : -1f;
-            world.Teaching.Explain(0, DarklitAt + 6.6f, "天光轮回 · 集合引导", "人群去 1 或 3，双坦去 2 或 4。", role =>
-                $"琳在 {(openingZ < 0 ? "A" : "C")} 点，{(role.IsTank() ? "双坦" : "人群")}去 {(openingZ < 0 ? 1 : 3) + (role.IsTank() ? 1 : 0)} 点集合，落圈后回中。");
-            world.Teaching.Explain(DarklitAt + 6.6f, 3.8f, "天光轮回 · 回中", "离开连续落圈。", _ => "立刻回场中，避开原地的连续伤害。");
+            world.Teaching.Explain(0, DarklitAt + 6.6f, "天光輪迴 · 集合引導", "人群去 1 或 3，雙坦去 2 或 4。", role =>
+                $"琳在 {(openingZ < 0 ? "A" : "C")} 點，{(role.IsTank() ? "雙坦" : "人群")}去 {(openingZ < 0 ? 1 : 3) + (role.IsTank() ? 1 : 0)} 點集合，落圈後回中。");
+            world.Teaching.Explain(DarklitAt + 6.6f, 3.8f, "天光輪迴 · 回中", "離開連續落圈。", _ => "立刻回場中，避開原地的連續傷害。");
             actors.At(0f, () => positioning.Move(role => new((role.IsTank() ? 7.07f : -7.07f) * orientation,
                 0, -7.07f * orientation), arriveBy: world.Events.Elapsed + 19.3f));
             // MT crosses center after the puddles. At +24.377 the northern pull has MT at (98.90,104.93).
@@ -271,8 +271,8 @@ internal sealed class FruJointSequence : IWorldEventListener, IDisposable
         void Regroup()
         {
             if (!afahPending || concluded) return;
-            world.Teaching.Explain(0, 6.5f, "无尽顿悟 · 八人分摊", "当前主坦承受分摊，全队集合。",
-                role => world.Party.Get(role) == target ? "带分摊，回场中。" : "回场中与主坦分摊。", _ => Vector3.Zero);
+            world.Teaching.Explain(0, 6.5f, "無盡頓悟 · 八人分攤", "當前主坦承受分攤，全隊集合。",
+                role => world.Party.Get(role) == target ? "帶分攤，回場中。" : "回場中與主坦分攤。", _ => Vector3.Zero);
             if (ai != null) movement?.Move(_ => Vector3.Zero, arriveBy: deadline);
         }
         if (final) actors.At(.4f, Regroup);

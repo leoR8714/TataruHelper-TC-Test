@@ -47,27 +47,27 @@ internal sealed class MultiplayerUi
         var scale = ImGuiHelpers.GlobalScale;
         if (ImGui.Button("返回")) back();
         ImGui.SameLine();
-        ImGui.TextUnformatted("联机房间");
+        ImGui.TextUnformatted("聯機房間");
         ImGui.Separator();
 
         if (!Plugin.ClientState.IsLoggedIn || Plugin.Game.Zone != null || !ZoneControl.IsInInn())
         {
-            ImGui.TextWrapped("请先回到旅馆，再创建或加入房间。");
+            ImGui.TextWrapped("請先回到旅館，再建立或加入房間。");
             return;
         }
         advertisedAddress ??= mp.SuggestedAddress;
         ImGui.InputText("房主 IPv4 / IPv6", ref advertisedAddress, 64);
-        ImGui.InputInt("房主端口", ref hostPort);
-        ImGui.TextWrapped("可填局域网或虚拟局域网地址。异地可填已映射同一端口的公网 IPv4，或双方都有 IPv6 时填本机公网 IPv6。请在路由器和电脑放行该 TCP 端口。自动映射请使用桌面帮手。");
-        if (ImGui.Button("创建房间"))
+        ImGui.InputInt("房主埠", ref hostPort);
+        ImGui.TextWrapped("可填區域網或虛擬區域網地址。異地可填已對映同一埠的公網 IPv4，或雙方都有 IPv6 時填本機公網 IPv6。請在路由器和電腦放行該 TCP 埠。自動對映請使用桌面幫手。");
+        if (ImGui.Button("建立房間"))
         {
             mp.SetRoomAlias(null);
             embeddedError = mp.CreateRoom(advertisedAddress, hostPort);
         }
         ImGui.Separator();
-        ImGui.InputTextWithHint("##roomInvite", "粘贴完整邀请码", ref inviteText, 64);
+        ImGui.InputTextWithHint("##roomInvite", "貼上完整邀請碼", ref inviteText, 64);
         ImGui.SameLine();
-        if (ImGui.Button("加入房间"))
+        if (ImGui.Button("加入房間"))
         {
             if (RoomInvite.TryParse(inviteText, out var invite))
             {
@@ -75,10 +75,10 @@ internal sealed class MultiplayerUi
                 embeddedError = null;
                 mp.JoinRoom(invite!);
             }
-            else embeddedError = "邀请码格式不正确，请向房主复制完整邀请码。";
+            else embeddedError = "邀請碼格式不正確，請向房主複製完整邀請碼。";
         }
         if ((embeddedError ?? mp.ConnectionError ?? mp.SessionEndReason) is { } message) ImGui.TextColored(BadColor, message);
-        if (roomsOnly || !ImGui.CollapsingHeader("其他中继服务器")) return;
+        if (roomsOnly || !ImGui.CollapsingHeader("其他中繼伺服器")) return;
         var serverProblem = DrawServer();
         var canConnect = serverProblem == null;
         var relayUrl = Plugin.Config.ActiveRelayUrl();
@@ -246,7 +246,7 @@ internal sealed class MultiplayerUi
         var joining = !mp.IsHost && !mp.EverHeardFromHost;
         if (mp.IsHostConnecting || joining)
         {
-            ImGui.TextUnformatted(mp.IsHostConnecting ? "正在创建房间…" : $"正在加入 {mp.SessionCode} · {JoinProgress()}");
+            ImGui.TextUnformatted(mp.IsHostConnecting ? "正在建立房間…" : $"正在加入 {mp.SessionCode} · {JoinProgress()}");
             ImGui.SameLine();
             if (StripButton("取消")) LeaveSession();
             return;
@@ -258,23 +258,23 @@ internal sealed class MultiplayerUi
             ImGui.SameLine();
             ImGui.TextColored(CodeColor, mp.SessionCode);
             ImGui.SameLine();
-            if (StripButton(mp.Embedded.IsRunning ? "复制邀请码" : "Copy"))
+            if (StripButton(mp.Embedded.IsRunning ? "複製邀請碼" : "Copy"))
             {
                 var invite = mp.FullInvite ?? mp.SessionCode;
                 ImGui.SetClipboardText(invite);
             }
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip(mp.Embedded.IsRunning ? "队友粘贴完整邀请码即可加入房间。" : Plugin.Config.UseCustomRelay
+                ImGui.SetTooltip(mp.Embedded.IsRunning ? "隊友貼上完整邀請碼即可加入房間。" : Plugin.Config.UseCustomRelay
                     ? "Copy the session code. Others join with it and your server's address."
                     : "Copy the session code. Anyone on the default server can join with it.");
         }
         else
         {
-            ImGui.TextUnformatted($"房间 {mp.SessionCode} · 房主 {mp.Session.NameOf(mp.Session.HostId)}");
+            ImGui.TextUnformatted($"房間 {mp.SessionCode} · 房主 {mp.Session.NameOf(mp.Session.HostId)}");
         }
 
         ImGui.SameLine();
-        if (StripButton($"队伍 {mp.Session.Names.Count}/8###partyToggle")) partyPanel.ToggleRequested();
+        if (StripButton($"隊伍 {mp.Session.Names.Count}/8###partyToggle")) partyPanel.ToggleRequested();
 
         if (mp.Embedded.IsRunning)
         {
@@ -286,7 +286,7 @@ internal sealed class MultiplayerUi
 
         ImGui.SameLine();
         MainWindow.PushSemanticColors(MainWindow.StopColor);
-        if (StripButton(mp.IsHost ? "解散房间###leave-session" : "离开房间###leave-session")) LeaveSession();
+        if (StripButton(mp.IsHost ? "解散房間###leave-session" : "離開房間###leave-session")) LeaveSession();
         MainWindow.PopSemanticColors();
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip(mp.IsHost
@@ -440,11 +440,11 @@ internal sealed class MultiplayerUi
             return $"The fight can't produce these settings together:\n{string.Join("\n", conflicts)}";
         if (mp.Session.ClaimedBy.Values.Any(mp.IsVersionMismatched))
             return "A player is on a different plugin build -- everyone needs to match.";
-        if (mp.MyClaimedRole == null) return "请先在控制台锁定自己的位置。";
+        if (mp.MyClaimedRole == null) return "請先在控制台鎖定自己的位置。";
         // A connected person without a seat would be left behind at Start.
         var seated = mp.Session.ClaimedBy.Values.ToHashSet();
         if (mp.Session.Names.Keys.FirstOrDefault(id => !seated.Contains(id)) is var unseated && unseated != Guid.Empty)
-            return $"{mp.Session.NameOf(unseated)} 尚未选择队伍位置。";
+            return $"{mp.Session.NameOf(unseated)} 尚未選擇隊伍位置。";
         return null;
     }
 

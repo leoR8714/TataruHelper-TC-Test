@@ -95,7 +95,7 @@ public sealed class DragonsongP2SwingObservationTests
         foreach (var bot in game.World.Party.AllMembers().OfType<SimPartyNpc>())
             Assert.That(Vector3.Distance(bot.Position, stack), Is.LessThan(.3f), bot.Role.ToString());
         var hint = game.World.Teaching.Read()!;
-        Assert.That(hint.instruction, Does.Contain("A 点"));
+        Assert.That(hint.instruction, Does.Contain("A 點"));
         Assert.That(new Vector3(hint.x, 0, hint.z), Is.EqualTo(stack));
         Assert.That(game.World.Party.Player!.Position, Is.EqualTo(new Vector3(0, 0, -4)));
         boss.SetPosition(DragonsongP2UltimateEndState.ThordanSwingSpot);

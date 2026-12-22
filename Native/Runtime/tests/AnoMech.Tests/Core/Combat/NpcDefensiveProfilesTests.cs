@@ -103,7 +103,7 @@ public sealed class NpcDefensiveProfilesTests
         Assert.That(row.GetProperty("Level").GetInt32(),Is.EqualTo(1));
         Assert.That(row.GetProperty("Value").GetInt32(),Is.EqualTo(-20));
         Assert.That(row.GetProperty("AppliesToJob").GetBoolean(),Is.True);
-        Assert.That(row.GetProperty("DescriptionMacro").GetString(),Does.Contain("伤害减轻20%"));
+        Assert.That(row.GetProperty("DescriptionMacro").GetString(),Does.Contain("傷害減輕20%"));
         Assert.That(NpcDefensiveProfiles.TryGet(job,90,out var profile,out _),Is.True);
         Assert.That(profile!.IncomingPassive!.TraitId,Is.EqualTo(trait));
         Assert.That(profile.IncomingPassive.Numerator,Is.EqualTo(80));

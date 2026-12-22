@@ -64,8 +64,8 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
 
     internal static void StageFrost(SimWorld world, float deadline)
     {
-        world.Teaching.Explain(0, MathF.Max(0, deadline - world.Events.Elapsed), "冰晶击退", "靠近场中，按八方站位吃击退。",
-            role => $"站在中心偏{FruConstants.OctantName(Clocks[(int)role])}约 3 米处，向外击退。");
+        world.Teaching.Explain(0, MathF.Max(0, deadline - world.Events.Elapsed), "冰晶擊退", "靠近場中，按八方站位吃擊退。",
+            role => $"站在中心偏{FruConstants.OctantName(Clocks[(int)role])}約 3 米處，向外擊退。");
         new FruPositioning(world).Move(FrostSpot, arriveBy: deadline);
     }
 
@@ -207,12 +207,12 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
             tethers.Add(world.Tether(light, veil, 8));
             tethers.Add(world.Tether(dark, veil, 8));
         }
-        world.Teaching.Explain(0, 32f, "冰晶转场", "机制位决定攻击光水晶或引导暗水晶。", role =>
+        world.Teaching.Explain(0, 32f, "冰晶轉場", "機制位決定攻擊光水晶或引導暗水晶。", role =>
         {
             var clock = Clocks[(int)role];
-            return $"你分在{FruConstants.OctantName(clock)}侧，" + ((clock & 1) == 0
-                ? "面向场外，先站光水晶右侧，左右交替躲三轮圈，再从左往右放三次射线。"
-                : "把暗水晶扇形引向场外，判定后回位，协助攻击顺时针相邻的光水晶。");
+            return $"你分在{FruConstants.OctantName(clock)}側，" + ((clock & 1) == 0
+                ? "面向場外，先站光水晶右側，左右交替躲三輪圈，再從左往右放三次射線。"
+                : "把暗水晶扇形引向場外，判定後回位，協助攻擊順時針相鄰的光水晶。");
         });
         GaiaTalk(22);
         FruZone.PlayMusic(world, FruConstants.BgmId.Ice);
@@ -323,7 +323,7 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
             if ((ReferenceEquals(target, veil) || lights.Contains(target) ||
                 darks.Contains(target) && Vector3.DistanceSquared(target.Position, resolved.Origin.Position) > .01f)
                 && (world.Numbers as FruEncounterNumbers)?.MarkBlizzardShield(target) == true)
-                world.Announce("罪冰封命中冰晶或冰幕，目标获得减伤。请将暗水晶扇形引向场外。");
+                world.Announce("罪冰封命中冰晶或冰幕，目標獲得減傷。請將暗水晶扇形引向場外。");
     }
 
     private void LightStorms(bool lastBait)
@@ -441,7 +441,7 @@ internal sealed class FruIceSequence : IWorldEventListener, IDisposable
             if (disposed || !target.IsCurrent || context != world.DamageContext || !bleed.IsActive || bleed.Revision != revision ||
                 !ReferenceEquals(member.FindStatus(Bleeding), bleed)) return;
             if (member.PracticeProtected) { bleed.Despawn(); return; }
-            member.DieOfStatus(Bleeding, "踩到严冬射线残留的冰圈后流血。请在每次射线判定后离开 4 米范围。");
+            member.DieOfStatus(Bleeding, "踩到嚴冬射線殘留的冰圈後流血。請在每次射線判定後離開 4 米範圍。");
         });
     }
 

@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.P5ParadiseRegained;
 
 public sealed class FruP5ParadiseRegainedAi : IScenarioAi<FruP5ParadiseRegainedState>
 {
-    public string Name => "国服 · 人群无脑塔（近一奶左远右）";
+    public string Name => "國服 · 人群無腦塔（近一奶左遠右）";
     public string Group => "CN";
 
     private FruP5ParadiseRegainedState state = null!;
@@ -25,28 +25,28 @@ public sealed class FruP5ParadiseRegainedAi : IScenarioAi<FruP5ParadiseRegainedS
         bool encounter = firstTank != null;
         PartyRole WingSlot(PartyRole role) => firstTank?.Invoke() == PartyRole.OffTank && role.IsTank()
             ? role == PartyRole.MainTank ? PartyRole.OffTank : PartyRole.MainTank : role;
-        world.Teaching.Explain(TowerShowAt(0), 2.5f, "乐园再生 · 人群无脑塔", "以首塔为 6 点，近一奶左远右。", role =>
-            $"首塔在{TowerDirection()}，以首塔为 6 点，每塔两人。" + (role switch
+        world.Teaching.Explain(TowerShowAt(0), 2.5f, "樂園再生 · 人群無腦塔", "以首塔為 6 點，近一奶左遠右。", role =>
+            $"首塔在{TowerDirection()}，以首塔為 6 點，每塔兩人。" + (role switch
             {
-                PartyRole.MainTank or PartyRole.OffTank => "双坦要单独引双翼，暂时靠首塔等读条。",
-                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "双近战固定踩首塔，直接进塔。",
-                PartyRole.RegenHealer or PartyRole.ShieldHealer => "双奶固定踩左上塔，先在首塔左侧等。",
-                _ => "双远程固定踩右上塔，先在首塔左侧等。"
+                PartyRole.MainTank or PartyRole.OffTank => "雙坦要單獨引雙翼，暫時靠首塔等讀條。",
+                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "雙近戰固定踩首塔，直接進塔。",
+                PartyRole.RegenHealer or PartyRole.ShieldHealer => "雙奶固定踩左上塔，先在首塔左側等。",
+                _ => "雙遠端固定踩右上塔，先在首塔左側等。"
             }));
-        world.Teaching.Explain(8.5f, TowerHitAt(2) - 8.5f, "乐园再生 · 双翼与踩塔",
-            "暗翼点最近的人，光翼点最远的人。", role =>
-            $"以{TowerDirection()}的首塔为 6 点。" + (state.DarkFirst ? "暗先点最近，光后点最远。" : "光先点最远，暗后点最近。") + (WingSlot(role) switch
+        world.Teaching.Explain(8.5f, TowerHitAt(2) - 8.5f, "樂園再生 · 雙翼與踩塔",
+            "暗翼點最近的人，光翼點最遠的人。", role =>
+            $"以{TowerDirection()}的首塔為 6 點。" + (state.DarkFirst ? "暗先點最近，光後點最遠。" : "光先點最遠，暗後點最近。") + (WingSlot(role) switch
             {
-                PartyRole.MainTank => state.DarkFirst ? "左上引第一刀，随后去 12 点引远。" : "右上引第一刀，随后贴 12 点引近。",
-                PartyRole.OffTank => state.DarkFirst ? "左下贴近引线，换坦后在左下引第二刀。" : "右下拉远引线，换坦后在右下引第二刀。",
+                PartyRole.MainTank => state.DarkFirst ? "左上引第一刀，隨後去 12 點引遠。" : "右上引第一刀，隨後貼 12 點引近。",
+                PartyRole.OffTank => state.DarkFirst ? "左下貼近引線，換坦後在左下引第二刀。" : "右下拉遠引線，換坦後在右下引第二刀。",
                 PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => state.DarkFirst
-                    ? "踩首塔，随后穿过首领，贴 12 点躲远线。" : "踩首塔，随后穿过首领，去 12 点外侧躲近线。",
-                PartyRole.RegenHealer or PartyRole.ShieldHealer => "治疗固定左上，首塔结算后去左上塔，不看亮塔顺序。",
-                _ => "远程固定右上，首塔结算后去右上塔，不看亮塔顺序。"
+                    ? "踩首塔，隨後穿過首領，貼 12 點躲遠線。" : "踩首塔，隨後穿過首領，去 12 點外側躲近線。",
+                PartyRole.RegenHealer or PartyRole.ShieldHealer => "治療固定左上，首塔結算後去左上塔，不看亮塔順序。",
+                _ => "遠端固定右上，首塔結算後去右上塔，不看亮塔順序。"
             }));
-        world.Teaching.Explain(30f + lineShift, EchoAt(3) - 29f, "极化打击 · 直线与回响", "两组各四人，坦、近、远、奶依次站前排。", role =>
-            $"从{(StartsWest(role) ? "西南" : "东南")}组起步。第 {BaitOrder(role) + 1} 轮站前排吃易伤，分摊后换边。" +
-            "其他轮留在本侧后排，向内躲原地回响。");
+        world.Teaching.Explain(30f + lineShift, EchoAt(3) - 29f, "極化打擊 · 直線與迴響", "兩組各四人，坦、近、遠、奶依次站前排。", role =>
+            $"從{(StartsWest(role) ? "西南" : "東南")}組起步。第 {BaitOrder(role) + 1} 輪站前排吃易傷，分攤後換邊。" +
+            "其他輪留在本側後排，向內躲原地迴響。");
         void MoveWithCastWindow(float opens, Func<IAiMove> positions, float deadline, bool dodgeEcho = false, bool polarizing = false)
             => ai.Move(opens, positions, jitter: 0f, arrivalTime: deadline,
                 useArrivalTime: member => !dodgeEcho || member is not SimPlayer,
@@ -72,7 +72,7 @@ public sealed class FruP5ParadiseRegainedAi : IScenarioAi<FruP5ParadiseRegainedS
 
     private static float LinesAimedAt(int round) => LinesAt(round) - 0.1f;
 
-    private string TowerDirection() => state.TowerPosition(0).X switch { < 0 => "西北", > 0 => "东北", _ => "正南" };
+    private string TowerDirection() => state.TowerPosition(0).X switch { < 0 => "西北", > 0 => "東北", _ => "正南" };
 
     private Vector3 FirstWingSpot(PartyRole role) => role switch
     {

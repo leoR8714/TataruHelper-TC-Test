@@ -36,9 +36,9 @@ public sealed class DsrBrightwingTests
         Assert.That(puddles.All(hazard => Math.Abs(hazard.Resolve - at - 2.5f) < .001f), Is.True);
         foreach (var puddle in puddles)
             Assert.That(Rules.Vec2.Distance(puddle.Origin, encounter.Party[puddle.BaitedSlot].Position), Is.LessThan(.001f));
-        Assert.That(encounter.Failures.Any(failure => failure.Slot == 4 && failure.Reason == "光翼诱导：命中"), Is.True);
+        Assert.That(encounter.Failures.Any(failure => failure.Slot == 4 && failure.Reason == "光翼誘導：命中"), Is.True);
         Until(encounter, at + 5.05f);
-        Assert.That(new[] { 2, 3, 4 }.All(slot => encounter.Failures.Any(failure => failure.Slot == slot && failure.Reason == "重复承接光翼")), Is.True);
+        Assert.That(new[] { 2, 3, 4 }.All(slot => encounter.Failures.Any(failure => failure.Slot == slot && failure.Reason == "重複承接光翼")), Is.True);
     }
 
     [Test]
@@ -49,7 +49,7 @@ public sealed class DsrBrightwingTests
         encounter.Party[1].Position = new(-8, 6);
         Until(encounter, 19.55f);
         Assert.That(encounter.Cues.Where(cue => cue.ActionId == 25369).SelectMany(cue => cue.ResolvedHitSlots).Count(slot => slot == 0), Is.EqualTo(2));
-        Assert.That(encounter.Failures.Any(failure => failure.Slot == 0 && failure.Reason == "重复承接光翼"), Is.True);
+        Assert.That(encounter.Failures.Any(failure => failure.Slot == 0 && failure.Reason == "重複承接光翼"), Is.True);
         Assert.That(encounter.Hazards.Count(hazard => hazard.ActionId == 25370 && hazard.BaitedSlot == 0), Is.EqualTo(1));
     }
 

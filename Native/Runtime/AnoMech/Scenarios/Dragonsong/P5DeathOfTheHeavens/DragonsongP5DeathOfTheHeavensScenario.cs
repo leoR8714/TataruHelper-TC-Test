@@ -87,8 +87,8 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             selectedStrategy = (DragonsongP5DeathOfTheHeavensAi)AiStrats[idx];
             selectedStrategy.Run(state, world);
         }
-        else world.Teaching.Explain(DoomAt, DoomExpiresAt - DoomAt, "死刻 · 死亡宣告", "四人有宣告，四人无宣告。", role => state.Dooms.Contains(role)
-            ? "有宣告，躲地震和直线，击退落白圈。" : "无宣告，让出白圈。");
+        else world.Teaching.Explain(DoomAt, DoomExpiresAt - DoomAt, "死刻 · 死亡宣告", "四人有宣告，四人無宣告。", role => state.Dooms.Contains(role)
+            ? "有宣告，躲地震和直線，擊退落白圈。" : "無宣告，讓出白圈。");
 
         world.Events.Add(0f, Spawn);
         // The rest of what the logged actors cast (P5 log time = this block + 80s), Ser Grinnaux among them.

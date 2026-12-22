@@ -8,21 +8,21 @@ namespace AnoMech.Scenarios.Dragonsong.P45Rescue;
 
 public sealed class DragonsongP45RescueMoguAi : IScenarioAi<DragonsongP1PureOfHeartState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     public void Run(DragonsongP1PureOfHeartState state, SimWorld world)
     {
         new DragonsongP1PureOfHeartMoguAi(new Vector3(-1, 0, 0)).Run(state, world);
-        world.Teaching.Explain(8f, 8f, "救援 · 战女神之枪", "保护奥尔什方，随后按牢狱顺序引导光翼闪。",
+        world.Teaching.Explain(8f, 8f, "救援 · 戰女神之槍", "保護奧爾什方，隨後按牢獄順序引導光翼閃。",
             role => role switch
             {
-                PartyRole.MainTank => "奥尔什方接近场中时开坦克三级极限技保护他。",
-                PartyRole.RegenHealer or PartyRole.ShieldHealer => "直接选中奥尔什方，单体治疗他，同时照顾全队。",
-                _ => "在牢狱内集合，留爆发打战女神之枪。"
+                PartyRole.MainTank => "奧爾什方接近場中時開坦克三級極限技保護他。",
+                PartyRole.RegenHealer or PartyRole.ShieldHealer => "直接選中奧爾什方，單體治療他，同時照顧全隊。",
+                _ => "在牢獄內集合，留爆發打戰女神之槍。"
             });
-        world.Teaching.Explain(40.5f, 4.5f, "救援 · 击破长枪", "保护奥尔什方。",
-            _ => "等自己的刻印落地后向场中集合，集中攻击战女神之枪。");
+        world.Teaching.Explain(40.5f, 4.5f, "救援 · 擊破長槍", "保護奧爾什方。",
+            _ => "等自己的刻印落地後向場中集合，集中攻擊戰女神之槍。");
         if (DragonsongFight.Of(world) == null) return;
         for (var at = 11.2f; at <= 12.9f; at += .1f)
             world.Events.Add(at, () =>

@@ -30,7 +30,7 @@ internal sealed class DsrPureHeartSpearScene
         encounter.ObservePureHeartSpear(at,geometryAvailable?row!.EffectRange:null);
         if(!geometryAvailable)
         {
-            const string gap="P1七次冲击波未取得受支持的原生self圆形范围，精确命中与原动作请求暂停；不以全场必中替代。";
+            const string gap="P1七次衝擊波未取得受支援的原生self圓形範圍，精確命中與原動作請求暫停；不以全場必中替代。";
             if(!encounter.CoverageGaps.Contains(gap))encounter.CoverageGaps.Add(gap);
         }
     }

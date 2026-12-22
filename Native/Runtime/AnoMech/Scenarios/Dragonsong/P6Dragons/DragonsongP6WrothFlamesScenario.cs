@@ -57,7 +57,7 @@ public sealed class DragonsongP6WrothFlamesScenario : DragonsongP6ScenarioBase
             {
                 if (pools.Count != h || Member(state.AkhMornTarget) is not { } target) return;
                 var action = h == 0 ? Actions.AkhMorn : Actions.AkhMornRest;
-                nidhogg?.Cast(Actions.DragonAttack(action with { DeathExplanation = $"第 {h + 1} 次死亡轮回分摊" }, state.Vows.DarkEnraged), target);
+                nidhogg?.Cast(Actions.DragonAttack(action with { DeathExplanation = $"第 {h + 1} 次死亡輪迴分攤" }, state.Vows.DarkEnraged), target);
             });
         }
         At(AkhMornPoolsEndAt, () => { pools.Clear(); poolEffects.Clear(); });
@@ -171,7 +171,7 @@ public sealed class DragonsongP6WrothFlamesScenario : DragonsongP6ScenarioBase
                 !ReferenceEquals(member.FindStatus(AkhMornBleeding), bleed)) return;
             if (member.PracticeProtected) { bleed.Despawn(); return; }
             member.DieOfStatus(AkhMornBleeding,
-                $"踩到第 {index + 1} 滩死亡轮回残火后流血，接触时距中心 {distance:F1} 米，需离开 6 米范围");
+                $"踩到第 {index + 1} 灘死亡輪迴殘火後流血，接觸時距中心 {distance:F1} 米，需離開 6 米範圍");
         });
     }
 

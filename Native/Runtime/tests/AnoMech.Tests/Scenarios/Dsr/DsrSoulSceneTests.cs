@@ -81,7 +81,7 @@ public sealed class DsrSoulSceneTests
             Is.EquivalentTo(new[] { Id(f.Game.World.Party.Get(marked)!), Id(f.Game.World.Party.Get(others[0])!) }));
         Assert.That(devotion["targets"].Split(' ', StringSplitOptions.RemoveEmptyEntries),
             Is.EquivalentTo(new[] { Id(f.Game.World.Party.Get(others[2])!), Id(f.Ally(0x35C9)) }));
-        Assert.That(f.Scenario.Encounter.CoverageGaps.Any(gap => gap.Contains("周期攻击权限的快照或每跳判定尚未校准")), Is.True);
+        Assert.That(f.Scenario.Encounter.CoverageGaps.Any(gap => gap.Contains("週期攻擊權限的快照或每跳判定尚未校準")), Is.True);
         var gained = f.Game.World.Party.Get(others[0])!;
         gained.RemoveStatus(2748); f.Frames(2);
         Assert.That(gained.HasStatus(2748) || f.Scenario.Encounter.Party[others[0]].StatusStacks.ContainsKey(2748), Is.False,

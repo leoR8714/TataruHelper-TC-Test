@@ -83,7 +83,7 @@ public sealed class DragonsongP7ProgressionTests
         var failures = new List<string>();
         f.Game.World.Failed += (reason, freeze) => { if (freeze) failures.Add(reason); };
         f.Until(12f);
-        Assert.That(failures.Single(), Does.Contain("龙王模型"));
+        Assert.That(failures.Single(), Does.Contain("龍王模型"));
         Assert.That(f.Boss.Targetable || f.Boss.IsCasting, Is.False);
         Assert.That(f.Run.CanComplete, Is.False);
     }

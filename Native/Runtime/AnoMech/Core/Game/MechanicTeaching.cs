@@ -69,8 +69,8 @@ internal sealed class MechanicTeaching(SimWorld world)
         SimEnemy? cast = null;
         if (lesson == null) cast = world.Children.OfType<SimEnemy>().FirstOrDefault(e => e.Targetable && e.IsActive && e.IsCasting);
         if (lesson == null && point == null && cast == null) return null;
-        var fallback = cast != null && cast.Casting.TargetId == player.GameObjectId ? "首领正在对你读条。" : "";
-        fallback += point.HasValue ? "移动到高亮位置，留意下一次读条。" : "留意读条和场地预兆。";
+        var fallback = cast != null && cast.Casting.TargetId == player.GameObjectId ? "首領正在對你讀條。" : "";
+        fallback += point.HasValue ? "移動到高亮位置，留意下一次讀條。" : "留意讀條和場地預兆。";
         return new TeachingFrame { runId = RunId, title = lesson?.Title ?? (cast == null ? "攻略站位" : Natives.Data.ActionName(cast.CastActionId)), possible = lesson?.Possible ?? "",
             instruction = lesson?.Instruction(role) ?? fallback,
             hasPoint = point.HasValue, x = point?.X ?? 0, z = point?.Z ?? 0 };
@@ -82,7 +82,7 @@ internal sealed class MechanicTeaching(SimWorld world)
         casts.RemoveAll(c => c.Cue.until + 2 < now || c.Scope?.IsCancelled == true);
         if (casts.Count >= 64) casts.RemoveAt(0);
         casts.Add((new PracticeCue { id = ++serial, cast = true, from = now, until = now + duration,
-            title = name, instruction = targetsPlayer ? "首领对你读条，" + name : null }, world.Events.CurrentScope));
+            title = name, instruction = targetsPlayer ? "首領對你讀條，" + name : null }, world.Events.CurrentScope));
     }
 
     internal void PersonalMarker(string label)
@@ -90,7 +90,7 @@ internal sealed class MechanicTeaching(SimWorld world)
         var now = world.Events.Elapsed;
         casts.RemoveAll(c => c.Cue.until + 2 < now || c.Scope?.IsCancelled == true);
         casts.Add((new PracticeCue { id = ++serial, from = now, until = now + 2, personal = true,
-            title = label, instruction = "你被点名，" + label }, world.Events.CurrentScope));
+            title = label, instruction = "你被點名，" + label }, world.Events.CurrentScope));
     }
 
     internal PracticeCueSheet ReadCues()

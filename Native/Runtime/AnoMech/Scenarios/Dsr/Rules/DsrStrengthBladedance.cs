@@ -31,7 +31,7 @@ public sealed partial class DsrEncounter
             if(!strengthSourcesObserved)strengthSources[oid]=new(origin,true);
             for(var hit=0;hit<offsets.Length;hit++)
             {
-                var h=H(Shape.Cone,25299,$"圣光剑舞坦克（第{hit+1}击）",origin,bashAt+offsets[hit],16,
+                var h=H(Shape.Cone,25299,$"聖光劍舞坦克（第{hit+1}擊）",origin,bashAt+offsets[hit],16,
                     facing:Vec2.Angle(Party[i].Position-origin),angle:(float)Math.PI/4,target:i);
                 h.FollowFacing=true;h.FollowStrengthSource=oid;
                 h.Evidence="Original 16m/90-degree full cone; six observed relative hit anchors rebased onto the unchanged fixed P2 bash profile. Numeric damage and short-tether threshold remain uncalibrated.";

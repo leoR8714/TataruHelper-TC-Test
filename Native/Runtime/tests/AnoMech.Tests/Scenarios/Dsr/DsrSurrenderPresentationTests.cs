@@ -31,7 +31,7 @@ public sealed class DsrSurrenderPresentationTests
         {
             boss.ApplyDamage(boss.Health, 3571, "existing P5 overkill failure"); Frame();
             Assert.That(encounter.Surrendered, Is.False);
-            Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("托尔丹被击杀而未保留投降")), Is.True);
+            Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("托爾丹被擊殺而未保留投降")), Is.True);
             Assert.That(Releases(), Is.Empty);
             return;
         }
@@ -46,7 +46,7 @@ public sealed class DsrSurrenderPresentationTests
         if (operation == "continued-hit")
         {
             boss.ApplyDamage(1, 3571, "preserve stop-attacking failure"); Frame();
-            Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("投降后继续攻击")), Is.True);
+            Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("投降後繼續攻擊")), Is.True);
             health--;
         }
         if (operation is "jump" or "restart")
@@ -82,7 +82,7 @@ public sealed class DsrSurrenderPresentationTests
         var at = encounter.Time;
         encounter.DamageBoss("BossP5", .1f);
         Assert.That(encounter.Failed, Is.EqualTo(!protect));
-        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("投降后继续攻击")), Is.True);
+        Assert.That(encounter.Failures.Any(failure => failure.Reason.Contains("投降後繼續攻擊")), Is.True);
         encounter.Advance(6.2f);
         Assert.That(encounter.PhaseComplete, Is.EqualTo(protect));
         Assert.That(encounter.Time >= at + 6, Is.EqualTo(protect));

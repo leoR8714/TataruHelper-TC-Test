@@ -55,7 +55,7 @@ public sealed class DsrContactEyeOrbTests
         var encounter = Prepare(gilded); var orb = encounter.Hazards.Single();
         while(encounter.Time < orb.Resolve + .1f) encounter.Advance(.2f);
         Assert.That(encounter.Cues.Count(cue=>cue.Kind=="Resolve"&&cue.ActionId==action), Is.EqualTo(1));
-        Assert.That(encounter.Failures.Any(failure=>failure.Reason.Contains("超时未承接")), Is.True);
+        Assert.That(encounter.Failures.Any(failure=>failure.Reason.Contains("超時未承接")), Is.True);
     }
 
     [Test]

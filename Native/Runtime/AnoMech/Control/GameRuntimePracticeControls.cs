@@ -21,15 +21,15 @@ public sealed partial class GameRuntimeControlAdapter
     internal string EntryPreview(string duty) => entryPreview is { } entry && entry.Duty == duty ? entry.Phase : "";
     internal string? DragonsongEquipmentNotice => game.Zone == DragonsongZone.Instance && !practiceJob.Active &&
         combat is { HasActualDsrCapture: false } ? combat.EntryPreset != null
-            ? "当前装备属性未能完整核对，开始练习时将使用同职业的 90 级装等 605 练习配装。"
-            : "未取得可用的龙诗装备属性。请在桌面控制台选择 90 级练习职业并点击「切换职业」。"
+            ? "當前裝備屬性未能完整核對，開始練習時將使用同職業的 90 級裝等 605 練習配裝。"
+            : "未取得可用的龍詩裝備屬性。請在桌面控制台選擇 90 級練習職業並點選「切換職業」。"
         : null;
 
     // Called on a framework tick. The panel shares the desktop adapter's admission
     // checks for job/phase changes, player control, briefings and limit break.
     internal void BeginFromPanel(ControlCommand command, Action<ControlOutcome> done)
     {
-        if (Busy) throw new InvalidOperationException("上一个操作正在处理，请稍候。");
+        if (Busy) throw new InvalidOperationException("上一個操作正在處理，請稍候。");
         var room = Plugin.Multiplayer;
         switch (command.action)
         {
@@ -37,21 +37,21 @@ public sealed partial class GameRuntimeControlAdapter
                 var seconds = PullCountdown.Clamp(Plugin.Config.PracticeCountdownSeconds);
                 if (room.InSession)
                 {
-                    if (!room.BeginCountdown(seconds)) throw new InvalidOperationException("请等待房主和全体队员就位。");
+                    if (!room.BeginCountdown(seconds)) throw new InvalidOperationException("請等待房主和全體隊員就位。");
                     done(new(true, ""));
                     return;
                 }
                 if (NativePetRetirementState.Capture().BlockReason is { } blocked) throw new InvalidOperationException(blocked);
                 if (game.Mode != SessionMode.Local || !game.CanPull || game.Opening is not { } opening)
-                    throw new InvalidOperationException("请先选择练习起点，等待场地就绪。");
+                    throw new InvalidOperationException("請先選擇練習起點，等待場地就緒。");
                 if (opening.Parameters.Scenario is DragonsongRun)
                 {
-                    if (combat == null) throw new InvalidOperationException("战斗配置尚未就绪。");
+                    if (combat == null) throw new InvalidOperationException("戰鬥配置尚未就緒。");
                     combat.PrepareDragonsongRun();
                 }
                 if (opening.Parameters.Scenario is FruEncounterScenario &&
                     (practiceJob.EffectiveLevel != 100 || practiceJob.EffectiveJob != EdenEquippedJob()))
-                    throw new InvalidOperationException("请先选择与当前装备一致的 100 级职业配置。");
+                    throw new InvalidOperationException("請先選擇與當前裝備一致的 100 級職業配置。");
                 if (!game.BeginCountdown(error =>
                 {
                     if (error != null) { done(new(false, error)); return; }
@@ -59,13 +59,13 @@ public sealed partial class GameRuntimeControlAdapter
                         victoryReturn.Start(game.LastRun, game.Mode, start.Action, start.Duty, start.Phase);
                     Revision++;
                     done(new(true, ""));
-                }, seconds)) throw new InvalidOperationException("当前不能发起倒计时。");
+                }, seconds)) throw new InvalidOperationException("當前不能發起倒計時。");
                 return;
             case "returnToOpening":
                 var prepared = room.InSession ? room.ReturnToRoomOpening() : game.ReturnToLocalOpening();
-                if (!prepared) throw new InvalidOperationException("当前没有可以重开的练习。");
+                if (!prepared) throw new InvalidOperationException("當前沒有可以重開的練習。");
                 Revision++;
-                done(new(true, "已返回所选起点。"));
+                done(new(true, "已返回所選起點。"));
                 return;
             default:
                 Begin(command, done);

@@ -19,7 +19,7 @@ public sealed class RoomLobbyViewTests
         var guest = Guid.NewGuid();
         var session = new MultiplayerSession { HostId = host };
         session.Names[host] = session.Names[self] = "同名";
-        session.Names[guest] = "候补";
+        session.Names[guest] = "候補";
         session.ClaimedBy[PartyRole.MainTank] = host;
         session.ClaimedBy[PartyRole.CasterDps] = self;
         session.Jobs[host] = 19;
@@ -35,7 +35,7 @@ public sealed class RoomLobbyViewTests
             Is.EqualTo(("同名", false, 0, 19, false, true)));
         Assert.That((me.alias, me.host, me.seat, me.job, me.ai, me.disconnected),
             Is.EqualTo(("同名", false, 7, 42, true, false)));
-        Assert.That((waiting.alias, waiting.job, waiting.ai, waiting.disconnected), Is.EqualTo(("候补", 0, false, false)));
+        Assert.That((waiting.alias, waiting.job, waiting.ai, waiting.disconnected), Is.EqualTo(("候補", 0, false, false)));
 
         session.Names[self] = "新名字";
         session.ClaimedBy.Remove(PartyRole.CasterDps);
@@ -68,7 +68,7 @@ public sealed class RoomLobbyViewTests
         var copy = received.Copy();
         Assert.That(copy.lobbyLocked, Is.True);
         Assert.That(copy.roster, Is.Not.SameAs(received.roster));
-        Assert.That(copy.roster.Single(m => !m.self).alias, Is.EqualTo("冒险者"));
+        Assert.That(copy.roster.Single(m => !m.self).alias, Is.EqualTo("冒險者"));
         var owner = copy.roster.Single(m => m.self && m.host);
         Assert.That(owner.alias, Is.EqualTo("房主甲"));
         owner.alias = "已修改";

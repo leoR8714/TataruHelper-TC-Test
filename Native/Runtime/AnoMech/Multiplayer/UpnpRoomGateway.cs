@@ -31,7 +31,7 @@ internal sealed class UpnpRoomGateway(HttpClient http, Uri control, string servi
             .SelectMany(p => p.GatewayAddresses).Select(g => g.Address)
             .Where(ip => RoomInvite.Usable(ip) && !ip.Equals(local)).ToHashSet();
         if (routers.Count == 0)
-            throw new RoomMappingException("请填写连接路由器的本机 IPv4 地址，并确认这块网卡有 IPv4 网关。");
+            throw new RoomMappingException("請填寫連線路由器的本機 IPv4 地址，並確認這塊網絡卡有 IPv4 閘道器。");
         return await DiscoverOnAdapterAsync(local, routers, new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900), token);
     }
 
@@ -66,7 +66,7 @@ internal sealed class UpnpRoomGateway(HttpClient http, Uri control, string servi
             }
             catch { client.Dispose(); throw; }
         }
-        throw new RoomMappingException("未发现可用的 UPnP 网关。请确认所选网卡和路由器的 UPnP 设置，或选择已手动映射。");
+        throw new RoomMappingException("未發現可用的 UPnP 閘道器。請確認所選網絡卡和路由器的 UPnP 設定，或選擇已手動對映。");
     }
 
     private static HttpClient GatewayHttp(IPAddress local, IPAddress router) => new(new SocketsHttpHandler
@@ -189,13 +189,13 @@ internal sealed class UpnpRoomGateway(HttpClient http, Uri control, string servi
             if (code == "714" && action is "GetSpecificPortMappingEntry" or "DeletePortMapping") return null;
             throw new RoomMappingException(code switch
             {
-                "718" or "729" => "路由器报告公网端口冲突，请更换公网 TCP 端口。",
-                "724" => "路由器要求公网端口和本机端口相同，请将公网端口留空后重试。",
-                "725" => "路由器只支持永久映射。请自行配置 TCP 转发并选择已手动映射。",
-                "726" or "727" => "路由器不支持指定的临时转发方式，请改用手动映射。",
-                "728" => "路由器没有可用的映射端口，请检查现有转发规则或使用虚拟局域网。",
-                "606" or "401" => "路由器不允许这项 UPnP 操作，请检查权限或改用手动映射。",
-                _ => "路由器拒绝了 UPnP 请求，请检查端口及网关设置，或改用手动映射。"
+                "718" or "729" => "路由器報告公網埠衝突，請更換公網 TCP 埠。",
+                "724" => "路由器要求公網埠和本機埠相同，請將公網埠留空後重試。",
+                "725" => "路由器只支援永久對映。請自行配置 TCP 轉發並選擇已手動對映。",
+                "726" or "727" => "路由器不支援指定的臨時轉發方式，請改用手動對映。",
+                "728" => "路由器沒有可用的對映埠，請檢查現有轉發規則或使用虛擬區域網。",
+                "606" or "401" => "路由器不允許這項 UPnP 操作，請檢查權限或改用手動對映。",
+                _ => "路由器拒絕了 UPnP 請求，請檢查埠及閘道器設定，或改用手動對映。"
             });
         }
         response.EnsureSuccessStatusCode();

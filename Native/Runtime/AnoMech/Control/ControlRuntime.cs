@@ -54,7 +54,7 @@ public sealed class ControlRuntime : IDisposable
     private readonly string runtimeId = Guid.NewGuid().ToString("D");
     private RuntimeSnapshot published = new()
     {
-        state = "starting", blockReason = "正在初始化练习功能。",
+        state = "starting", blockReason = "正在初始化練習功能。",
         pluginVersion = PluginVersion,
     };
     private Entry? active;

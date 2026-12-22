@@ -21,16 +21,16 @@ public sealed partial class DsrEncounter
         }
         var liquidTarget=Pick(true);var altarTarget=Pick(false);
         var source=new Vec2(0,-28);
-        if(diveTarget>=0)H(Shape.Rect,27533,"龙炎俯冲诱导",source,at+6,facing:Vec2.Angle(Party[diveTarget].Position-source),length:48,width:10,target:diveTarget);
-        H(Shape.Rect,27534,"龙炎俯冲固定",new Vec2(-28,10),at+6,facing:(float)Math.PI/2,length:48,width:10);
-        Spread(27536,"连环闪电",at+5.2f,5,wrathLightningApplied.Where(slot=>Party[slot].Alive));
+        if(diveTarget>=0)H(Shape.Rect,27533,"龍炎俯衝誘導",source,at+6,facing:Vec2.Angle(Party[diveTarget].Position-source),length:48,width:10,target:diveTarget);
+        H(Shape.Rect,27534,"龍炎俯衝固定",new Vec2(-28,10),at+6,facing:(float)Math.PI/2,length:48,width:10);
+        Spread(27536,"連環閃電",at+5.2f,5,wrathLightningApplied.Where(slot=>Party[slot].Alive));
         for(var i=0;i<5;i++)
         {
             var castAt=at+i*1.1f;
             Schedule(castAt,()=>
             {
                 if(liquidTarget<0||!Party[liquidTarget].Alive)return;
-                var h=H(Shape.Circle,27537,"液态天狱",Party[liquidTarget].Position,Time+1.1f,6);
+                var h=H(Shape.Circle,27537,"液態天獄",Party[liquidTarget].Position,Time+1.1f,6);
                 h.BaitedSlot=liquidTarget;h.PersistentFrom=h.Resolve+1.5f;h.PersistentUntil=h.Resolve+10.8f;
                 h.Evidence="Source-profile original unmarked recipient excluding actual lightning/magic vulnerability and repeated same-target position snapshots; retained practice clocks/puddle window, not retail server or audiovisual timing.";
             });
@@ -41,7 +41,7 @@ public sealed partial class DsrEncounter
             Schedule(castAt,()=>
             {
                 if(altarTarget<0||!Party[altarTarget].Alive)return;
-                var h=H(Shape.Circle,25573,"祭坛火焰",Party[altarTarget].Position,Time+4,8);h.BaitedSlot=altarTarget;
+                var h=H(Shape.Circle,25573,"祭壇火焰",Party[altarTarget].Position,Time+4,8);h.BaitedSlot=altarTarget;
                 h.Evidence="Source-profile original tether/blue/divebomb recipient excluding actual lightning for four separately snapshotted ground casts; retained practice clocks, not retail timing.";
             });
         }

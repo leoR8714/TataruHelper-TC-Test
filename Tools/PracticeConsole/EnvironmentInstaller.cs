@@ -296,7 +296,7 @@ namespace Moniqi.Desktop
                 if (!release.files.All(p => Matches(Child(temp,p.Key),p.Value))) throw new InvalidDataException("插件完整性校验失败。");
                 var metadata = new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(temp,"tataruhelper.json")));
                 var assembly = AssemblyName.GetAssemblyName(Path.Combine(temp, "tataruhelper.dll"));
-                if (assembly.Name != "tataruhelper" || assembly.Version.ToString() != release.version || !Equals(metadata["Name"],"塔塔露帮手") ||
+                if (assembly.Name != "tataruhelper" || assembly.Version.ToString() != release.version || !Equals(metadata["Name"],"塔塔露幫手") ||
                     !Equals(metadata["ApplicableVersion"],release.ManifestGameVersion) || !Equals(metadata["AssemblyVersion"],release.version)) throw new InvalidDataException("练习插件包版本与更新清单不匹配。");
                 WriteInstallIdentity(temp,"tataruhelper",release.Repository,Directory.Exists(destination) ? destination : PreviousPracticeFolder());
             }, RetirePreviousPlugins);
@@ -390,7 +390,7 @@ namespace Moniqi.Desktop
             try
             {
                 var manifest=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(file));
-                return manifest != null && Equals(manifest["InternalName"],"tataruhelper") && Equals(manifest["Name"],"塔塔露帮手") && Equals(manifest["AssemblyVersion"],release.version) &&
+                return manifest != null && Equals(manifest["InternalName"],"tataruhelper") && Equals(manifest["Name"],"塔塔露幫手") && Equals(manifest["AssemblyVersion"],release.version) &&
                     Equals(manifest["ApplicableVersion"],release.ManifestGameVersion) && Equals(manifest["DalamudApiLevel"],15) &&
                     manifest.TryGetValue("WorkingPluginId",out var existing) && Guid.TryParse(existing as string,out var id) && id != Guid.Empty;
             }

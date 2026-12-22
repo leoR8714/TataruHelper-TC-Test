@@ -62,7 +62,7 @@ public sealed class TrainingNumericalTests
             Assert.That(view.mainStat, Is.EqualTo(dsr.Numeric.MainStat));
             Assert.That(view.criticalHit, Is.EqualTo(dsr.HitAttributes.CriticalHit));
             Assert.That(view.directHit, Is.EqualTo(dsr.HitAttributes.DirectHit));
-            Assert.That(view.profileScope, Does.Contain("尚未启用"));
+            Assert.That(view.profileScope, Does.Contain("尚未啟用"));
             Assert.That(view.numericProfile, Is.Empty);
             Assert.That(ClientCombatRuntime.NumericalTrainingLevel, Is.EqualTo(100));
         });

@@ -10,7 +10,7 @@ namespace AnoMech.Tests.Control;
 
 public sealed class CombatNpcRangeTests
 {
-    [TestCase(23u,"诗人",35249u,25)]
+    [TestCase(23u,"詩人",35249u,25)]
     [TestCase(20u,"武僧",35246u,3)]
     public void DynamicRangeReadsTheActualSourcePresetItem(uint job,string name,uint expectedItem,int expectedRange)
     {

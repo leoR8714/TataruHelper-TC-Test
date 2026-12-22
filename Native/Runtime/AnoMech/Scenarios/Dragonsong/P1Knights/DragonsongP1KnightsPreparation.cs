@@ -49,7 +49,7 @@ public sealed partial class DragonsongP1KnightsScenario
         {
             PreparationPending = false;
             StartedAt = world.Events.Elapsed;
-            if (earliestPull.HasValue) world.Announce("开战！");
+            if (earliestPull.HasValue) world.Announce("開戰！");
             mechanics!.Run(() => Schedule(world, selectedAi, actorsReady));
         }
         void TimedPull(System.Action spawn)

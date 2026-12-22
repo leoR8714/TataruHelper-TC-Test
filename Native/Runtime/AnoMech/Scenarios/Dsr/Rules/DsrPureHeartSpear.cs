@@ -39,7 +39,7 @@ public sealed partial class DsrEncounter
         while(pureHeartPulseCount<plan.Count&&Time>=plan.FirstPulse+pureHeartPulseCount*plan.Interval)
         {
             float at=plan.FirstPulse+pureHeartPulseCount++*plan.Interval;
-            var cue=Emit(25315,"Raidwide","PureHeartSpear","纯洁心灵·战女神之枪冲击波",pureHeartSpearPosition,-1);
+            var cue=Emit(25315,"Raidwide","PureHeartSpear","純潔心靈·戰女神之槍衝擊波",pureHeartSpearPosition,-1);
             cue.ReleaseAt=at;cue.SourceActorOID=0x2E22;
             cue.ResolvedHitSlots=pureHeartSpearRadius is{} radius?Party.Where(p=>p.Alive&&Vec2.Distance(p.Position,pureHeartSpearPosition)<=radius).Select(p=>p.Slot).ToArray():Array.Empty<int>();
             pureHeartSpearCues.Add(cue);

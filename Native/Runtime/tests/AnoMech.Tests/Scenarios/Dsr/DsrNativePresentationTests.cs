@@ -141,7 +141,7 @@ public sealed class DsrNativePresentationTests
     {
         var encounter = new DsrEncounter(7);
         encounter.Party[0].Pair = 4; encounter.Party[4].Pair = 0;
-        encounter.Party[0].Status = encounter.Party[4].Status = "天火连线 3";
+        encounter.Party[0].Status = encounter.Party[4].Status = "天火連線 3";
         var first = DsrPresentation.Plan(encounter, 0); var second = DsrPresentation.Plan(encounter, 4);
         Assert.That(first.TetherSlot, Is.EqualTo(4));
         Assert.That(first.TetherId, Is.EqualTo(9));

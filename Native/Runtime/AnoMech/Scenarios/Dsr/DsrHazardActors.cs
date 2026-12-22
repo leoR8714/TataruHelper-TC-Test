@@ -91,7 +91,7 @@ internal sealed class DsrHazardActors
     {
         27532 => new(hazard, 0x1E8910, hazard.Resolve - .5f, Math.Max(hazard.Resolve, hazard.PersistentUntil), 0),
         27537 => new(hazard, 0x1EB684, hazard.Resolve + .8f, hazard.Resolve + 12.9f, 0, hazard.Resolve + 1.5f, hazard.Resolve + 10.8f),
-        27542 when hazard.Label == "净化池" => new(hazard, 0x1EB685, hazard.Resolve + .8f,
+        27542 when hazard.Label == "淨化池" => new(hazard, 0x1EB685, hazard.Resolve + .8f,
             hazard.PersistentUntil > hazard.Resolve ? hazard.PersistentUntil : hazard.Resolve + 6.7f, 0,
             hazard.ReadyAt > 0 ? hazard.ReadyAt : hazard.Resolve + .85f),
         _ => null,

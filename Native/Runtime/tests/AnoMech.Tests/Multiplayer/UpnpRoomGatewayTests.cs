@@ -211,16 +211,16 @@ public sealed class UpnpRoomGatewayTests
         Assert.That(device.Urls, Has.Count.EqualTo(1));
     }
 
-    [TestCase("718", "冲突")]
+    [TestCase("718", "衝突")]
     [TestCase("724", "相同")]
     [TestCase("725", "永久")]
-    [TestCase("726", "不支持")]
-    [TestCase("727", "不支持")]
-    [TestCase("728", "没有可用")]
-    [TestCase("729", "冲突")]
-    [TestCase("606", "不允许")]
-    [TestCase("501", "拒绝")]
-    [TestCase("714", "拒绝")]
+    [TestCase("726", "不支援")]
+    [TestCase("727", "不支援")]
+    [TestCase("728", "沒有可用")]
+    [TestCase("729", "衝突")]
+    [TestCase("606", "不允許")]
+    [TestCase("501", "拒絕")]
+    [TestCase("714", "拒絕")]
     public async Task FaultsNeverCauseAPermanentFallbackOrExposeGatewayText(string fault, string expected)
     {
         var device = new Device(Description(Service("WANIPConnection:1"))) { Fault = fault };

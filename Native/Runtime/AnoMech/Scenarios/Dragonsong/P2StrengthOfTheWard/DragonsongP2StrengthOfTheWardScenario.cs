@@ -79,7 +79,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
         void Pull()
         {
             PulledAt = world.Events.Elapsed;
-            if (earliestPull.HasValue) world.Announce("开战！");
+            if (earliestPull.HasValue) world.Announce("開戰！");
             StartOpening(selectedAi);
         }
         if (UsePrecast && DragonsongFight.Of(world) is { } fight)
@@ -440,7 +440,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
     private void MarkLeaps()
     {
         foreach (var role in state.Leapers)
-            if (world.Party.Get(role) is { } member && member.IsAlive()) member.AttachLockonVfx(LockonId.SkywardLeap, "苍穹跳跃");
+            if (world.Party.Get(role) is { } member && member.IsAlive()) member.AttachLockonVfx(LockonId.SkywardLeap, "蒼穹跳躍");
     }
 
     private void BashTethers()

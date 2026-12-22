@@ -35,7 +35,7 @@ internal sealed unsafe partial class PracticeJobOverride(Func<bool> readyContain
     public bool RestorationPending => changed || BattleCharaProxy.VitalContextsPending || BattleCharaProxy.EffectContextsPending;
     public string State => failure != null ? "restore-blocked" : changed ? "active" : lastRejection != null ? "rejected-restored" : saved == null ? "unselected" : "restored";
     public string Reason => failure ?? lastRejection ?? (changed ? actualDsr!=null?
-        $"当前装备同步90级／装等605；{(actualDsr.ConfiguredPartyJobs==null?"进入前的小队加成":"模拟队伍加成 "+actualDsr.Attributes.PartyBonusPercent+"%")}，无食物药水；退出时恢复原始属性、量谱、冷却和生命魔力。":actualMnk100!=null?"当前装备武僧100练习：使用实际属性，退出时恢复原始量谱、冷却和生命魔力。":"Local job/level/gauge, benchmark attributes and complete native weapon data cache; appearance, hotbar and locked-action support remain unvalidated." : "No active local job override.");
+        $"當前裝備同步90級／裝等605；{(actualDsr.ConfiguredPartyJobs==null?"進入前的小隊加成":"模擬隊伍加成 "+actualDsr.Attributes.PartyBonusPercent+"%")}，無食物藥水；退出時恢復原始屬性、量譜、冷卻和生命魔力。":actualMnk100!=null?"當前裝備武僧100練習：使用實際屬性，退出時恢復原始量譜、冷卻和生命魔力。":"Local job/level/gauge, benchmark attributes and complete native weapon data cache; appearance, hotbar and locked-action support remain unvalidated." : "No active local job override.");
     public int EffectiveJob => Plugin.Framework.IsInFrameworkUpdateThread ? Plugin.ObjectTable.LocalPlayer?.ClassJob.RowId is { } job ? checked((int)job) : 0 : 0;
     public int EffectiveLevel => Plugin.Framework.IsInFrameworkUpdateThread ? Plugin.ObjectTable.LocalPlayer?.Level ?? 0 : 0;
     public PracticeJobProfile? ConfirmedProfile

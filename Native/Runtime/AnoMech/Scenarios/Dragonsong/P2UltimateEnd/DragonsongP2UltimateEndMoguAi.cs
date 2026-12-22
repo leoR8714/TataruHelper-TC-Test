@@ -13,7 +13,7 @@ namespace AnoMech.Scenarios.Dragonsong.P2UltimateEnd;
 
 public sealed class DragonsongP2UltimateEndMoguAi : IScenarioAi<DragonsongP2UltimateEndState>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private sealed class Swing(SimEnemy caster, bool rightFirst)
@@ -52,8 +52,8 @@ public sealed class DragonsongP2UltimateEndMoguAi : IScenarioAi<DragonsongP2Ulti
         swing = null;
         observedSwing = false;
         resolved.Clear();
-        world.Teaching.Explain(0, DragonsongP2UltimateEndState.RaidwideAt + 1f, "万物终结 · 集合", "骑神固定在北侧返场。",
-            _ => "末塔判定后全队去 A 点集合，准备群盾和减伤。", _ => GatherAtA);
+        world.Teaching.Explain(0, DragonsongP2UltimateEndState.RaidwideAt + 1f, "萬物終結 · 集合", "騎神固定在北側返場。",
+            _ => "末塔判定後全隊去 A 點集合，準備群盾和減傷。", _ => GatherAtA);
     }
 
     public void End()

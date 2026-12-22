@@ -38,7 +38,7 @@ public sealed class PracticePresentationTests
     {
         var limit = new string('名', 10) + "1";
         Assert.That(PracticePresentation.NormalizeAlias("  " + limit + " "), Is.EqualTo(limit));
-        Assert.That(PracticePresentation.NormalizeAlias(null), Is.EqualTo("冒险者"));
+        Assert.That(PracticePresentation.NormalizeAlias(null), Is.EqualTo("冒險者"));
         Assert.Throws<ArgumentException>(() => PracticePresentation.NormalizeAlias(limit + "2"));
         Assert.Throws<ArgumentException>(() => PracticePresentation.NormalizeAlias("A\0B"));
     }

@@ -12,7 +12,7 @@ public sealed class DsrWrothSourceRulesTests
     public void BothUnmarkedPartnersMayExchangeTheirWhiteCircles()
     {
         var e=Prepare();Place(e,true);var before=e.Failures.Count;e.Advance(.4f);
-        Assert.That(e.Failures.Skip(before).Where(f=>f.Reason.Contains("缠绕之炎")||f.Reason.Contains("散开之炎")),Is.Empty);
+        Assert.That(e.Failures.Skip(before).Where(f=>f.Reason.Contains("纏繞之炎")||f.Reason.Contains("散開之炎")),Is.Empty);
     }
     [TestCase(.05f)] [TestCase(.7f)]
     public void OriginalPartnerAssignmentRemainsLegalWithEitherFrameStep(float dt)
@@ -27,7 +27,7 @@ public sealed class DsrWrothSourceRulesTests
     {
         var e=Prepare();Place(e,false);var stack=e.Hazards.First(h=>h.ActionId==29740);var spread=e.Hazards.First(h=>h.ActionId==29739);
         e.SetPlayerPosition(spread.TargetSlot,e.Party[stack.TargetSlot].Position);var before=e.Failures.Count;e.Advance(.4f);
-        Assert.That(e.Failures.Skip(before).Any(f=>f.Slot==spread.TargetSlot&&f.Reason.Contains("散开状态")),Is.True);
+        Assert.That(e.Failures.Skip(before).Any(f=>f.Slot==spread.TargetSlot&&f.Reason.Contains("散開狀態")),Is.True);
         Assert.That(stack.ResolvedHitSlots,Does.Contain(spread.TargetSlot));
     }
     [TestCase(true)] [TestCase(false)]
@@ -37,7 +37,7 @@ public sealed class DsrWrothSourceRulesTests
         var slots=e.Party.Where(p=>(stacks[0].AllowedMask&(1<<p.Slot))!=0).Select(p=>p.Slot).ToArray();
         foreach(var slot in slots)e.SetPlayerPosition(slot,new Vec2(12,0));
         e.ProtectedPractice=protect;var before=e.Failures.Count;e.Advance(.4f);
-        Assert.That(e.Failures.Skip(before).Count(f=>f.Reason.Contains("同时承接两个")),Is.EqualTo(4));
+        Assert.That(e.Failures.Skip(before).Count(f=>f.Reason.Contains("同時承接兩個")),Is.EqualTo(4));
         Assert.That(stacks[0].ResolvedHitSlots,Is.EquivalentTo(slots));Assert.That(stacks[1].ResolvedHitSlots,Is.EquivalentTo(slots));
         Assert.That(e.Cues.Count(c=>c.Kind=="Resolve"&&c.ActionId is 29739 or 29740),Is.EqualTo(6));
         Assert.That(e.Failed,Is.EqualTo(!protect));
@@ -49,7 +49,7 @@ public sealed class DsrWrothSourceRulesTests
         var partner=e.Party.Single(p=>p.Slot!=stack.TargetSlot&&(original&(1<<p.Slot))!=0);
         if(count==1)e.SetPlayerPosition(partner.Slot,new Vec2(0,20));
         else{var other=e.Party.First(p=>(stack.AllowedMask&(1<<p.Slot))!=0&&(original&(1<<p.Slot))==0);e.SetPlayerPosition(other.Slot,e.Party[stack.TargetSlot].Position);}
-        var before=e.Failures.Count;e.Advance(.4f);Assert.That(e.Failures.Skip(before).Any(f=>f.Reason.Contains("人数错误")),Is.True);
+        var before=e.Failures.Count;e.Advance(.4f);Assert.That(e.Failures.Skip(before).Any(f=>f.Reason.Contains("人數錯誤")),Is.True);
     }
     [Test]
     public void DeadHoldersCancelOnlyTheirOwnOriginalResolveAndRetryClearsTheOldEligibilityObjects()
@@ -81,7 +81,7 @@ public sealed class DsrWrothSourceRulesTests
         while(e.Time<202){e.Advance(.05f);foreach(var h in e.Hazards.Where(known.Add))rows.Add(string.Join('|',new object[]{h.ActionId,h.Shape,h.Start,h.Resolve,h.TargetSlot,h.Origin.X,h.Origin.Y,h.Facing,h.RequiredCount,h.AllowedMask,h.MaxCount}.Select(V)));}
         Assert.That(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(';',rows)))),Is.EqualTo(expected));
     }
-    internal static bool IsFlameFailure(Failure f)=>f.Reason.Contains("缠绕之炎")||f.Reason.Contains("散开之炎");
+    internal static bool IsFlameFailure(Failure f)=>f.Reason.Contains("纏繞之炎")||f.Reason.Contains("散開之炎");
     internal static DsrEncounter Prepare()
     {
         var e=new DsrEncounter(2026,wrothProfile:WrothFlameProfile.PinnedWrothFlames){ProtectedPractice=true,TrainingAssist=false,EnableNominalAutoAttacks=false};

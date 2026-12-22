@@ -732,9 +732,9 @@ public sealed unsafe partial class ZoneControl
     internal static string SafetyStopMessage(string reason, string? note, int? logoutCode)
     {
         var explanation = logoutCode == 90002
-            ? "游戏与服务器的连接已中断（90002）。\n请在网络恢复后重新登录。若反复断线，可用有线网络复测。"
-            : $"无法安全继续练习。请重新登录游戏。\n原因：{reason}";
-        return $"{explanation}\n\n为保持练习环境隔离，帮手将关闭游戏。角色位置以服务器记录为准。\n\n诊断日志：{note ?? "dalamud.log"}";
+            ? "遊戲與伺服器的連線已中斷（90002）。\n請在網路恢復後重新登入。若反覆斷線，可用有線網路複測。"
+            : $"無法安全繼續練習。請重新登入遊戲。\n原因：{reason}";
+        return $"{explanation}\n\n為保持練習環境隔離，幫手將關閉遊戲。角色位置以伺服器記錄為準。\n\n診斷日誌：{note ?? "dalamud.log"}";
     }
 
     // Environment.FailFast runs no finalizers, so nothing on the way out (Plugin.Dispose
@@ -742,7 +742,7 @@ public sealed unsafe partial class ZoneControl
     private static void Die(string reason, int? logoutCode = null)
     {
         var note = DiagnosticLog.Fatal($"[ZoneGuard] FATAL: {reason} -- stopping the game with the firewall up.");
-        try { MessageBoxW(0, SafetyStopMessage(reason, note, logoutCode), "帮手 · 练习安全退出", MessageBoxErrorOnTop); }
+        try { MessageBoxW(0, SafetyStopMessage(reason, note, logoutCode), "幫手 · 練習安全退出", MessageBoxErrorOnTop); }
         catch { /* the stop must not depend on the dialog */ }
         Environment.FailFast($"AnoMech safety stop: {reason}");
     }

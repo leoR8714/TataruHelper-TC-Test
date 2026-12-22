@@ -23,7 +23,7 @@ namespace AnoMech.Scenarios.Dragonsong.P5WrathOfTheHeavens;
 // take 45° spokes so no one stands in two cones. The routes are this AI's, read off the frames.
 public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5WrathOfTheHeavensState>
 {
-    public string Name => "国服 · 子言";
+    public string Name => "國服 · 子言";
     public string Group => "CN";
 
     private const float Edge = 19f;

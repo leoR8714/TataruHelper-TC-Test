@@ -23,18 +23,18 @@ public sealed partial class ClientCombatRuntime
     {
         if (PlayerAiEnabled || PeerDelegated || Plugin.Multiplayer is { InSession: true, DebugBotControlled: true })
         {
-            reason = "AI 托管中，由 AI 管理爆发药。";
+            reason = "AI 託管中，由 AI 管理爆發藥。";
             return false;
         }
         var player = game.Player;
         if (player == null)
         {
-            reason = "还没有进入练习。";
+            reason = "還沒有進入練習。";
             return false;
         }
         if (game.Paused || game.LastRun is not { Ended: false } || !player.IsAlive() || player.ActionsLocked)
         {
-            reason = "当前无法使用爆发药。";
+            reason = "當前無法使用爆發藥。";
             return false;
         }
         if (playerModel is { Faulted: false } model && ReferenceEquals(playerModelActor, player))
@@ -44,7 +44,7 @@ public sealed partial class ClientCombatRuntime
             var item = QuickMedicineItem;
             if (item == 0)
             {
-                reason = "当前职业没有配置 100 级练习爆发药。";
+                reason = "當前職業沒有配置 100 級練習爆發藥。";
                 return false;
             }
             var action = new PlayerAction(PlayerActionStep.Resolved, ActionType.Item, item,
@@ -55,7 +55,7 @@ public sealed partial class ClientCombatRuntime
                 return true;
             }
         }
-        reason = "爆发药冷却中，或当前没有可用的本地战斗模型。";
+        reason = "爆發藥冷卻中，或當前沒有可用的本地戰鬥模型。";
         return false;
     }
 }

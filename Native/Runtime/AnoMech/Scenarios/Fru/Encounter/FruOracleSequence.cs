@@ -126,7 +126,7 @@ internal sealed class FruOracleSequence : IWorldEventListener, IDisposable
             currentAggro() is not { } tank || ActionActorSnapshot.Capture(tank) is not { } original) return;
         var context = world.DamageContext;
         const float releaseAfter = 5.122f;
-        tank.AttachLockonVfx(259, "黑色光环死刑");
+        tank.AttachLockonVfx(259, "黑色光環死刑");
         // The handler owns cancellation of the original bar. The release below selects its target.
         oracle.Cast(new EnemyAction(BlackHalo.ActionId)
         {

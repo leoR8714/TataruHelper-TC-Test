@@ -82,11 +82,11 @@ internal sealed unsafe class PartyPanelWindow : Window
         // Locked once Started: the choreography only makes sense replayed from a fresh Start.
         var botControlled = mp.DebugBotControlled;
         ImGui.BeginDisabled(mp.LobbyLocked);
-        if (ImGui.Checkbox("我的 AI 托管", ref botControlled))
+        if (ImGui.Checkbox("我的 AI 託管", ref botControlled))
             mp.SetDebugBotControlled(botControlled);
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("只控制自己的席位，开战前可调整。龙诗和伊甸实战支持走位与输出。");
+            ImGui.SetTooltip("只控制自己的席位，開戰前可調整。龍詩和伊甸實戰支援走位與輸出。");
 #if DEBUG
         RelayUsageReadout.Draw(mp);
 #endif

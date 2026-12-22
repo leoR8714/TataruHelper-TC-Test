@@ -136,7 +136,7 @@ public sealed partial class MultiplayerManager
     private static void PrintBrief(PartyRole role, string title, string instruction)
     {
         if (!string.IsNullOrWhiteSpace(instruction))
-            Plugin.ChatGui.Print($"[机制] {BriefSeats[(int)role]}｜{NetGuard.Clean(title)}　{instruction}");
+            Plugin.ChatGui.Print($"[機制] {BriefSeats[(int)role]}｜{NetGuard.Clean(title)}　{instruction}");
     }
 
     private Action<int, float, string, Func<PartyRole, string>>? emitHostBrief;

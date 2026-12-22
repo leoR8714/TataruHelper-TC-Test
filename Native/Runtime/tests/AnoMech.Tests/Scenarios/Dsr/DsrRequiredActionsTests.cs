@@ -120,7 +120,7 @@ public sealed class DsrRequiredActionsTests
         Frame(); Frame(); Frame();
         Assert.That(scenario.Encounter.Party[0].ObservedDamageReduction, Is.EqualTo(expected));
         Assert.That(scenario.Encounter.Party[0].MitigationUntil, Is.Zero, "No synthetic duration is written over the existing rule field.");
-        Assert.That(scenario.Encounter.Failures.Any(failure => failure.Slot == 0 && failure.Reason.Contains("未减伤")), Is.EqualTo(!expected));
+        Assert.That(scenario.Encounter.Failures.Any(failure => failure.Slot == 0 && failure.Reason.Contains("未減傷")), Is.EqualTo(!expected));
     }
 
     [TestCase((byte)19, 7538u, true)] [TestCase((byte)23, 7551u, true)]

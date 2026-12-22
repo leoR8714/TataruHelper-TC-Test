@@ -23,12 +23,12 @@ public sealed class DsrHeavensblazeEligibilityTests
         encounter.ProtectedPractice = protectedPractice;
         var failureCount = encounter.Failures.Count;
         while (encounter.Time < 27.6f && !encounter.Paused) encounter.Advance(.025f);
-        var failures = encounter.Failures.Skip(failureCount).Where(f => f.Reason.Contains("天火分摊")).ToArray();
+        var failures = encounter.Failures.Skip(failureCount).Where(f => f.Reason.Contains("天火分攤")).ToArray();
         Assert.That(failures.Length, Is.EqualTo(includeBashHolder ? 1 : 0));
         if (includeBashHolder)
         {
             Assert.That(failures[0].Slot, Is.EqualTo(bash.TargetSlot));
-            Assert.That(failures[0].Reason, Does.Contain("角色/状态不允许承接"));
+            Assert.That(failures[0].Reason, Does.Contain("角色/狀態不允許承接"));
         }
         Assert.That(encounter.Failed, Is.EqualTo(includeBashHolder && !protectedPractice));
         Assert.That(encounter.Party[bash.TargetSlot].Alive, Is.EqualTo(!includeBashHolder || protectedPractice));
@@ -64,7 +64,7 @@ public sealed class DsrHeavensblazeEligibilityTests
         Assert.That(native["target"], Is.EqualTo(game.World.Party.Get(2)!.EntityId.ToString("X8")));
         Assert.That(native["targets"].Split(' ', StringSplitOptions.RemoveEmptyEntries), Is.EquivalentTo(expected.Select(slot => game.World.Party.Get(slot)!.EntityId.ToString("X8"))));
         Assert.That(native["damage_type"], Is.Empty);
-        Assert.That(scenario.Encounter.Failures.Skip(failuresBefore).Count(f => f.Reason.Contains("天火分摊")), Is.EqualTo(includeBashHolder ? 1 : 0));
+        Assert.That(scenario.Encounter.Failures.Skip(failuresBefore).Count(f => f.Reason.Contains("天火分攤")), Is.EqualTo(includeBashHolder ? 1 : 0));
         Assert.That(game.World.Party.AllMembers().All(member => member.Health > 0), Is.True);
     }
 
@@ -85,7 +85,7 @@ public sealed class DsrHeavensblazeEligibilityTests
         }
         var hit = encounter.Cues.Single(cue => cue.Kind == "Resolve" && cue.ActionId == 25309);
         Assert.That(hit.ResolvedHitSlots, Is.EquivalentTo(Enumerable.Range(1, 7)));
-        Assert.That(encounter.Failures.Where(f => f.Reason.Contains("天火分摊")), Is.Empty);
+        Assert.That(encounter.Failures.Where(f => f.Reason.Contains("天火分攤")), Is.Empty);
     }
 
     [TestCase(0)] [TestCase(4)]

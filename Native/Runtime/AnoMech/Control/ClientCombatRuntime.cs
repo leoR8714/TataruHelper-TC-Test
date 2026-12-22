@@ -265,10 +265,10 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             { SimPartyNpc bot => bot.DisplayName, SimEnemy enemy => enemy.DisplayName, _ => entityId.ToString("X8") };
         var snapshot = new CombatSnapshot
         {
-            jobBridgeScope="21职业源内核共用执行链；机制覆盖与实机验证范围分别记录",
+            jobBridgeScope="21職業源核心共用執行鏈；機制覆蓋與實機驗證範圍分別記錄",
             jobModels=CaptureJobModels(),
             state = numeric == null ? "unavailable" : SelectedTrainingRun && DragonsongPlayerReady || PlayerDragonsong && directHitsEnabled && (actual != null || activePreset != null) ? "active" : "reference",
-            profileScope = actual!=null?dsrCalibrated?"绝龙诗 90 级／装等同步 605 实战配装（满队、含食物耐力与满镶嵌副属性校准）":$"实际装备同步90级／装等605；{(actual.ConfiguredPartyJobs==null?"进入前的小队加成":"模拟队伍加成 "+actual.Attributes.PartyBonusPercent+"%")}，无食物药水":mnk100!=null?"武僧100当前装备与实际属性；伤害治疗数值待实机核对":practiceActive ? practice == null ? "练习职业未完成原生确认；数值不可用" : dsrCalibrated ? "绝龙诗 90 级／装等同步 605 练习配装（满队、含食物耐力与满镶嵌副属性校准）" : SelectedTrainingRun ? "木人练习 90 级／装等 605 基准配装" : "本地 90 级／装等 605 练习配装（开场后自动计入满队、食物耐力与爆发药）" : defaultGear!=null ? "木人练习 100 级／装等 735 基准配装" : preview!=null?"进入前实际装备的90／605预览；尚未启用，不代表当前游戏属性": numeric == null ? "等待进入前属性" : profile!.Profiles.ProjectedCoverage ? "i605 装备同步参考属性" : "当前装备参考属性；未完成副本同步",
+            profileScope = actual!=null?dsrCalibrated?"絕龍詩 90 級／裝等同步 605 實戰配裝（滿隊、含食物耐力與滿鑲嵌副屬性校準）":$"實際裝備同步90級／裝等605；{(actual.ConfiguredPartyJobs==null?"進入前的小隊加成":"模擬隊伍加成 "+actual.Attributes.PartyBonusPercent+"%")}，無食物藥水":mnk100!=null?"武僧100當前裝備與實際屬性；傷害治療數值待實機核對":practiceActive ? practice == null ? "練習職業未完成原生確認；數值不可用" : dsrCalibrated ? "絕龍詩 90 級／裝等同步 605 練習配裝（滿隊、含食物耐力與滿鑲嵌副屬性校準）" : SelectedTrainingRun ? "木人練習 90 級／裝等 605 基準配裝" : "本地 90 級／裝等 605 練習配裝（開場後自動計入滿隊、食物耐力與爆發藥）" : defaultGear!=null ? "木人練習 100 級／裝等 735 基準配裝" : preview!=null?"進入前實際裝備的90／605預覽；尚未啟用，不代表當前遊戲屬性": numeric == null ? "等待進入前屬性" : profile!.Profiles.ProjectedCoverage ? "i605 裝備同步參考屬性" : "當前裝備參考屬性；未完成副本同步",
             reason = practiceActive ? PracticeJobOverride.Current?.Reason ?? "Practice profile unavailable." : preview!=null?attributeCaptureReason:reason, mainStat = numeric?.MainStat ?? 0, weaponDamage = numeric?.WeaponDamage ?? 0,
             level=numeric?.Level??0,
             criticalHit=actual != null ? dsrCalibrated ? Math.Max(actual.Attributes.HitAttributes.CriticalHit, activePreset!.CriticalHit) : actual.Attributes.HitAttributes.CriticalHit : mnk100?.Stats.CriticalHit??activePreset?.CriticalHit??preview?.HitAttributes.CriticalHit??0,
@@ -302,8 +302,8 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
         if (defaultGear is { } gear100 && defaultNumeric is { } numeric100)
         {
             snapshot.state = "active";
-            snapshot.profileScope = "木人练习 100 级／装等 735 基准配装";
-            snapshot.reason = "显示战斗基础值，临时药效与团队增益按释放时结算。";
+            snapshot.profileScope = "木人練習 100 級／裝等 735 基準配裝";
+            snapshot.reason = "顯示戰鬥基礎值，臨時藥效與團隊增益按釋放時結算。";
             snapshot.numericProfile = numeric100.Source;
             snapshot.level = numeric100.Level;
             snapshot.weaponDamage = numeric100.WeaponDamage;
@@ -319,8 +319,8 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             game.Player?.Proxy is { Exists: true, Level: 100 } actor && actor.ClassJob == gear.Job)
         {
             snapshot.state = "active";
-            snapshot.profileScope = game.ActiveScenario is Scenarios.Training.Training100Scenario ? "木人练习 100 级／装等 735 基准配装" : "100 级／装等同步 735 练习配装（满队、含食物）";
-            snapshot.reason = "显示战斗基础值，临时药效与团队增益按释放时结算。";
+            snapshot.profileScope = game.ActiveScenario is Scenarios.Training.Training100Scenario ? "木人練習 100 級／裝等 735 基準配裝" : "100 級／裝等同步 735 練習配裝（滿隊、含食物）";
+            snapshot.reason = "顯示戰鬥基礎值，臨時藥效與團隊增益按釋放時結算。";
             snapshot.numericProfile = encounterStats.Source;
             snapshot.level = encounterStats.Level;
             snapshot.weaponDamage = encounterStats.WeaponDamage;

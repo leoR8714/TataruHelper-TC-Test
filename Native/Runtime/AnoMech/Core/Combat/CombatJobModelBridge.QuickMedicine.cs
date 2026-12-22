@@ -43,12 +43,12 @@ public sealed partial class CombatJobModelBridge
         var item = QuickMedicineItem;
         if (item == 0)
         {
-            reason = "当前模型没有可用的爆发药。";
+            reason = "當前模型沒有可用的爆發藥。";
             return false;
         }
         if (!TryUseMedicineItem(item))
         {
-            reason = "爆发药冷却中，或当前状态不能使用。";
+            reason = "爆發藥冷卻中，或當前狀態不能使用。";
             return false;
         }
         reason = "";

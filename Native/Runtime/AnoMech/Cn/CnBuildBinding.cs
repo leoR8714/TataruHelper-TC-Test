@@ -25,7 +25,7 @@ internal static class CnBuildBinding
         var build = CnClientRelease.Current;
         if (!string.Equals(executableName, "ffxiv_dx11.exe", StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(executableHash, build.ExecutableSha256, StringComparison.OrdinalIgnoreCase))
-            throw Rejected(Mismatch.Game, $"繁中游戏客户端与塔塔露帮手验证的 {build.GameVersion} 游戏文件不匹配。");
+            throw Rejected(Mismatch.Game, $"繁中遊戲客戶端與塔塔露幫手驗證的 {build.GameVersion} 遊戲檔案不匹配。");
 
         // The public API level alone does not identify a compatible native layout.
         // A DLL from one release must never be accepted with structs from the other.
@@ -39,13 +39,13 @@ internal static class CnBuildBinding
             if (Matches(ffcsHash, soil.FfcsSha256)) return "soil";
             knownFramework = true;
         }
-        var mismatch = knownFramework ? "FFXIVClientStructs.dll 与当前卫月不配套" : "当前卫月的 Dalamud.dll 未通过文件校验";
+        var mismatch = knownFramework ? "FFXIVClientStructs.dll 與當前衛月不配套" : "當前衛月的 Dalamud.dll 未通過檔案校驗";
         var target = typeof(CnBuildBinding).Assembly.GetReferencedAssemblies().Single(a => a.Name == "Dalamud").Version;
         var expected = build.Soil is { } orange && target?.ToString() == orange.DalamudVersion
             ? $"橙月 {string.Join("、", build.SoilBuilds.Select(b => b.Release))}（Dalamud {target}，FFXIVClientStructs {orange.FfcsVersion}）"
-            : $"蓝月（Dalamud {target}，FFXIVClientStructs {build.FfcsVersion}）";
+            : $"藍月（Dalamud {target}，FFXIVClientStructs {build.FfcsVersion}）";
         throw Rejected(knownFramework ? Mismatch.Structs : Mismatch.Framework,
-            $"{mismatch}。已加载 Dalamud {hostVersion}，FFXIVClientStructs {structsVersion}。此插件适配{expected}。请在帮手选择对应登录入口更新，重启游戏。");
+            $"{mismatch}。已載入 Dalamud {hostVersion}，FFXIVClientStructs {structsVersion}。此外掛適配{expected}。請在幫手選擇對應登入入口更新，重啟遊戲。");
     }
 
     internal static string VerifyCurrentProcess()
@@ -71,7 +71,7 @@ internal static class CnBuildBinding
     {
         var reference = typeof(CnBuildBinding).Assembly.GetReferencedAssemblies().Single(a => a.Name == "Dalamud");
         if (host != null && reference.Version == host) return;
-        var name = channel == "soil" ? "橙月" : "蓝月";
-        throw Rejected(Mismatch.Plugin, $"当前插件与{name}卫月不配套。请从帮手选择「{name}登录」重新安装对应插件。");
+        var name = channel == "soil" ? "橙月" : "藍月";
+        throw Rejected(Mismatch.Plugin, $"當前外掛與{name}衛月不配套。請從幫手選擇「{name}登入」重新安裝對應外掛。");
     }
 }

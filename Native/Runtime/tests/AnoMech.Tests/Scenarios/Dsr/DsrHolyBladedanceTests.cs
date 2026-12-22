@@ -51,7 +51,7 @@ public sealed class DsrHolyBladedanceTests
                 Assert.That(rows[hit]["damage_type"],Is.Empty);
             }
         }
-        Assert.That(f.Scenario.Encounter.Failures.Any(failure=>failure.Reason.Contains("圣光剑舞")),Is.False);
+        Assert.That(f.Scenario.Encounter.Failures.Any(failure=>failure.Reason.Contains("聖光劍舞")),Is.False);
         f.Advance(65.4f);Assert.That(bodies.All(b=>!b.IsActive),Is.True);
         var before=f.Fake.Timeline.Rows.Count;_ = JsonSerializer.Serialize(f.Scenario.StrengthFinaleSceneSnapshot);
         Assert.That(f.Fake.Timeline.Rows.Count,Is.EqualTo(before));
@@ -65,7 +65,7 @@ public sealed class DsrHolyBladedanceTests
         e.Party[2].Position=new(-2,0);
         var before=e.Party[2].HP;
         Advance(e,64);
-        var failures=e.Failures.Where(f=>f.Slot==2&&f.Reason.Contains("圣光剑舞")).ToArray();
+        var failures=e.Failures.Where(f=>f.Slot==2&&f.Reason.Contains("聖光劍舞")).ToArray();
         Assert.That(failures,Has.Length.EqualTo(protectedPractice?6:1));
         Assert.That(e.Failed,Is.EqualTo(!protectedPractice));Assert.That(e.Paused,Is.EqualTo(!protectedPractice));
         Assert.That(e.Party[2].Alive,Is.EqualTo(protectedPractice));Assert.That(e.Party[2].HP,Is.EqualTo(protectedPractice?before:0));
@@ -100,7 +100,7 @@ public sealed class DsrHolyBladedanceTests
     public void TankMitigationIsCheckedAtEachHitInsteadOfInventingARepeatedDamageNumber(bool reduction)
     {
         var e=RulesFixture();e.Party[0].ObservedDamageReduction=reduction;Advance(e,64);
-        Assert.That(e.Failures.Count(f=>f.Slot==0&&f.Reason.Contains("圣光剑舞")),Is.EqualTo(reduction?0:6));
+        Assert.That(e.Failures.Count(f=>f.Slot==0&&f.Reason.Contains("聖光劍舞")),Is.EqualTo(reduction?0:6));
         Assert.That(e.Party[0].HP,Is.EqualTo(100),"Protected practice keeps HP and still records each actual defense failure.");
     }
 
@@ -111,7 +111,7 @@ public sealed class DsrHolyBladedanceTests
         var target=(SimPartyNpc)f.Game.World.Party.Get(0)!;
         Assert.That(f.Scenario.Encounter.Party[0].StatusStacks.ContainsKey(3165),Is.True);
         Assert.That(target.ActiveStatuses.Any(s=>s.StatusId==3165),Is.False,"Protected practice refuses control statuses at the native boundary.");
-        Assert.That(Natives.Data.Status(3165),Is.EqualTo(new StatusRow(3165,"击倒",true,true,false,0)).Using<StatusRow>((a,b)=>a.Id==b.Id&&a.LockActions==b.LockActions&&a.LockMovement==b.LockMovement));
+        Assert.That(Natives.Data.Status(3165),Is.EqualTo(new StatusRow(3165,"擊倒",true,true,false,0)).Using<StatusRow>((a,b)=>a.Id==b.Id&&a.LockActions==b.LockActions&&a.LockMovement==b.LockMovement));
         f.Game.GodMode=protectedPractice;f.Frame();
         Assert.That(target.ActiveStatuses.Any(s=>s.StatusId==3165&&s.RemainingTime>5),Is.EqualTo(!protectedPractice));
         var position=target.Position;target.MoveTo(position+new Vector3(-2,0,0));

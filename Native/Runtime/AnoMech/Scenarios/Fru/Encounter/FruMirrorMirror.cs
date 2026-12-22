@@ -70,10 +70,10 @@ internal sealed class FruMirrorMirror : IDisposable
         usurper.Cast(40179);
         actors.At(3f, () =>
         {
-            world.Teaching.Explain(0, 15.1f, "镜中奇遇", "首领和白镜各朝最近四人放扇形。", role =>
-                $"白镜在{OctantName(layout.Blue)}，两侧各点最近四人。" + (Melee(role)
-                    ? "面向白镜对面，在首领脚下 MT 左前、ST 右前、D1 左后、D2 右后。"
-                    : "场中面向白镜，贴白镜从左到右 H1 D3 D4 H2，治疗靠场边。"));
+            world.Teaching.Explain(0, 15.1f, "鏡中奇遇", "首領和白鏡各朝最近四人放扇形。", role =>
+                $"白鏡在{OctantName(layout.Blue)}，兩側各點最近四人。" + (Melee(role)
+                    ? "面向白鏡對面，在首領腳下 MT 左前、ST 右前、D1 左後、D2 右後。"
+                    : "場中面向白鏡，貼白鏡從左到右 H1 D3 D4 H2，治療靠場邊。"));
             blue = Mirror(layout.Blue);
             redA = Mirror(layout.RedA);
             redB = Mirror(layout.RedB);
@@ -82,7 +82,7 @@ internal sealed class FruMirrorMirror : IDisposable
                 movement?.Move(role => FirstSpot(role, usurper.Position), role => !Melee(role) && (role != PartyRole.PhysRangedDps || !DanceAtBoss));
                 usurper.SetTarget(tank, follow: false);
             }
-            world.Announce($"白镜在{OctantName(layout.Blue)}，红镜在{OctantName(layout.RedA)}和{OctantName(layout.RedB)}。");
+            world.Announce($"白鏡在{OctantName(layout.Blue)}，紅鏡在{OctantName(layout.RedA)}和{OctantName(layout.RedB)}。");
         });
         // In 6MaK/6 the current tank walks 17.6y opposite blue before the cast.
         // The boss follows to 9y; only then does the tank join the four melee baits.
@@ -127,12 +127,12 @@ internal sealed class FruMirrorMirror : IDisposable
         // Medica III, then joins the near red mirror before the reflected kick.
         actors.At(18.1f, () =>
         {
-            world.Teaching.Explain(0, 10.16f, "镜中奇遇 · 双红镜", "两面红镜各朝最近四人放扇形。", role =>
+            world.Teaching.Explain(0, 10.16f, "鏡中奇遇 · 雙紅鏡", "兩面紅鏡各朝最近四人放扇形。", role =>
                 (layout.Equidistant
-                    ? $"两镜等距，背对白镜，远程左、近战右。去{OctantName(Melee(role) ? layout.RedB : layout.RedA)}侧红镜。"
-                    : Melee(role) ? $"近战组去离白镜较远的{OctantName(layout.RedB)}侧红镜。" : $"远程组去离白镜较近的{OctantName(layout.RedA)}侧红镜。")
-                + (Melee(role) ? "面向本镜从左到右 MT D1 D2 ST。" : "面向本镜从左到右 H1 D3 D4 H2。")
-                + "靠另一面镜的 DPS 朝场中引扇形。");
+                    ? $"兩鏡等距，背對白鏡，遠端左、近戰右。去{OctantName(Melee(role) ? layout.RedB : layout.RedA)}側紅鏡。"
+                    : Melee(role) ? $"近戰組去離白鏡較遠的{OctantName(layout.RedB)}側紅鏡。" : $"遠端組去離白鏡較近的{OctantName(layout.RedA)}側紅鏡。")
+                + (Melee(role) ? "面向本鏡從左到右 MT D1 D2 ST。" : "面向本鏡從左到右 H1 D3 D4 H2。")
+                + "靠另一面鏡的 DPS 朝場中引扇形。");
             movement?.Move(role => role == PartyRole.RegenHealer ? Vector3.Zero : RedSpot(role),
                 role => role is not (PartyRole.MeleeDpsA or PartyRole.MeleeDpsB));
             // The 6MaK/6 aggro holder leads the original around the far red before joining
@@ -156,17 +156,17 @@ internal sealed class FruMirrorMirror : IDisposable
         actors.At(28.26f, () =>
         {
             if (aggro != null) usurper.Follow(null);
-            world.Teaching.Explain(0, 5.5f, "镜中奇遇 · 强放逐", "两人分摊或八人分散。", role => !pairs
-                ? "八人分散，治疗和近战往场中靠，坦克和远程留外侧，别与他人重叠。"
-                : (role.IsDps() != supportPairs ? "你有分摊点名，" : "搭档有分摊点名，") +
-                  $"和 {SeatName((PartyRole)((int)role ^ 4))} 两人分摊，坦克找近战，远程找治疗。");
+            world.Teaching.Explain(0, 5.5f, "鏡中奇遇 · 強放逐", "兩人分攤或八人分散。", role => !pairs
+                ? "八人分散，治療和近戰往場中靠，坦克和遠端留外側，別與他人重疊。"
+                : (role.IsDps() != supportPairs ? "你有分攤點名，" : "搭檔有分攤點名，") +
+                  $"和 {SeatName((PartyRole)((int)role ^ 4))} 兩人分攤，坦克找近戰，遠端找治療。");
             movement?.Move(role => BanishSpot(layout, role, pairs), arriveBy: world.Events.Elapsed + 5f);
             foreach (var (role, member) in world.Party.FilledSlots())
                 if (!pairs || role.IsDps() != supportPairs)
                     banishMarks.Add((actors.Helper(usurper.Placement(), BNpcNameId.Usurper), member));
             usurper.Cast(pairs ? ActionId.BanishPairsCast : ActionId.BanishSpreadCast);
             usurper.VoiceLine(VoiceLineId.Banish);
-            world.Announce(pairs ? "强放逐，两人分摊" : "强放逐，八人分散");
+            world.Announce(pairs ? "強放逐，兩人分攤" : "強放逐，八人分散");
         });
         actors.At(33.31f, Banish);
         actors.At(36f, Dispose);

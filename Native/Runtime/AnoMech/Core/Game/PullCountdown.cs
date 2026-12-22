@@ -88,7 +88,7 @@ internal static class PullCountdown
         if (live) game!.LastRun!.OpeningCountdownDue = due;
         void Announce(int remaining)
         {
-            var message = $"距离开战还有 {remaining} 秒。";
+            var message = $"距離開戰還有 {remaining} 秒。";
             world.Announce(message);
             if (!live) Plugin.ToastGui.ShowNormal(message);
         }

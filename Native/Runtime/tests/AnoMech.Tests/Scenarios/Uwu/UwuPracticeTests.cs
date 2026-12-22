@@ -98,7 +98,7 @@ public class UwuPracticeTests
             PlayerRole = PartyRole.MeleeDpsB, Takeovers = [new Takeover(25f, new(7.5f, 1)), new Takeover(30f, new(0, 3))],
             WriteArtifactsOnFailure = false
         });
-        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("未觉醒")), Is.True, run.ToString());
+        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("未覺醒")), Is.True, run.ToString());
     }
 
     [Test]

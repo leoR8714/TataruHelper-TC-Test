@@ -61,9 +61,9 @@ public sealed class RoomIPv6Tests
     {
         var mp = new MultiplayerManager { LocalRoomIPv6Addresses = () => [] };
         Assert.That(mp.CreateRoom("fd42::5", 38646), Does.Contain("未分配"));
-        Assert.That(mp.CreateRoom("fe80::a%1", 38646), Does.Contain("链路本地"));
+        Assert.That(mp.CreateRoom("fe80::a%1", 38646), Does.Contain("鏈路本地"));
         foreach (var mode in new[] { RoomPortMapping.Upnp, RoomPortMapping.Manual })
-            Assert.That(mp.CreateRoom("fd42::5", 38646, new() { mode = mode, publicPort = 1234 }), Does.Contain("无需端口映射"));
+            Assert.That(mp.CreateRoom("fd42::5", 38646, new() { mode = mode, publicPort = 1234 }), Does.Contain("無需埠對映"));
         Assert.That(mp.Embedded.IsRunning, Is.False);
     }
 
@@ -100,19 +100,19 @@ public sealed class RoomIPv6Tests
             assigned = [IPAddress.Parse("fd42::88")];
             clock.AdvanceTo(30.1);
             await WaitForInvite(false);
-            Assert.That(mp.RoomMappingDetail, Does.Contain("暂停分享"));
+            Assert.That(mp.RoomMappingDetail, Does.Contain("暫停分享"));
             Assert.That(PracticeFault.Prefix(mp.RoomMappingDetail), Is.SameAs(PracticeFault.Address6));
             Assert.That(mp.Embedded.IsRunning && mp.InSession, Is.True);
             assigned = [address];
             clock.AdvanceTo(60.2);
             await WaitForInvite(true);
             Assert.That(mp.FullInvite, Is.EqualTo(original));
-            Assert.That(mp.RoomMappingDetail, Does.Contain("IPv6 直连"));
+            Assert.That(mp.RoomMappingDetail, Does.Contain("IPv6 直連"));
         }
         finally { host.Do(() => { mp.Dispose(); host.Game.Dispose(); }); }
     }
 
-    [TestCase("2606:4700:4700::1111", "端口入站")]
+    [TestCase("2606:4700:4700::1111", "埠入站")]
     [TestCase("fd42:1234::5", "本地 IPv6")]
     public async Task IPv6RoomUsesOnlyIPv6AndCompletesBothLobbyHandshakes(string suggested, string hint)
     {
@@ -122,7 +122,7 @@ public sealed class RoomIPv6Tests
         var address = IPAddress.Parse(suggested);
         var host = new TestClient("房主", PartyRole.MainTank, 20, clock, true, 0, (0, 0),
             useRoomSockets: true, localRoomIPv6Addresses: () => [address]);
-        var guest = new TestClient("队友", PartyRole.OffTank, 20, clock, false, 0, (0, 0), useRoomSockets: true);
+        var guest = new TestClient("隊友", PartyRole.OffTank, 20, clock, false, 0, (0, 0), useRoomSockets: true);
         var mp = host.Multiplayer;
         var previous = Plugin.ClientState;
         GameRuntimeControlAdapter control = null!;

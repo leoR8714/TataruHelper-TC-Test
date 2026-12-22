@@ -65,9 +65,9 @@ public class RoomCombatTests
                 c.Fake.BattleCharas.Player.Level = c.IsHost ? (byte)100 : (byte)90;
                 c.Fake.BattleCharas.Player.ClassJob = c.IsHost ? (byte)30 : (byte)28;
             });
-        Assert.That(run.Failure, Does.Contain("无法开始"));
+        Assert.That(run.Failure, Does.Contain("無法開始"));
         foreach (var client in run.Peers.Prepend(run.Host))
-            Assert.That(client.Multiplayer.StartCheckFailureReason, Does.Contain("伊甸").And.Contain("100 级").And.Contain("90 级"));
+            Assert.That(client.Multiplayer.StartCheckFailureReason, Does.Contain("伊甸").And.Contain("100 級").And.Contain("90 級"));
     }
 
     [TestCase("dragonsong.combat90")]

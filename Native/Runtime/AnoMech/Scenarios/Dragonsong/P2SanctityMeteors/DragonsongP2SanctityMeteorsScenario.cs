@@ -121,7 +121,7 @@ public sealed class DragonsongP2SanctityMeteorsScenario : IScenario
         foreach (var role in state.Prey)
             if (world.Party.Get(role) is { } member && member.IsAlive())
             {
-                member.AttachLockonVfx(LockonId.Prey, "陨石");
+                member.AttachLockonVfx(LockonId.Prey, "隕石");
                 member.AddStatus(StatusId.Prey, 23f);
             }
     }

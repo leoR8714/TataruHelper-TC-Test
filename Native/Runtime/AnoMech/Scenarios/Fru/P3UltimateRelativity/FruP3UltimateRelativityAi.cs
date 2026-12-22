@@ -11,7 +11,7 @@ namespace AnoMech.Scenarios.Fru.P3UltimateRelativity;
 
 public sealed class FruP3UltimateRelativityAi : IScenarioAi<FruP3UltimateRelativityState>
 {
-    public string Name => "国服 · 黄灯基准";
+    public string Name => "國服 · 黃燈基準";
     public string Group => "CN";
 
     private const float S = 1f / 2.358f;
@@ -25,33 +25,33 @@ public sealed class FruP3UltimateRelativityAi : IScenarioAi<FruP3UltimateRelativ
     {
         state = stateParam;
         var ai = new AiManager(world);
-        world.Teaching.Explain(AssignAt, 15f - AssignAt, "时间压缩 · 绝", "按黄灯基准和火冰计时分配沙漏。", role =>
-            role == state.IceHolder ? "你有冰点名，不用出人群放火。等沙漏连线确定方向。" :
-            $"你是第 {FireWave(state.Debuff(role)) + 1} 轮火，计时结束前要离开人群。先看沙漏连线。");
+        world.Teaching.Explain(AssignAt, 15f - AssignAt, "時間壓縮 · 絕", "按黃燈基準和火冰計時分配沙漏。", role =>
+            role == state.IceHolder ? "你有冰點名，不用出人群放火。等沙漏連線確定方向。" :
+            $"你是第 {FireWave(state.Debuff(role)) + 1} 輪火，計時結束前要離開人群。先看沙漏連線。");
         const float returnToCenter = 49.1f;
-        world.Teaching.Explain(15f, returnToCenter - 15f, "时间压缩 · 沙漏", "单独的黄线沙漏当 12 点，各自引导最近的激光。", role =>
+        world.Teaching.Explain(15f, returnToCenter - 15f, "時間壓縮 · 沙漏", "單獨的黃線沙漏當 12 點，各自引導最近的雷射。", role =>
         {
             int clock = Clock(role);
             int wave = FireWave(state.Debuff(role));
-            string timer = wave switch { 0 => "短", 1 => "中", _ => "长" };
-            string duty = role == state.IceHolder ? $"你是冰点名，按{timer}火位处理" : $"你是{timer}火，第 {wave + 1} 轮向外放火";
+            string timer = wave switch { 0 => "短", 1 => "中", _ => "長" };
+            string duty = role == state.IceHolder ? $"你是冰點名，按{timer}火位處理" : $"你是{timer}火，第 {wave + 1} 輪向外放火";
             var local = (clock + 4) % 8;
             string[] bearings = ["正上", "右上", "正右", "右下", "正下", "左下", "正左", "左上"];
-            var save = state.DarkEruption(role) ? "第一次激光前在灯下偏内记录分散圈" :
-                state.DarkWater(role) ? "第一次激光前在中间记录水分摊" : "第二次激光前在中间记录眼睛";
-            return $"单黄灯在{FruConstants.OctantName(state.North + 4)}，当 12 点。{duty}，站{bearings[local]}（{FruConstants.OctantName(clock + state.North)}）。" +
-                $"第 {Wave(clock) + 1} 轮贴沙漏引激光。{save}。";
+            var save = state.DarkEruption(role) ? "第一次雷射前在燈下偏內記錄分散圈" :
+                state.DarkWater(role) ? "第一次雷射前在中間記錄水分攤" : "第二次雷射前在中間記錄眼睛";
+            return $"單黃燈在{FruConstants.OctantName(state.North + 4)}，當 12 點。{duty}，站{bearings[local]}（{FruConstants.OctantName(clock + state.North)}）。" +
+                $"第 {Wave(clock) + 1} 輪貼沙漏引雷射。{save}。";
         });
-        world.Teaching.Explain(returnToCenter, StunAt - returnToCenter, "时间压缩 · 回中背对",
-            "第三轮激光锁定后回中，眩晕前朝外。", role =>
-                $"回中后面向{FruConstants.OctantName(Clock(role) + state.North)}，保持朝外，等待回返。");
+        world.Teaching.Explain(returnToCenter, StunAt - returnToCenter, "時間壓縮 · 回中背對",
+            "第三輪雷射鎖定後回中，眩暈前朝外。", role =>
+                $"回中後面向{FruConstants.OctantName(Clock(role) + state.North)}，保持朝外，等待回返。");
         // A distinct lesson retires the center waypoint during Return. A live marker here
         // would direct the four spread holders back into the party before their circles hit.
-        world.Teaching.Explain(StunAt, StunEndAt - StunAt, "时间压缩 · 回返判定",
-            "回到各自记录点后，四人分散，另四人分摊水。", role =>
-                state.DarkEruption(role) ? "回到外侧记录点单独放分散圈，炸完再集合。" :
-                state.DarkWater(role) ? "回到场中记录点，和三个眼睛点名一起分摊水。" :
-                "回到场中记录点，保持朝外，和水点名一起分摊。");
+        world.Teaching.Explain(StunAt, StunEndAt - StunAt, "時間壓縮 · 回返判定",
+            "回到各自記錄點後，四人分散，另四人分攤水。", role =>
+                state.DarkEruption(role) ? "回到外側記錄點單獨放分散圈，炸完再集合。" :
+                state.DarkWater(role) ? "回到場中記錄點，和三個眼睛點名一起分攤水。" :
+                "回到場中記錄點，保持朝外，和水點名一起分攤。");
         ai.Move(1f, () => ByRole(CenterSpot), arrivalTime: AssignAt,
             useArrivalTime: member => FruPositioning.CanTimeRecordedCast(world, member),
             castWindowEnd: member => FruPositioning.CanTimeRecordedCast(world, member) ? AssignAt : null);

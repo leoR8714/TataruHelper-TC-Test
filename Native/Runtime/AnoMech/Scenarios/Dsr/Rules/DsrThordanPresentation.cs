@@ -29,14 +29,14 @@ public sealed partial class DsrEncounter
             var index = candidates[random.Fork("DSR.P2.SourceThordanPlacement").Next(candidates.Length)];
             var position = Vec2.Direction(MathF.PI - index * MathF.PI / 4) * 25;
             SourceSanctityThordanPosition = position;
-            if (actor is { HP: > 0 }) PlaceActor(actor, position, Vec2.Angle(position * -1), "圣杖龙眼场边站位");
+            if (actor is { HP: > 0 }) PlaceActor(actor, position, Vec2.Angle(position * -1), "聖杖龍眼場邊站位");
         }
         if (!sourceThordanDeparted && Time >= gaze.At + 11.10f)
         {
             sourceThordanDeparted = true;
             if (actor is { HP: > 0 } && Time < reappear.At)
             {
-                var cue = Emit(25540, "ThordanDeparture", actor.Key, "托尔丹离场", actor.Position, -1);
+                var cue = Emit(25540, "ThordanDeparture", actor.Key, "托爾丹離場", actor.Position, -1);
                 cue.SourceActorOID = actor.OID; cue.HasFacing = true; cue.Facing = actor.Facing;
                 cue.ReleaseAt = reappear.At;
             }
@@ -44,15 +44,15 @@ public sealed partial class DsrEncounter
         if (!sourceThordanReturned && Time >= reappear.At)
         {
             sourceThordanReturned = true;
-            if (actor is { HP: > 0 }) PlaceActor(actor, new Vec2(0, -19), 0, "万物终结北方站位");
+            if (actor is { HP: > 0 }) PlaceActor(actor, new Vec2(0, -19), 0, "萬物終結北方站位");
         }
         if (!sourceThordanWalked && Time >= broadSwing.At - 3.63f)
         {
             sourceThordanWalked = true;
             if (actor is { HP: > 0 })
             {
-                PlaceActor(actor, new Vec2(0, -9), 0, "宽剑前进入场内");
-                var cue = Emit(25535, "ThordanWalkIn", actor.Key, "托尔丹走入场内", actor.Position, -1);
+                PlaceActor(actor, new Vec2(0, -9), 0, "寬劍前進入場內");
+                var cue = Emit(25535, "ThordanWalkIn", actor.Key, "托爾丹走入場內", actor.Position, -1);
                 cue.SourceActorOID = actor.OID; cue.HasFacing = true; cue.Facing = actor.Facing;
                 cue.ReleaseAt = broadSwing.At;
             }

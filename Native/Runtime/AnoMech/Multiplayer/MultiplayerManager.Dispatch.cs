@@ -91,7 +91,7 @@ public sealed partial class MultiplayerManager
             {
                 if (RelayHostExpired) { ExpireRelayHost(); return; }
                 if (projectRelayRoom && RetryRelayHost(failure)) return;
-                var reason = projectRelayRoom ? "暂时连不上房间服务，请稍后重试，或在高级选项中使用直连。" : "本机房间连接已中断，请重新创建房间。";
+                var reason = projectRelayRoom ? "暫時連不上房間服務，請稍後重試，或在進階選項中使用直連。" : "本機房間連線已中斷，請重新建立房間。";
                 LeaveSessionInternal(notifyOthers: false);
                 ConnectionError = PracticeFault.Host.WithDetail(reason);
                 LobbyChanged?.Invoke();
@@ -513,7 +513,7 @@ public sealed partial class MultiplayerManager
                 // IsInInstance, not running: a Reset clears running while staying in-instance.
                 if (Plugin.Game.World.Map.IsInInstance) Plugin.Game.Leave();
                 LeaveSessionInternal(notifyOthers: false);
-                SessionEndReason = desktop ? "房主已解散房间。请使用新邀请码加入。" : $"{who} left -- session ended.";
+                SessionEndReason = desktop ? "房主已解散房間。請使用新邀請碼加入。" : $"{who} left -- session ended.";
                 LobbyChanged?.Invoke();
                 break;
             }

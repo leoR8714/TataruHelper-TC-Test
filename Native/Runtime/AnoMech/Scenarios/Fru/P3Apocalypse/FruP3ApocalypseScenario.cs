@@ -150,7 +150,7 @@ public sealed class FruP3ApocalypseScenario : IScenario
     {
         foreach (var duration in durations)
             foreach (var role in state.WaterHolders(duration))
-                (lockonId == LockonId.Stack ? water.Mark(role) : water.Current(role))?.AttachLockonVfx(lockonId, $"第{duration}轮黑暗之水分摊");
+                (lockonId == LockonId.Stack ? water.Mark(role) : water.Current(role))?.AttachLockonVfx(lockonId, $"第{duration}輪黑暗之水分攤");
     }
 
     private void TargetWaterHolders()

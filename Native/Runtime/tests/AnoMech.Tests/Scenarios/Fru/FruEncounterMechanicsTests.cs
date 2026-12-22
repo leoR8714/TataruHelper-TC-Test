@@ -89,7 +89,7 @@ public sealed class FruEncounterMechanicsTests
             var instructions = new Dictionary<PartyRole, string>();
             f.World.Teaching.DrainBriefings((_, _, title, text) =>
             {
-                Assert.That(title, Is.EqualTo("气旋破 · 连续扇形"));
+                Assert.That(title, Is.EqualTo("氣旋破 · 連續扇形"));
                 foreach (var seat in Enum.GetValues<PartyRole>()) instructions.Add(seat, text(seat));
             });
             Assert.That(instructions, Has.Count.EqualTo(8));
@@ -111,7 +111,7 @@ public sealed class FruEncounterMechanicsTests
                 Assert.That((int)partner, Is.EqualTo(partners[(int)role]));
                 Assert.That(text, Does.Contain(FruConstants.SeatName(partner)));
                 if (pairs) Assert.That(Vector3.Distance(At(role), At(partner)), Is.LessThan(.25f));
-                else Assert.That(text, Does.Contain(At(role).Length() < 10 ? "内圈" : "外圈"));
+                else Assert.That(text, Does.Contain(At(role).Length() < 10 ? "內圈" : "外圈"));
             }
         }
         finally { DebugBotControl.Enabled = saved; }
@@ -272,16 +272,16 @@ public sealed class FruEncounterMechanicsTests
             var bound = new Dictionary<PartyRole, string>();
             f.World.Teaching.DrainBriefings((_, _, title, text) =>
             {
-                if (title == "束缚之囚")
+                if (title == "束縛之囚")
                     foreach (var role in order) bound.Add(role, text(role));
             });
             Assert.That(bound, Has.Count.EqualTo(8));
             Assert.That(bound.Values.Count(text => text.Contains("分身")), Is.EqualTo(2));
-            Assert.That(bound.Values.Count(text => text.Contains("留在原组") || text.Contains("换组补位")), Is.EqualTo(6));
-            Assert.That(bound.Values.Count(text => text.Contains("去北组")), Is.EqualTo(4));
+            Assert.That(bound.Values.Count(text => text.Contains("留在原組") || text.Contains("換組補位")), Is.EqualTo(6));
+            Assert.That(bound.Values.Count(text => text.Contains("去北組")), Is.EqualTo(4));
             f.Step(8.5f);
             foreach (var (role, text) in bound)
-                Assert.That(text, Does.Contain(f.World.Party.Get(role)!.Position.Z < 0 ? "去北组" : "去南组"));
+                Assert.That(text, Does.Contain(f.World.Party.Get(role)!.Position.Z < 0 ? "去北組" : "去南組"));
             f.Step(18.8f);
             for (int i = 0; i < 8; i++)
             {
@@ -356,7 +356,7 @@ public sealed class FruEncounterMechanicsTests
         var row = f.World.Teaching.Read()!;
         movement.RevealFallLine(marks, fire, 0);
         var waiting = f.World.Teaching.Read()!;
-        Assert.That(waiting.instruction, Does.Contain("暂未连线"));
+        Assert.That(waiting.instruction, Does.Contain("暫未連線"));
         Assert.That(waiting.hasPoint, Is.True);
         Assert.That((waiting.x, waiting.z), Is.EqualTo((row.x, row.z)));
         for (int i = 1; i <= 2; i++)
@@ -364,7 +364,7 @@ public sealed class FruEncounterMechanicsTests
             f.Step(2.6f);
             movement.RevealFallLine(marks, fire, i);
             var frame = f.World.Teaching.Read()!;
-            Assert.That(frame.instruction, Does.Contain("第 2 根雷线").And.Contain("南组内侧"));
+            Assert.That(frame.instruction, Does.Contain("第 2 根雷線").And.Contain("南組內側"));
             Assert.That(frame.hasPoint, Is.True);
             Assert.That((frame.x, frame.z), Is.EqualTo((0f, 4.5f)));
         }

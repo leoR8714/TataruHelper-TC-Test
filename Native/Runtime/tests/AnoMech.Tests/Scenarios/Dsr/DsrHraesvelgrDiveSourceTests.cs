@@ -85,7 +85,7 @@ public sealed class DsrHraesvelgrDiveSourceTests
             encounter.Advance(.05f);
         }
         Assert.That(encounter.Failures.Where(failure => failure.At >= 85.5f &&
-            (failure.Reason.StartsWith("圣龙俯冲") || failure.Reason.StartsWith("死亡轮回连击"))), Is.Empty);
+            (failure.Reason.StartsWith("聖龍俯衝") || failure.Reason.StartsWith("死亡輪迴連擊"))), Is.Empty);
         var line = encounter.Cues.Single(cue => cue.ActionId == 27967 && cue.Kind == "Resolve");
         Assert.That(line.ResolvedHitSlots, Is.Empty);
         var stack = encounter.Cues.Single(cue => cue.ActionId == 27975 && cue.Kind == "Resolve" && cue.At < 95);

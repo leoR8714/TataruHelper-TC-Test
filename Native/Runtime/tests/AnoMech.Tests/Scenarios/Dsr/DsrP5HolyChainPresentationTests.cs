@@ -33,7 +33,7 @@ public sealed class DsrP5HolyChainPresentationTests
             Assert.That(packet.Effect.Position.Z,Is.EqualTo(cue.Position.Y+100).Within(.001));
             Assert.That(f.Game.World.Children.OfType<SimEnemy>().Single(a=>a.EntityId==packet.Source).BNpcBaseId,Is.EqualTo(0x233C));
         }
-        Assert.That(f.Scenario.Encounter.Failures.Count(f=>f.At>=137.7f&&f.Reason.Contains("天火连线未拉断")),Is.EqualTo(4));
+        Assert.That(f.Scenario.Encounter.Failures.Count(f=>f.At>=137.7f&&f.Reason.Contains("天火連線未拉斷")),Is.EqualTo(4));
         Assert.That(f.Scenario.Encounter.Paused,Is.EqualTo(!protection));
         Assert.That(f.Scenario.Encounter.Party.All(p=>p.Pair<0),Is.True);
         Assert.That(f.Resolver.Quotes,Has.Count.EqualTo(8));Assert.That(f.Resolver.Releases,Is.EqualTo(8));

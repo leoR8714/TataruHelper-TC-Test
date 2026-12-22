@@ -214,13 +214,13 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         if (marked.Length == 2 && marked[0] is ISimPartyMember first && marked[1] is ISimPartyMember second)
         {
             bool North(PartyRole role) => BoundNorth(role, first.Role, second.Role);
-            world.Teaching.Explain(0, 13f, "束缚之囚", "TH 北，DPS 南。连线按 MT 至 D4 优先级分上下。", role =>
+            world.Teaching.Explain(0, 13f, "束縛之囚", "TH 北，DPS 南。連線按 MT 至 D4 優先順序分上下。", role =>
             {
                 bool north = North(role);
                 string why = role == first.Role || role == second.Role
-                    ? $"你连到{(role == first.Role ? "西南" : "东南")}分身，按 MT、ST、H1、H2、D1 至 D4 排序，你是第 {(north ? 1 : 2)} 人"
-                    : north == role.IsDps() ? "另一组两人连线，你换组补位" : "你没连线，留在原组";
-                return $"{why}，去{(north ? "北" : "南")}组。躲开火剑后贴中线偏{(safeSide > 0 ? "东" : "西")}，被击退到小圈之间四人分摊。";
+                    ? $"你連到{(role == first.Role ? "西南" : "東南")}分身，按 MT、ST、H1、H2、D1 至 D4 排序，你是第 {(north ? 1 : 2)} 人"
+                    : north == role.IsDps() ? "另一組兩人連線，你換組補位" : "你沒連線，留在原組";
+                return $"{why}，去{(north ? "北" : "南")}組。躲開火劍後貼中線偏{(safeSide > 0 ? "東" : "西")}，被擊退到小圈之間四人分攤。";
             });
             void Stack(float x) => movement?.Move(role => new(safeSide * x, 0, North(role) ? -5.4f : 5.4f));
             actors.At(1.95f, () => Stack(6));
@@ -324,14 +324,14 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
         for (int i = 0; i < 3; ++i)
             assigned[(int)flexSeats[i]] = towers[counts[i] == 1 ? Array.FindIndex(counts, count => count > 2) : i];
         boss.SetRotation(MathF.PI);
-        world.Teaching.Explain(0, 11.8f, "爆印 · 人数塔", "双坦在对面引导，其余人按塔人数补位。", role =>
+        world.Teaching.Explain(0, 11.8f, "爆印 · 人數塔", "雙坦在對面引導，其餘人按塔人數補位。", role =>
         {
-            if (role.IsTank()) return $"双坦要把爆印引离踩塔人。去塔对侧的{(role == PartyRole.MainTank ? "北" : "南")}点，和另一坦拉开。";
+            if (role.IsTank()) return $"雙坦要把爆印引離踩塔人。去塔對側的{(role == PartyRole.MainTank ? "北" : "南")}點，和另一坦拉開。";
             int tower = Array.IndexOf(towers, assigned[(int)role]);
             int home = Array.IndexOf(flexSeats, role);
             string reason = home < 0 ? "你是固定踩塔位" : home == tower
-                ? "本位塔需要多人，你留在本位" : $"本位是单人塔，留给 {SeatName(fixedSeats[home])}，你去补人";
-            return $"{reason}。先躲剑，再踩{(tower == 0 ? "北" : tower == 1 ? "中" : "南")}塔，共需 {counts[tower]} 人。";
+                ? "本位塔需要多人，你留在本位" : $"本位是單人塔，留給 {SeatName(fixedSeats[home])}，你去補人";
+            return $"{reason}。先躲劍，再踩{(tower == 0 ? "北" : tower == 1 ? "中" : "南")}塔，共需 {counts[tower]} 人。";
         });
         // Both first sword lanes are 5y wide on each side. Stay at the inner safe edge
         // until the first snapshot, then take the knockback or move out for lightning.
@@ -431,9 +431,9 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
                 uint damage = IncomingDamage.Taken(member, hit, DamageKind.Magic, random, world.Party.IsBotDriven(member),
                     includeShields: !exact, numbers: numbers, snapshot: mitigation);
                 if (!exact)
-                    member.ApplyDamage(damage, 40170, "持续伤害", boss);
+                    member.ApplyDamage(damage, 40170, "持續傷害", boss);
                 else if (status.DamageOrigin is { } origin)
-                    origin.ApplyTick(world, status, ordinal, damage, DamageKind.Magic, "持续伤害");
+                    origin.ApplyTick(world, status, ordinal, damage, DamageKind.Magic, "持續傷害");
                 else
                     world.ReportUnconfirmedHit(40170, member, "Burnished Glory lost its confirmed status application");
             });

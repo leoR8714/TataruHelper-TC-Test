@@ -124,7 +124,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
     bool IScenario.IncludesPullCountdown => HasOpeningCountdown;
     private bool HasOpeningCountdown => Opening is P1Knights.DragonsongP1KnightsScenario { CountdownEnabled: true }
         or P2StrengthOfTheWard.DragonsongP2StrengthOfTheWardScenario { CountdownEnabled: true };
-    public string Name => $"连续练习 {label} · " + Current.Name;
+    public string Name => $"連續練習 {label} · " + Current.Name;
     public IPhase Phase => Current.Phase;
     public float BgmSecondsAtStart => HasOpeningCountdown ? -PullCountdown.Duration(world) : Opening.BgmSecondsAtStart;
     public bool SupportsSolo => true;
@@ -344,7 +344,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
         blockScope?.Dispose();
         finalVictory = true;
         if (!Plugin.Config.SuppressBgm) world.PlayBgm(18); // InstanceContent 30106.WinBGM
-        world.Announce("绝龙诗战争　任务完成");
+        world.Announce("絕龍詩戰爭　任務完成");
     }
 
     private void StartPhaseTwoTransition()
@@ -494,7 +494,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
         }
         quietSince = null;
         transitioning = false;
-        world.Announce("连续练习：" + Current.DisplayName());
+        world.Announce("連續練習：" + Current.DisplayName());
         Begin();
         if (oldPhase != Current.Phase) PhaseReached?.Invoke(Current.Phase);
     }
@@ -543,7 +543,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
 }
 
 // A fresh pull at the legal Thordan checkpoint. Subsequent blocks share this run and party.
-public sealed class DragonsongThordanCheckpoint() : DragonsongRun("P2开场–P7", ScenarioCatalog.Create().Scenarios
+public sealed class DragonsongThordanCheckpoint() : DragonsongRun("P2開場–P7", ScenarioCatalog.Create().Scenarios
     .Where(s => s.Phase.Zone == DragonsongZone.Instance).SkipWhile(s => s.Phase != DragonsongZone.Thordan).ToArray(),
     fullThordanOpening: true);
 

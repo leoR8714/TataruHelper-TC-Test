@@ -66,7 +66,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
 
     private void PrepareRoomJob(byte job, Action<string?> ready)
     {
-        if (!PreparingRoomJob() || !PracticeJobInputIdle()) { ready("职业切换需要在场地内停止施法并等待技能队列清空。"); return; }
+        if (!PreparingRoomJob() || !PracticeJobInputIdle()) { ready("職業切換需要在場地內停止施法並等待技能佇列清空。"); return; }
         if (job == 0)
         {
             try { practiceJob.Restore(); }
@@ -75,7 +75,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             return;
         }
         if (job == 27 && !RegisteredCarbuncle(Natives.BattleCharas.LocalPlayer.EntityId))
-        { ready("召唤师需要先在旅馆登记宝石兽。"); return; }
+        { ready("召喚師需要先在旅館登記寶石獸。"); return; }
         if (practiceJob.ConfirmedProfile?.JobId == job) { ready(null); return; }
         var session = Plugin.Multiplayer.Session;
         try
@@ -88,8 +88,8 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                     {
                         (Natives.UserActions as Core.UserActions.UserActions)?.CancelPendingForPracticeJob();
                         practiceJob.CommitWeaponPreparation();
-                        if (practiceJob.ConfirmedProfile?.JobId != job) throw new InvalidOperationException("房间职业未能确认。");
-                    }, practiceJob.CancelWeaponPreparation, () => "房间职业已就绪。");
+                        if (practiceJob.ConfirmedProfile?.JobId != job) throw new InvalidOperationException("房間職業未能確認。");
+                    }, practiceJob.CancelWeaponPreparation, () => "房間職業已就緒。");
             });
         }
         catch (Exception error) { ready(error.Message); }
@@ -160,7 +160,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             var local = command.action is "start" or "jump" or "restart" && command.dutyId == "dragonsong" &&
                 duties.Find("dragonsong") is Scenarios.Dragonsong.DragonsongControlDuty;
             var host = command.action == "roomStart" && command.roomOptions?.scenario?.StartsWith("dragonsong.", StringComparison.Ordinal) == true;
-            if (!local && !host) throw new InvalidOperationException("龙诗点名只能用于开始龙诗练习。");
+            if (!local && !host) throw new InvalidOperationException("龍詩點名只能用於開始龍詩練習。");
             if (!DragonsongTargeting.TryCreate(pins, out _, out var error)) throw new InvalidOperationException(error);
         }
         if (command.action is "roomAlias" or "roomJob" or "roomSeat" or "roomSelect" or "roomStart" or "roomStop" ||
@@ -169,45 +169,45 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             var mp = Plugin.Multiplayer;
             if (!RoomLobbyReady(mp) && !(command.action == "roomStop" && CanManageRooms && mp.IsRunning && mp.IsHost) &&
                 !(command.action == "setPlayerAi" && CanManageRooms && mp.CanChangeLiveSeatAi))
-                throw new InvalidOperationException("请等待房间连接就绪。");
+                throw new InvalidOperationException("請等待房間連線就緒。");
             switch (command.action)
             {
                 case "roomSelect": mp.SelectRoomScenario(command.roomOptions?.scenario ?? ""); break;
                 case "setPlayerAi":
                     if (!MultiplayerManager.SupportsSeatAi(mp.TryResolveScenario()) || !mp.IsHost && mp.IsVersionMismatched(mp.Session.HostId) ||
-                        !mp.SetDebugBotControlled(command.enabled)) throw new InvalidOperationException("当前无法调整自己的 AI 托管，请等待房间同步或开战。");
+                        !mp.SetDebugBotControlled(command.enabled)) throw new InvalidOperationException("當前無法調整自己的 AI 託管，請等待房間同步或開戰。");
                     break;
                 case "roomAlias": mp.SetRoomAlias(command.playerAlias); break;
                 case "roomJob": mp.SelectRoomJob(command.playerJob); break;
                 case "roomSeat":
-                    if (!mp.IsHost && mp.IsVersionMismatched(mp.Session.HostId)) throw new InvalidOperationException("请与房主使用同一版本。");
+                    if (!mp.IsHost && mp.IsVersionMismatched(mp.Session.HostId)) throw new InvalidOperationException("請與房主使用同一版本。");
                     if (command.role == -1) mp.ReleaseRole();
                     else if (command.role is >= 0 and < 8 && !mp.Session.ClaimedBy.ContainsKey((PartyRole)command.role)) mp.ClaimRole((PartyRole)command.role);
-                    else throw new InvalidOperationException("该位置已经被占用。");
+                    else throw new InvalidOperationException("該位置已經被佔用。");
                     break;
                 case "roomStart" when mp.IsHost && startRoom != null:
                     if (ProjectRoomDuty.FromWire(mp.Session.ScenarioIndex) is not { Listed: true } published || published.Id != command.roomOptions?.scenario)
-                        throw new InvalidOperationException("副本已变化，请确认房间当前副本后再开始。");
+                        throw new InvalidOperationException("副本已變化，請確認房間當前副本後再開始。");
                     startRoom(published.Id, command.dragonsongTargets);
                     if (mp.StartCheckFailureReason is { } failure) throw new InvalidOperationException(failure);
-                    callback(new(true, mp.IsRunning ? "正在进入副本…" : "正在检查全队入场条件…"));
+                    callback(new(true, mp.IsRunning ? "正在進入副本…" : "正在檢查全隊入場條件…"));
                     return;
                 case "roomStop" when mp.IsHost && mp.IsRunning && stopRoom != null: stopRoom(); break;
-                default: throw new InvalidOperationException("当前房间状态不支持此操作。");
+                default: throw new InvalidOperationException("當前房間狀態不支援此操作。");
             }
-            callback(new(true, "已处理房间操作。"));
+            callback(new(true, "已處理房間操作。"));
             return;
         }
         if (command.action is "createRoom" or "joinRoom" or "leaveRoom")
         {
             var mp = Plugin.Multiplayer;
             if (mp == null || !CanManageRooms || mp.InSession != (command.action == "leaveRoom"))
-                throw new InvalidOperationException("房间状态已变化。请在旅馆创建或加入房间。");
+                throw new InvalidOperationException("房間狀態已變化。請在旅館建立或加入房間。");
             if (command.action == "leaveRoom")
             {
                 mp.LeaveSession();
                 if (game.World.Map.IsInInstance) game.Leave();
-                callback(new(true, "已退出房间。"));
+                callback(new(true, "已退出房間。"));
                 return;
             }
             mp.SetRoomAlias(command.playerAlias);
@@ -219,20 +219,20 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             else if (RoomInvite.TryRelayCode(options?.invite, out var code)) mp.JoinRelayRoom(code);
             else if (RoomInvite.TryParse(options?.invite ?? "", out var invite)) mp.JoinRoom(invite!);
             else throw new InvalidOperationException(PracticeFault.Invite.Message);
-            callback(new(true, "房间连接请求已提交。"));
+            callback(new(true, "房間連線請求已提交。"));
             return;
         }
         if (command.action == "setBriefing")
         {
             game.World.Teaching.BriefEnabled = command.enabled;
             Revision++;
-            callback(new(true, command.enabled ? "个人机制简述已开启" : "个人机制简述已关闭"));
+            callback(new(true, command.enabled ? "個人機制簡述已開啟" : "個人機制簡述已關閉"));
             return;
         }
         if (command.action == "setLimitBreak")
         {
             if (!WorldReady() || game.Mode == SessionMode.Peer || (Plugin.Multiplayer?.InSession == true && !Plugin.Multiplayer.IsHost))
-                throw new InvalidOperationException("当前状态不可手动调整极限技（联机仅房主可调）。");
+                throw new InvalidOperationException("當前狀態不可手動調整極限技（聯機僅房主可調）。");
             var lb = game.World.Party.LimitBreak;
             var opts = command.limitBreakControl;
             if (opts != null)
@@ -243,8 +243,8 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 if (opts.reserveForPlayer.HasValue) lb.SetBotUsageDisabled(opts.reserveForPlayer.Value);
             }
             Revision++;
-            callback(new(true, $"极限技已更新：{lb.FilledBars}/{Math.Clamp((int)lb.AvailableBars, 1, 3)} 格" +
-                (lb.Locked ? "（已锁定）" : "") + (lb.BotUsageDisabled ? "（禁 AI 释放）" : "")));
+            callback(new(true, $"極限技已更新：{lb.FilledBars}/{Math.Clamp((int)lb.AvailableBars, 1, 3)} 格" +
+                (lb.Locked ? "（已鎖定）" : "") + (lb.BotUsageDisabled ? "（禁 AI 釋放）" : "")));
             return;
         }
         if (Plugin.Multiplayer.InSession) throw new InvalidOperationException("Local control is unavailable in a multiplayer session.");
@@ -253,7 +253,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         var changesRoster = command.action is "setPartySetup" or "setPlayerRole" or "setPracticeJob" ||
             command.action == "setNpc" && command.npc?.operation is "preset" or "job";
         if (game.Opening?.Requested == true && changesRoster)
-            throw new InvalidOperationException("请先取消倒计时再修改队伍或职业。");
+            throw new InvalidOperationException("請先取消倒計時再修改隊伍或職業。");
         if (game.Opening is { Requested: false } && changesRoster)
         {
             var original = callback;
@@ -265,7 +265,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                     catch (InvalidOperationException error)
                     {
                         game.Reset();
-                        outcome = new(false, "队伍配置未能就位，请重新选择练习起点。" + error.Message);
+                        outcome = new(false, "隊伍配置未能就位，請重新選擇練習起點。" + error.Message);
                     }
                 }
                 original(outcome);
@@ -314,7 +314,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 RequireAvailable(duty, command.phaseId, command.action != "restart");
                 if (command.strategy != null && (command.action == "restart" ||
                     duty!.Describe().phases.FirstOrDefault(p => p.id == command.phaseId)?.strategy != command.strategy))
-                    throw new InvalidOperationException("所选打法不适用于这个阶段，请重新选择。");
+                    throw new InvalidOperationException("所選打法不適用於這個階段，請重新選擇。");
                 if(practiceJob.OwnsActualMnk100&&practiceJob.ConfirmedMnk100==null)
                     throw new InvalidOperationException("Restore the changed MNK100 context before starting or changing a practice run.");
                 if(practiceJob.OwnsActualDsr&&practiceJob.ConfirmedActualDsr==null)
@@ -323,15 +323,15 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 var entryId = command.action == "restart" ? duty.CurrentPhaseId : command.phaseId;
                 if (command.dutyId == "fru" && entryId?.StartsWith(nameof(Scenarios.Fru.Encounter.FruEncounterScenario), StringComparison.Ordinal) == true &&
                     (practiceJob.EffectiveLevel != 100 || practiceJob.EffectiveJob != EdenEquippedJob()))
-                    throw new InvalidOperationException("伊甸阶段练习需要有战斗配置的 100 级主控。请在旅馆装备对应套装，进场后选择该职业的 100 级配置。");
+                    throw new InvalidOperationException("伊甸階段練習需要有戰鬥配置的 100 級主控。請在旅館裝備對應套裝，進場後選擇該職業的 100 級配置。");
                 var training = command.dutyId == "training";
                 if (training)
                 {
                     if (combat == null || practiceJob.Active && practiceJob.ConfirmedProfile == null && practiceJob.ConfirmedMnk100 == null)
-                        throw new InvalidOperationException("木人战斗配置尚未就绪，请重新选择练习职业。");
+                        throw new InvalidOperationException("木人戰鬥配置尚未就緒，請重新選擇練習職業。");
                     if (PrepareTrainingEquipment(command, duty.CurrentPhaseId, entryId, callback)) return;
                     if (!practiceJob.Active && !Scenarios.Training.Training100Scenario.Supports((uint)practiceJob.EffectiveJob, practiceJob.EffectiveLevel))
-                        throw new InvalidOperationException("请使用已支持的 100 级战斗职业，或在准备阶段选择 90 级练习配装。");
+                        throw new InvalidOperationException("請使用已支援的 100 級戰鬥職業，或在準備階段選擇 90 級練習配裝。");
                 }
                 var requiresPlayerCombat = command.dutyId == "dragonsong";
                 if (requiresPlayerCombat)
@@ -345,13 +345,13 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                         {
                             var actor = Natives.BattleCharas.LocalPlayer;
                             if (!preset.Matches(actor.EntityId, actor.ClassJob, CombatEquipmentReader.ReadIdentity()))
-                                throw new InvalidOperationException("进场后职业或装备已变化，请重新进入场地。");
+                                throw new InvalidOperationException("進場後職業或裝備已變化，請重新進入場地。");
                             Begin(new() { action = "setPracticeJob", dutyId = command.dutyId,
                                 playerJob = (int)preset.Job, playerLevel = 90 }, prepared =>
                             {
                                 if (!prepared.Succeeded) { callback(prepared); return; }
                                 if (practiceJob.ConfirmedProfile?.JobId != preset.Job)
-                                { callback(new(false, "无法确认当前职业的 90 级练习配装。")); return; }
+                                { callback(new(false, "無法確認當前職業的 90 級練習配裝。")); return; }
                                 try { Begin(command, callback); }
                                 catch (InvalidOperationException error) { callback(new(false, error.Message)); }
                             });
@@ -395,19 +395,19 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 break;
             case "reset":
                 if (!WorldReady() || game.Mode != SessionMode.Local || game.ActiveScenario == null && game.Opening == null)
-                    throw new InvalidOperationException("当前没有正在进行的本地练习。");
+                    throw new InvalidOperationException("當前沒有正在進行的本地練習。");
                 Await(callback, () => WorldReady() && game.ActiveScenario == null && game.Opening == null,
-                    done => { game.Reset(); done(new(true, "已结束当前轮次并返回场地准备状态。")); }, timeoutSeconds: 10);
+                    done => { game.Reset(); done(new(true, "已結束當前輪次並返回場地準備狀態。")); }, timeoutSeconds: 10);
                 break;
             case "setRetrySeed":
                 if (duty?.OwnsCurrentSession != true || !game.SetRetrySeed(command.seed))
-                    throw new InvalidOperationException("当前没有可更改种子的本地练习。");
+                    throw new InvalidOperationException("當前沒有可更改種子的本地練習。");
                 Revision++;
-                callback(new(true, command.seed == 0 ? "下次重试将随机点名。" : $"下次重试已固定种子 {command.seed}。"));
+                callback(new(true, command.seed == 0 ? "下次重試將隨機點名。" : $"下次重試已固定種子 {command.seed}。"));
                 break;
             case "setPracticeOptions":
                 if (command.practiceOptions is not { } opts)
-                    throw new InvalidOperationException("缺少练习参数配置。");
+                    throw new InvalidOperationException("缺少練習參數配置。");
                 var wasSuppressBgm = Plugin.Config.SuppressBgm;
                 var wasLogging = Plugin.Config.EnableEventLogging;
                 Plugin.Config.SuppressBgm = opts.suppressBgm;
@@ -433,17 +433,17 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                     else if (game.ActiveScenario is { Phase.Bgm: > 0 } runningScenario) game.World.PlayBgm(runningScenario.Phase.Bgm, 0f);
                 }
                 Revision++;
-                callback(new(true, "练习参数已实时更新。"));
+                callback(new(true, "練習參數已即時更新。"));
                 break;
             case "setTeaching":
-                if (!WorldReady() || game.Mode != SessionMode.Local) throw new InvalidOperationException("请先进入本地练习场地。");
+                if (!WorldReady() || game.Mode != SessionMode.Local) throw new InvalidOperationException("請先進入本地練習場地。");
                 game.World.Teaching.Enabled = command.enabled;
                 Revision++;
-                callback(new(true, command.enabled ? "机制教学已开启" : "机制教学已关闭"));
+                callback(new(true, command.enabled ? "機制教學已開啟" : "機制教學已關閉"));
                 break;
             case "setPresentation":
                 if (!WorldReady() || game.Mode != SessionMode.Local || Plugin.Presentation is not { } presentation)
-                    throw new InvalidOperationException("请先进入本地练习场地。");
+                    throw new InvalidOperationException("請先進入本地練習場地。");
                 presentation.Configure(command.playerAlias, command.enabled);
                 Revision++;
                 callback(new(true, presentation.Status));
@@ -457,7 +457,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 Plugin.Config.Save();
                 Revision++;
                 callback(new(Plugin.Config.CasterAiMobileCast == command.enabled,
-                    command.enabled ? "法系 AI 移动施法已开启" : "法系 AI 移动施法已关闭"));
+                    command.enabled ? "法系 AI 移動施法已開啟" : "法系 AI 移動施法已關閉"));
                 break;
             case "setSpeed":
                 if (!float.IsFinite(command.speed) || command.speed < .1f || command.speed > 3f) throw new ArgumentOutOfRangeException(nameof(command.speed), "Mechanic speed must be between 0.1 and 3.");
@@ -475,10 +475,10 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             case "setNpc": SetNpc(command.npc, callback); break;
             case "setPartySetup":
                 if (completed != null || !WorldReady() || game.ActiveScenario != null || game.Mode != SessionMode.Local || duty?.OwnsCurrentSession != true)
-                    throw new InvalidOperationException("请在对应副本准备就绪时应用配队。");
+                    throw new InvalidOperationException("請在對應副本準備就緒時應用配隊。");
                 NpcControlService.For(game).SetPartySetup(command);
                 Revision++;
-                callback(new(true, "已保存，下次开场使用所选队友和舞伴。"));
+                callback(new(true, "已儲存，下次開場使用所選隊友和舞伴。"));
                 break;
             case "setPlayerRole":
                 if (completed != null || !WorldReady()) throw new InvalidOperationException("Wait for ready state before selecting the player seat.");
@@ -502,16 +502,16 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 {
                     if (completed != null || !WorldReady() || game.Mode != SessionMode.Local ||
                         game.ActiveScenario != null || !PracticeJobInputIdle())
-                        throw new InvalidOperationException("请在绝伊甸场地准备就绪、技能队列空闲时选择 100 级职业。");
+                        throw new InvalidOperationException("請在絕伊甸場地準備就緒、技能佇列空閒時選擇 100 級職業。");
                     if (practiceJob.Active)
                     {
                         (Natives.UserActions as Core.UserActions.UserActions)?.CancelPendingForPracticeJob();
                         practiceJob.Restore();
                     }
                     if (practiceJob.EffectiveLevel != 100 || practiceJob.EffectiveJob != command.playerJob)
-                        throw new InvalidOperationException("当前装备职业与所选绝伊甸职业不一致。");
+                        throw new InvalidOperationException("當前裝備職業與所選絕伊甸職業不一致。");
                     Revision++;
-                    callback(new(true, "已选用当前装备职业的绝伊甸 100 级配置。"));
+                    callback(new(true, "已選用當前裝備職業的絕伊甸 100 級配置。"));
                     break;
                 }
                 var actual100=command.playerJob==20&&command.playerLevel==100;
@@ -520,7 +520,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                     throw new InvalidOperationException("Select a reviewed practice90 or actual current-equipment MNK100 profile in the ready local duty.");
                 if (command.playerJob == 27 && command.playerLevel == 90 && game.Zone == Scenarios.Dragonsong.DragonsongZone.Instance &&
                     !RegisteredCarbuncle(Natives.BattleCharas.LocalPlayer.EntityId))
-                    throw new InvalidOperationException("当前角色的宠物栏没有登记宝石兽。请返回旅馆，换上召唤师套装，再点击进入场地；控制台会先召唤宝石兽。");
+                    throw new InvalidOperationException("當前角色的寵物欄沒有登記寶石獸。請返回旅館，換上召喚師套裝，再點選進入場地；控制台會先召喚寶石獸。");
                 if(actual100)
                 {
                     (Core.Native.Interfaces.Natives.UserActions as Core.UserActions.UserActions)?.CancelPendingForPracticeJob();
@@ -642,7 +642,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             ActionManager.Addresses.GetActionStatus.Value == 0 || ActionManager.Addresses.UseAction.Value == 0 ||
             actions->GetActionStatus(ActionType.Action, summon, player.GameObjectId) != 0 ||
             !actions->UseAction(ActionType.Action, summon, player.GameObjectId))
-            throw new InvalidOperationException("客户端当前无法施放「宝石兽召唤」。请在旅馆完成召唤，再进入练习。");
+            throw new InvalidOperationException("客戶端當前無法施放「寶石獸召喚」。請在旅館完成召喚，再進入練習。");
     }
 
     private bool WorldReady() => game.ZoneReady;
@@ -852,12 +852,12 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 startFailure = mp.StartCheckFailureReason,
                 detail = mp.ConnectionError ?? mp.SessionEndReason ??
                     (mp.InSession && !mp.IsHost && mp.Session.Names.ContainsKey(mp.Session.HostId) && mp.IsVersionMismatched(mp.Session.HostId)
-                        ? "与房主的插件构建不匹配。请全队用同一份安装包更新并重启游戏。"
+                        ? "與房主的外掛構建不匹配。請全隊用同一份安裝包更新並重啟遊戲。"
                         : mp.StartCheckFailureReason ?? mp.StartWaitingOn ?? mp.RunEndReason ?? ""), host = mp.InSession && mp.IsHost,
                 invite = mp.FullInvite ?? "", address = mp.SuggestedAddress, port = Plugin.Config.EmbeddedRelayPort,
                 mappingDetail = mp.RoomMappingDetail,
                 lobbyLocked = mp.InSession && mp.LobbyLocked, roster = roster,
-                members = roster.Select(member => member.ai ? member.alias + " · 托管" : member.alias).ToArray() },
+                members = roster.Select(member => member.ai ? member.alias + " · 託管" : member.alias).ToArray() },
             blockReason = entryBlock,
             dutyId = active?.Describe().id ?? "", phaseId = active?.CurrentPhaseId ?? "",
             elapsed = game.ActiveScenario == null ? 0 : game.Mode == SessionMode.Peer ? game.Events.Elapsed : game.LastRun?.ElapsedSeconds ?? 0,
@@ -870,7 +870,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             raidboss = game.ActiveScenario is { } scenario && (game.Mode != SessionMode.Peer || scenario is AnoMech.Multiplayer.IRoomCombatScenario) ? game.World.Raidboss.Read(game.World.Teaching.RunId, scenario.Phase.Zone.TerritoryId) : null,
             cues = game.ActiveScenario == null ? null : game.Mode == SessionMode.Peer ? mp?.PeerCues : game.World.Teaching.ReadCues(),
             teachingEnabled = game.World.Teaching.Enabled, playerAiEnabled = mp?.InSession == true ? mp.DebugBotControlled : combat?.PlayerAiEnabled == true,
-            playerAiStatus = mp?.InSession == true ? !mp.OwnAiConfirmed ? "同步中" : mp.DebugBotControlled ? "已开启" : "已关闭" : combat?.PlayerAiStatus ?? "不可用",
+            playerAiStatus = mp?.InSession == true ? !mp.OwnAiConfirmed ? "同步中" : mp.DebugBotControlled ? "已開啟" : "已關閉" : combat?.PlayerAiStatus ?? "不可用",
             casterMobileCast = Plugin.Config?.CasterAiMobileCast ?? true,
             practiceOptions = new PracticeOptionsSnapshot
             {
@@ -946,7 +946,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
     {
         if (completed != null || command.playerLevel != 100 || Natives.Zone.StartBlockedReason(out _) != null ||
             InnGearsets().FirstOrDefault(s => s.Job == command.playerJob) is not { } set)
-            throw new InvalidOperationException("请在旅馆就绪后选择已保存的 100 级职业套装。");
+            throw new InvalidOperationException("請在旅館就緒後選擇已儲存的 100 級職業套裝。");
         var character = Plugin.PlayerState.ContentId;
         bool Equipped()
         {
@@ -954,12 +954,12 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             return character == Plugin.PlayerState.ContentId && Plugin.ObjectTable.LocalPlayer is { Level: 100 } player &&
                 player.ClassJob.RowId == set.Job && module != null && module->CurrentGearsetIndex == set.Slot;
         }
-        if (Equipped()) { callback(new(true, $"已装备套装 {set.Slot + 1}")); return; }
+        if (Equipped()) { callback(new(true, $"已裝備套裝 {set.Slot + 1}")); return; }
         Await(callback, Equipped, done =>
         {
             var module = FFXIVClientStructs.FFXIV.Client.UI.Misc.RaptureGearsetModule.Instance();
-            if (module == null || module->EquipGearset(set.Slot) < 0) done(new(false, "游戏未能装备所选套装。"));
-            else done(new(true, $"已装备 {set.JobName} 100 · 套装 {set.Slot + 1}"));
+            if (module == null || module->EquipGearset(set.Slot) < 0) done(new(false, "遊戲未能裝備所選套裝。"));
+            else done(new(true, $"已裝備 {set.JobName} 100 · 套裝 {set.Slot + 1}"));
         }, timeoutSeconds: 8);
     }
 
@@ -975,7 +975,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
     {
         var ready = completed == null && WorldReady() && game.Mode == SessionMode.Local && game.ActiveScenario == null;
         var options = new List<PracticeJobOption>
-        { new() { jobId = 0, level = 90, name = "恢复原职业", available = ready && PracticeJobInputIdle(),
+        { new() { jobId = 0, level = 90, name = "恢復原職業", available = ready && PracticeJobInputIdle(),
             reason = ready ? "Restore the captured baseline once native input is idle." : "Wait for the ready local duty." } };
         foreach (var identity in Core.Combat.CombatJobCatalog.Jobs)
         {
@@ -986,17 +986,17 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 available = ready && available, reason = explanation });
         }
         foreach (var set in innSets)
-            options.Add(new() { jobId = set.Job, level = 100, name = $"{set.JobName} 100 · 套装 {set.Slot + 1}", available = true,
-                reason = "在旅馆穿上已保存的套装。" });
+            options.Add(new() { jobId = set.Job, level = 100, name = $"{set.JobName} 100 · 套裝 {set.Slot + 1}", available = true,
+                reason = "在旅館穿上已儲存的套裝。" });
         var equipped = EdenEquippedJob();
         if (equipped > 0)
         {
             var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ClassJob>().GetRow((uint)equipped).Name.ExtractText();
-            options.Insert(0, new() { jobId = equipped, level = 100, name = name + " 100（绝伊甸）",
-                available = ready && PracticeJobInputIdle(), reason = "使用进场职业与绝伊甸 100 级战斗配置。" });
+            options.Insert(0, new() { jobId = equipped, level = 100, name = name + " 100（絕伊甸）",
+                available = ready && PracticeJobInputIdle(), reason = "使用進場職業與絕伊甸 100 級戰鬥配置。" });
         }
         var actualAvailable=practiceJob.CanApplyActualMnk100(out var actualReason);
-        options.Add(new(){jobId=20,level=100,name="武僧 100（当前装备）",available=ready&&actualAvailable,reason=actualReason});
+        options.Add(new(){jobId=20,level=100,name="武僧 100（當前裝備）",available=ready&&actualAvailable,reason=actualReason});
         return new()
         {
             selectedJob = practiceJob.Active ? practiceJob.SelectedJob : 0, effectiveJob = practiceJob.EffectiveJob, effectiveLevel = practiceJob.EffectiveLevel,

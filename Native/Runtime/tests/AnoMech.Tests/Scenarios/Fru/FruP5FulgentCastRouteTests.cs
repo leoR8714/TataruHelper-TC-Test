@@ -126,12 +126,12 @@ public sealed class FruP5FulgentCastRouteTests
         Until(18f);
         var party = game.World.Party.AllMembers().ToArray();
         var center = party.Select(m => m.Position).Aggregate(Vector3.Zero, (sum, position) => sum + position) / 8;
-        string direction = MathF.Abs(center.X) > MathF.Abs(center.Z) ? (center.X > 0 ? "东" : "西") : (center.Z > 0 ? "南" : "北");
+        string direction = MathF.Abs(center.X) > MathF.Abs(center.Z) ? (center.X > 0 ? "東" : "西") : (center.Z > 0 ? "南" : "北");
         int briefings = 0;
         game.World.Teaching.DrainBriefings((_, _, title, instruction) =>
         {
-            Assert.That(title, Is.EqualTo("光尘之剑 · 连续直线"));
-            Assert.That(instruction(PartyRole.MeleeDpsA), Does.Contain($"偏{direction}集合").And.Contain("向两边推进"));
+            Assert.That(title, Is.EqualTo("光塵之劍 · 連續直線"));
+            Assert.That(instruction(PartyRole.MeleeDpsA), Does.Contain($"偏{direction}集合").And.Contain("向兩邊推進"));
             briefings++;
         });
         Assert.That(briefings, Is.EqualTo(1));
@@ -161,14 +161,14 @@ public sealed class FruP5FulgentCastRouteTests
         Until(34.05f);
         game.World.Teaching.DrainBriefings((_, _, title, instruction) =>
         {
-            Assert.That(title, Is.EqualTo("死亡轮回 · 四四分摊"));
+            Assert.That(title, Is.EqualTo("死亡輪迴 · 四四分攤"));
             foreach (var role in Enum.GetValues<PartyRole>())
             {
                 var at = game.World.Party.Get(role)!.Position;
                 bool onLeft = center.X * at.Z - center.Z * at.X > 0;
                 Assert.That(onLeft, Is.EqualTo((int)role % 2 == 0));
-                Assert.That(instruction(role), Does.Contain("左右各点一人").And.Contain("面向场中").And.Contain(
-                    onLeft ? "左组（MT、H1、D1、D3）" : "右组（ST、H2、D2、D4）"));
+                Assert.That(instruction(role), Does.Contain("左右各點一人").And.Contain("面向場中").And.Contain(
+                    onLeft ? "左組（MT、H1、D1、D3）" : "右組（ST、H2、D2、D4）"));
             }
             briefings++;
         });

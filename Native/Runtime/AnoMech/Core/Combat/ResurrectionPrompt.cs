@@ -21,7 +21,7 @@ internal sealed class ResurrectionPrompt : IDisposable
     // The caller supplies a practice alias or party slot and a spell display name.
     internal ResurrectionPrompt(string caster, string spell, Func<float> secondsRemaining, Action<bool> decide)
     {
-        message = $"{DisplayLabel(caster, "队友")} 向你施放了「{DisplayLabel(spell, "复活法术")}」。";
+        message = $"{DisplayLabel(caster, "隊友")} 向你施放了「{DisplayLabel(spell, "復活法術")}」。";
         try
         {
             var ui = Plugin.PluginInterface?.UiBuilder;
@@ -80,13 +80,13 @@ internal sealed class ResurrectionPrompt : IDisposable
         const ImGuiWindowFlags flags = ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoResize |
             ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoDocking |
             ImGuiWindowFlags.NoSavedSettings;
-        var visible = ImGui.Begin("复活确认###AnoMechResurrectionPrompt", flags);
+        var visible = ImGui.Begin("復活確認###AnoMechResurrectionPrompt", flags);
         try
         {
             if (!visible) return null;
             ImGui.TextWrapped(message);
             ImGui.Spacing();
-            ImGui.TextUnformatted($"剩余 {MathF.Ceiling(seconds):0} 秒");
+            ImGui.TextUnformatted($"剩餘 {MathF.Ceiling(seconds):0} 秒");
             ImGui.Separator();
             ImGui.Spacing();
             var size = new Vector2((ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) * 0.5f,
@@ -97,7 +97,7 @@ internal sealed class ResurrectionPrompt : IDisposable
             {
                 if (Button("接受", size, MainWindow.StartColor)) return true;
                 ImGui.SameLine();
-                if (Button("拒绝", size, MainWindow.StopColor)) return false;
+                if (Button("拒絕", size, MainWindow.StopColor)) return false;
                 return null;
             }
             finally { ImGui.PopID(); }

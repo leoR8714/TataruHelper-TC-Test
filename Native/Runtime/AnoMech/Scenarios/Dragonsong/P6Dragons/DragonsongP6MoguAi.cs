@@ -24,7 +24,7 @@ namespace AnoMech.Scenarios.Dragonsong.P6Dragons;
 //   north edge.
 public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6State>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private DragonsongP6State state = null!;
@@ -115,11 +115,11 @@ public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6S
         var holder = state.VowChain[pass];
         var next = state.VowChain[pass + 1];
         var pair = $"{SeatNames[(int)holder]} → {SeatNames[(int)next]}";
-        var place = pass == 3 ? "A 点场边" : "场中";
-        world.Teaching.Explain(at - offset, handoffs[pass] - at, $"第 {pass + 1} 次传毒 · {pair}",
-            "只留交接两人，其他人远离持毒者 5 米以上。",
-            role => role == holder ? $"你带毒，在{place}传给 {SeatNames[(int)next]}。" :
-                role == next ? $"去{place}接 {SeatNames[(int)holder]} 的毒。" : $"让出{place}，等 {pair} 交接完再靠近。",
+        var place = pass == 3 ? "A 點場邊" : "場中";
+        world.Teaching.Explain(at - offset, handoffs[pass] - at, $"第 {pass + 1} 次傳毒 · {pair}",
+            "只留交接兩人，其他人遠離持毒者 5 米以上。",
+            role => role == holder ? $"你帶毒，在{place}傳給 {SeatNames[(int)next]}。" :
+                role == next ? $"去{place}接 {SeatNames[(int)holder]} 的毒。" : $"讓出{place}，等 {pair} 交接完再靠近。",
             role => role == holder || role == next ? meet : null);
     }
 
@@ -173,11 +173,11 @@ public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6S
     private void PlanWyrmsbreath()
     {
         world.Teaching.Explain(Breaths1At + .3f - offset, VowApplyAt - Breaths1At - .3f,
-            "双龙 · 首毒", "随机点名一位 DPS。", _ => "八人分散，避开首毒目标 5 米范围。");
+            "雙龍 · 首毒", "隨機點名一位 DPS。", _ => "八人分散，避開首毒目標 5 米範圍。");
         world.Teaching.Explain(VowApplyAt - offset, 4f, $"首毒 · {SeatNames[(int)state.VowFirst]}",
-            "首毒 DPS → MT → ST → 两名近战。", role => role == state.VowFirst ? "你带首毒，第一次远近死刑后到场中传给 MT。" : "留意持毒者，交接时避开传毒范围。");
-        world.Teaching.Explain(Tethers1At - offset, Breaths1At - Tethers1At, "双龙 · 第一次冰火线",
-            "D1/D2、H1/D3、H2/D4 先配对。同色两组由 D2、D3、D4 中对应的两人换位。",
+            "首毒 DPS → MT → ST → 兩名近戰。", role => role == state.VowFirst ? "你帶首毒，第一次遠近死刑後到場中傳給 MT。" : "留意持毒者，交接時避開傳毒範圍。");
+        world.Teaching.Explain(Tethers1At - offset, Breaths1At - Tethers1At, "雙龍 · 第一次冰火線",
+            "D1/D2、H1/D3、H2/D4 先配對。同色兩組由 D2、D3、D4 中對應的兩人換位。",
             role => role.IsTank() ? BreathTankHint(role, state.Glow1) :
                 $"和 {SeatNames[(int)FirstBreathPartner(role, state.Tethers1)]} 重合，一冰一火抵消。", role => Wyrmsbreath1Spot(role));
         Move(0f, role => WyrmsbreathHoldingSpot(role, SourceMeleeUptime));
@@ -230,9 +230,9 @@ public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6S
     }
 
     private static string BreathTankHint(PartyRole role, DragonGlow glow) => glow == DragonGlow.Both
-        ? "双龙发光，双坦在场中重合分摊。"
+        ? "雙龍發光，雙坦在場中重合分攤。"
         : (role == PartyRole.MainTank) == (glow == DragonGlow.Nidhogg)
-            ? "在场中接发光龙的吐息。" : "去场边单吃死刑，远离队友。";
+            ? "在場中接發光龍的吐息。" : "去場邊單吃死刑，遠離隊友。";
 
     // Mogu 03:46–04:37. There are three of each colour. Either all home
     // pairs cancel or exactly two pairs need to exchange their flex players.
@@ -271,13 +271,13 @@ public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6S
     }
 
     private void ExplainPlumes(float cast, float hit, bool far, Func<PartyRole, Vector3> spot) =>
-        world.Teaching.Explain(cast - offset, hit - cast, "双龙 · 远近死刑",
-            far ? "圣龙抬头，双坦引导最远两人。" : "圣龙低头，双坦引导最近两人。",
+        world.Teaching.Explain(cast - offset, hit - cast, "雙龍 · 遠近死刑",
+            far ? "聖龍抬頭，雙坦引導最遠兩人。" : "聖龍低頭，雙坦引導最近兩人。",
             role => role switch
             {
-                PartyRole.MainTank => "靠场中引导，和 ST 拉开。",
-                PartyRole.OffTank => "靠场边引导，和 MT 拉开。",
-                _ => far ? "人群靠近圣龙。" : "人群远离圣龙。",
+                PartyRole.MainTank => "靠場中引導，和 ST 拉開。",
+                PartyRole.OffTank => "靠場邊引導，和 MT 拉開。",
+                _ => far ? "人群靠近聖龍。" : "人群遠離聖龍。",
             }, role => spot(role));
 
     private Vector3 Wings1Spot(PartyRole role) => Wings1Spot(role, state.CauterizeLane, state.Wings1Left, state.Wings1Far);
@@ -293,20 +293,20 @@ public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6S
 
     private void PlanWrothFlames()
     {
-        world.Teaching.Explain(FlamesAt - offset, FlamesResolveAt - FlamesAt, "邪念之炎", "分散、双人分摊或无标记。", role => state.Spreading.Contains(role)
-            ? "你有分散标记。跟队躲完火球，再去独立标点。" : state.Entangled.Contains(role) ? "你带双人分摊，等无标记搭档集合。" : "你无标记，与分配的双人分摊搭档集合。");
+        world.Teaching.Explain(FlamesAt - offset, FlamesResolveAt - FlamesAt, "邪念之炎", "分散、雙人分攤或無標記。", role => state.Spreading.Contains(role)
+            ? "你有分散標記。跟隊躲完火球，再去獨立標點。" : state.Entangled.Contains(role) ? "你帶雙人分攤，等無標記搭檔集合。" : "你無標記，與分配的雙人分攤搭檔集合。");
         var leadThird = SourceMeleeUptime && world.Party.PlayerRole != state.AkhMornTarget;
         PartyRole? local = SourceMeleeUptime ? world.Party.PlayerRole : null;
         var plan = PlanAkhMorn(state, local, leadThird);
         var stack = plan.Path;
-        world.Teaching.Explain(OrbBirthAt[1] - offset, AkhMornAt[0] - OrbBirthAt[1], "十字火 · 起跑点",
-            "避开白龙俯冲和二火所在的半场。", _ => "白龙冲中选黑龙侧。到安全象限场边集合，等第一喷再起跑。", _ => stack[0]);
-        world.Teaching.Explain(AkhMornAt[0] - offset, AkhMornAt[3] - AkhMornAt[0], "十字火 · 死亡轮回",
-            "八人一起跑，连续分摊四次。", _ => "先沿场边向外跑，第三喷等一火炸完再拐弯，第四喷后回场中。");
-        world.Teaching.Explain(Tail1CastAt - offset, FlamesResolveAt - Tail1CastAt, "十字火 · 分散分摊",
-            state.Tail1 ? "辣尾，去对侧外道。" : "辣翅，留在中间安全带。",
-            role => state.Spreading.Contains(role) ? "面向回场方向，三火炸完向左分散。" :
-                $"面向回场方向，三火炸完向右与 {SeatNames[(int)All.Single(r => r != role && plan.Flames[r] == plan.Flames[role])]} 分摊。");
+        world.Teaching.Explain(OrbBirthAt[1] - offset, AkhMornAt[0] - OrbBirthAt[1], "十字火 · 起跑點",
+            "避開白龍俯衝和二火所在的半場。", _ => "白龍衝中選黑龍側。到安全象限場邊集合，等第一噴再起跑。", _ => stack[0]);
+        world.Teaching.Explain(AkhMornAt[0] - offset, AkhMornAt[3] - AkhMornAt[0], "十字火 · 死亡輪迴",
+            "八人一起跑，連續分攤四次。", _ => "先沿場邊向外跑，第三噴等一火炸完再拐彎，第四噴後回場中。");
+        world.Teaching.Explain(Tail1CastAt - offset, FlamesResolveAt - Tail1CastAt, "十字火 · 分散分攤",
+            state.Tail1 ? "辣尾，去對側外道。" : "辣翅，留在中間安全帶。",
+            role => state.Spreading.Contains(role) ? "面向回場方向，三火炸完向左分散。" :
+                $"面向回場方向，三火炸完向右與 {SeatNames[(int)All.Single(r => r != role && plan.Flames[r] == plan.Flames[role])]} 分攤。");
         DragonsongFight.Of(world)?.BindP6SupportPath(world, stack.Take(4).ToArray());
         Move(62f, role => Ring(role, Vector3.Zero, 2f));
         var localRole = world.Party.PlayerRole;
@@ -498,16 +498,16 @@ public sealed class DragonsongP6MoguAi(float offset) : IScenarioAi<DragonsongP6S
         // appear. Wait for the mouth cue before committing either tank.
         Move(handoffs[2] + .4f, role => StagesSecondBreath(role) ? Vector3.Zero :
             role.IsTank() ? null : SecondBreathTetherSpot(role), jitter: 0, precise: true);
-        world.Teaching.Explain(Tethers2At - offset, Breaths2At - Tethers2At, "双龙 · 第二次冰火线",
-            "按固定站位单吃吐息，保留冰火。MT 组在北，ST 组在南。",
+        world.Teaching.Explain(Tethers2At - offset, Breaths2At - Tethers2At, "雙龍 · 第二次冰火線",
+            "按固定站位單吃吐息，保留冰火。MT 組在北，ST 組在南。",
             role => role switch
             {
-                PartyRole.RegenHealer => "A 点正北贴边。",
-                PartyRole.ShieldHealer => "C 点正南贴边。",
-                PartyRole.PhysRangedDps => "A 点右上方，站在风圈内。",
-                PartyRole.CasterDps => "C 点左下方，站在风圈内。",
-                PartyRole.MeleeDpsA => "站在 1 和 A 之间，注意自身减伤。",
-                PartyRole.MeleeDpsB => "站在 3 和 C 之间，注意自身减伤。",
+                PartyRole.RegenHealer => "A 點正北貼邊。",
+                PartyRole.ShieldHealer => "C 點正南貼邊。",
+                PartyRole.PhysRangedDps => "A 點右上方，站在風圈內。",
+                PartyRole.CasterDps => "C 點左下方，站在風圈內。",
+                PartyRole.MeleeDpsA => "站在 1 和 A 之間，注意自身減傷。",
+                PartyRole.MeleeDpsB => "站在 3 和 C 之間，注意自身減傷。",
                 _ => BreathTankHint(role, state.Glow2),
             }, role => Wyrmsbreath2Spot(role));
         Move(Tethers2At + 0.2f, role => Wyrmsbreath2Spot(role), arrival: Breaths2At - 2f, sprint: true, jitter: 0, precise: true);

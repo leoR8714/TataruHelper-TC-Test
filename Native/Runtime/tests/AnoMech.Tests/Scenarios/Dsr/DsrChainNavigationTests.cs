@@ -97,6 +97,6 @@ public sealed class DsrChainNavigationTests
         Assert.That(e.Cues.Any(c=>c.Kind=="Resolve"&&c.ActionId==25311),Is.False);
         while(e.Time<88.1f)Frame();
         var humanPair=pairs.Single(p=>p.First==3||p.Second==3);
-        Assert.That(e.Failures.Where(f=>f.Reason.Contains("天火连线未拉断")).Select(f=>f.Slot),Is.EqualTo(new[]{humanPair.First}));
+        Assert.That(e.Failures.Where(f=>f.Reason.Contains("天火連線未拉斷")).Select(f=>f.Slot),Is.EqualTo(new[]{humanPair.First}));
     }
 }

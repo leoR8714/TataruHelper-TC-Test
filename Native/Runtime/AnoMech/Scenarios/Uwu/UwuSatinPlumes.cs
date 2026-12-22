@@ -67,6 +67,6 @@ internal sealed class UwuSatinPlumes
     internal void OnActionReleased(ActionReleased action)
     {
         if (action.Action == Tumult && action.Caster is SimEnemy bird && birds.Contains(bird) && missed.Add(bird))
-            world.Fail("柔羽未及时击倒，已释放热流。");
+            world.Fail("柔羽未及時擊倒，已釋放熱流。");
     }
 }

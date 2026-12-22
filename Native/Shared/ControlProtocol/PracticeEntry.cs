@@ -9,8 +9,8 @@ namespace Moniqi.Control.Protocol
     // development tools without turning into duplicate or mid-phase player entry points.
     internal sealed class PracticeEntry
     {
-        internal const string OpeningGroup = "阶段开场";
-        internal const string ResumeGroup = "继续上次进度";
+        internal const string OpeningGroup = "階段開場";
+        internal const string ResumeGroup = "繼續上次進度";
         internal string Id { get; }
         internal string Label { get; }
         internal string Group { get; }
@@ -26,24 +26,24 @@ namespace Moniqi.Control.Protocol
 
         private static readonly PracticeEntry[] Dragonsong =
         {
-            new("DragonsongRun", "P1 双骑士", "P1"),
-            new("DragonsongP1PureOfHeartScenario", "P1.5 纯洁心灵", "P1.5"),
-            new("DragonsongThordanCheckpoint", "P2 骑神托尔丹", "P2"),
+            new("DragonsongRun", "P1 雙騎士", "P1"),
+            new("DragonsongP1PureOfHeartScenario", "P1.5 純潔心靈", "P1.5"),
+            new("DragonsongThordanCheckpoint", "P2 騎神托爾丹", "P2"),
             new("DragonsongP3DiveFromGraceScenario", "P3 尼德霍格", "P3"),
-            new("DragonsongP4EyesScenario", "P4 双眼", "P4"),
+            new("DragonsongP4EyesScenario", "P4 雙眼", "P4"),
             new("DragonsongP45RescueScenario", "P4.5 救援", "P4.5"),
-            new("DragonsongP5WrathOfTheHeavensScenario", "P5 骑神再临", "P5"),
-            new("DragonsongP6WyrmsbreathScenario", "P6 双龙", "P6"),
-            new("DragonsongP7Scenario", "P7 龙神托尔丹", "P7")
+            new("DragonsongP5WrathOfTheHeavensScenario", "P5 騎神再臨", "P5"),
+            new("DragonsongP6WyrmsbreathScenario", "P6 雙龍", "P6"),
+            new("DragonsongP7Scenario", "P7 龍神托爾丹", "P7")
         };
 
         private static readonly PracticeEntry[] Eden =
         {
-            new("FruEncounterScenario", "P1 绝命战士", "Fatebreaker"),
+            new("FruEncounterScenario", "P1 絕命戰士", "Fatebreaker"),
             new("FruEncounterScenario.P2", "P2 希瓦·米特隆", "Usurper"),
-            new("FruEncounterScenario.Ice", "P2.5 冰晶转场", "Ice"),
+            new("FruEncounterScenario.Ice", "P2.5 冰晶轉場", "Ice"),
             new("FruEncounterScenario.P3", "P3 暗之巫女", "Oracle"),
-            new("FruEncounterScenario.P4", "P4 双首领", "Both"),
+            new("FruEncounterScenario.P4", "P4 雙首領", "Both"),
             new("FruEncounterScenario.P5", "P5 潘多拉", "Pandora")
         };
 
@@ -93,7 +93,7 @@ namespace Moniqi.Control.Protocol
             var resume = phases.FirstOrDefault(p => p.id == resumeId);
             if (resume != null)
             {
-                var label = resume.name.Replace("·阶段验证", "").Replace("·阶段练习", "");
+                var label = resume.name.Replace("·階段驗證", "").Replace("·階段練習", "");
                 entries.Add(new PracticeEntry(resume.id, label, group: ResumeGroup));
             }
             return entries.ToArray();

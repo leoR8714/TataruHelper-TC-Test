@@ -38,22 +38,22 @@ public sealed partial class DsrEncounter
     private void RevealPinnedWrathSignals()
     {
         if(PinnedWrathPlan is not{} p||WrathSignalsVisible)return;WrathSignalsVisible=true;
-        var dive=H(Shape.Rect,27531,"首轮旋风冲",p.Dragon,p.DiveAt,facing:Vec2.Angle(new Vec2()-p.Dragon),length:60,width:5);
+        var dive=H(Shape.Rect,27531,"首輪旋風衝",p.Dragon,p.DiveAt,facing:Vec2.Angle(new Vec2()-p.Dragon),length:60,width:5);
         dive.Evidence="Pinned author first-trio profile: original6s dive before original charges by0.09s; fixed existing charge clock rebased, not measured retail timing.";
         for(var i=0;i<2;i++)
         {
-            var source=i==0?p.Ignasse:p.Vellguine;var h=H(Shape.Rect,27530,"螺旋枪诱导",source,p.ChargeAt,
+            var source=i==0?p.Ignasse:p.Vellguine;var h=H(Shape.Rect,27530,"螺旋槍誘導",source,p.ChargeAt,
                 facing:Vec2.Angle(Party[p.Tethered[i]].Position-source),length:50,width:8,target:p.Tethered[i]);
             h.ActorKey=i==0?"SerIgnasse":"SerVellguine";h.FollowFacing=true;
         }
-        Spread(29346,"苍穹之跃",p.LeapAt,24,new[]{p.Defamation});
+        Spread(29346,"蒼穹之躍",p.LeapAt,24,new[]{p.Defamation});
     }
     private void ApplyPinnedWrathLightning()
     {
         if(PinnedWrathPlan is not{} p)return;
         foreach(var slot in p.Lightning.Where(slot=>Party[slot].Alive))
         {wrathLightningApplied.Add(slot);ObserveStatus(slot,2833,1,Math.Max(0,p.BurstAt-Time));}
-        var cue=Emit(27535,"WrathLightning","Darkscale","雷光链：原始两目标",new Vec2(0,-28),-1);
+        var cue=Emit(27535,"WrathLightning","Darkscale","雷光鏈：原始兩目標",new Vec2(0,-28),-1);
         cue.SourceActorOID=0x3156;cue.ResolvedHitSlots=wrathLightningApplied.ToArray();cue.ReleaseAt=p.BurstAt;
     }
     private bool IsPinnedFirstHazard(Hazard h)=>WrathProfile==WrathProfile.PinnedFirstTrio&&PinnedWrathPlan is{} p&&
@@ -77,7 +77,7 @@ public sealed partial class DsrEncounter
         if(h.ActionId==27530)
         {
             foreach(var member in inside)
-                if(member.Slot!=h.TargetSlot)Fail(member.Slot,"螺旋枪：进入他人冲锋路径");
+                if(member.Slot!=h.TargetSlot)Fail(member.Slot,"螺旋槍：進入他人衝鋒路徑");
                 else Gain(member,2941,11.96f);
             cue.WrathStatuses=gains.ToArray();return true;
         }
@@ -85,7 +85,7 @@ public sealed partial class DsrEncounter
         {
             foreach(var member in inside)
             {
-                if(member.Slot!=h.TargetSlot&&member.StatusStacks.ContainsKey(2941))Fail(member.Slot,"苍穹之跃：带魔法易伤重叠");
+                if(member.Slot!=h.TargetSlot&&member.StatusStacks.ContainsKey(2941))Fail(member.Slot,"蒼穹之躍：帶魔法易傷重疊");
                 if(member.Slot!=h.TargetSlot){Gain(member,2941,2.96f);Gain(member,2940,5.96f);}
             }
             cue.WrathStatuses=gains.ToArray();return true;
@@ -96,7 +96,7 @@ public sealed partial class DsrEncounter
             {
                 var overlaps=Hazards.Count(other=>other.ActionId==27536&&IsPinnedFirstHazard(other)&&other.TargetSlot>=0&&
                     (wrathBurstSources??[]).Contains(other.TargetSlot)&&Vec2.Distance(member.Position,Party[other.TargetSlot].Position)<=other.Radius);
-                if(overlaps>1)Fail(member.Slot,"雷光链：重复承接两次爆发");
+                if(overlaps>1)Fail(member.Slot,"雷光鏈：重複承接兩次爆發");
             }
             return true;
         }

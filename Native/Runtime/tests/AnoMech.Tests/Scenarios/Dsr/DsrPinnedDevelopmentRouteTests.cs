@@ -15,7 +15,7 @@ public sealed class DsrPinnedDevelopmentRouteTests
         var presets=DsrDuty.Starts;var development=presets.Where(p=>p.ProfileSet==DsrProfileSet.PinnedDevelopment).ToArray();
         Assert.That(development,Has.Length.EqualTo(9));Assert.That(presets.Select(p=>p.Id).Distinct().Count(),Is.EqualTo(22));
         Assert.That(development.Select(p=>p.Start),Is.EquivalentTo(Enum.GetValues<DsrStart>()));
-        Assert.That(development.All(p=>p.Name.Contains("未校准开发")&&p.Id==p.Start+":PinnedDevelopment"),Is.True);
+        Assert.That(development.All(p=>p.Name.Contains("未校準開發")&&p.Id==p.Start+":PinnedDevelopment"),Is.True);
         foreach(var start in Enum.GetValues<DsrStart>())
         {
             var legacy=presets.Single(p=>p.Id==start.ToString());Assert.That(legacy.ProfileSet,Is.EqualTo(DsrProfileSet.Independent));
@@ -27,7 +27,7 @@ public sealed class DsrPinnedDevelopmentRouteTests
     public void EveryDevelopmentCatalogEntryActuallyStartsTheSelectedPhaseAndReportsASeparatePlainDamagePhase(DsrStart start)
     {
         using var f=new Fixture();var id=start+":PinnedDevelopment";var advertised=f.Duty.Describe().phases.Single(p=>p.id==id);
-        Assert.That(advertised.available,Is.True);Assert.That(advertised.validation,Does.Contain("未校准开发集合"));
+        Assert.That(advertised.available,Is.True);Assert.That(advertised.validation,Does.Contain("未校準開發集合"));
         f.Start(id);var s=f.Scenario;Assert.That(s.Encounter.Time,Is.GreaterThan(0));
         Assert.That(s.Encounter.Phase,Is.EqualTo((RulesPhase)start));Assert.That(f.Duty.CurrentPhaseId,Is.EqualTo(id));
         Assert.That(s.CurrentPhaseId,Is.EqualTo(start.ToString()));Assert.That(f.Game.World.DamageContext.Phase,Is.EqualTo(start.ToString()));

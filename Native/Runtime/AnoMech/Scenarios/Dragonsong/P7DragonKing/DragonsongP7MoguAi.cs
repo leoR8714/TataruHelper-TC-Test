@@ -10,7 +10,7 @@ namespace AnoMech.Scenarios.Dragonsong.P7DragonKing;
 // Mogu part 6. Movement reads the same live snapshots as the casting helpers.
 public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
 {
-    public string Name => "国服 · 莫古力";
+    public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
     private const float ExplosionClear = 7f;
@@ -22,17 +22,17 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
     private AiManager ai = null!;
     private int catcher;
     private PartyRole[] catchers = DragonsongP7State.Catchers;
-    private static readonly string[] Directions = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+    private static readonly string[] Directions = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
 
     internal PartyRole[] SwordOrder { get; private set; } = [];
 
     internal static string SwordInstruction(int rank, Vector3[] spots)
     {
         if (rank < 0) return "";
-        if (rank >= 6) return "留场中继续输出，不进塔。";
+        if (rank >= 6) return "留場中繼續輸出，不進塔。";
         var spot = spots[rank % 3];
         var direction = Directions[(int)MathF.Round(MathF.Atan2(spot.X, -spot.Z) * 4 / MathF.PI) & 7];
-        return rank < 3 ? $"第一轮进{direction}塔。" : $"先留场中，第一轮结算后进第二轮{direction}塔。";
+        return rank < 3 ? $"第一輪進{direction}塔。" : $"先留場中，第一輪結算後進第二輪{direction}塔。";
     }
 
     internal void PositionForSwords(SimWorld world, Vector3[] spots)
@@ -46,7 +46,7 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
                 PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.MainTank, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB];
         SwordOrder = order;
         world.Teaching.Explain(0, DragonsongP7State.FirstSwordDelay + DragonsongP7State.SwordInterval,
-            "龙王 · 处刑塔", "", role => SwordInstruction(Array.IndexOf(order, role), spots));
+            "龍王 · 處刑塔", "", role => SwordInstruction(Array.IndexOf(order, role), spots));
         void Position(int wave) => ai.Move(0, () => ByRole(role =>
         {
             var rank = Array.IndexOf(order, role);
@@ -77,15 +77,15 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
             ? All.Where(r => !r.IsTank()).OrderBy(r => targets.Choice("p7.trinity", (int)r), StringComparer.Ordinal).ToArray()
             : DragonsongP7State.Catchers;
         var opening = state.Cycles[0].StartingFacing;
-        world.Teaching.Explain(0, state.Cycles[0].ExaflareCastAt, "龙王 · 拉面向", "一仇把龙王拉向 A 或 C，读条开始后锁定方向。",
-            role => role == PartyRole.MainTank ? "先到正点拉面向，等地火起读再去背后。" : "确认龙王背后的位置，准备躲地火。");
+        world.Teaching.Explain(0, state.Cycles[0].ExaflareCastAt, "龍王 · 拉麵向", "一仇把龍王拉向 A 或 C，讀條開始後鎖定方向。",
+            role => role == PartyRole.MainTank ? "先到正點拉麵向，等地火起讀再去背後。" : "確認龍王背後的位置，準備躲地火。");
         ai.Move(0f, () => ByRole(role => DragonsongP7Cycle.Relative(opening, 0, role == PartyRole.MainTank ? 7 : -6)), jitter: 0, precise: true);
         for (var c = 0; c < state.Cycles.Count; c++)
         {
             var cycle = state.Cycles[c];
-            world.Teaching.Explain(cycle.ExaflareCastAt, cycle.Step(3) - cycle.ExaflareCastAt, "龙王 · 连续地火",
-                "以龙王背后的地火为准，一炸后进圆心，二炸后向后退。", _ =>
-                (cycle.Ice[0] ? "月环靠内。" : "钢铁靠外。") + "四炸后双坦和接刀人直线进场。");
+            world.Teaching.Explain(cycle.ExaflareCastAt, cycle.Step(3) - cycle.ExaflareCastAt, "龍王 · 連續地火",
+                "以龍王背後的地火為準，一炸後進圓心，二炸後向後退。", _ =>
+                (cycle.Ice[0] ? "月環靠內。" : "鋼鐵靠外。") + "四炸後雙坦和接刀人直線進場。");
             for (var k = 0; k <= 2; k++)
             {
                 var step = k;
@@ -117,10 +117,10 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
     {
         var first = catchers[catcher++ % catchers.Length];
         var second = catchers[catcher++ % catchers.Length];
-        world.Teaching.Explain(moveAt, hits[1] - moveAt + .4f, "龙王 · 三位一体剑",
-            $"{SeatNames[(int)first]} → {SeatNames[(int)second]} 进脚下接刀，双坦分开。",
-            role => role == first ? "第一刀贴近龙王，判定后退回人群。" : role == second ? "第一刀后进脚下接第二刀。" :
-                role.IsTank() ? "一仇拉正，二仇等下一机制起读后挑衅。" : "避开双坦和接刀人。");
+        world.Teaching.Explain(moveAt, hits[1] - moveAt + .4f, "龍王 · 三位一體劍",
+            $"{SeatNames[(int)first]} → {SeatNames[(int)second]} 進腳下接刀，雙坦分開。",
+            role => role == first ? "第一刀貼近龍王，判定後退回人群。" : role == second ? "第一刀後進腳下接第二刀。" :
+                role.IsTank() ? "一仇拉正，二仇等下一機制起讀後挑釁。" : "避開雙坦和接刀人。");
         IAiMove Formation(bool secondHit)
         {
             var holder = FirstTank();
@@ -186,10 +186,10 @@ public sealed class DragonsongP7MoguAi : IScenarioAi<DragonsongP7State>
         var id = $"p7.tower{index + 1}";
         bool Left(PartyRole role) => targets?.Has(id) == true ? targets.Choice(id, (int)role) == "left"
             : role is PartyRole.RegenHealer or PartyRole.MeleeDpsA or PartyRole.PhysRangedDps;
-        world.Teaching.Explain(cycle.AkhMornCastAt, cycle.TowerAt[^1] - cycle.AkhMornCastAt, "龙王 · 死亡轮回",
-            $"以龙王面向为正前，分摊 {cycle.TowerHits} 次。二仇起读后挑衅。", role =>
-            (role.IsTank() ? "双坦去正后。" : Left(role) ? "去左前方。" : "去右前方。") +
-            (cycle.Ice[1] ? "月环，在目标圈内分摊。" : "钢铁，在目标圈外接第一击，随后向内收。"));
+        world.Teaching.Explain(cycle.AkhMornCastAt, cycle.TowerAt[^1] - cycle.AkhMornCastAt, "龍王 · 死亡輪迴",
+            $"以龍王面向為正前，分攤 {cycle.TowerHits} 次。二仇起讀後挑釁。", role =>
+            (role.IsTank() ? "雙坦去正後。" : Left(role) ? "去左前方。" : "去右前方。") +
+            (cycle.Ice[1] ? "月環，在目標圈內分攤。" : "鋼鐵，在目標圈外接第一擊，隨後向內收。"));
         IAiMove Soak(float radius)
         {
             var spots = DragonsongP7Cycle.Triangle(cycle.TowerFacing, radius);

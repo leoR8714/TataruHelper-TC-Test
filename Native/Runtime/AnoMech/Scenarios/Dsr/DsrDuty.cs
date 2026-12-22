@@ -16,11 +16,11 @@ public static class DsrDuty
 {
     public static IReadOnlyList<DsrStartInfo> Starts { get; } = Enum.GetValues<DsrStart>()
         .Select(start => new DsrStartInfo(start.ToString(), Rules.DsrEncounter.PhaseNames[(int)start], start))
-        .Append(new("P2Thordan:PinnedAsuRoutes", "P2 骑神托尔丹 · 导入路线（独立版本）", DsrStart.P2Thordan, Rules.SanctityRouteProfile.PinnedAsuRoutes))
-        .Append(new("P5Thordan:PinnedFirstTrio", "P5 假神托尔丹 · 首轮罪罚原始信号（独立版本）",DsrStart.P5Thordan,WrathProfile:Rules.WrathProfile.PinnedFirstTrio))
-        .Append(new("P3Nidhogg:PinnedSoulTether","P3 尼德霍格 · 灵魂连线接线（独立版本）",DsrStart.P3Nidhogg,SoulProfile:Rules.SoulTetherProfile.PinnedSoulTether))
-        .Append(new("P6Dragons:PinnedWrothFlames","P6 双龙 · 邪念之炎来源规则（独立版本）",DsrStart.P6Dragons,WrothProfile:Rules.WrothFlameProfile.PinnedWrothFlames))
-        .Concat(Enum.GetValues<DsrStart>().Select(start=>new DsrStartInfo(start+":PinnedDevelopment",Rules.DsrEncounter.PhaseNames[(int)start]+" · 来源组合（未校准开发）",start,
+        .Append(new("P2Thordan:PinnedAsuRoutes", "P2 騎神托爾丹 · 匯入路線（獨立版本）", DsrStart.P2Thordan, Rules.SanctityRouteProfile.PinnedAsuRoutes))
+        .Append(new("P5Thordan:PinnedFirstTrio", "P5 假神托爾丹 · 首輪罪罰原始訊號（獨立版本）",DsrStart.P5Thordan,WrathProfile:Rules.WrathProfile.PinnedFirstTrio))
+        .Append(new("P3Nidhogg:PinnedSoulTether","P3 尼德霍格 · 靈魂連線接線（獨立版本）",DsrStart.P3Nidhogg,SoulProfile:Rules.SoulTetherProfile.PinnedSoulTether))
+        .Append(new("P6Dragons:PinnedWrothFlames","P6 雙龍 · 邪念之炎來源規則（獨立版本）",DsrStart.P6Dragons,WrothProfile:Rules.WrothFlameProfile.PinnedWrothFlames))
+        .Concat(Enum.GetValues<DsrStart>().Select(start=>new DsrStartInfo(start+":PinnedDevelopment",Rules.DsrEncounter.PhaseNames[(int)start]+" · 來源組合（未校準開發）",start,
             Rules.SanctityRouteProfile.PinnedAsuRoutes,Rules.WrathProfile.PinnedFirstTrio,Rules.SoulTetherProfile.PinnedSoulTether,Rules.WrothFlameProfile.PinnedWrothFlames,DsrProfileSet.PinnedDevelopment))).ToArray();
     public static DsrScenario Create(DsrStart start = DsrStart.P1Knights, Rules.SanctityRouteProfile profile = Rules.SanctityRouteProfile.LegacyPractice,Rules.WrathProfile wrathProfile=Rules.WrathProfile.LegacyPractice,Rules.SoulTetherProfile soulProfile=Rules.SoulTetherProfile.LegacyPractice,Rules.WrothFlameProfile wrothProfile=Rules.WrothFlameProfile.LegacyPractice,DsrProfileSet profileSet=DsrProfileSet.Independent) => new(start, sanctityProfile: profile,wrathProfile:wrathProfile,soulProfile:soulProfile,wrothProfile:wrothProfile,profileSet:profileSet);
     public static DsrScenario Create(DsrStartInfo preset)=>Create(preset.Start,preset.Profile,preset.WrathProfile,preset.SoulProfile,preset.WrothProfile,preset.ProfileSet);
@@ -54,11 +54,11 @@ public static class DsrDuty
         start=preset?.Start??default;profile=preset?.Profile??default;wrathProfile=preset?.WrathProfile??default;soulProfile=preset?.SoulProfile??default;wrothProfile=preset?.WrothProfile??default;profileSet=preset?.ProfileSet??default;return preset!=null;
     }
     public static bool TryParseStart(string id, out DsrStart start) => Enum.TryParse(id, false, out start) && Enum.IsDefined(start);
-    public const string DevelopmentValidation="实验入口·未校准开发集合：组合既有来源路线、灵魂接线、首轮罪罚与邪念之炎；连续战斗、FFLogs/攻略/通关录像对照及音画同步尚未验收。";
+    public const string DevelopmentValidation="實驗入口·未校準開發集合：組合既有來源路線、靈魂接線、首輪罪罰與邪念之炎；連續戰鬥、FFLogs/攻略/通關錄影對照及音畫同步尚未驗收。";
     public const bool NativeValidated = false;
     public const bool FullDutyReady = false;
     public const bool ExperimentalPresetsRunnable = true;
-    public const string Validation = "实验预设可运行，未完成原生全流程验证；机制时间轴来自观察数据，伤害/治疗与救援门槛、连续机制 AI、阶段环境/天气/音乐尚未完整校准。";
+    public const string Validation = "實驗預設可執行，未完成原生全流程驗證；機制時間軸來自觀察資料，傷害/治療與救援門檻、連續機制 AI、階段環境/天氣/音樂尚未完整校準。";
 }
 
 public sealed class DsrZone : IZone

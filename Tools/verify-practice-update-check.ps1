@@ -365,7 +365,7 @@ if ($legacyJson) {
     $newLoader = Join-Path $oldProfile ('installedPlugins/tataruhelper/' + $embedded.version)
     $upgraded = Get-Content (Join-Path $newLoader 'tataruhelper.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $newConfig = Join-Path $oldProfile 'pluginConfigs/tataruhelper'
-    Assert ($upgraded.WorkingPluginId -eq $oldId -and $upgraded.Disabled -and $upgraded.Name -ceq '塔塔露帮手' -and $upgraded.InternalName -ceq 'tataruhelper' -and !(Test-Path $oldLoader)) 'Only the new plugin is discoverable and retains the prior identity and disabled flag'
+    Assert ($upgraded.WorkingPluginId -eq $oldId -and $upgraded.Disabled -and $upgraded.Name -ceq '塔塔露幫手' -and $upgraded.InternalName -ceq 'tataruhelper' -and !(Test-Path $oldLoader)) 'Only the new plugin is discoverable and retains the prior identity and disabled flag'
     Assert ([IO.File]::ReadAllText(($newConfig + '.json')) -ceq '{"$type":"AnoMech.Configuration, tataruhelper","Counter":9223372036854775806,"Note":"Moniqi.Practice"}' -and [IO.File]::ReadAllText((Join-Path $newConfig 'dragonsong-practice-v1.json')) -ceq '{"progress":7}' -and !(Test-Path (Join-Path $newConfig 'pending.json'))) 'Upgrade migrates only the configuration type and known progress file'
     Assert ((Test-Path ($oldConfig + '.json')) -and @(Get-ChildItem (Join-Path $oldProfile 'moniqi-install') -Directory -Filter 'legacy-*').Count -eq 1) 'Original configuration and retired plugin remain recoverable'
     $installerType.GetMethod('SaveInstalledRelease', $static).Invoke($null, @($oldProfile.psobject.BaseObject, $embedded.psobject.BaseObject))

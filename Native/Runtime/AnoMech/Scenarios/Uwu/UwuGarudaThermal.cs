@@ -70,23 +70,23 @@ public sealed class UwuGarudaThermal : IScenario
 
     internal static void ExplainThermal(SimWorld world)
     {
-        world.Teaching.Explain(0, 9, "风神 · 羽毛", "", role => role == PartyRole.OffTank
-            ? "先去东侧圈外，等羽毛炸完再独自进圈消两层，消完立刻出圈。"
-            : "去东侧圈外躲羽毛，等 ST 独自消完两层。");
-        world.Teaching.Explain(9, 7, "风神 · 第一轮低气压", "", role => role switch
+        world.Teaching.Explain(0, 9, "風神 · 羽毛", "", role => role == PartyRole.OffTank
+            ? "先去東側圈外，等羽毛炸完再獨自進圈消兩層，消完立刻出圈。"
+            : "去東側圈外躲羽毛，等 ST 獨自消完兩層。");
+        world.Teaching.Explain(9, 7, "風神 · 第一輪低氣壓", "", role => role switch
         {
-            PartyRole.OffTank => "回东侧圈外，留两轮低气压接东线。",
-            PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "留在东侧圈外，攒两层后按 D1、D2 顺序消。",
-            _ => "ST 出圈后进圈，等第一轮低气压消掉再出圈。",
+            PartyRole.OffTank => "回東側圈外，留兩輪低氣壓接東線。",
+            PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "留在東側圈外，攢兩層後按 D1、D2 順序消。",
+            _ => "ST 出圈後進圈，等第一輪低氣壓消掉再出圈。",
         });
-        world.Teaching.Explain(16, 5, "风神 · 第二轮低气压", "", _ => "东侧圈外集合吃第二轮低气压，等近战依次消层。");
-        world.Teaching.Explain(21, 4, "风神 · 近战消层", "", role => role == PartyRole.MeleeDpsA ? "D1 先进圈消两层。" : "");
-        world.Teaching.Explain(25, 4, "风神 · 近战消层", "", role => role == PartyRole.MeleeDpsB ? "D2 等 D1 旋风结束再进圈消两层。" : "");
-        world.Teaching.Explain(29, 9, "风神 · 姐妹接线", "", role => role switch
+        world.Teaching.Explain(16, 5, "風神 · 第二輪低氣壓", "", _ => "東側圈外集合吃第二輪低氣壓，等近戰依次消層。");
+        world.Teaching.Explain(21, 4, "風神 · 近戰消層", "", role => role == PartyRole.MeleeDpsA ? "D1 先進圈消兩層。" : "");
+        world.Teaching.Explain(25, 4, "風神 · 近戰消層", "", role => role == PartyRole.MeleeDpsB ? "D2 等 D1 旋風結束再進圈消兩層。" : "");
+        world.Teaching.Explain(29, 9, "風神 · 姐妹接線", "", role => role switch
         {
-            PartyRole.OffTank => "回场中，出线后向东截线，保持到命中消两层。",
-            PartyRole.CasterDps => "回场中，出线后向西截线，保持到命中消一层。",
-            _ => "回场中站定，让 ST 接东线、D4 接西线。",
+            PartyRole.OffTank => "回場中，出線後向東截線，保持到命中消兩層。",
+            PartyRole.CasterDps => "回場中，出線後向西截線，保持到命中消一層。",
+            _ => "回場中站定，讓 ST 接東線、D4 接西線。",
         });
     }
 
@@ -143,7 +143,7 @@ public sealed class UwuGarudaThermal : IScenario
         world.Events.Add(time, () => StartTethers(distance));
         world.Events.Add(time + 7f, () =>
         {
-            if (!garuda.HasStatus(StatusId.Woken)) world.Fail("迦楼罗未觉醒，双层低气压消除次数不足四次。");
+            if (!garuda.HasStatus(StatusId.Woken)) world.Fail("迦樓羅未覺醒，雙層低氣壓消除次數不足四次。");
         });
         if (!ai) return;
         var moves = new AiManager(world);
@@ -214,7 +214,7 @@ public sealed class UwuGarudaThermal : IScenario
             EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper));
         if (helper == null)
         {
-            world.Fail("无法生成低气压旋风。", freeze: true);
+            world.Fail("無法生成低氣壓旋風。", freeze: true);
             return;
         }
         helper.SetPosition(holder.Position);

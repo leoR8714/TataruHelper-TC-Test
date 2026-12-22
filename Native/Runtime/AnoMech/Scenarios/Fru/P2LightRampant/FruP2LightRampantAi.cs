@@ -11,12 +11,12 @@ namespace AnoMech.Scenarios.Fru.P2LightRampant;
 
 public sealed class FruP2LightRampantAi : IScenarioAi<FruP2LightRampantState>
 {
-    public string Name => "国服 · 正六芒星，顺时针 30° 起跑";
+    public string Name => "國服 · 正六芒星，順時針 30° 起跑";
     public string Group => "CN";
 
     private const float S = 1f / 2.358f;
-    private static readonly string[] TowerNames = ["1（西北）", "C（正南）", "2（东北）", "4（西南）", "A（正北）", "3（东南）"];
-    private static readonly string[] ClockNames = ["北", "东", "西", "南", "西南", "东南", "西北", "东北"];
+    private static readonly string[] TowerNames = ["1（西北）", "C（正南）", "2（東北）", "4（西南）", "A（正北）", "3（東南）"];
+    private static readonly string[] ClockNames = ["北", "東", "西", "南", "西南", "東南", "西北", "東北"];
 
     private FruP2LightRampantState state = null!;
     private SimWorld world = null!;
@@ -26,27 +26,27 @@ public sealed class FruP2LightRampantAi : IScenarioAi<FruP2LightRampantState>
         state = stateParam;
         world = worldParam;
         var ai = new AiManager(world);
-        world.Teaching.Explain(3f, 5.75f, "光之失控 · 双横排", "沿目标圈站两排，北排 MT ST H1 H2，南排 D1 D2 D3 D4。", role =>
-            $"你在{(role.IsDps() ? "南" : "北")}排从西数第 {(int)role % 4 + 1} 位。先数本排光锤圈，有圈出列，剩四人时最右补到对排最右。");
+        world.Teaching.Explain(3f, 5.75f, "光之失控 · 雙橫排", "沿目標圈站兩排，北排 MT ST H1 H2，南排 D1 D2 D3 D4。", role =>
+            $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {(int)role % 4 + 1} 位。先數本排光錘圈，有圈出列，剩四人時最右補到對排最右。");
         world.Teaching.Explain(8.75f, PowerfulLightAt - 8.75f, "光之失控 · 正六芒星",
-            "去掉光锤圈并补位后，从西到东，北排踩 1、C、2，南排踩 3、A、4。", Assignment);
-        world.Teaching.Explain(PowerfulLightAt, 30.52f - PowerfulLightAt, "光之失控 · 光球", "分摊结束后，沿场边躲两轮光球。", role =>
+            "去掉光錘圈並補位後，從西到東，北排踩 1、C、2，南排踩 3、A、4。", Assignment);
+        world.Teaching.Explain(PowerfulLightAt, 30.52f - PowerfulLightAt, "光之失控 · 光球", "分攤結束後，沿場邊躲兩輪光球。", role =>
         {
             var first = state.NorthOrbsFirst ? "正北球先炸，" : "正南球先炸，";
-            if (state.NorthGroup(role)) return first + (state.NorthOrbsFirst ? "东北侧先靠东，再靠北。" : "东北侧先靠北，再靠东。");
-            return first + (state.NorthOrbsFirst ? "西南侧先靠西，再靠南。" : "西南侧先靠南，再靠西。");
+            if (state.NorthGroup(role)) return first + (state.NorthOrbsFirst ? "東北側先靠東，再靠北。" : "東北側先靠北，再靠東。");
+            return first + (state.NorthOrbsFirst ? "西南側先靠西，再靠南。" : "西南側先靠南，再靠西。");
         });
-        world.Teaching.Explain(30.52f, 3.33f, "光之失控 · 中央塔", "两层进塔，其他人留在塔外。", role =>
+        world.Teaching.Explain(30.52f, 3.33f, "光之失控 · 中央塔", "兩層進塔，其他人留在塔外。", role =>
         {
             int stacks = Stacks(role);
-            return $"你有 {stacks} 层过量光，" + (stacks == 2 ? "进场中踩塔。" : "只有 2 层进塔，你在塔外等。");
+            return $"你有 {stacks} 層過量光，" + (stacks == 2 ? "進場中踩塔。" : "只有 2 層進塔，你在塔外等。");
         });
-        world.Teaching.Explain(33.85f, 3.3f, "光之失控 · 强放逐", "双人分摊时 DPS 找 T 奶站正点，分散时各站八方。", role =>
-            !state.Pairs ? $"八人都有分散圈，去{ClockNames[(int)role]}侧，别与他人重叠。" :
-            (role.IsDps() != state.SupportPairs ? "你有分摊点名，" : "搭档有分摊点名，") +
-            $"和 {SeatName(BanishPartner(role))} 去{ClockNames[(int)BanishSeat(role)]}侧两人分摊。");
-        world.Teaching.Explain(37.15f, 8.8f, "光之失控 · 光之海啸", "八道扇形，减员会有人多吃一道。", role =>
-            $"回到{ClockNames[(int)role]}侧八方位，单独引导扇形。");
+        world.Teaching.Explain(33.85f, 3.3f, "光之失控 · 強放逐", "雙人分攤時 DPS 找 T 奶站正點，分散時各站八方。", role =>
+            !state.Pairs ? $"八人都有分散圈，去{ClockNames[(int)role]}側，別與他人重疊。" :
+            (role.IsDps() != state.SupportPairs ? "你有分攤點名，" : "搭檔有分攤點名，") +
+            $"和 {SeatName(BanishPartner(role))} 去{ClockNames[(int)BanishSeat(role)]}側兩人分攤。");
+        world.Teaching.Explain(37.15f, 8.8f, "光之失控 · 光之海嘯", "八道扇形，減員會有人多吃一道。", role =>
+            $"回到{ClockNames[(int)role]}側八方位，單獨引導扇形。");
         ai.Move(3f, () => ByRole(Preposition), jitter: 0, arrivalTime: 8.75f, precise: true);
         ai.Move(9.75f, () => ByRole(role => state.BaitsHammer(role) ? HammerSpot(role, 0) : null), jitter: 0, precise: true);
         ai.Move(10.75f, () => ByRole(role => state.BaitsHammer(role) ? null : Tower(state.Index(role))), jitter: 0, precise: true);
@@ -73,28 +73,28 @@ public sealed class FruP2LightRampantAi : IScenarioAi<FruP2LightRampantState>
         int index = state.Index(role);
         int circles = state.HammerBaiters.Count(r => r.IsDps() == role.IsDps());
         string row = role.IsDps() ? "南排" : "北排";
-        string group = state.NorthGroup(role) ? "北偏东" : "南偏西";
+        string group = state.NorthGroup(role) ? "北偏東" : "南偏西";
         string count = $"{row} {circles} 圈，";
         if (state.BaitsHammer(role))
         {
-            string order = circles == 2 ? (index == 6 ? "你是左圈，走北侧" : "你是右圈，走南侧")
+            string order = circles == 2 ? (index == 6 ? "你是左圈，走北側" : "你是右圈，走南側")
                 : (index == 6 ? "你是北排唯一的圈" : "你是南排唯一的圈");
             string start = index == 6 ? "A 偏 2" : "C 偏 4";
-            return $"{count}{order}。在 {start}（顺时针 30°）起跑，顺时针内圈放四锤，第五锤外引，再去{group}分摊。";
+            return $"{count}{order}。在 {start}（順時針 30°）起跑，順時針內圈放四錘，第五錘外引，再去{group}分攤。";
         }
 
         // Read the settled slots used by Tower(), including the reversed south row.
         bool south = index >= 3;
         string adjust = circles switch
         {
-            0 when role.IsDps() != south => "你在最右，跨排补位后",
-            0 => $"{SeatName(role.IsDps() ? PartyRole.CasterDps : PartyRole.ShieldHealer)} 跨排补位后",
-            1 => "有圈者出列后",
-            _ => $"两圈出列、{SeatName(state.Slot(south ? 3 : 2))} 补入后"
+            0 when role.IsDps() != south => "你在最右，跨排補位後",
+            0 => $"{SeatName(role.IsDps() ? PartyRole.CasterDps : PartyRole.ShieldHealer)} 跨排補位後",
+            1 => "有圈者出列後",
+            _ => $"兩圈出列、{SeatName(state.Slot(south ? 3 : 2))} 補入後"
         };
         int column = south ? 6 - index : index + 1;
-        string wait = index is 0 or 5 ? "靠外等第五锤落地，再" : "";
-        return $"{count}{adjust}你在{(south ? "南" : "北")}排从西数第 {column} 位，踩 {TowerNames[index]} 塔。{wait}沿外圈去{group}分摊。";
+        string wait = index is 0 or 5 ? "靠外等第五錘落地，再" : "";
+        return $"{count}{adjust}你在{(south ? "南" : "北")}排從西數第 {column} 位，踩 {TowerNames[index]} 塔。{wait}沿外圈去{group}分攤。";
     }
 
     private static float HammerSnapshotAt(int wave) => HammerAt(wave) - FruHolyPuddles.SnapshotBeforeHit;

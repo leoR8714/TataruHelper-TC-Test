@@ -15,7 +15,7 @@ public class DragonsongRunTests
     {
         var run = new DragonsongRunFrom(new AnoMech.Scenarios.Dragonsong.P45Rescue.DragonsongP45RescueScenario());
         Assert.That(run.Current, Is.TypeOf<AnoMech.Scenarios.Dragonsong.P45Rescue.DragonsongP45RescueScenario>());
-        Assert.That(run.Name, Does.StartWith("连续练习 P4.5–P7"));
+        Assert.That(run.Name, Does.StartWith("連續練習 P4.5–P7"));
         Assert.That(run.CanComplete, Is.False);
     }
 

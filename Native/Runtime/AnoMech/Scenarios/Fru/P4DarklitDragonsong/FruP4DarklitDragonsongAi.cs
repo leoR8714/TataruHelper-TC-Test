@@ -12,7 +12,7 @@ namespace AnoMech.Scenarios.Fru.P4DarklitDragonsong;
 
 public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : IScenarioAi<FruP4DarklitDragonsongState>
 {
-    public string Name => playerBaitsSomberDance ? "国服 · 翻花绳（玩家坦克引导真夜舞踏）" : "国服 · 翻花绳";
+    public string Name => playerBaitsSomberDance ? "國服 · 翻花繩（玩家坦克引導真夜舞踏）" : "國服 · 翻花繩";
     public string Group => "CN";
 
     private const float S = 1f / 2.358f;
@@ -34,35 +34,35 @@ public sealed class FruP4DarklitDragonsongAi(bool playerBaitsSomberDance) : ISce
         swapped = FlipChainsAndWater(state, initial);
         somberTank = ChooseSomberTank();
         var ai = new AiManager(world);
-        world.Teaching.Explain(14.5f, ChainsAt - 14.5f, "光与暗的龙诗 · 双横排", "北排 MT ST H1 H2，南排 D1 D2 D3 D4。", role =>
-            $"你在{(role.IsDps() ? "南" : "北")}排从西数第 {(int)role % 4 + 1} 位。");
-        world.Teaching.Explain(ChainsAt, 11.2f, "光与暗的龙诗 · 翻花绳", "蝴蝶结不换，矩形左列换，沙漏右上和左下换。", role =>
+        world.Teaching.Explain(14.5f, ChainsAt - 14.5f, "光與暗的龍詩 · 雙橫排", "北排 MT ST H1 H2，南排 D1 D2 D3 D4。", role =>
+            $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {(int)role % 4 + 1} 位。");
+        world.Teaching.Explain(ChainsAt, 11.2f, "光與暗的龍詩 · 翻花繩", "蝴蝶結不換，矩形左列換，沙漏右上和左下換。", role =>
         {
             var index = Index(role);
             var half = North(role) ? "北" : "南";
             var side = index % 4 is 0 or 3 ? "左" : "右";
             if (index < 4)
             {
-                string shape = initial[0] != swapped[0] ? "矩形，左列上下换" :
-                    initial[1] != swapped[1] ? "沙漏，右上左下换" : "蝴蝶结，有线位不换";
-                string swap = initial[index] == role ? "你留原位" : $"你与 {SeatName(initial[index])} 换位";
-                return $"有线是{shape}。{swap}，踩{half}塔{side}侧。";
+                string shape = initial[0] != swapped[0] ? "矩形，左列上下換" :
+                    initial[1] != swapped[1] ? "沙漏，右上左下換" : "蝴蝶結，有線位不換";
+                string swap = initial[index] == role ? "你留原位" : $"你與 {SeatName(initial[index])} 換位";
+                return $"有線是{shape}。{swap}，踩{half}塔{side}側。";
             }
-            string balance = initial[index] != role ? $"两水同侧，你与同列的 {SeatName(initial[index])} 换位，让南北各一水" :
-                Array.IndexOf(initial, state.FreeWater) != Index(state.FreeWater) ? "两水同侧，由带水的无线列换位，你留原位" : "南北各一水，无需换位";
-            return $"无线，{balance}。在{half}半场{side}侧靠中引扇形。";
+            string balance = initial[index] != role ? $"兩水同側，你與同列的 {SeatName(initial[index])} 換位，讓南北各一水" :
+                Array.IndexOf(initial, state.FreeWater) != Index(state.FreeWater) ? "兩水同側，由帶水的無線列換位，你留原位" : "南北各一水，無需換位";
+            return $"無線，{balance}。在{half}半場{side}側靠中引扇形。";
         });
-        world.Teaching.Explain(33.1f, 2.55f, "光与暗的龙诗 · 碎灵一击", "两塔散开，无线向外。", role =>
-            $"向{(North(role) ? "北" : "南")}{(Index(role) % 4 is 0 or 3 ? "偏西" : "偏东")}散开，避开北侧水晶。");
-        world.Teaching.Explain(35.65f, 4.5f, "光与暗的龙诗 · 黑暗之水", "两组各一人带水。", role =>
-            (state.Waters.Contains(role) ? "你带水，" : "你参加分摊，") +
-            $"{(state.EastWing ? "东" : "西")}侧有翼击，随{(North(role) ? "北" : "南")}组去{(state.EastWing ? "西" : "东")}侧四人分摊。");
-        world.Teaching.Explain(40.55f, 6.5f, "光与暗的龙诗 · 真夜舞踏", "先点最远，再点最近，两跳都有范围伤害。", role =>
+        world.Teaching.Explain(33.1f, 2.55f, "光與暗的龍詩 · 碎靈一擊", "兩塔散開，無線向外。", role =>
+            $"向{(North(role) ? "北" : "南")}{(Index(role) % 4 is 0 or 3 ? "偏西" : "偏東")}散開，避開北側水晶。");
+        world.Teaching.Explain(35.65f, 4.5f, "光與暗的龍詩 · 黑暗之水", "兩組各一人帶水。", role =>
+            (state.Waters.Contains(role) ? "你帶水，" : "你參加分攤，") +
+            $"{(state.EastWing ? "東" : "西")}側有翼擊，隨{(North(role) ? "北" : "南")}組去{(state.EastWing ? "西" : "東")}側四人分攤。");
+        world.Teaching.Explain(40.55f, 6.5f, "光與暗的龍詩 · 真夜舞踏", "先點最遠，再點最近，兩跳都有範圍傷害。", role =>
             role == somberTank
-                ? $"去{(baitEast ? "东" : "西")}侧场边引最远，第一跳后贴到首领外侧引最近，提前安排无敌。"
-                : $"随{(North(role) ? "北" : "南")}组靠中线，避开 {SeatName(somberTank)} 的两次范围死刑。");
-        world.Teaching.Explain(50.15f, 10.9f, "死亡轮回 · 四四分摊", "本轮两边各四人，时间结晶后再用一七分摊。", role =>
-            FruPositioning.AkhMornLightParty(role).X < 0 ? "西侧与 MT、H1、D1、D3 一组。" : "东侧与 ST、H2、D2、D4 一组。");
+                ? $"去{(baitEast ? "東" : "西")}側場邊引最遠，第一跳後貼到首領外側引最近，提前安排無敵。"
+                : $"隨{(North(role) ? "北" : "南")}組靠中線，避開 {SeatName(somberTank)} 的兩次範圍死刑。");
+        world.Teaching.Explain(50.15f, 10.9f, "死亡輪迴 · 四四分攤", "本輪兩邊各四人，時間結晶後再用一七分攤。", role =>
+            FruPositioning.AkhMornLightParty(role).X < 0 ? "西側與 MT、H1、D1、D3 一組。" : "東側與 ST、H2、D2、D4 一組。");
         if (encounterOpening)
             ai.Move(6.65f, () => ByRole(_ => Vector3.Zero), jitter: 0f);
         else

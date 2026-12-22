@@ -69,7 +69,7 @@ public sealed class DsrJumpOwnershipTests
                 var towers = scenario.Encounter.Hazards.Where(h => h.ActionId == 26385 && Math.Abs(h.Resolve - new[] { 43.9f, 53.8f, 65.4f }[wave - 1]) < .001f);
                 Assert.That(towers.Any(tower => Rules.Vec2.Distance(tower.Origin, towerPoint) < .001f), Is.True, "The original14m tower prediction is independent of the jump damage origin.");
             }
-            Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason == $"龙眼跳跃 {wave}：分散重叠"), Is.True);
+            Assert.That(scenario.Encounter.Failures.Any(failure => failure.Reason == $"龍眼跳躍 {wave}：分散重疊"), Is.True);
             if (operation == "jump-after-snapshot") { Jump(); return; }
             for (var slot = 0; slot < 8; slot++) Set(slot, new(200, 200));
             AdvanceTo(at + .8f);

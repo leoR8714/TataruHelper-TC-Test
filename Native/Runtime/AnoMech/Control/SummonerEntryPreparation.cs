@@ -13,9 +13,9 @@ internal sealed class SummonerEntryPreparation(DateTime started)
         Action summon, Action enter)
     {
         if (entered) return true;
-        if (!samePlayerInInn) throw new InvalidOperationException("角色、职业或场地已改变，请重新进入练习。");
+        if (!samePlayerInInn) throw new InvalidOperationException("角色、職業或場地已改變，請重新進入練習。");
         if (now - started >= TimeSpan.FromSeconds(10))
-            throw new InvalidOperationException("宝石兽或进场条件尚未就绪。请在旅馆确认宠物栏出现宝石兽，再点击进入场地。");
+            throw new InvalidOperationException("寶石獸或進場條件尚未就緒。請在旅館確認寵物欄出現寶石獸，再點選進入場地。");
         if (!entryReady()) return false;
         if (registered()) { entered = true; enter(); return true; }
         if (!requested) { requested = true; summon(); }

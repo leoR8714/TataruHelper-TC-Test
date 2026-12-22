@@ -44,7 +44,7 @@ public sealed class DsrCauterizeRoleAiTests
             Assert.That(lane.ActionId, Is.EqualTo(member.Slot == 0 || member.Element == "Freezing" ? 27966 : 27967));
         }
         while (encounter.Time < 168.6f) encounter.Advance(.05f);
-        Assert.That(encounter.Failures.Where(failure => failure.Reason.Contains("挡线俯冲")), Is.Empty);
+        Assert.That(encounter.Failures.Where(failure => failure.Reason.Contains("擋線俯衝")), Is.Empty);
         Assert.That(encounter.Party.All(member => member.Element == "" && member.PyreticUntil == 0), Is.True);
     }
 
@@ -73,7 +73,7 @@ public sealed class DsrCauterizeRoleAiTests
             }
             encounter.Advance(.05f);
         }
-        Assert.That(encounter.Failures.Where(failure => failure.Reason.Contains("挡线俯冲") || failure.Reason == "热病期间移动"), Is.Empty);
+        Assert.That(encounter.Failures.Where(failure => failure.Reason.Contains("擋線俯衝") || failure.Reason == "熱病期間移動"), Is.Empty);
         Assert.That(encounter.Party.All(member => member.Element == "" && member.PyreticUntil == 0), Is.True);
         foreach (var lane in encounter.Hazards.Where(h => h.IsWildCharge))
         {

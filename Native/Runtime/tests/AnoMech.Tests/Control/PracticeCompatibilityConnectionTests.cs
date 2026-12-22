@@ -15,7 +15,7 @@ public sealed class PracticeCompatibilityConnectionTests
     [Test]
     public async Task DiagnosticPluginAnswersAcrossReconnectsWithoutSchedulingPractice()
     {
-        const string reason = "国服心跳配置尚未通过 Moniqi 兼容检查。";
+        const string reason = "國服心跳配置尚未通過 Moniqi 相容檢查。";
         using var runtime = new ControlRuntime(() => true);
         var name = "moniqi-compat-test-" + Guid.NewGuid().ToString("N");
         using var server = new ControlPipeServer(runtime, name);

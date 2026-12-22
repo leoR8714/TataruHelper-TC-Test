@@ -154,8 +154,8 @@ public sealed class NpcOrdinaryState
             (20,74) or (20,54) or (20,56) => plan.ActionOverride?.Potency ?? 0, _ => 0 };
         if (potency == 0) { reason = "No explicit fallback; use catalog or report missing effect"; return false; }
         var description = plan.JobId == 20 ? "CN level90 branch; no Raptor/Coeurl Fury; selected positional: " + potency
-            : plan.ActionId == 142 ? "对目标发动冰属性魔法攻击　威力：180" : "对目标发动物理攻击　威力：130";
-        var name = plan.ActionId switch { 142 => "冰结",110 => "失血箭",74 => "双龙脚",54 => "正拳",56 => "崩拳",_ => "" };
+            : plan.ActionId == 142 ? "對目標發動冰屬性魔法攻擊　威力：180" : "對目標發動物理攻擊　威力：130";
+        var name = plan.ActionId switch { 142 => "冰結",110 => "失血箭",74 => "雙龍腳",54 => "正拳",56 => "崩拳",_ => "" };
         spec = new(plan.ActionId, name,
             new[] { new CombatEffectSpec(CombatEffectKind.Damage, potency.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 CombatDataConfidence.ClientDescription, new("2026.10.06.0000.0000", "ActionTransient", plan.ActionId, "Description/direct damage clause", description)) },

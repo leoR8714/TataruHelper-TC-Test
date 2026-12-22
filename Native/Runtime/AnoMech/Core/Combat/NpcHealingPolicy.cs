@@ -22,9 +22,9 @@ public static class NpcHealingPolicy
 
     public const string Evidence = "Sources/Combat/cn-player-actions.raw.json";
     public static readonly NpcHealingAction CureII = new(135, 24, 800, 2000, 2500, 30, 58, 3, 10, 2,
-        new("2026.10.06.0000.0000", "ActionTransient", 135, "Description/job24 level90 branch; " + Evidence, "恢复目标的体力　<colortype(504)><edgecolortype(505)>恢复力：<edgecolortype(0)><colortype(0)><if([gnum68==24],<if([gnum72>=85],800,700)>,700)>"));
+        new("2026.10.06.0000.0000", "ActionTransient", 135, "Description/job24 level90 branch; " + Evidence, "恢復目標的體力　<colortype(504)><edgecolortype(505)>恢復力：<edgecolortype(0)><colortype(0)><if([gnum68==24],<if([gnum72>=85],800,700)>,700)>"));
     public static readonly NpcHealingAction Physick = new(190, 28, 450, 1500, 2500, 30, 58, 3, 4, 0,
-        new("2026.10.06.0000.0000", "ActionTransient", 190, "Description/job28 level90 branch; " + Evidence, "恢复目标的体力　<colortype(504)><edgecolortype(505)>恢复力：<edgecolortype(0)><colortype(0)><if([gnum68==28],<if([gnum72>=85],450,400)>,400)>"));
+        new("2026.10.06.0000.0000", "ActionTransient", 190, "Description/job28 level90 branch; " + Evidence, "恢復目標的體力　<colortype(504)><edgecolortype(505)>恢復力：<edgecolortype(0)><colortype(0)><if([gnum68==28],<if([gnum72>=85],450,400)>,400)>"));
     public static bool TryGetDirectAction(uint jobId, int level, out NpcHealingAction? action)
     {
         action = level == 90 ? jobId switch { 24 => CureII, 28 => Physick, _ => null } : null;

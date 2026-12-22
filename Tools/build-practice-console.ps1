@@ -65,7 +65,7 @@ if ($UpdateBaseUrl -and (([uri]$UpdateBaseUrl).Scheme -ne 'https' -or ([uri]$Upd
 $stage=New-Item -ItemType Directory -Path (Join-Path $qa ([guid]::NewGuid().ToString('N')))
 $files=@('tataruhelper.dll','tataruhelper.json','tataruhelper.deps.json','AnoMech.Relay.dll','NAudio.Core.dll','NAudio.WinMM.dll','NVorbis.dll','LICENSE.AnoMech.md','NOTICE.txt')
 $manifest=Get-Content -Raw -Encoding utf8 (Join-Path $PluginDirectory 'tataruhelper.json')|ConvertFrom-Json
-if($manifest.InternalName -cne 'tataruhelper' -or $manifest.Name -cne '塔塔露帮手' -or
+if($manifest.InternalName -cne 'tataruhelper' -or $manifest.Name -cne '塔塔露幫手' -or
     [Reflection.AssemblyName]::GetAssemblyName((Join-Path $PluginDirectory 'tataruhelper.dll')).Name -cne 'tataruhelper' -or $manifest.DalamudApiLevel -ne 15){throw 'Unexpected plugin identity.'}
 if ([Reflection.AssemblyName]::GetAssemblyName((Join-Path $PluginDirectory 'tataruhelper.dll')).Version.ToString() -ne $manifest.AssemblyVersion) { throw 'Practice assembly version differs from the manifest.' }
 $project = [xml][IO.File]::ReadAllText((Join-Path $PSScriptRoot 'PracticeConsole/PracticeConsole.csproj'))

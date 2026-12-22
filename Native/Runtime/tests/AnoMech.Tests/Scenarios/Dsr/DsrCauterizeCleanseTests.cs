@@ -55,7 +55,7 @@ public sealed class DsrCauterizeCleanseTests
         var member = encounter.Party[4]; member.Position = new(lane.Origin.X, 0);
         encounter.ObserveStatus(4, status, 1, 20);
         Until(encounter, 168.6f);
-        Assert.That(encounter.Failures.Any(failure => failure.Slot == 4 && failure.Reason.Contains("元素抗性错误侧")), Is.True);
+        Assert.That(encounter.Failures.Any(failure => failure.Slot == 4 && failure.Reason.Contains("元素抗性錯誤側")), Is.True);
         Assert.That(member.StatusStacks.ContainsKey(status), Is.False);
         Assert.That(member.StatusStacks.ContainsKey(status == 2898 ? 960 : 3480), Is.True);
         Assert.That(member.Element, Is.EqualTo(status == 2898 ? "Pyretic" : "DeepFreeze"));

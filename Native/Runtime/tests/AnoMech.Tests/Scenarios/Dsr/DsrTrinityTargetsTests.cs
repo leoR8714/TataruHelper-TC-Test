@@ -41,7 +41,7 @@ public sealed class DsrTrinityTargetsTests
         Assert.That(release.ResolvedHitSlots, Is.EquivalentTo(new[] { 3, 4 }));
         Assert.That(hazard.Origin.X, Is.EqualTo(5));
         Assert.That(hazard.Origin.Y, Is.Zero);
-        Assert.That(encounter.Failures.Any(failure => failure.Slot == 4 && failure.Reason == "三位一体·最近非坦克：分散重叠"), Is.True);
+        Assert.That(encounter.Failures.Any(failure => failure.Slot == 4 && failure.Reason == "三位一體·最近非坦克：分散重疊"), Is.True);
     }
 
     [TestCase(false)] [TestCase(true)]

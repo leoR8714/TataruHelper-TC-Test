@@ -23,7 +23,7 @@ public sealed class LastRunTests
         meter.Add(4, 22, false, false, 100, 20);
         meter.Add(7, 25, true, true, 700, 24);
         meter.BeginPhase("Wipe");
-        pull.Failed("首领狂暴（40328）。", true, 25);
+        pull.Failed("首領狂暴（40328）。", true, 25);
         meter.Add(4, 22, false, false, 50, 26);
         var result = pull.Finish(false, true, true, false, true, 30)!;
         Assert.That(result.rows.Select(r => r.role), Is.EqualTo(Enumerable.Range(0, 8)));
@@ -43,12 +43,12 @@ public sealed class LastRunTests
         var pull = new PullStatistics("one", "duty", "P1");
         pull.Failed("earlier enrage", false, 1);
         pull.Death(0, "火焰", common ? 4 : 2, false);
-        pull.Death(6, common ? "火焰" : "跌落场外", 4, false);
+        pull.Death(6, common ? "火焰" : "跌落場外", 4, false);
         var report = pull.Finish(false, true, true, false, true, 4)!;
         Assert.That(report.outcome, Is.EqualTo("wipe"));
-        Assert.That(report.summary, Does.Contain("责任未明").And.Not.Contain("MT"));
+        Assert.That(report.summary, Does.Contain("責任未明").And.Not.Contain("MT"));
         if (common) Assert.That(report.summary, Does.Contain("火焰"));
-        else Assert.That(report.rows[6].advice, Is.EqualTo("远离场边"));
+        else Assert.That(report.rows[6].advice, Is.EqualTo("遠離場邊"));
     }
 
     [TestCase(10, false, true)]
@@ -62,15 +62,15 @@ public sealed class LastRunTests
         if (conflict) pull.ReportMissedTower(4, time);
         pull.Failed(EmptyTower, true, 10);
         var report = pull.Finish(false, true, true, false, true, 15)!;
-        Assert.That(report.summary, Does.Contain("剑塔").And.Not.Contain("ST"));
+        Assert.That(report.summary, Does.Contain("劍塔").And.Not.Contain("ST"));
         Assert.That(report.summary.Contains("D3"), Is.EqualTo(assigned));
-        Assert.That(report.summary.Contains("责任未明"), Is.EqualTo(!assigned));
-        if (assigned) Assert.That(report.rows[6].advice, Is.EqualTo("按顺序进塔"));
+        Assert.That(report.summary.Contains("責任未明"), Is.EqualTo(!assigned));
+        if (assigned) Assert.That(report.rows[6].advice, Is.EqualTo("按順序進塔"));
     }
 
-    [TestCase("Meteor Impact: a Holy Meteor survived its detonation.", "圣陨石")]
-    [TestCase("Haurchefant was defeated before the spear was destroyed.", "奥尔什方")]
-    [TestCase("首领狂暴（40263）。", "保护目标")]
+    [TestCase("Meteor Impact: a Holy Meteor survived its detonation.", "聖隕石")]
+    [TestCase("Haurchefant was defeated before the spear was destroyed.", "奧爾什方")]
+    [TestCase("首領狂暴（40263）。", "保護目標")]
     public void DifferentTerminalReasonDiscardsTowerEvidence(string reason, string translated)
     {
         var pull = new PullStatistics("one", "duty", "phase");
@@ -78,19 +78,19 @@ public sealed class LastRunTests
         pull.Failed(reason, true, 10);
         var report = pull.Finish(false, true, false, false, true, 15)!;
         Assert.That(report.outcome, Is.EqualTo("failed"));
-        Assert.That(report.summary, Does.Contain(translated).And.Contain("责任未明").And.Not.Contain("D1"));
+        Assert.That(report.summary, Does.Contain(translated).And.Contain("責任未明").And.Not.Contain("D1"));
     }
 
     [Test]
     public void CorroboratedTankRuleProvidesAdvice()
     {
-        const string reason = "龙息：坦克未处于本侧最前方";
+        const string reason = "龍息：坦克未處於本側最前方";
         var pull = new PullStatistics("one", "duty", "phase");
         pull.Death(1, reason, 10, false);
         pull.Failed(reason, true, 10);
         var report = pull.Finish(false, true, false, false, true, 15)!;
         Assert.That(report.summary, Does.Contain("ST"));
-        Assert.That(report.rows[1].advice, Is.EqualTo("站本侧最前"));
+        Assert.That(report.rows[1].advice, Is.EqualTo("站本側最前"));
     }
 
     [Test]
@@ -125,8 +125,8 @@ public sealed class LastRunTests
         Frame();
         var published = 0;
         game.LastRunReady += _ => published++;
-        if (death) game.Kill(game.World.Party.Player!, "跌落场外");
-        else game.World.Fail("分散重叠", freeze: false);
+        if (death) game.Kill(game.World.Party.Player!, "跌落場外");
+        else game.World.Fail("分散重疊", freeze: false);
         if (waitForFreeze)
         {
             for (var i = 0; i < 330; i++) Frame();
@@ -150,7 +150,7 @@ public sealed class LastRunTests
         else
         {
             Assert.That(report.outcome, Is.EqualTo("clear"));
-            Assert.That(report.summary, Does.Contain("失误"));
+            Assert.That(report.summary, Does.Contain("失誤"));
         }
     }
 

@@ -141,7 +141,7 @@ public sealed class UwuSpinyPlumeTests
         });
         Assert.That(releases, Is.EqualTo(2));
         Assert.That(maximum, Is.EqualTo(1));
-        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("第一次双层")), Is.True, run.ToString());
+        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("第一次雙層")), Is.True, run.ToString());
     }
 
     [Test]
@@ -160,7 +160,7 @@ public sealed class UwuSpinyPlumeTests
             }
         });
         Assert.That(oneHp, Is.True);
-        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("未在本次开场练习中被击倒")), Is.True, run.ToString());
+        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains("未在本次開場練習中被擊倒")), Is.True, run.ToString());
     }
 
     [TestCase(false)]
@@ -196,6 +196,6 @@ public sealed class UwuSpinyPlumeTests
         Assert.That(seenOne, Is.True);
         Assert.That(burst, Is.EqualTo(!suppressBurst));
         Assert.That(charged, Is.False);
-        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains(suppressBurst ? "未释放" : "第一次双层")), Is.True, run.ToString());
+        Assert.That(run.MechanicFailures.Any(f => f.Reason.Contains(suppressBurst ? "未釋放" : "第一次雙層")), Is.True, run.ToString());
     }
 }

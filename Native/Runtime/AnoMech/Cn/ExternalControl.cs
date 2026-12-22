@@ -34,7 +34,7 @@ internal sealed class ExternalControl
     private bool loaded;
     private string? blocked;
     private AcceptedControl? active;
-    internal string LastDiagnostic { get; private set; } = "本地命令收件箱等待指令；不代表已隔离或已获地图许可。";
+    internal string LastDiagnostic { get; private set; } = "本地命令收件箱等待指令；不代表已隔離或已獲地圖許可。";
 
     internal ExternalControl(string configDirectory, int pid, long startTicks, Action<object> record)
     { directory = configDirectory; this.pid = pid; this.startTicks = startTicks; this.record = record; }
@@ -53,27 +53,27 @@ internal sealed class ExternalControl
             using (var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 ownsInbox = true;
-                if (input.Length > MaxCommandBytes) throw new InvalidDataException("命令文件超过 2048 字节。");
+                if (input.Length > MaxCommandBytes) throw new InvalidDataException("命令檔案超過 2048 位元組。");
                 bytes = new byte[(int)input.Length]; input.ReadExactly(bytes);
             }
             command = Parse(bytes);
             Validate(command, pid, startTicks, utcNow);
-            if (consumed.Contains(command.Nonce)) throw new InvalidDataException("此 nonce 已消费，禁止重放。");
+            if (consumed.Contains(command.Nonce)) throw new InvalidDataException("此 nonce 已消費，禁止重放。");
             // Flush consumption before removing the inbox, enqueueing, or entering any game code.
             Append(command, "consumed", "Command will never be automatically retried.");
             consumed.Add(command.Nonce);
             File.Delete(path);
             ownsInbox = false;
-            if (busy) throw new InvalidDataException("已有手动命令或地图事务正在处理；本命令已消费，未执行。");
+            if (busy) throw new InvalidDataException("已有手動命令或地圖事務正在處理；本命令已消費，未執行。");
             var accepted = new AcceptedControl(command, Enum.Parse<PracticeControlAction>(command.Action, true));
             Append(command, "queued", "Queued for the existing Framework command path.");
-            Receipt(command, "queued", "已持久消费，等待当前 Framework 执行。");
+            Receipt(command, "queued", "已持久消費，等待當前 Framework 執行。");
             active = accepted;
             return accepted;
         }
         catch (Exception ex)
         {
-            LastDiagnostic = "本地命令拒绝：" + ex.Message;
+            LastDiagnostic = "本地命令拒絕：" + ex.Message;
             // Publishers never replace an existing inbox. Release this rejected slot only;
             // after successful consumption a newer publisher may already own the filename.
             if (ownsInbox)
@@ -94,7 +94,7 @@ internal sealed class ExternalControl
     {
         if (!ReferenceEquals(active, accepted)) throw new InvalidOperationException("No matching consumed command.");
         Append(accepted.Command, "executing", "Existing plugin safety checks will run next.");
-        Receipt(accepted.Command, "executing", "正在执行现有插件命令及其全部安全检查。");
+        Receipt(accepted.Command, "executing", "正在執行現有外掛命令及其全部安全檢查。");
         // Slow storage must not extend the command's short validity window.
         Validate(accepted.Command, pid, startTicks, DateTimeOffset.UtcNow);
     }
@@ -109,7 +109,7 @@ internal sealed class ExternalControl
         }
         catch (Exception ex)
         {
-            LastDiagnostic = "命令已消费，完成回执写入失败；不得自动重试：" + ex.Message;
+            LastDiagnostic = "命令已消費，完成回執寫入失敗；不得自動重試：" + ex.Message;
             record(new { Kind = "external_control_completion_unknown", Utc = DateTimeOffset.UtcNow, accepted.Command.Nonce, Message = LastDiagnostic });
         }
         finally { active = null; }
@@ -118,28 +118,28 @@ internal sealed class ExternalControl
     internal static PracticeControlCommand Parse(byte[] bytes)
     {
         using var document = JsonDocument.Parse(bytes);
-        if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("命令必须为 JSON 对象。");
+        if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("命令必須為 JSON 物件。");
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var property in document.RootElement.EnumerateObject())
-            if (!names.Add(property.Name)) throw new InvalidDataException("命令含重复字段。");
+            if (!names.Add(property.Name)) throw new InvalidDataException("命令含重複欄位。");
         string[] expected = ["Schema", "Pid", "ProcessStartUtcTicks", "IssuedUtc", "ExpiresUtc", "Nonce", "Action"];
         if (names.Count != expected.Length || expected.Any(name => !names.Contains(name)))
-            throw new InvalidDataException("命令字段不符合固定 schema。");
+            throw new InvalidDataException("命令欄位不符合固定 schema。");
         return JsonSerializer.Deserialize<PracticeControlCommand>(bytes, Json) ?? throw new InvalidDataException("空命令。");
     }
 
     internal static void Validate(PracticeControlCommand command, int pid, long startTicks, DateTimeOffset now)
     {
-        if (command.Schema != 1) throw new InvalidDataException("不支持的 schema。");
+        if (command.Schema != 1) throw new InvalidDataException("不支援的 schema。");
         if (command.Pid != pid || command.ProcessStartUtcTicks != startTicks || pid <= 0 || startTicks <= 0)
-            throw new InvalidDataException("PID 或进程创建时间不匹配。");
-        if (command.Nonce == Guid.Empty) throw new InvalidDataException("nonce 必须为非空 GUID。");
+            throw new InvalidDataException("PID 或行程建立時間不匹配。");
+        if (command.Nonce == Guid.Empty) throw new InvalidDataException("nonce 必須為非空 GUID。");
         if (command.IssuedUtc.Offset != TimeSpan.Zero || command.ExpiresUtc.Offset != TimeSpan.Zero ||
             command.IssuedUtc > now || command.ExpiresUtc <= now || command.ExpiresUtc <= command.IssuedUtc ||
             command.ExpiresUtc - command.IssuedUtc > TimeSpan.FromMinutes(2))
-            throw new InvalidDataException("命令过期、来自未来或有效期超过两分钟；必须使用 UTC。");
+            throw new InvalidDataException("命令過期、來自未來或有效期超過兩分鐘；必須使用 UTC。");
         if (command.Action is not ("observe" or "enter" or "run" or "reset" or "leave"))
-            throw new InvalidDataException("动作只允许 observe、enter、run、reset、leave。");
+            throw new InvalidDataException("動作只允許 observe、enter、run、reset、leave。");
     }
 
     private void LoadLedger()
@@ -150,12 +150,12 @@ internal sealed class ExternalControl
         {
             foreach (var entry in ReadLedger(Path.Combine(directory, LedgerName), false))
             {
-                if (entry.Schema != 1 || entry.Nonce == Guid.Empty) throw new InvalidDataException("本地命令账本损坏。");
+                if (entry.Schema != 1 || entry.Nonce == Guid.Empty) throw new InvalidDataException("本地命令帳本損壞。");
                 if (entry.Pid == pid && entry.ProcessStartUtcTicks == startTicks) consumed.Add(entry.Nonce);
             }
             loaded = true;
         }
-        catch (Exception ex) { blocked = "命令账本不可用：" + ex.Message; throw new InvalidDataException(blocked, ex); }
+        catch (Exception ex) { blocked = "命令帳本不可用：" + ex.Message; throw new InvalidDataException(blocked, ex); }
     }
 
     private void Append(PracticeControlCommand command, string status, string detail)
@@ -174,7 +174,7 @@ internal sealed class ExternalControl
             using var output = new FileStream(appendPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
             output.Seek(0, SeekOrigin.End); output.Write(bytes); output.Flush(true);
         }
-        catch (Exception ex) { blocked = "命令账本写入失败；本实例停止接收命令：" + ex.Message; throw new InvalidDataException(blocked, ex); }
+        catch (Exception ex) { blocked = "命令帳本寫入失敗；本實例停止接收命令：" + ex.Message; throw new InvalidDataException(blocked, ex); }
         record(new { Kind = "external_control_lifecycle", Entry = entry });
     }
 
@@ -184,7 +184,7 @@ internal sealed class ExternalControl
     private void Receipt(PracticeControlCommand command, string status, string detail)
     {
         AtomicWrite(Path.Combine(directory, ReceiptName), JsonSerializer.SerializeToUtf8Bytes(MakeReceipt(command, status, StoreMessage(command.Nonce, detail))), true);
-        LastDiagnostic = $"本地命令 {command.Action} / {status}：{(detail.Length > 512 ? "详细结果已持久保存。" : detail)}";
+        LastDiagnostic = $"本地命令 {command.Action} / {status}：{(detail.Length > 512 ? "詳細結果已持久保存。" : detail)}";
     }
 
     private const string PayloadPrefix = "@practice-payload-v1:";

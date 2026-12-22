@@ -32,7 +32,7 @@ public sealed class DsrNativeInteractionTests
         Assert.That(scenario.Encounter.Failures, Is.Empty, "A stationary native player is not a movement failure.");
         player.SetPosition(mechanic == "boundary" ? new Vector3(30, 0, 0) : player.Position + new Vector3(1, 0, 0));
         Frame();
-        var reason = mechanic == "boundary" ? "离开场地边界" : "热病期间移动";
+        var reason = mechanic == "boundary" ? "離開場地邊界" : "熱病期間移動";
         Assert.That(scenario.Encounter.Failures.Any(failure => failure.Slot == slot && failure.Reason == reason), Is.True);
         Assert.That(scenario.Encounter.Failed, Is.EqualTo(!protection));
         Assert.That(scenario.Encounter.Paused, Is.EqualTo(!protection));

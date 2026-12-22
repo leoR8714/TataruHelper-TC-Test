@@ -291,7 +291,7 @@ public sealed class ScenarioSession
         statistics?.Failed(reason, freeze && !Plugin.Game.GodMode, world.Events.Elapsed);
         issues.Add(new RunIssue(elapsed, reason));
         DiagnosticLog.Warn($"[ScenarioSession] Mechanic failed at t={elapsed:F2}: {reason}");
-        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[副本练习室] 机制失败：{reason}" });
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[副本練習室] 機制失敗：{reason}" });
         MarkMistake();
         MechanicFailed?.Invoke(reason);
         if (freeze) ScheduleFreeze(force: true);
@@ -307,7 +307,7 @@ public sealed class ScenarioSession
     private void PrintFailureSummary()
     {
         var lines = string.Join("　", issues.Select(i => $"{i.Time:F1} 秒　{i.Description}"));
-        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[副本练习室] 练习失败。{lines}" });
+        Plugin.ChatGui.Print(new XivChatEntry { Type = XivChatType.SystemMessage, Message = $"[副本練習室] 練習失敗。{lines}" });
     }
 
     private void PlayMark(uint actionId)

@@ -34,7 +34,7 @@ public sealed class DsrWrathFirstTrioRulesTests
         var e=Create(19);Advance(e,50.1f);var p=e.PinnedWrathPlan!;PlaceSafe(e,p);e.ProtectedPractice=false;Advance(e,56.215f);
         Assert.That(e.Failed,Is.False,string.Join(";",e.Failures.Select(f=>f.Reason)));Assert.That(p.Tethered.All(slot=>e.Party[slot].StatusStacks.ContainsKey(2941)),Is.True);
         e.Party[p.Defamation].Position=e.Party[p.Tethered[0]].Position;Advance(e,56.3f);
-        Assert.That(e.Failed,Is.True);Assert.That(e.Failures.Any(f=>f.Slot==p.Tethered[0]&&f.Reason.Contains("带魔法易伤")),Is.True);
+        Assert.That(e.Failed,Is.True);Assert.That(e.Failures.Any(f=>f.Slot==p.Tethered[0]&&f.Reason.Contains("帶魔法易傷")),Is.True);
     }
 
     [Test]
@@ -53,10 +53,10 @@ public sealed class DsrWrathFirstTrioRulesTests
         foreach(var member in e.Party)member.Position=new Vec2(0,15);
         e.Party[p.Lightning[0]].Position=new Vec2(-12,0);e.Party[p.Lightning[1]].Position=new Vec2(12,0);
         var collateral=Enumerable.Range(0,8).First(slot=>!p.Lightning.Contains(slot));e.Party[collateral].Position=new Vec2(-12,0);
-        var count=e.Failures.Count;Advance(e,68.7f);Assert.That(e.Failures.Skip(count).Any(f=>f.Reason.Contains("雷光链")),Is.False);
+        var count=e.Failures.Count;Advance(e,68.7f);Assert.That(e.Failures.Skip(count).Any(f=>f.Reason.Contains("雷光鏈")),Is.False);
         e=Create(19);Advance(e,68.5f);p=e.PinnedWrathPlan!;foreach(var member in e.Party)member.Position=new Vec2(0,0);
         count=e.Failures.Count;e.ProtectedPractice=protectedMode;Advance(e,68.7f);
-        Assert.That(e.Failures.Skip(count).Any(f=>f.Reason.Contains("重复承接两次")),Is.True);
+        Assert.That(e.Failures.Skip(count).Any(f=>f.Reason.Contains("重複承接兩次")),Is.True);
         Assert.That(e.Failed,Is.EqualTo(!protectedMode));if(protectedMode)Assert.That(e.Party.All(m=>m.Alive&&m.HP==100),Is.True);
     }
 

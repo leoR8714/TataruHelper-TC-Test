@@ -12,7 +12,7 @@ public static class FruConstants
 
     private static readonly string[] SeatNames = ["MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"];
     internal static string SeatName(PartyRole role) => SeatNames[(int)role];
-    private static readonly string[] Compass = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+    private static readonly string[] Compass = ["北", "東北", "東", "東南", "南", "西南", "西", "西北"];
     internal static string OctantName(int octant) => Compass[octant & 7];
 
     public static IReadOnlyList<Waymark> InnerCircleWaymarks =>

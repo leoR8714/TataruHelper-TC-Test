@@ -45,7 +45,7 @@ public sealed class CombatRelicEquipmentTests
     {
         var items = data.GetExcelSheet<Item>()!;
         var all = items.Where(i => i.LevelEquip == 90 && i.LevelItem.RowId > 1 &&
-            i.EquipSlotCategory.RowId != 0 && i.Name.ExtractText().Contains("曼德维尔")).ToArray();
+            i.EquipSlotCategory.RowId != 0 && i.Name.ExtractText().Contains("曼德維爾")).ToArray();
         Assert.That(all, Has.Length.EqualTo(80));
         foreach (var item in all)
         {
@@ -88,7 +88,7 @@ public sealed class CombatRelicEquipmentTests
     public void InstalledCompanyActionsAreCoveredAtCombatLevels()
     {
         var ids = data.GetExcelSheet<Lumina.Excel.Sheets.Status>()!
-            .Where(s => s.Name.ExtractText().StartsWith("部队特效：")).Select(s => s.RowId).ToArray();
+            .Where(s => s.Name.ExtractText().StartsWith("部隊特效：")).Select(s => s.RowId).ToArray();
         Assert.That(ids, Has.Length.EqualTo(17));
         foreach (var id in ids)
         {

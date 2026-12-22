@@ -58,7 +58,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly object lifetime = new();
     private bool disposed;
     private bool practiceStarted;
-    private string? practiceUnavailable = "正在初始化练习功能。";
+    private string? practiceUnavailable = "正在初始化練習功能。";
 
     internal static Configuration Config { get; private set; } = null!;
     internal static Game Game { get; private set; } = null!;
@@ -105,11 +105,11 @@ public sealed class Plugin : IDalamudPlugin
             legacyControlPipe = new ControlPipeServer(runtimeControl, optionalLegacyEndpoint: true);
             BridgeWindow = new ClientBridgeWindow(() => practiceUnavailable, this);
             windowSystem.AddWindow(BridgeWindow);
-            if (!RegisterCommand(CommandName, "打开塔塔露帮手的练习控制台。"))
-                throw new InvalidOperationException("/tataruhelper 已被占用。");
-            RegisterCommand("/moniqi", "兼容命令，等同于 /tataruhelper。");
-            RegisterCommand(CommandAlias, "兼容命令，等同于 /tataruhelper。");
-            RegisterCommand(LegacyCommandName, "兼容命令，等同于 /tataruhelper。");
+            if (!RegisterCommand(CommandName, "打開塔塔露幫手的練習控制台。"))
+                throw new InvalidOperationException("/tataruhelper 已被佔用。");
+            RegisterCommand("/moniqi", "相容命令，等同於 /tataruhelper。");
+            RegisterCommand(CommandAlias, "相容命令，等同於 /tataruhelper。");
+            RegisterCommand(LegacyCommandName, "相容命令，等同於 /tataruhelper。");
             PluginInterface.UiBuilder.Draw += windowSystem.Draw;
             PluginInterface.UiBuilder.Draw += MechanicTeachingOverlay.Draw;
             PluginInterface.UiBuilder.OpenConfigUi += ToggleConfigUi;
@@ -592,10 +592,10 @@ public sealed class Plugin : IDalamudPlugin
         switch (args.Trim())
         {
             case "rooms":
-                ChatGui.Print("[塔塔露帮手] 请在桌面控制台的「联机房间」页管理房间。");
+                ChatGui.Print("[塔塔露幫手] 請在桌面控制台的「聯機房間」頁管理房間。");
                 break;
             case "leave":
-                if (practiceUnavailable is { } reason) ChatGui.Print($"[塔塔露帮手] {reason}");
+                if (practiceUnavailable is { } reason) ChatGui.Print($"[塔塔露幫手] {reason}");
                 else Runs.Leave();
                 break;
             // Dragonsong's FFLogs numbers and the bots' fight (Sources/DSR-SIM-PLAN.md); read at the
@@ -603,7 +603,7 @@ public sealed class Plugin : IDalamudPlugin
             case "numbers on" or "numbers off":
                 Config.DragonsongRealDamage = args.Trim() == "numbers on";
                 Config.Save();
-                DiagnosticLog.Info($"龙诗数值与队友战斗：{(Config.DragonsongRealDamage ? "开（下次开始生效）" : "关")}");
+                DiagnosticLog.Info($"龍詩數值與隊友戰鬥：{(Config.DragonsongRealDamage ? "開（下次開始生效）" : "關")}");
                 break;
             default:
                 BridgeWindow.Toggle();
@@ -620,7 +620,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         if (combatRuntime == null)
         {
-            reason = "战斗模型还没有初始化。";
+            reason = "戰鬥模型還沒有初始化。";
             return false;
         }
         return combatRuntime.TryUseQuickMedicine(out reason);
