@@ -90,11 +90,14 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
         PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -1f),
         PartyRole.OffTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, 3.5f),
         PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, -7f),
-        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => UnrotatedTower(1),
-        _ => UnrotatedTower(2),
+        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => UnrotatedTower(SwapLaterTowers() ? 2 : 1),
+        _ => UnrotatedTower(SwapLaterTowers() ? 1 : 2),
     };
 
-    // 非待機塔是第二座塔，待機塔是第三座塔。回傳未旋轉座標，呼叫端再旋轉。
+    // EastSecond true 對應補丁 _step +1。第二塔是待機安全塔時，交換後兩組。
+    private bool SwapLaterTowers() => (state.EastSecond ? 1 : -1) == (state.DarkFirst ? -1 : 1);
+
+    // 未交換時 D1 D2 去第二塔、D3 D4 去第三塔；交換時對調。回傳未旋轉座標，呼叫端再旋轉。
     private Vector3 UnrotatedTower(int tower)
     {
         var rotated = state.TowerPosition(tower);
