@@ -15,9 +15,9 @@ namespace AnoMech.Scenarios.Dragonsong.P5WrathOfTheHeavens;
 //   to 10; the five others along the east edge, 2 to 4;
 // - off the twisters inward, then everyone to one of eight 45° spokes for Ascalon's Mercy Revealed
 //   (the green marker on Ser Charibert's side, 18y out, where the dragons' lanes cross);
-// - the Liquid Heaven target walks its pools up the east edge, the Altar Flare target its puddles
-//   up the west edge, and everyone meets in Ser Grinnaux's 6y pocket; the two Thunderstruck stand on
-//   its far side 9y apart, the rest on its near side.
+// - TUUF: Liquid Heaven is baited on the dive-east side and enters Grinnaux's pocket from the side;
+//   Altar Pyre is baited on the opposite side, then both move toward Grinnaux. Thunderstruck stand
+//   outside the stack; everyone else stacks toward the center.
 // Then the tanks: the main tank takes Heavenly Heel, the off tank the three Mights north of the boss.
 // UNVERIFIED: the guide places the idle five 15° apart and doesn't spread the proteans; here they
 // take 45° spokes so no one stands in two cones. The routes are this AI's, read off the frames.
@@ -74,20 +74,23 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         ai.Move(ProteansAt + 0.07f, () => ByRole(role => role == state.GreenTarget || role == state.LiquidTarget || role == state.AltarTarget ? null : pocket[role]));
         if (!greenHasAltar)
             ai.Move(CauterizeCastAt + 0.1f, () => ByRole(role => role == state.GreenTarget ? pocket[role] : null));
-        float[] liquidRoute = [115f, 95f, 75f, 55f];
-        for (var i = 0; i < liquidRoute.Length; i++)
+        // Dive-east is the Liquid Heaven side. Drops stay outside the pocket, then the player enters from that side.
+        var liquidSide = state.DiveBearing + 90f;
+        float[] liquidEast = [55f, 80f, 105f, 130f, 150f];
+        for (var i = 0; i < liquidEast.Length; i++)
         {
-            var b = g + liquidRoute[i];
-            ai.Move(LiquidHeavenAt[i] + 0.03f, () => ByRole(role => role == state.LiquidTarget ? Bearing(b, 18f) : null), jitter: 0.2f);
+            var next = Bearing(state.DiveBearing + liquidEast[i], 17f);
+            ai.Move(LiquidHeavenAt[i] + 0.03f, () => ByRole(role => role == state.LiquidTarget ? next : null), jitter: 0.2f);
         }
-        ai.Move(LiquidHeavenAt[^1] + 0.03f, () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
-        // A green Altar target leaves later and has farther to run. Cut in
-        // along the west side so the fourth puddle still clears the pocket.
-        float[] altarRoute = greenHasAltar ? [220f, 246f, 278f] : [250f, 275f, 300f];
-        for (var i = 0; i < altarRoute.Length; i++)
+        ai.Move(LiquidHeavenAt[^1] + 0.45f, () => ByRole(role => role == state.LiquidTarget ? SideEntry(g, liquidSide) : null));
+        ai.Move(LiquidHeavenAt[^1] + 0.55f, () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
+        // Altar Pyre is baited on the dive-west side, then the target walks toward Grinnaux.
+        var west = state.DiveBearing - 90f;
+        float[] altarWest = [-40f, -10f, 20f, 50f];
+        for (var i = 0; i < altarWest.Length; i++)
         {
             var at = greenHasAltar && i == 0 ? CauterizeCastAt + .1f : AltarFlareCastAt[i] + .03f;
-            var next = Bearing(g + altarRoute[i], greenHasAltar ? 15f : 18f);
+            var next = Bearing(west + altarWest[i], 18f);
             ai.Move(at, () => ByRole(role => role == state.AltarTarget ? next : null), jitter: 0.2f);
         }
         ai.Move(AltarFlareCastAt[^1] + 0.03f, () => ByRole(role => role == state.AltarTarget ? pocket[role] : null));
@@ -100,9 +103,17 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
                 ai.Move(HeavenlyHeelCastAt + offset, () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
     }
 
-    // In Ser Grinnaux's frame (him 9y north): the Thunderstruck two 5y out on his far side, 8y apart, the
-    // rest on his near side. The Altar Flare target comes in from the west edge and the Liquid Heaven
-    // target from the east, each 2.5s before Empty Dimension, so each takes a spot on its own side.
+    private Vector3 SideEntry(float g, float east)
+    {
+        var pocket = Bearing(g, GrinnauxRadius);
+        var from = Bearing(east, GrinnauxRadius + 4f);
+        var delta = from - pocket;
+        var length = delta.Length();
+        return length < 0.1f ? pocket : pocket + delta * (4.5f / length);
+    }
+
+    // In Ser Grinnaux's frame (him 9y north): the Thunderstruck two stand outside the stack, 8y apart,
+    // and the rest stand toward the center. Liquid Heaven enters from the dive-east side.
     private Dictionary<PartyRole, Vector3> PocketSpots(float g)
     {
         Vector3 Rot(Vector3 p) => Bearing(g + MathF.Atan2(p.X, -p.Z) * 180f / MathF.PI, p.Length());

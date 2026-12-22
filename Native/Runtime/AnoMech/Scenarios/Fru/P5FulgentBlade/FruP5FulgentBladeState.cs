@@ -57,6 +57,19 @@ public sealed class FruP5FulgentBladeState
 
     public Vector3 Origin => Place(Pocket);
 
+    // The first seam group is the pair that glows first. Its midpoint, seen from the pocket, is the side to dodge toward.
+    public bool FirstGlowOnRight
+    {
+        get
+        {
+            var mid = (Seam(0, 0).Position + Seam(0, 1).Position) * 0.5f;
+            var pocket = Place(Vector3.Transform(Pocket, Quaternion.CreateFromAxisAngle(Vector3.UnitY, Rotation)));
+            var outward = Vector3.Normalize(pocket);
+            var right = new Vector3(-outward.Z, 0f, outward.X);
+            return Vector3.Dot(mid - pocket, right) >= 0f;
+        }
+    }
+
     // Maps a point of the unmirrored layout into the arena.
     public Vector3 Place(Vector3 layout) => Mirrored ? new Vector3(-layout.X, layout.Y, layout.Z) : layout;
 

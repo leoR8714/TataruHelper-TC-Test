@@ -22,8 +22,9 @@ public sealed class FruP5FulgentBladeHinoAi : IScenarioAi<FruP5FulgentBladeState
         state = stateParam;
         var ai = new AiManager(world);
         var pocket = state.Origin switch { { X: > 0 } => "東", { X: < 0 } => "西", { Z: > 0 } => "南", _ => "北" };
-        world.Teaching.Explain(13.2f, 18.7f, "光塵之劍 · 連續直線", "八人一起躲避，隨後分成兩組。", _ =>
-            $"先在場中偏{pocket}集合。直線從劍痕向兩邊推進，每輪等身邊的直線炸過，再穿進已炸區。");
+        world.Teaching.Explain(13.2f, 18.7f, "光塵之劍 · 連續直線", "八人一起躲避，隨後分成兩組。", role =>
+            $"先在場中偏{pocket}集合。先躲進菱形，再往先發光的{(state.FirstGlowOnRight ? "右" : "左")}側躲。" +
+            (role == PartyRole.MainTank ? "MT 留在菱形靠場中的內角，避免把首領轉歪。" : "跟著菱形與先發光的一側移動。"));
         world.Teaching.Explain(31.9f, 4f, "死亡輪迴 · 四四分攤", "首領左右各點一人。", role =>
             "Nukemaru：面向首領，左組 MT、H1、D1、D3，右組 ST、H2、D2、D4。" + (FruPositioning.FirstLightParty(role)
                 ? "你在左組，靠左四人分攤。"
@@ -33,14 +34,14 @@ public sealed class FruP5FulgentBladeHinoAi : IScenarioAi<FruP5FulgentBladeState
             var tank = (FruP5FulgentBladeScenario.ActiveTank(world) as ISimPartyMember)?.Role;
             return ByRole(role => role == tank ? TankNorthOfBoss : null);
         });
-        ai.Move(13.2f, () => ByRole(_ => state.Origin), jitter: 0f, arrivalTime: 17.2f);
+        ai.Move(13.2f, () => ByRole(_ => Dodge(0, PartyRole.CasterDps)), jitter: 0f, arrivalTime: 17.2f);
         for (var step = 0; step < 6; step++)
         {
             var dodge = step;
             // The first group is the last to snapshot each wave. Move inside the pocket only
             // after it passes. A hardcaster may use the slack before the next group's snapshot.
             var opens = FruP5FulgentBladeState.HitAt(0, dodge) + .08f;
-            ai.Move(opens, () => ByRole(_ => Dodge(dodge)), jitter: 0f, arrivalTime: BeforeStripsRoll(dodge),
+            ai.Move(opens, () => ByRole(role => Dodge(dodge, role)), jitter: 0f, arrivalTime: BeforeStripsRoll(dodge),
                 castWindowEnd: member => FruPositioning.CanTimePartyCast(world, member)
                     ? FirstStripSnapshot(dodge + 1) : null);
         }
@@ -61,16 +62,19 @@ public sealed class FruP5FulgentBladeHinoAi : IScenarioAi<FruP5FulgentBladeState
 
     private static readonly Vector3 TankNorthOfBoss = new(0f, 0f, -6f);
 
-    private Vector3 Dodge(int step)
+    private Vector3 Dodge(int step, PartyRole role)
     {
-        var offset = step switch
-        {
-            0 or 5 => new Vector3(-1.15f, 0f, -2.77f),
-            1 or 4 => new Vector3(1.15f, 0f, 2.77f),
-            2 => new Vector3(-2.77f, 0f, 1.15f),
-            _ => new Vector3(2.77f, 0f, -1.15f),
-        };
-        return state.Place(state.Pocket + Vector3.Transform(offset * FruSimUnitsToYalms, Quaternion.CreateFromAxisAngle(Vector3.UnitY, state.Rotation)));
+        var outward = state.Pocket.LengthSquared() > 0.01f ? Vector3.Normalize(state.Pocket) : Vector3.UnitZ;
+        var right = new Vector3(-outward.Z, 0f, outward.X);
+        var glow = state.FirstGlowOnRight ? 1f : -1f;
+        // Into the diamond on even steps, then toward the side that glowed first. The last diamond needs no side dodge.
+        var intoDiamond = step % 2 == 0 || step >= 4;
+        var layout = state.Pocket;
+        if (role == PartyRole.MainTank && step < 4)
+            layout -= outward * 2.1f;
+        else if (!intoDiamond)
+            layout += right * (glow * 2.2f);
+        return state.Place(Vector3.Transform(layout, Quaternion.CreateFromAxisAngle(Vector3.UnitY, state.Rotation)));
     }
 
     private Vector3? LightPartyStack(PartyRole role)

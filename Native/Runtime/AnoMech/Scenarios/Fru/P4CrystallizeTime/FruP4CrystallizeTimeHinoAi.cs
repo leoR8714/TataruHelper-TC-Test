@@ -66,29 +66,16 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
             "紅色接龍頭消爪，藍色踩龍頭留下的圈消牙。", DragonInstruction);
 
         world.Events.Add(15.5f, () => FollowRoute(state.SlowNorthwest ? PRE_HG_1_NW : PRE_HG_1_NE, arriveBy: 22.7f));
-        world.Events.Add(23.3f, () => FollowRoute(state.SlowNorthwest ? POST_HG_1_NW : POST_HG_1_NE, arriveBy: 25.9f));
+        // Nukemaru after the opening: red ice stays east/west until the head hits, then the ice nearer the steel joins the stack and the other sprints north.
+        world.Events.Add(23.3f, () => MoveEveryBot(HoldIceOrSouth, arriveBy: 25.6f));
         world.Events.Add(25.9f, RememberWhoAeroKnocksBack);
-        world.Events.Add(26f, () => FollowRoute(PUDDLE_DODGE));
-        world.Events.Add(26.7f, () => FollowRoute(state.SlowNorthwest ? POST_KB_NW : POST_KB_NE, arriveBy: 28.2f));
-        world.Events.Add(28.5f, () => FollowRoute(state.SlowNorthwest ? POST_HG_2_NW : POST_HG_2_NE, arriveBy: 28.8f));
-        world.Events.Add(29.8f, () => FollowRoute(state.East ? POST_UD_E : POST_UD_W, arriveBy: 31.5f));
-        world.Events.Add(31.5f, () => FollowRoute(state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W, arriveBy: 32f));
-        world.Events.Add(33.6f, () => FollowRoute(state.East ? POST_HG_3_E : POST_HG_3_W, arriveBy: 34.1f));
-        world.Events.Add(34.6f, () => FollowRoute(state.East ? POST_EXA_2_E : POST_EXA_2_W, arriveBy: 36.1f));
-        world.Events.Add(36.5f, () => FollowRoute(state.Corner switch
-        {
-            CrystallizeCorner.NW => POST_EXA_3_NW,
-            CrystallizeCorner.NE => POST_EXA_3_NE,
-            CrystallizeCorner.SE => POST_EXA_3_SE,
-            _ => POST_EXA_3_SW,
-        }, arriveBy: 38.1f));
-        world.Events.Add(38.9f, () => FollowRoute(state.Corner switch
-        {
-            CrystallizeCorner.NW => POST_EXA_4_NW,
-            CrystallizeCorner.NE => POST_EXA_4_NE,
-            CrystallizeCorner.SE => POST_EXA_4_SE,
-            _ => POST_EXA_4_SW,
-        }, arriveBy: 40.5f));
+        world.Events.Add(26.15f, () => MoveEveryBot(AfterIce, arriveBy: 27.6f));
+        world.Events.Add(27.4f, () => MoveEveryBot(AfterSecondHourglass, arriveBy: 28.7f));
+        world.Events.Add(29.1f, () => MoveEveryBot(WindIntercept, arriveBy: 30.4f));
+        world.Events.Add(31.7f, BeginPuddleCleanse);
+        world.Events.Add(34.3f, () => MoveEveryBot(FirstLineSafe, arriveBy: 35.6f));
+        world.Events.Add(36.4f, () => MoveEveryBot(SecondLineSafe, arriveBy: 38.6f));
+        world.Events.Add(39.1f, () => MoveEveryBot(_ => Vector3.Zero, arriveBy: 40.6f));
         var resistFirst = encounterReturn && world.PrepareEnemyDamageAbsorption != null;
         world.Teaching.Explain(StopCleansingAt, ReturnSavedAt - StopCleansingAt, "時間結晶 · Y 字回返",
             $"以第二組地火起點{(state.North ? " A" : " C")}為 12 點。", role =>
@@ -97,14 +84,14 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
         world.Teaching.Explain(ReturnSavedAt, StunAt - ReturnSavedAt, "時間結晶 · 碎靈一擊",
             "碎靈一擊點一人，所有人按相對方向分散。", role => "避免重疊，" + (role switch
             {
-                PartyRole.MainTank => "沿左前方去場邊。",
-                PartyRole.OffTank => "沿右前方去場邊。",
-                PartyRole.PhysRangedDps => "去左上。",
-                PartyRole.CasterDps => "去右上。",
-                PartyRole.RegenHealer => "去正左。",
-                PartyRole.ShieldHealer => "去正右。",
-                PartyRole.MeleeDpsA => "去左下。",
-                _ => "去右下。"
+                PartyRole.MainTank => "去相對左前。",
+                PartyRole.OffTank => "去相對右前。",
+                PartyRole.PhysRangedDps => "去相對左上。",
+                PartyRole.CasterDps => "去相對右上。",
+                PartyRole.RegenHealer => "去相對正左。",
+                PartyRole.ShieldHealer => "去相對正右。",
+                PartyRole.MeleeDpsA => "去相對左下。",
+                _ => "去相對右下。"
             }) + (resistFirst ? "碎靈一擊後開防擊退，擋第一下，吃第二下。" : "回返後吃兩次擊退。"));
         world.Teaching.Explain(StunEndsAt, 11.5f, "死亡輪迴 · 一七分攤", "回中後再分組，四次判定結束再集合。", role =>
             role != PartyRole.MainTank ? "去東側與 ST 七人分攤。" :
@@ -161,12 +148,14 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
         var opposite = state.SlowNorthwest ? "東南" : "西南";
         var assignment = assignments[role];
         if (assignment is CrystallizeTimeAssignment.IceWest or CrystallizeTimeAssignment.IceEast)
-            return $"紅冰的爪先到期，去{(assignment == CrystallizeTimeAssignment.IceWest ? "西" : "東")}側接第一次龍頭，同時放冰，隨後讓出地面圈。";
+        {
+            bool steel = assignment == CrystallizeTimeAssignment.IceWest == state.SlowNorthwest;
+            return $"紅冰先在{(assignment == CrystallizeTimeAssignment.IceWest ? "西" : "東")}側等龍頭。冰炸開後，{(steel ? "你靠近藍火，北上加入分攤" : "你衝刺去北側，避開沙漏")}。";
+        }
         if (assignment is CrystallizeTimeAssignment.AeroWest or CrystallizeTimeAssignment.AeroEast)
         {
             bool west = assignment == CrystallizeTimeAssignment.AeroWest;
-            string water = west != state.SlowNorthwest ? "和藍水組分攤" : "和藍水組拉開";
-            return $"紅風去{(west ? "西南" : "東南")}，{water}。讓紅冰先消爪，放風後接第二次龍頭消爪。";
+            return $"紅風去{(west ? "西南" : "東南")}。讓紅冰先消爪，第二次沙漏後先讓龍頭打到自己，再離開交叉點。";
         }
         var side = assignment is CrystallizeTimeAssignment.Eruption or CrystallizeTimeAssignment.Ice ? "西" : "東";
         var source = assignment is CrystallizeTimeAssignment.Eruption or CrystallizeTimeAssignment.Darkness ? "紅冰" : "紅風";
@@ -268,8 +257,7 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
         var holds = bot.HasStatus(StatusId.Wyrmclaw);
         if (holds) { holdingClaw.Add(role); return; }
         if (!holdingClaw.Remove(role) || state.Debuff(role) != CrystallizeDebuff.RedAero) return;
-        var escape = state.East ? POST_EARLY_SOAK_E : POST_EARLY_SOAK_W;
-        MoveNow(bot, role, escape[assignments[role]].Position);
+        MoveNow(bot, role, assignments[role] == CrystallizeTimeAssignment.AeroWest ? new Vector3(-8f, 0f, 12f) : new Vector3(8f, 0f, 12f));
     }
 
     private void ReactToFangCleansed(SimCharacter bot, PartyRole role)
@@ -278,16 +266,8 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
         if (holds) { holdingFang.Add(role); return; }
         if (!holdingFang.Remove(role) || elapsed >= StopCleansingAt) return;
         puddleTargets.Remove(role);
-        if (AfterCleanse.TryGetValue(assignments[role], out var next)) MoveNow(bot, role, next.Position);
+        MoveNow(bot, role, SecondLineSafe(role));
     }
-
-    private IReadOnlyDictionary<CrystallizeTimeAssignment, CrystallizeTimeDestination> AfterCleanse => state.Corner switch
-    {
-        CrystallizeCorner.NW => POST_SOAK_TARGET_NW,
-        CrystallizeCorner.NE => POST_SOAK_TARGET_NE,
-        CrystallizeCorner.SE => POST_SOAK_TARGET_SE,
-        _ => POST_SOAK_TARGET_SW,
-    };
 
     private void ChasePuddles()
     {
@@ -297,50 +277,117 @@ public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
                 bot.MoveTo(puddle, RunSpeed);
     }
 
-    private Vector3 Relative(float right, float forward) => new Vector3(right, 0, -forward) * (state.North ? 1 : -1);
+    private bool SteelIceWest => state.SlowNorthwest;
 
-    private int FirstWaveSide => state.East == state.North ? 1 : -1;
+    private Vector3 HoldIceOrSouth(PartyRole role) => assignments[role] switch
+    {
+        CrystallizeTimeAssignment.IceWest => new Vector3(-12.6f, 0f, 0f),
+        CrystallizeTimeAssignment.IceEast => new Vector3(12.6f, 0f, 0f),
+        CrystallizeTimeAssignment.AeroWest => new Vector3(-12f, 0f, 14f),
+        CrystallizeTimeAssignment.AeroEast => new Vector3(12f, 0f, 14f),
+        CrystallizeTimeAssignment.Eruption => new Vector3(state.SlowNorthwest ? -8f : 8f, 0f, -11f),
+        _ => new Vector3(state.SlowNorthwest ? 6f : -6f, 0f, 13f),
+    };
+
+    private Vector3 AfterIce(PartyRole role)
+    {
+        var assignment = assignments[role];
+        if (assignment == CrystallizeTimeAssignment.IceWest && SteelIceWest) return new Vector3(-4f, 0f, -8f);
+        if (assignment == CrystallizeTimeAssignment.IceEast && !SteelIceWest) return new Vector3(4f, 0f, -8f);
+        if (assignment is CrystallizeTimeAssignment.IceWest or CrystallizeTimeAssignment.IceEast)
+            return new Vector3(assignment == CrystallizeTimeAssignment.IceWest ? -10f : 10f, 0f, -6f);
+        if (assignment == CrystallizeTimeAssignment.Eruption) return new Vector3(state.SlowNorthwest ? -6f : 6f, 0f, -9f);
+        return HoldIceOrSouth(role);
+    }
+
+    private Vector3 AfterSecondHourglass(PartyRole role)
+    {
+        var assignment = assignments[role];
+        if (assignment is CrystallizeTimeAssignment.AeroWest) return new Vector3(-9f, 0f, 9f);
+        if (assignment is CrystallizeTimeAssignment.AeroEast) return new Vector3(9f, 0f, 9f);
+        if (assignment is CrystallizeTimeAssignment.IceWest or CrystallizeTimeAssignment.IceEast)
+            return new Vector3(assignment == CrystallizeTimeAssignment.IceWest ? -8f : 8f, 0f, -8f);
+        return new Vector3(0f, 0f, -6f);
+    }
+
+    private Vector3 WindIntercept(PartyRole role)
+    {
+        var assignment = assignments[role];
+        var holdsClaw = world.Party.Get(role)?.HasStatus(StatusId.Wyrmclaw) == true;
+        if (assignment == CrystallizeTimeAssignment.AeroWest && holdsClaw) return new Vector3(-8.9f, 0f, 8.9f);
+        if (assignment == CrystallizeTimeAssignment.AeroEast && holdsClaw) return new Vector3(8.9f, 0f, 8.9f);
+        if (assignment is CrystallizeTimeAssignment.AeroWest) return new Vector3(-8f, 0f, 12f);
+        if (assignment is CrystallizeTimeAssignment.AeroEast) return new Vector3(8f, 0f, 12f);
+        return AfterSecondHourglass(role);
+    }
+
+    private void BeginPuddleCleanse()
+    {
+        puddleTargets.Clear();
+        var sources = new[]
+        {
+            CrystallizeTimeAssignment.IceWest, CrystallizeTimeAssignment.IceEast,
+            CrystallizeTimeAssignment.AeroWest, CrystallizeTimeAssignment.AeroEast,
+        };
+        var blues = new[]
+        {
+            CrystallizeTimeAssignment.Water, CrystallizeTimeAssignment.Ice,
+            CrystallizeTimeAssignment.Darkness, CrystallizeTimeAssignment.Eruption,
+        };
+        for (var i = 0; i < blues.Length; i++)
+        {
+            var role = RoleOf(blues[i]);
+            puddleTargets[role] = sources[i];
+            if (role == world.Party.PlayerRole) world.Teaching.Point(role, state.DragonPuddles.GetValueOrDefault(RoleOf(sources[i])));
+        }
+    }
+
+    private Vector3 FirstLineSafe(PartyRole role)
+    {
+        var x = state.East ? 8f : -8f;
+        return new Vector3(x, 0f, role.IsTank() ? -1f : 1f);
+    }
+
+    private Vector3 SecondLineSafe(PartyRole role)
+    {
+        var z = state.North ? -8f : 8f;
+        return new Vector3(role.IsTank() ? -1.2f : 1.2f, 0f, z);
+    }
+
+    private Vector3 Relative(float right, float forward) => new Vector3(right, 0, -forward) * (state.North ? 1 : -1);
 
     private string RewindInstruction(PartyRole role, bool resistFirst)
     {
-        if (resistFirst)
-            return role switch
-            {
-                PartyRole.MainTank => "雙坦在前引聖翼，你在左前記錄，開大減傷。",
-                PartyRole.OffTank => "雙坦在前引聖翼，你在右前記錄，開大減傷。",
-                _ => "雙坦在前引聖翼，你在人群中線、雙坦身後記錄回返。"
-            };
-
-        var first = FirstWaveSide;
-        return $"沒有職業防擊退，向第一組地火起點{(state.East ? " B" : " D")} 偏移，留出兩次擊退的距離。" +
-            (!role.IsTank() ? "在兩坦之間抱團記錄。" :
-                (role == PartyRole.MainTank ? -1 : 1) == first ? "你靠第一組地火起點記錄，引聖翼。" :
-                "你靠第二組地火起點記錄，引聖翼。");
+        var spot = role switch
+        {
+            PartyRole.MainTank => "你在左前記錄。",
+            PartyRole.OffTank => "你在右前記錄。",
+            _ => "你在中前、雙坦身後記錄。"
+        };
+        return "面向第二組地火起點，MT 左前、ST 右前，其他人中前。" + spot +
+            (resistFirst ? "開大減傷。" : "");
     }
 
     private Vector3 RewindSpot(PartyRole role, bool resistFirst)
     {
         var side = (int)role % 2 == 0 ? -1 : 1;
-        var first = FirstWaveSide;
-        var nearFirst = side == first;
-        if (resistFirst)
-            return Relative(side * (role.IsTank() ? 6 : .3f), (role.IsTank() ? 8.5f : 3.5f) + (nearFirst ? -.25f : .25f));
-
-        if (role.IsTank()) return nearFirst ? Relative(first * 11.5f, 5.8f) : Relative(first * 7.5f, 13.5f);
-        return Relative(first * 8.5f + side * .3f, nearFirst ? 7.85f : 9.15f);
+        // Nukemaru Y: MT front-left, ST front-right, everyone else center-front, all toward the second line origin.
+        if (role == PartyRole.MainTank) return Relative(-5f, 7f);
+        if (role == PartyRole.OffTank) return Relative(5f, 7f);
+        return Relative(side * 1.1f, 3.2f);
     }
 
-    private Vector3 SpiritTakerSpread(PartyRole role)
+    private Vector3 SpiritTakerSpread(PartyRole role) => role switch
     {
-        var side = (int)role % 2 == 0 ? -1 : 1;
-        return role switch
-        {
-            PartyRole.MainTank or PartyRole.OffTank => Relative(side * 9.5f, 15.6f),
-            PartyRole.PhysRangedDps or PartyRole.CasterDps => Relative(side * 11.5f, 8),
-            PartyRole.RegenHealer or PartyRole.ShieldHealer => Relative(side * 5.6f, 2),
-            _ => Relative(side * 7.5f, -5),
-        };
-    }
+        PartyRole.MainTank => Relative(-12f, 12f),
+        PartyRole.OffTank => Relative(12f, 12f),
+        PartyRole.RegenHealer => Relative(-11f, 0f),
+        PartyRole.ShieldHealer => Relative(11f, 0f),
+        PartyRole.MeleeDpsA => Relative(-9f, -9f),
+        PartyRole.MeleeDpsB => Relative(9f, -9f),
+        PartyRole.PhysRangedDps => Relative(-9f, 8f),
+        _ => Relative(9f, 8f),
+    };
 
     private static Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.MainTank ? -4.6f : 4.6f, 0, 0);
 }
