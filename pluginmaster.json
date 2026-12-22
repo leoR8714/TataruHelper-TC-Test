@@ -10,10 +10,10 @@
     "DownloadLinkInstall": "https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/packages/tataruhelper/1.0.12.0.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/packages/tataruhelper/1.0.12.0.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/packages/tataruhelper/1.0.12.0.zip",
-    "IconUrl": "https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/images/icon.png",
+    "IconUrl": "https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/images/icon-tataru.png",
     "DalamudApiLevel": 13,
     "MinimumDalamudVersion": "13.0.0.0",
-    "LastUpdate": 1797965137,
+    "LastUpdate": 1797966107,
     "IsHide": false,
     "IsTestingExclusive": false,
     "Tags": [
