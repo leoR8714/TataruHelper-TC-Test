@@ -36,6 +36,19 @@ public class CombatAttributeReaderTests
         Assert.That(reason,Does.Contain("48 (Food; parameter=11001; duplicate)"));
     }
 
+    // TC Priority Seal Allowance (1078) was observed with runtime Param 0. The sheet stores the
+    // 15% bonus separately, so Param 0 is accepted for 1078 only. A combat status still blocks.
+    [Test] public void SealAllowanceWithZeroParameterDoesNotBlockPanelReconstruction()
+    {
+        Assert.That(CombatAttributeReader.NonCombatStatus(1078, 0), Is.True);
+        Assert.That(CombatAttributeReader.NonCombatStatus(1078, 15), Is.True);
+        Assert.That(CombatAttributeReader.NonCombatStatus(1078, 20), Is.True);
+        Assert.That(CombatAttributeReader.NonCombatStatus(1079, 0), Is.False);
+        Assert.That(CombatAttributeReader.StatusContextRejection([(1078, 0)], _ => "軍票提高"), Is.Null);
+        Assert.That(CombatAttributeReader.StatusContextRejection([(1078, 0), (43, 0)], id => id == 43 ? "Weakness" : "軍票提高"),
+            Does.Contain("43 (Weakness; parameter=0)").And.Not.Contain("1078"));
+    }
+
     [Test] public void ConfirmedRecruitmentEffectDoesNotBlockPanelReconstruction()
     {
         Assert.That(CombatAttributeReader.StatusContextRejection([(1086,0),(48,11000)],_=>throw new Exception()),Is.Null);

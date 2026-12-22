@@ -53,7 +53,8 @@ public sealed unsafe class CombatAttributeReader
         1411 => parameter is 0 or 80 or 90,
         // Squadron / Grand Company Manuals and Priority Passes
         1061 => parameter is 40 or 50,
-        1078 or 1079 or 1080 or 1081 or 1082 or 1084 => parameter is 15 or 20,
+        1078 => parameter is 0 or 15 or 20,
+        1079 or 1080 or 1081 or 1082 or 1084 => parameter is 15 or 20,
         1083 => parameter is 3 or 4 or 15 or 20,
         1085 => parameter is 30 or 40,
         1086 => parameter == 0,
