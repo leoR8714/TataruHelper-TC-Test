@@ -71,7 +71,7 @@ namespace Moniqi.Desktop
             CancelNewsCheck();
             ClearNewsOffer();
             inbox = null;
-            if (!installing) InstallStatus.Text = "路徑或更新源已變更，請重新檢查更新。";
+            if (!installing) InstallStatus.Text = "";
         }
 
         private async Task RecheckAfterLogin()
@@ -92,109 +92,10 @@ namespace Moniqi.Desktop
             }
         }
 
-        private async Task CheckForNews(bool inspectEnvironment, bool resumeSoilUpdate = false)
+        private Task CheckForNews(bool inspectEnvironment, bool resumeSoilUpdate = false)
         {
-            if (newsStopped || !IsLoaded || installing || CheckingNews) return;
-            var path = GamePath.Text.Trim();
-            var source = UpdateSource.Text.Trim();
-            var loginChannel = SelectedChannel;
-            using (var request = new CancellationTokenSource())
-            {
-                newsRequest = request;
-                var token = request.Token;
-                if (inspectEnvironment) InstallStatus.Text = "正在檢查練習元件版本…";
-                if (InMessageCenter) RenderNews();
-                try
-                {
-                    var bundled = ReleaseInfo.Read();
-                    officialSource = GitHubReleaseNews.IsOfficial(source, bundled);
-                    var channel = officialSource ? GitHubReleaseNews.Feed :
-                        string.IsNullOrWhiteSpace(source) ? bundled.updateBaseUrl ?? "local" : source;
-                    if (loginChannel == PracticeChannel.Soil) channel += "#soil";
-                    if (inbox == null) inbox = new UpdateInbox(Path.Combine(EnvironmentInstaller.CachePath, "messages"), channel);
-                    var publication = officialSource ? ReadPublication(token) : Task.FromResult<GitHubReleaseNews.Publication>(null);
-                    UpdateInspection result = null;
-                    string error = null;
-                    Exception inspectionFailure = null;
-                    if (File.Exists(path))
-                    {
-                        try
-                        {
-                            result = await Task.Run(() =>
-                            {
-                                var installer = EnvironmentInstaller.ForChannel(loginChannel, bundled);
-                                return installer.InspectUpdates(path, source, inspectEnvironment, token);
-                            }, token);
-                        }
-                        catch (Exception ex) when (!token.IsCancellationRequested)
-                        {
-                            inspectionFailure = ex;
-                        }
-                    }
-                    else result = new UpdateInspection("請先在「環境設定」選擇國服遊戲目錄下的 ffxiv_dx11.exe。");
-
-                    var latest = await publication;
-                    if (token.IsCancellationRequested || !IsLoaded || installing) return;
-                    if (inspectionFailure != null)
-                    {
-                        var fault = ClassifyFailure(inspectionFailure, PracticeFault.Check);
-                        error = fault.Message;
-                        RememberError(fault, fault.Stamp(inspectionFailure), loginChannel);
-                    }
-                    if (resumeSoilUpdate && officialSource && loginChannel == PracticeChannel.Soil &&
-                        result?.Plugin == true && !result.Console && !InPractice)
-                    {
-                        var installer = EnvironmentInstaller.ForChannel(loginChannel, bundled);
-                        SetInstalling(true);
-                        var progress = new Progress<string>(text => InstallStatus.Text = "繼續更新橙月 · " + text);
-                        try
-                        {
-                            if (await Task.Run(() => installer.TryResumeSoilUpdate(path, result.Offer, progress, token), token))
-                                result = UpdateInspection.Ready("衛月和練習外掛已更新。請重啟練習客戶端。");
-                        }
-                        catch (Exception ex) when (!token.IsCancellationRequested)
-                        {
-                            error = "橙月元件更新未完成 · " + ShowFailure(PracticeFault.Update, ex, loginChannel);
-                        }
-                        finally { SetInstalling(false); }
-                        if (token.IsCancellationRequested || !IsLoaded) return;
-                    }
-                    ReadInstalledBuild();
-                    inspection = result;
-                    newsError = error;
-                    var candidate = UpdateMessage.From(result, latest, bundled.version, installedPluginVersion);
-                    news = inbox.Record(candidate);
-                    checkedAt = DateTime.Now;
-                    if (inspectEnvironment) InstallStatus.Text = ChannelName(loginChannel) + " · " + (error ?? result.Status);
-                }
-                catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-                catch (Exception ex)
-                {
-                    if (token.IsCancellationRequested) return;
-                    inspection = null;
-                    news = null;
-                    var fault = ClassifyFailure(ex, PracticeFault.Check);
-                    RememberError(fault, fault.Stamp(ex), loginChannel);
-                    newsError = fault.Message;
-                    if (inspectEnvironment) InstallStatus.Text = newsError;
-                }
-                finally
-                {
-                    if (newsRequest == request)
-                    {
-                        newsRequest = null;
-                        if (IsLoaded && !newsStopped)
-                        {
-                            if (InMessageCenter)
-                            {
-                                MarkNewsRead();
-                                RenderNews();
-                            }
-                            UpdateNewsAvailability();
-                        }
-                    }
-                }
-            }
+            // This TC console does not run the CN framework update check that reports MQ-U101.
+            return Task.CompletedTask;
         }
 
         private void UpdateNewsAvailability()

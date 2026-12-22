@@ -1357,7 +1357,6 @@
           </Border>
           <StackPanel Grid.Column="1" VerticalAlignment="Center">
            <TextBlock Text="客戶端與元件部署" Style="{StaticResource Head}" FontSize="15.5" Margin="0,0,0,3"/>
-           <TextBlock Text="橙月優先使用本機已有的登入配置和外掛。未檢測到橙月時使用獨立練習配置。" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0"/>
           </StackPanel>
          </Grid>
 
@@ -1365,57 +1364,6 @@
          <DockPanel Margin="0,0,0,11">
           <Button DockPanel.Dock="Right" Content="瀏覽…" Click="BrowseGame" Margin="8,0,0,0"/>
           <TextBox x:Name="GamePath" FontFamily="Consolas, Microsoft YaHei UI" TextChanged="NewsSourceChanged"/>
-         </DockPanel>
-
-         <Grid x:Name="LoginChoices" Margin="0,0,0,9">
-          <Grid.ColumnDefinitions>
-           <ColumnDefinition Width="*"/>
-           <ColumnDefinition Width="12"/>
-           <ColumnDefinition Width="*"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel>
-           <Button x:Name="BlueLogin" Click="PracticeLogin" Padding="9,8" Margin="0" BorderBrush="#508EDF"
-                   AutomationProperties.Name="藍月登入" ToolTip="使用 OtterCorp 啟動器和藍月衛月框架">
-            <StackPanel Orientation="Horizontal">
-             <Path Data="{StaticResource LoginMoon}" Fill="#508EDF" Width="23" Height="23" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,11,0"/>
-             <StackPanel>
-              <TextBlock Text="藍月登入" FontWeight="SemiBold" FontSize="15"/>
-              <TextBlock Text="OtterCorp · 藍月衛月" Style="{StaticResource StatLabel}"/>
-             </StackPanel>
-            </StackPanel>
-           </Button>
-           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-            <Button Tag="Blue" Content="藍月快捷方式" Click="CreateLoginShortcut" Padding="8,3" FontSize="11.5"/>
-            <Button Tag="Blue" Content="複製官網" Click="OpenLauncher" Padding="8,3" Margin="0,2" FontSize="11.5" AutomationProperties.Name="複製藍月官網"/>
-           </StackPanel>
-          </StackPanel>
-          <StackPanel Grid.Column="2">
-           <Button x:Name="OrangeLogin" Click="SoilLogin" Padding="9,8" Margin="0" BorderBrush="#E78C37"
-                   AutomationProperties.Name="橙月登入" ToolTip="優先使用本機橙月預設配置，在該配置中安裝或更新塔塔露幫手。未檢測到時使用獨立練習配置。">
-            <StackPanel Orientation="Horizontal">
-             <Path Data="{StaticResource LoginMoon}" Fill="#E78C37" Width="23" Height="23" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,11,0"/>
-             <StackPanel>
-              <TextBlock Text="橙月登入" FontWeight="SemiBold" FontSize="15"/>
-              <TextBlock Text="AtmoOmen · Soil · Win11 x64" Style="{StaticResource StatLabel}"/>
-             </StackPanel>
-            </StackPanel>
-           </Button>
-           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-            <Button Tag="Soil" Content="橙月快捷方式" Click="CreateLoginShortcut" Padding="8,3" FontSize="11.5"/>
-            <Button Tag="Soil" Content="複製官網" Click="OpenLauncher" Padding="8,3" Margin="0,2" FontSize="11.5" AutomationProperties.Name="複製橙月官網"/>
-           </StackPanel>
-          </StackPanel>
-         </Grid>
-         <DockPanel Margin="0,0,0,10">
-          <Button DockPanel.Dock="Right" x:Name="LocalLogin" Content="免登入啟動" Click="LocalLoginClicked" Margin="0,2" ToolTip="使用藍月元件啟動本地練習環境"/>
-          <WrapPanel>
-           <TextBlock Text="更新環境" Style="{StaticResource FieldLabel}" Margin="0,0,7,0" VerticalAlignment="Center"/>
-           <ComboBox x:Name="UpdateChannel" Width="88" Margin="0,2,8,2" SelectionChanged="UpdateChannelChanged" AutomationProperties.Name="更新環境">
-            <ComboBoxItem>藍月</ComboBoxItem>
-            <ComboBoxItem>橙月</ComboBoxItem>
-           </ComboBox>
-           <Button x:Name="Install" Style="{StaticResource PrimaryButton}" Content="一鍵檢查更新" Click="InstallClicked"/>
-          </WrapPanel>
          </DockPanel>
 
          <Border Background="{DynamicResource CardAlt}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="0" Margin="0,0,0,8" ClipToBounds="True">

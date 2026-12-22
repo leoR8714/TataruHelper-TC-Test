@@ -109,7 +109,8 @@ namespace Moniqi.Desktop
         private int connectedGamePid;
         private bool checkingGame;
         private ReleaseInfo installedBlue, installedSoil;
-        private PracticeChannel SelectedChannel => UpdateChannel.SelectedIndex == 1 ? PracticeChannel.Soil : PracticeChannel.Blue;
+        private PracticeChannel selectedChannel = PracticeChannel.Blue;
+        private PracticeChannel SelectedChannel => selectedChannel;
         private static string ChannelName(PracticeChannel channel) => channel == PracticeChannel.Soil ? "橙月" : "藍月";
         private ReleaseInfo InstalledFor(PracticeChannel channel) => channel == PracticeChannel.Soil ? installedSoil : installedBlue;
         private string installedPluginVersion => InstalledFor(SelectedChannel)?.version;
@@ -146,7 +147,6 @@ namespace Moniqi.Desktop
         private void SetInstalling(bool busy)
         {
             installing = busy;
-            LoginChoices.IsEnabled = UpdateChannel.IsEnabled = Install.IsEnabled = LocalLogin.IsEnabled = !busy;
         }
 
         private RuntimeSnapshot current;
@@ -200,7 +200,7 @@ namespace Moniqi.Desktop
             try
             {
                 Alias.Text = settings.alias;
-                UpdateChannel.SelectedIndex = settings.soilLogin ? 1 : 0;
+                selectedChannel = settings.soilLogin ? PracticeChannel.Soil : PracticeChannel.Blue;
                 GamePath.Text = settings.game;
                 PluginUrl.Text = settings.soilLogin ? settings.soilUrl : settings.url;
                 UpdateSource.Text = settings.updateSource;
@@ -222,12 +222,12 @@ namespace Moniqi.Desktop
             UpdateDutyBanner();
 
             timer.Tick += (s, e) => Refresh();
-            Loaded += async (s, e) =>
+            Loaded += (s, e) =>
             {
                 timer.Start();
                 Refresh();
-                if (launchPractice || launchSoil) await OpenPracticeLogin(launchSoil ? PracticeChannel.Soil : PracticeChannel.Blue);
-                if (IsLoaded) await StartNews(!launchPractice && !launchSoil);
+                // TC console talks to the already running game. Do not start the CN update check.
+                InstallStatus.Text = "";
             };
             Closing += (s, e) =>
             {
@@ -2056,7 +2056,7 @@ namespace Moniqi.Desktop
             SetInstalling(true);
             try
             {
-                UpdateChannel.SelectedIndex = 0;
+                selectedChannel = PracticeChannel.Blue;
                 Save();
                 var progress = new Progress<string>(text => InstallStatus.Text = text);
                 var pid = await LocalPracticeWorld.Launch(GamePath.Text.Trim(), UpdateSource.Text.Trim(), PluginUrl.Text.Trim(), progress);
@@ -2077,7 +2077,7 @@ namespace Moniqi.Desktop
             if (installing) return;
             CancelNewsCheck();
             SetInstalling(true);
-            UpdateChannel.SelectedIndex = channel == PracticeChannel.Soil ? 1 : 0;
+            selectedChannel = channel;
             Save();
             var game = GamePath.Text.Trim();
             var source = UpdateSource.Text.Trim();
