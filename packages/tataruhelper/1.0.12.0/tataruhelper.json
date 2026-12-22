@@ -1,0 +1,22 @@
+﻿{
+    "InternalName":  "tataruhelper",
+    "Name":  "塔塔露幫手",
+    "Author":  "塔塔露幫手",
+    "RepoUrl":  "https://github.com/florence130/Moniqi.Practice",
+    "MinimumDalamudVersion":  "15.0.3.5",
+    "Punchline":  "本地副本練習與小隊傷害統計",
+    "Description":  "在旅館使用桌面控制台選擇副本。輸入 /tataruhelper 打開遊戲內控制台，選擇起點並發起倒計時。支援單人、好友聯機、機制教學和練習統計。",
+    "Tags":  [
+                 "ultimate",
+                 "practice",
+                 "simulator"
+             ],
+    "LoadRequiredState":  0,
+    "LoadPriority":  0,
+    "AcceptsFeedback":  false,
+    "ApplicableVersion":  "any",
+    "DalamudApiLevel":  15,
+    "CanUnloadAsync":  false,
+    "AssemblyVersion":  "1.0.12.0",
+    "LoadSync":  false
+}
