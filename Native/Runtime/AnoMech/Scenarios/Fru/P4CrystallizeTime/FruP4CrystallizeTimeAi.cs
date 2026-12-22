@@ -15,10 +15,10 @@ namespace AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 internal enum CrystallizeTimeAssignment { AeroWest, IceWest, Eruption, Ice, Darkness, Water, AeroEast, IceEast }
 
-public sealed class FruP4CrystallizeTimeAi : IFruCrystallizeAi
+public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
 {
-    public string Name => "國服 · 17Y（Y 字擊退、死亡輪迴一七）";
-    public string Group => "CN";
+    public virtual string Name => "國服 · 17Y（Y 字擊退、死亡輪迴一七）";
+    public virtual string Group => "CN";
 
     private const float RunSpeed = 6f;
     private const float AeroKnockbackEndsAt = 27.45f;
@@ -109,8 +109,7 @@ public sealed class FruP4CrystallizeTimeAi : IFruCrystallizeAi
                 _ => "去右下。"
             }) + (resistFirst ? "碎靈一擊後開防擊退，擋第一下，吃第二下。" : "回返後吃兩次擊退。"));
         world.Teaching.Explain(StunEndsAt, 11.5f, "死亡輪迴 · 一七分攤", "回中後再分組，四次判定結束再集合。", role =>
-            role != PartyRole.MainTank ? "去東側與 ST 七人分攤。" :
-                resistFirst ? "MT 去西側單吃，提前安排減傷。" : "MT 去西側單吃，和東組保持距離。");
+            AkhMornTeachingForRole(role, resistFirst));
         world.Events.Add(StopCleansingAt, () => MoveEveryBot(role => RewindSpot(role, resistFirst), arriveBy: 42.5f));
         world.Events.Add(ReturnSavedAt + .05f, () => MoveEveryBot(SpiritTakerSpread, arriveBy: 48.5f));
         if (encounterReturn)
@@ -344,5 +343,9 @@ public sealed class FruP4CrystallizeTimeAi : IFruCrystallizeAi
         };
     }
 
-    private static Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.MainTank ? -4.6f : 4.6f, 0, 0);
+    protected virtual Vector3 AkhMornSpot(PartyRole role) => new(role == PartyRole.MainTank ? -4.6f : 4.6f, 0, 0);
+
+    protected virtual string AkhMornTeachingForRole(PartyRole role, bool resistFirst) =>
+        role != PartyRole.MainTank ? "去東側與 ST 七人分攤。" :
+            resistFirst ? "MT 去西側單吃，提前安排減傷。" : "MT 去西側單吃，和東組保持距離。";
 }

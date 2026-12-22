@@ -1,20 +1,19 @@
-using AnoMech.Core.SimObjects;
-
-using AnoMech.Scenarios.Fru;
+using System.Numerics;
+using AnoMech.Core.Game.Party;
 
 namespace AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
-public sealed class FruP4CrystallizeTimeHinoAi : IFruCrystallizeAi
+using AnoMech.Scenarios.Fru;
+
+public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 {
-    private readonly FruP4CrystallizeTimeAi cn = new();
+    public override string Name => "日野 · 安置基準";
+    public override string Group => "日野";
 
-    public string Name => "日野 · 安置基準";
-    public string Group => "日野";
+    protected override Vector3 AkhMornSpot(PartyRole role) => FruHinoAkhMornPositions.CrystallizeAkhMorn(role);
 
-    public void Run(FruP4CrystallizeTimeState state, SimWorld world) => cn.Run(state, world);
-
-    public void Run(FruP4CrystallizeTimeState state, SimWorld world, bool encounterReturn)
-        => cn.Run(state, world, encounterReturn);
-
-    public void Tick(FruP4CrystallizeTimeState state, SimWorld world, float delta) => cn.Tick(state, world, delta);
+    protected override string AkhMornTeachingForRole(PartyRole role, bool resistFirst) =>
+        role == PartyRole.OffTank
+            ? resistFirst ? "ST 去場外單吃，提前安排減傷。" : "ST 去場外單吃，脫離場中七人堆。"
+            : "去場正中與其餘六人重疊分攤。";
 }

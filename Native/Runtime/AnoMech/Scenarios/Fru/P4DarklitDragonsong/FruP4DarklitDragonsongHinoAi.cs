@@ -55,8 +55,8 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
             role == somberTank
                 ? $"去{(baitEast ? "東" : "西")}側場邊引最遠，第一跳後貼到首領外側引最近，提前安排無敵。"
                 : $"隨{(North(role) ? "北" : "南")}組靠中線，避開 {SeatName(somberTank)} 的兩次範圍死刑。");
-        world.Teaching.Explain(50.15f, 10.9f, "死亡輪迴 · 四四分攤", "本輪兩邊各四人，時間結晶後再用一七分攤。", role =>
-            FruPositioning.AkhMornLightParty(role).X < 0 ? "西側與 MT、H1、D1、D3 一組。" : "東側與 ST、H2、D2、D4 一組。");
+        world.Teaching.Explain(50.15f, 10.9f, "死亡輪迴 · 一七分攤", "MT 單吃，其餘七人在場中分攤；時間結晶結尾改為 ST 單吃。", role =>
+            role == PartyRole.MainTank ? "去場外單吃，脫離場中七人堆。" : "去場正中與其餘六人重疊分攤。");
         if (encounterOpening)
             ai.Move(6.65f, () => ByRole(_ => Vector3.Zero), jitter: 0f);
         else
@@ -190,7 +190,7 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
 
     private Vector3? DanceParty(PartyRole role) => FromSim(North(role) ? 15 : -15, 0) + Middle(role)!.Value * 0.3f;
 
-    private static Vector3? AkhMorn(PartyRole role) => FruPositioning.AkhMornLightParty(role);
+    private static Vector3? AkhMorn(PartyRole role) => FruHinoAkhMornPositions.DarklitAkhMorn(role);
 
     private static IAiMove ByRole(Func<PartyRole, Vector3?> at)
         => AiMove.Create(Enum.GetValues<PartyRole>().Select(role => at(role) is { } p ? new Vector2(p.X, p.Z) : (Vector2?)null).ToArray()).NaturalOrder();
