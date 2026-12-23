@@ -34,20 +34,22 @@ public sealed class DragonsongP2StrengthOfTheWardTuufAi : IScenarioAi<Dragonsong
         leapOrder = [];
         stackOrder = Enum.GetValues<PartyRole>().Where(r => !r.IsTank() && !state.Leapers.Contains(r)).ToArray();
         var ai = new AiManager(world);
-        var spreadAt = world.Events.Elapsed + LeapSpreadAt;
-        var mercyLockedAt = world.Events.Elapsed + MercyConesAt;
-        var secondHalfTowerAt = world.Events.Elapsed + DragonsRageAt + .07f;
-        var takeLinesUntil = world.Events.Elapsed + BashTethersAt + .75f;
-        world.Teaching.Explain(KnightsLandAt, SpiralThrustAt - KnightsLandAt, "雷槍 · 百雷", "北（西）半場 H1、D1、MT、D3，南（東）半場 H2、D2、ST、D4。",
+        float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+        bool Keep(float at) => at + 1e-4f >= state.ClockSkip;
+        var spreadAt = world.Events.Elapsed + When(LeapSpreadAt);
+        var mercyLockedAt = world.Events.Elapsed + When(MercyConesAt);
+        var secondHalfTowerAt = world.Events.Elapsed + When(DragonsRageAt + .07f);
+        var takeLinesUntil = world.Events.Elapsed + When(BashTethersAt + .75f);
+        world.Teaching.Explain(When(KnightsLandAt), SpiralThrustAt - KnightsLandAt, "雷槍 · 百雷", "北（西）半場 H1、D1、MT、D3，南（東）半場 H2、D2、ST、D4。",
             role => "在安全區面向場中，" + (GroupOf(role).Index switch
             {
                 0 => "坦克貼外側居中。", 1 => "治療站內側居中。",
                 2 => "D1、D2 站左側。", _ => "D3、D4 站右側。"
             }), GapSpot);
-        world.Teaching.Explain(35f, 4.4f, "大地震 · 阿斯卡隆之仁·隱秘", "穿進內圈集合誘導扇形，讀條結束立刻橫向穿出。",
+        world.Teaching.Explain(When(35f), 4.4f, "大地震 · 阿斯卡隆之仁·隱秘", "穿進內圈集合誘導扇形，讀條結束立刻橫向穿出。",
             _ => world.Events.Elapsed < mercyLockedAt ? "隨大地震穿進安全點內圈集合，集中誘導隱秘扇形。" : "隱秘扇形方向已鎖定，立刻橫向走出扇形。",
             role => world.Events.Elapsed < mercyLockedAt ? MercyBaitSpot(role) : MercyDodgeSpot(role));
-        world.Teaching.Explain(ObserveLeapAt, TowersAt - ObserveLeapAt, "蒼穹騎士團 · 跳躍與衝鋒", "以托爾丹為正北，雙坦各接一條衝鋒線。",
+        world.Teaching.Explain(When(ObserveLeapAt), TowersAt - ObserveLeapAt, "蒼穹騎士團 · 跳躍與衝鋒", "以托爾丹為正北，雙坦各接一條衝鋒線。",
             role => role.IsTank() ? role == PartyRole.MainTank ? "截左騎士的線，帶到人群右側貼邊分攤。" : "截右騎士的線，帶到人群左側貼邊分攤。" :
                 !state.Leapers.Contains(role) ? StackHints[StackIndex(role)] :
                 world.Events.Elapsed < spreadAt || leapOrder.Length == 0 ? "藍標先往下走，左、下、右各站一人，先到先得。" : LeapHints[LeaperIndex(role)],
@@ -55,21 +57,21 @@ public sealed class DragonsongP2StrengthOfTheWardTuufAi : IScenarioAi<Dragonsong
                 : world.Events.Elapsed < spreadAt && state.Leapers.Contains(role) ? LeapApproach(role)
                 : world.Events.Elapsed < takeLinesUntil ? InterceptSpot(role) : SecondHalfSpot(role));
 
-        ai.Move(0f, () => ByRole(OpeningMercyBaitSpot), arrivalTime: 2.8f);
-        ai.Move(3.1f, () => ByRole(OpeningMercyDodgeSpot), jitter: 0.2f, arrivalTime: 4.4f);
-        ai.Move(4.7f, () => ByRole(role => role == PartyRole.MainTank ? OpeningMercyBaitSpot(role) :
+        if (Keep(0f)) ai.Move(When(0f), () => ByRole(OpeningMercyBaitSpot), arrivalTime: 2.8f);
+        if (Keep(3.1f)) ai.Move(When(3.1f), () => ByRole(OpeningMercyDodgeSpot), jitter: 0.2f, arrivalTime: 4.4f);
+        if (Keep(4.7f)) ai.Move(When(4.7f), () => ByRole(role => role == PartyRole.MainTank ? OpeningMercyBaitSpot(role) :
             DragonsongFight.Of(world) is { SourceOwnsActions: true } && world.Party.Get(role) is { } actor &&
             MeleeApproach.CloseRange(actor) ? OpeningMercyBaitSpot(role) : null), arrivalTime: 6.0f);
 
-        ai.Move(KnightsLandAt, () => ByRole(GapSpot), jitter: 0, sprint: true, precise: true, casterArrivalTime: SpiralThrustAt - .6f);
-        ai.Move(SpiralThrustAt + .25f, () => ByRole(OuterMercyBaitWaitingSpot), jitter: 0, precise: true);
-        ai.Move(35.0f, () => ByRole(HealerMercyBaitSpot), jitter: 0, precise: true);
-        ai.Move(36.85f, () => ByRole(MercyBaitSpot), jitter: 0, precise: true);
-        ai.Move(MercyConesAt + .05f, () => ByRole(MercyDodgeSpot), jitter: 0, precise: true);
+        ai.Move(When(KnightsLandAt), () => ByRole(GapSpot), jitter: 0, sprint: true, precise: true, casterArrivalTime: When(SpiralThrustAt - .6f));
+        ai.Move(When(SpiralThrustAt + .25f), () => ByRole(OuterMercyBaitWaitingSpot), jitter: 0, precise: true);
+        ai.Move(When(35.0f), () => ByRole(HealerMercyBaitSpot), jitter: 0, precise: true);
+        ai.Move(When(36.85f), () => ByRole(MercyBaitSpot), jitter: 0, precise: true);
+        ai.Move(When(MercyConesAt + .05f), () => ByRole(MercyDodgeSpot), jitter: 0, precise: true);
 
         ScheduleLeapPositions(world, ai);
         ScheduleStackLine(world, ai);
-        world.Events.Add(BashTethersAt + .05f, () =>
+        world.Events.Add(When(BashTethersAt + .05f), () =>
         {
             foreach (var beam in world.Children.OfType<SimTether>().Where(t =>
                 t.IsActive && t.TetherId == TetherId.HolyShieldBash && t.A is SimEnemy))
@@ -81,22 +83,22 @@ public sealed class DragonsongP2StrengthOfTheWardTuufAi : IScenarioAi<Dragonsong
                     tank.Intercept(beam);
             }
         });
-        ai.Move(BashTethersAt + .75f, () => ByRole(role => role.IsTank() ? SecondHalfSpot(role) : null),
+        ai.Move(When(BashTethersAt + .75f), () => ByRole(role => role.IsTank() ? SecondHalfSpot(role) : null),
             jitter: 0, sprint: true, precise: true);
-        ai.Move(DragonsRageAt + .07f, () => ByRole(TowerSpot), jitter: 0, precise: true);
+        ai.Move(When(DragonsRageAt + .07f), () => ByRole(TowerSpot), jitter: 0, precise: true);
 
         static Vector3 TankSpot(PartyRole role) => role == PartyRole.MainTank ? new(0, 0, -3) : new(-4, 0, -1);
         if (DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true })
         {
-            ai.Move(TowersAt + .2f, () => ByRole(role => role.IsTank() ? null : Behind(role)), casterArrivalTime: 61f);
-            world.Events.Add(BashAt, () => ai.Move(DragonsongP2StrengthOfTheWardScenario.LastBladedanceHitAfterBash + .15f,
+            ai.Move(When(TowersAt + .2f), () => ByRole(role => role.IsTank() ? null : Behind(role)), casterArrivalTime: When(61f));
+            world.Events.Add(When(BashAt), () => ai.Move(DragonsongP2StrengthOfTheWardScenario.LastBladedanceHitAfterBash + .15f,
                 () => ByRole(role => role.IsTank() ? TankSpot(role) : null), sprint: true));
         }
         else
-            ai.Move(55f, () => ByRole(role => role.IsTank() ? TankSpot(role) : Behind(role)), casterArrivalTime: 61f);
+            ai.Move(When(55f), () => ByRole(role => role.IsTank() ? TankSpot(role) : Behind(role)), casterArrivalTime: When(61f));
         foreach (var at in new[] { 71.4f, 73.3f })
-            ai.Move(at, () => ByRole(role => role.IsTank() ? role == (DragonsongFight.Of(world)?.HeelMightHolder ?? PartyRole.OffTank)
-                ? new Vector3(0, 0, -3) : new Vector3(4, 0, -1) : null), arrivalTime: 74.0f);
+            ai.Move(When(at), () => ByRole(role => role.IsTank() ? role == (DragonsongFight.Of(world)?.HeelMightHolder ?? PartyRole.OffTank)
+                ? new Vector3(0, 0, -3) : new Vector3(4, 0, -1) : null), arrivalTime: When(74.0f));
     }
 
     internal static Vector3 OpeningSpot(PartyRole role, PartyRole holder)
@@ -148,14 +150,15 @@ public sealed class DragonsongP2StrengthOfTheWardTuufAi : IScenarioAi<Dragonsong
         PartyRole[] LeftToRight() => state.Leapers
             .OrderBy(role => Vector3.Dot(world.Party.Get(role)?.Position ?? Vector3.Zero, Bearing(state.ThordanBearing + 90f, 1)))
             .ThenBy(role => role).ToArray();
-        world.Events.Add(ObserveLeapAt, () => leapOrder = LeftToRight());
-        ai.Move(ThordanEdgeAt + .05f, () => ByRole(role =>
+        float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+        world.Events.Add(When(ObserveLeapAt), () => leapOrder = LeftToRight());
+        ai.Move(When(ThordanEdgeAt + .05f), () => ByRole(role =>
             state.Leapers.Contains(role) ? LeapApproach(role) : InterceptSpot(role)), jitter: 0, sprint: true, precise: true);
 
         for (var at = ThordanEdgeAt + .2f; at < BashTethersAt; at += .15f)
         {
             var redirect = at >= LeapSpreadAt;
-            world.Events.Add(at, () =>
+            world.Events.Add(When(at), () =>
             {
                 if (claimed.Count == 3 || leapOrder.Length != 3) return;
                 var changed = false;
@@ -180,7 +183,7 @@ public sealed class DragonsongP2StrengthOfTheWardTuufAi : IScenarioAi<Dragonsong
                     jitter: 0, sprint: true, precise: true);
             });
         }
-        ai.Move(LeapSpreadAt, () => ByRole(role => state.Leapers.Contains(role) ? SecondHalfSpot(role) : null),
+        ai.Move(When(LeapSpreadAt), () => ByRole(role => state.Leapers.Contains(role) ? SecondHalfSpot(role) : null),
             jitter: 0, sprint: true, precise: true);
     }
 
@@ -226,7 +229,7 @@ public sealed class DragonsongP2StrengthOfTheWardTuufAi : IScenarioAi<Dragonsong
                 jitter: 0, precise: true);
         }
         for (var at = BashTethersAt + .8f; at < LeapAt - 1f; at += .15f)
-            world.Events.Add(at, Observe);
+            world.Events.Add(MathF.Max(0f, at - state.ClockSkip), Observe);
     }
 
     private Vector3? InterceptSpot(PartyRole role)

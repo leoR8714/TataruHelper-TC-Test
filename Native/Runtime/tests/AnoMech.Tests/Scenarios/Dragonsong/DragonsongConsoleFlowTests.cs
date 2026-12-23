@@ -71,13 +71,33 @@ public sealed class DragonsongConsoleFlowTests
         var catalog = duty.Describe();
         var entries = PracticeEntry.Available(catalog);
         Assert.That(entries.Select(e => e.Id), Is.EqualTo(stages.Select(p => PracticeEntry.ForStage("dragonsong", p.Name)!.Id)
-            .Append(DragonsongControlDuty.ResumeId)));
+            .Concat(new[] { DragonsongControlDuty.StrengthPracticeId, DragonsongControlDuty.SanctityPracticeId, DragonsongControlDuty.ResumeId })));
+        Assert.That(entries.Skip(stages.Length).Take(2).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
         Assert.That(entries.Last().Group, Is.EqualTo(PracticeEntry.ResumeGroup));
         var selected = PracticeEntry.ForStage("dragonsong", phase)!;
         Assert.That(PracticeEntry.WithCustomSeed(catalog, DragonsongControlDuty.ResumeId), Is.EqualTo(selected.Id));
         Assert.That(Start(DragonsongControlDuty.ResumeId, -10).Opening.Phase, Is.SameAs(saved));
         Assert.That(duty.CurrentPhaseId, Is.EqualTo(selected.Id));
         Assert.That(game.World.Rng.Seed, Is.EqualTo(912));
+    }
+
+    [Test]
+    public void MechanicPracticeStartsFromTheChosenCastAndDoesNotContinueThePhase()
+    {
+        game.GodMode = true;
+        var strength = Start(DragonsongControlDuty.StrengthPracticeId);
+        Assert.That(strength, Is.TypeOf<DragonsongMechanicPractice>());
+        Assert.That(duty.CurrentPhaseId, Is.EqualTo(DragonsongControlDuty.StrengthPracticeId));
+        Until(0.2f);
+        Assert.That(Boss(BNpcBaseId.KingThordan).CastActionId, Is.EqualTo(ActionId.StrengthOfTheWard));
+        var sanctity = Start(DragonsongControlDuty.SanctityPracticeId);
+        Assert.That(sanctity, Is.TypeOf<DragonsongMechanicPractice>());
+        Assert.That(duty.CurrentPhaseId, Is.EqualTo(DragonsongControlDuty.SanctityPracticeId));
+        Until(0.2f);
+        Assert.That(Boss(BNpcBaseId.KingThordan).CastActionId, Is.EqualTo(ActionId.SanctityOfTheWard));
+        Until(70f);
+        Assert.That(sanctity.Current.Phase, Is.SameAs(DragonsongZone.Thordan));
+        Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.Nidhogg && e.IsActive), Is.False);
     }
 
     [Test]

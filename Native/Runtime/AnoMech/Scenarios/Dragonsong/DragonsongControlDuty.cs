@@ -3,16 +3,22 @@ using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Control;
 using AnoMech.Core.Game;
+using AnoMech.Scenarios.Dragonsong.P2SanctityMeteors;
+using AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard;
+using AnoMech.Scenarios.Dragonsong.P2StrengthOfTheWard;
 using Moniqi.Control.Protocol;
 
 namespace AnoMech.Scenarios.Dragonsong;
 
 // The bridge also exposes individual mechanic blocks for development. Both player pickers
-// select the same phase openings from this catalog.
+// select the same phase openings and the listed mechanic practices from this catalog.
 public sealed class DragonsongControlDuty : IControlDuty
 {
     private const string Validation = "莫古力打法：從任一階段開始都會連續打到P7，Boss只在被擊殺或到達血量門檻時結束（玩家AI預設開啟，可在開始前關閉）。";
+    private const string MechanicValidation = "從所選機制的技能讀條開始，僅練習這一段。";
     internal const string ResumeId = nameof(DragonsongRun) + ".ResumePractice";
+    internal const string StrengthPracticeId = "DragonsongP2StrengthPractice";
+    internal const string SanctityPracticeId = "DragonsongP2SanctityPractice";
     private readonly Game game;
     private readonly DragonsongPracticeSave progress;
 
@@ -31,10 +37,28 @@ public sealed class DragonsongControlDuty : IControlDuty
 
     private static string Id(IScenario scenario) => scenario.GetType().Name;
 
+    private static bool IsMechanic(string phaseId) => phaseId is StrengthPracticeId or SanctityPracticeId;
+
+    private static IScenario Preview(string phaseId) => phaseId switch
+    {
+        StrengthPracticeId => new DragonsongP2StrengthOfTheWardScenario { MechanicCastStart = true },
+        SanctityPracticeId => new DragonsongP2SanctityOfTheWardScenario(),
+        _ => Scenarios.First(s => Id(s) == phaseId)
+    };
+
+    private static IScenario CreateMechanic(string phaseId) => phaseId switch
+    {
+        StrengthPracticeId => new DragonsongMechanicPractice("P2 雷槍I&II",
+            [new DragonsongP2StrengthOfTheWardScenario { MechanicCastStart = true }]),
+        SanctityPracticeId => new DragonsongMechanicPractice("P2 聖杖I&II",
+            [new DragonsongP2SanctityOfTheWardScenario(), new DragonsongP2SanctityMeteorsScenario()]),
+        _ => throw new InvalidOperationException("Unknown Dragonsong mechanic practice")
+    };
+
     public bool OwnsCurrentSession => game.Zone == DragonsongZone.Instance;
     // A phase started on its own runs as DragonsongRunFrom; it still reads as the phase that was chosen.
     public string CurrentPhaseId => (game.ActiveScenario ?? game.Opening?.Parameters.Scenario) is { } active && active.Phase.Zone == DragonsongZone.Instance
-        ? active is DragonsongRunFrom ? lastPhaseId : Id(active) : "";
+        ? active is DragonsongRunFrom or DragonsongMechanicPractice ? lastPhaseId : Id(active) : "";
 
     public DutyInfo Describe()
     {
@@ -47,7 +71,13 @@ public sealed class DragonsongControlDuty : IControlDuty
                 id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name,
                 name = s.DisplayName(),
                 available = true, validation = Validation
-            }).Concat(ResumeEntry(scenarios)).ToArray()
+            }).Concat(
+            [
+                new PhaseInfo { id = StrengthPracticeId, strategy = new DragonsongP2StrengthOfTheWardScenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P2 雷槍I&II", available = true, validation = MechanicValidation },
+                new PhaseInfo { id = SanctityPracticeId, strategy = new DragonsongP2SanctityOfTheWardScenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P2 聖杖I&II", available = true, validation = MechanicValidation }
+            ]).Concat(ResumeEntry(scenarios)).ToArray()
         };
         PracticeStrategyRuntime.Publish(info);
         return info;
@@ -72,7 +102,7 @@ public sealed class DragonsongControlDuty : IControlDuty
         if (OwnsCurrentSession && game.ZoneReady && game.Mode == SessionMode.Local) { completed(new(true, "Already in Dragonsong")); return; }
         var scenarios = Scenarios;
         if (phaseId == ResumeId && progress.Saved is { } saved) phaseId = SavedOpening(saved, scenarios);
-        var preview = scenarios.FirstOrDefault(s => Id(s) == phaseId);
+        var preview = IsMechanic(phaseId) ? Preview(phaseId) : scenarios.FirstOrDefault(s => Id(s) == phaseId);
         game.EnterPractice(preview?.PreparationPhase ?? DragonsongZone.Knights,
             error => completed(new(error == null, error ?? "Entered Dragonsong")));
     }
@@ -88,27 +118,40 @@ public sealed class DragonsongControlDuty : IControlDuty
             phaseId = SavedOpening(saved, scenarios);
             seed = saved.Seed;
         }
-        if (scenarios.FirstOrDefault(s => Id(s) == phaseId) is not { } scenario) { completed(new(false, "Unknown Dragonsong phase")); return; }
+        if (!IsMechanic(phaseId) && scenarios.FirstOrDefault(s => Id(s) == phaseId) is null)
+        { completed(new(false, "Unknown Dragonsong phase")); return; }
         if (!OwnsCurrentSession) { completed(new(false, "Enter Dragonsong before starting")); return; }
         var selectedTargets = targets?.Select(pin => pin.Copy()).ToArray();
+        var mechanic = IsMechanic(phaseId);
         // A retry keeps the chosen entry and pins. The opening owns the seed for this pull.
         RunScenarioParams Create()
         {
-            var entry = Scenarios.First(s => Id(s) == phaseId);
-            var run = entry as DragonsongRun ?? new DragonsongRunFrom(entry);
-            run.ConfigureTargets(selectedTargets);
-            run.EnableOpeningCountdown();
-            run.PhaseReached += phase =>
+            IScenario run;
+            if (mechanic) run = CreateMechanic(phaseId);
+            else
             {
-                if (game.ActiveScenario == run && !game.GodMode && game.Status == SessionStatus.Running &&
-                    DragonsongFight.Of(game.World) != null) progress.Record(phase, game.World.Rng.Seed);
-            };
+                var entry = Scenarios.First(s => Id(s) == phaseId);
+                run = entry as DragonsongRun ?? new DragonsongRunFrom(entry);
+            }
+            if (run is DragonsongRun dragonsong)
+            {
+                dragonsong.ConfigureTargets(selectedTargets);
+                dragonsong.EnableOpeningCountdown();
+                if (!mechanic)
+                    dragonsong.PhaseReached += phase =>
+                    {
+                        if (game.ActiveScenario == dragonsong && !game.GodMode && game.Status == SessionStatus.Running &&
+                            DragonsongFight.Of(game.World) != null) progress.Record(phase, game.World.Rng.Seed);
+                    };
+            }
             return new(run, NpcControlService.For(game).CreateLocalParty(selectedDsr90: true), PracticeStrategyRuntime.DragonsongAi(run), 0, seed);
         }
         game.SelectPractice(Create, error =>
         {
             if (error == null) lastPhaseId = phaseId;
-            completed(new(error == null, error ?? (game.Opening != null ? "已就位，請在遊戲內點選倒計時。" : "Started " + scenario.DisplayName())));
+            var name = mechanic ? (phaseId == StrengthPracticeId ? "P2 雷槍I&II" : "P2 聖杖I&II")
+                : scenarios.First(s => Id(s) == phaseId).DisplayName();
+            completed(new(error == null, error ?? (game.Opening != null ? "已就位，請在遊戲內點選倒計時。" : "Started " + name)));
         }, rerollOnRetry);
     }
 

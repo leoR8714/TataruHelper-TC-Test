@@ -36,9 +36,10 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
         swapped = NukemaruOrder(state, adjusted: true);
         somberTank = ChooseSomberTank();
         var ai = new AiManager(world);
-        world.Teaching.Explain(14.5f, ChainsAt - 14.5f, "光與暗的龍詩 · 雙橫排", "北排由西向東 H1 H2 MT ST，南排 D1 D2 D3 D4。", role =>
+        float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+        world.Teaching.Explain(When(14.5f), ChainsAt - 14.5f, "光與暗的龍詩 · 雙橫排", "北排由西向東 H1 H2 MT ST，南排 D1 D2 D3 D4。", role =>
             $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {LineupColumn(role) + 1} 位。");
-        world.Teaching.Explain(ChainsAt, 11.2f, "光與暗的龍詩 · 翻花繩", "日服翻繩。方形換右側，右上與右下互換。沙漏換副斜向，右上與左下互換。兩水同側時，無線水與對角換位。", role =>
+        world.Teaching.Explain(When(ChainsAt), 11.2f, "光與暗的龍詩 · 翻花繩", "日服翻繩。方形換右側，右上與右下互換。沙漏換副斜向，右上與左下互換。兩水同側時，無線水與對角換位。", role =>
         {
             var index = Index(role);
             var half = North(role) ? "北" : "南";
@@ -46,35 +47,38 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
                 return $"你踩{half}塔。連線治療在北，連到治療的人在南。";
             return $"你沒有連線，在{half}半場靠中引導扇形。";
         });
-        world.Teaching.Explain(33.1f, 2.55f, "光與暗的龍詩 · 碎靈一擊", "兩塔散開，無線向外。", role =>
+        world.Teaching.Explain(When(33.1f), 2.55f, "光與暗的龍詩 · 碎靈一擊", "兩塔散開，無線向外。", role =>
             $"向{(North(role) ? "北" : "南")}{(Index(role) % 4 is 0 or 3 ? "偏西" : "偏東")}散開，避開北側水晶。");
-        world.Teaching.Explain(35.65f, 4.5f, "光與暗的龍詩 · 黑暗之水", "兩組各一人帶水。", role =>
+        world.Teaching.Explain(When(35.65f), 4.5f, "光與暗的龍詩 · 黑暗之水", "兩組各一人帶水。", role =>
             (state.Waters.Contains(role) ? "你帶水，" : "你參加分攤，") +
             $"{(state.EastWing ? "東" : "西")}側有翼擊，隨{(North(role) ? "北" : "南")}組去{(state.EastWing ? "西" : "東")}側四人分攤。");
-        world.Teaching.Explain(40.55f, 6.5f, "光與暗的龍詩 · 真夜舞踏", "先點最遠，再點最近，兩跳都有範圍傷害。", role =>
+        world.Teaching.Explain(When(40.55f), 6.5f, "光與暗的龍詩 · 真夜舞踏", "先點最遠，再點最近，兩跳都有範圍傷害。", role =>
             role == somberTank
                 ? $"去{(baitEast ? "東" : "西")}側場邊引最遠，第一跳後貼到首領外側引最近，提前安排無敵。"
                 : $"隨{(North(role) ? "北" : "南")}組靠中線，避開 {SeatName(somberTank)} 的兩次範圍死刑。");
-        world.Teaching.Explain(50.15f, 10.9f, "死亡輪迴 · 一七分攤", "MT 單吃，其餘七人在場中分攤；時間結晶結尾改為 ST 單吃。", role =>
+        world.Teaching.Explain(When(50.15f), 10.9f, "死亡輪迴 · 一七分攤", "MT 單吃，其餘七人在場中分攤；時間結晶結尾改為 ST 單吃。", role =>
             role == PartyRole.MainTank ? "去場外單吃，脫離場中七人堆。" : "去場正中與其餘六人重疊分攤。");
-        if (encounterOpening)
-            ai.Move(6.65f, () => ByRole(_ => Vector3.Zero), jitter: 0f);
-        else
+        if (state.ClockSkip == 0f)
         {
-            ai.Move(2f, () => ByRole(Middle), arrivalTime: 6.6f);
-            ai.Move(6.65f, () => ByRole(OpeningSpread), arrivalTime: 8.8f);
+            if (encounterOpening)
+                ai.Move(6.65f, () => ByRole(_ => Vector3.Zero), jitter: 0f);
+            else
+            {
+                ai.Move(2f, () => ByRole(Middle), arrivalTime: 6.6f);
+                ai.Move(6.65f, () => ByRole(OpeningSpread), arrivalTime: 8.8f);
+            }
         }
-        ai.Move(14.5f, () => ByRole(Lineup), arrivalTime: ChainsAt, jitter: 0, precise: true,
-            castWindowEnd: member => encounterOpening && FruPositioning.CanTimeRecordedCast(world, member) ? ChainsAt : null);
-        ai.Move(ChainsAt + .05f, () => ByRole(role => Bowtie(role, initial)), jitter: 0, precise: true);
-        ai.Move(24.2f, () => ByRole(role => Bowtie(role, swapped)), jitter: 0, precise: true);
-        ai.Move(33.1f, () => ByRole(SpiritTakerSpread), arrivalTime: 35.6f, jitter: 0, precise: true);
-        ai.Move(35.65f, () => ByRole(WaterStack), arrivalTime: 40f);
-        world.Events.Add(40.5f, BaitSomberDanceAwayFromOracle);
-        ai.Move(40.6f, () => ByRole(role => role == somberTank ? FromSim(0, baitEast ? 43 : -43) : null), arrivalTime: 43.8f);
-        ai.Move(42.4f, () => ByRole(role => role == somberTank ? null : DanceParty(role)), arrivalTime: 43.8f);
-        ai.Move(45f, () => ByRole(role => role == somberTank ? JustPastOracleFromCenter() : null), jitter: 0f, arrivalTime: 47f);
-        ai.Move(50.15f, () => ByRole(AkhMorn), arrivalTime: 57.7f);
+        ai.Move(When(14.5f), () => ByRole(Lineup), arrivalTime: When(ChainsAt), jitter: 0, precise: true,
+            castWindowEnd: member => encounterOpening && FruPositioning.CanTimeRecordedCast(world, member) ? When(ChainsAt) : null);
+        ai.Move(When(ChainsAt + .05f), () => ByRole(role => Bowtie(role, initial)), jitter: 0, precise: true);
+        ai.Move(When(24.2f), () => ByRole(role => Bowtie(role, swapped)), jitter: 0, precise: true);
+        ai.Move(When(33.1f), () => ByRole(SpiritTakerSpread), arrivalTime: When(35.6f), jitter: 0, precise: true);
+        ai.Move(When(35.65f), () => ByRole(WaterStack), arrivalTime: When(40f));
+        world.Events.Add(When(40.5f), BaitSomberDanceAwayFromOracle);
+        ai.Move(When(40.6f), () => ByRole(role => role == somberTank ? FromSim(0, baitEast ? 43 : -43) : null), arrivalTime: When(43.8f));
+        ai.Move(When(42.4f), () => ByRole(role => role == somberTank ? null : DanceParty(role)), arrivalTime: When(43.8f));
+        ai.Move(When(45f), () => ByRole(role => role == somberTank ? JustPastOracleFromCenter() : null), jitter: 0f, arrivalTime: When(47f));
+        ai.Move(When(50.15f), () => ByRole(AkhMorn), arrivalTime: When(57.7f));
     }
 
     public void RegroupScholarAfterSomberDance(Vector3 oraclePosition)

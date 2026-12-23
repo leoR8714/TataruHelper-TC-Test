@@ -4,6 +4,7 @@ using System.Linq;
 using AnoMech.Control;
 using AnoMech.Core.Game;
 using AnoMech.Scenarios.Fru.Encounter;
+using AnoMech.Scenarios.Fru.P4DarklitDragonsong;
 using Moniqi.Control.Protocol;
 
 namespace AnoMech.Scenarios.Fru;
@@ -124,6 +125,8 @@ public sealed class FruControlDuty : IControlDuty
                 { Phase: EdenPhase.Fatebreaker } => new FruEncounterScenario(),
                 _ => FruEncounterScenario.FromStage(entry.Phase)
             };
+            if (scenario is FruP4DarklitDragonsongScenario darklit)
+                darklit.MechanicCastStart = true;
             if (scenario is FruEncounterScenario { StartingPhase: EdenPhase.Fatebreaker } continuous && persistCheckpoint != null)
                 continuous.PhaseEntered += phase => { if (!game.GodMode) RecordProgress(phase, game.World.Rng.Seed); };
             var party = entry == null ? controls.CreateLocalParty() : controls.CreateEncounterParty();

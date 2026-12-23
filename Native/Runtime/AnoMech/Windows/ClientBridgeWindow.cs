@@ -221,13 +221,14 @@ public sealed class ClientBridgeWindow : Window, IDisposable
                 _ => null
             };
             var entry = inRoom ? ProjectRoomDuty.FromWire(mp.Session.ScenarioIndex)?.Title : selectedEntry?.Label;
+            var shown = selectedEntry is { Group: PracticeEntry.MechanicGroup } ? selectedEntry.Label : stage?.Label ?? entry;
             ImGui.Separator();
             ImGui.TextColored(Gold, title);
             if (ImGui.IsItemHovered() && Plugin.ObjectTable.LocalPlayer is { } local)
                 ImGui.SetTooltip($"{local.ClassJob.ValueNullable?.Name.ExtractText()}  Lv.{local.Level}");
             if (!inRoom && waiting && duty != null)
                 PhasePicker(duty, busy || !ready, preview);
-            else if ((stage?.Label ?? entry) is { Length: > 0 } phase)
+            else if (shown is { Length: > 0 } phase)
             {
                 if (ImGui.CalcTextSize(phase).X + ImGui.GetStyle().ItemSpacing.X <=
                     Width - ImGui.CalcTextSize(title).X) ImGui.SameLine();
@@ -350,11 +351,11 @@ public sealed class ClientBridgeWindow : Window, IDisposable
             ImGui.EndDisabled();
             if (ImGui.IsItemHovered()) ImGui.SetTooltip("攻略");
         }
-        if (empty && info.id == "fru") ImGui.TextWrapped("請在桌面控制台勾選「連續練習」。");
+        if (empty && info.id == "fru") ImGui.TextWrapped("請在桌面控制台勾選「連續練習」，或選擇機制練習。");
         else if (ImGui.IsItemHovered() && info.id != "training")
         {
-            var mode = info.id == "dragonsong" ? "從所選階段連續練習至 P7。\n" :
-                info.id == "fru" ? "從 P1 可連續練習至 P5。\n" : "";
+            var mode = info.id == "dragonsong" ? "完整流程從所選階段連續練習至 P7。機制練習從該技能讀條開始，只打這一段。\n" :
+                info.id == "fru" ? "完整流程從 P1 可連續練習至 P5。機制練習從該技能讀條開始，只打這一段。\n" : "";
             ImGui.SetTooltip(mode + "切換階段保留本輪種子，繼續上次進度使用存檔種子。團滅後回到所選起點。");
         }
     }

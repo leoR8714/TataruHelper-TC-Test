@@ -1,8 +1,10 @@
 using AnoMech.Control;
 using AnoMech.Core.Game;
+using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru;
 using AnoMech.Scenarios.Fru.Encounter;
 using Moniqi.Control.Protocol;
+using static AnoMech.Scenarios.Fru.FruConstants;
 
 namespace AnoMech.Tests;
 
@@ -14,12 +16,18 @@ public sealed class FruControlDutyTests
         FakeGame.Install();
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Config), new Configuration { EdenPracticeCheckpoint = "FruEncounterScenario.Ice" });
-        Assert.That(PracticeEntry.Available(new FruControlDuty(game, developmentEntry: false).Describe()), Is.Empty);
+        Assert.That(PracticeEntry.Available(new FruControlDuty(game, developmentEntry: false).Describe()).Select(e => e.Id),
+            Is.EqualTo(new[] { "FruP2LightRampantScenario", "FruP3UltimateRelativityScenario", "FruP3ApocalypseScenario",
+                "FruP4DarklitDragonsongScenario", "FruP4CrystallizeTimeScenario" }));
         var duty = new FruControlDuty(game, developmentEntry: true).Describe();
         var entries = PracticeEntry.Available(duty);
         Assert.That(entries.Select(e => e.Id), Is.EqualTo(new[] { "FruEncounterScenario", "FruEncounterScenario.P2",
             "FruEncounterScenario.Ice", "FruEncounterScenario.P3", "FruEncounterScenario.P4", "FruEncounterScenario.P5",
+            "FruP2LightRampantScenario", "FruP3UltimateRelativityScenario", "FruP3ApocalypseScenario",
+            "FruP4DarklitDragonsongScenario", "FruP4CrystallizeTimeScenario",
             "FruEncounterScenario.ResumePractice" }));
+        Assert.That(entries.Take(6).All(e => e.Group == PracticeEntry.OpeningGroup), Is.True);
+        Assert.That(entries.Skip(6).Take(5).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
         Assert.That(PracticeEntry.WithCustomSeed(duty, entries.Last().Id), Is.EqualTo(entries[2].Id));
         Assert.That(PracticeEntry.ForStage(duty.id, EdenPhase.Oracle.ToString()), Is.SameAs(entries[3]));
     }
@@ -255,5 +263,35 @@ public sealed class FruControlDutyTests
         CompletePreparation(second);
         Assert.That(EntryTarget(second), Is.Not.SameAs(boss));
         Assert.That(duty.CurrentPhaseId, Is.EqualTo(id));
+    }
+
+    [Test]
+    public void MechanicPracticeStartsFromTheChosenCast()
+    {
+        var fake = FakeGame.Install();
+        using var game = new Game();
+        DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
+        DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        DalamudServices.Install(nameof(Plugin.Game), game);
+        fake.BattleCharas.Player.ClassJob = 24;
+        var duty = new FruControlDuty(game, developmentEntry: false);
+        ControlOutcome? result = null;
+        void Frame() => fake.Frame(.04f, game.Tick);
+        void Until(float time)
+        {
+            while (game.Events.Elapsed < time && !game.Paused) Frame();
+            Assert.That(game.Paused, Is.False);
+        }
+        SimEnemy Boss(uint type) => game.World.Children.OfType<SimEnemy>().Single(e => e.BNpcBaseId == type && e.IsActive);
+        duty.Enter(value => result = value); Frame();
+        Assert.That(result?.Succeeded, Is.True);
+        duty.Start("FruP2LightRampantScenario", 7, value => result = value); Frame();
+        Assert.That(result?.Succeeded, Is.True);
+        Until(3.2f);
+        Assert.That(Boss(BNpcBaseId.UsurperP2).CastActionId, Is.EqualTo(ActionId.LightRampant));
+        duty.Jump("FruP4DarklitDragonsongScenario", 7, value => result = value); Frame();
+        Assert.That(result?.Succeeded, Is.True);
+        Until(game.Events.Elapsed + 0.3f);
+        Assert.That(Boss(BNpcBaseId.UsurperP4).CastActionId, Is.EqualTo(ActionId.DarklitDragonsong));
     }
 }

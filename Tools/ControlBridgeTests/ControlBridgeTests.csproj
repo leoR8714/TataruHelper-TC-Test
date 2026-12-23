@@ -12,6 +12,7 @@
     <Compile Include="FormationRecommendationTests.cs" />
     <Compile Include="../../Native/Shared/ControlProtocol/FormationRecommendation.cs" />
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeEntry.cs" />
+    <Compile Include="../../Native/Shared/ControlProtocol/PracticeStrategies.cs" />
     <Compile Include="PracticeEntryTests.cs" />
     <Compile Include="../PracticeConsole/PracticeSeedSelection.cs" />
     <Compile Include="PracticeSeedSelectionTests.cs" />

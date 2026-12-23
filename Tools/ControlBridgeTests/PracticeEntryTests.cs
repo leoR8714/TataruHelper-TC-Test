@@ -16,7 +16,7 @@ public sealed class PracticeEntryTests
     {
         const string saved = "FruEncounterScenario.ResumePractice";
         var duty = Duty("fru", "FruEncounterScenario.P2", "FruEncounterScenario.Ice", saved);
-        duty.phases[2].name = "继续上次进度 · P2.5 冰晶转场·阶段练习";
+        duty.phases[2].name = "繼續上次進度 · P2.5 冰晶轉場·階段練習";
         Assert.That(PracticeEntry.WithCustomSeed(duty, saved), Is.EqualTo("FruEncounterScenario.Ice"));
         duty.phases[2].resumePhaseId = "FruEncounterScenario.P2";
         Assert.That(PracticeEntry.WithCustomSeed(duty, saved), Is.EqualTo("FruEncounterScenario.P2"));
@@ -42,6 +42,13 @@ public sealed class PracticeEntryTests
         Assert.That(PracticeEntry.ForStage("dragonsong", "P2"), Is.SameAs(entries[1]));
         duty.available = false;
         Assert.That(PracticeEntry.Available(duty), Is.Empty);
+        duty = Duty("dragonsong", "DragonsongRun", "DragonsongThordanCheckpoint",
+            "DragonsongP2StrengthPractice", "DragonsongP2SanctityPractice", "DragonsongP2UltimateEndScenario");
+        entries = PracticeEntry.Available(duty);
+        Assert.That(entries.Select(e => e.Id), Is.EqualTo(new[] { "DragonsongRun", "DragonsongThordanCheckpoint",
+            "DragonsongP2StrengthPractice", "DragonsongP2SanctityPractice" }));
+        Assert.That(entries.Skip(2).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
+        Assert.That(PracticeEntry.Selected(entries, "DragonsongP2UltimateEndScenario"), Is.Null);
     }
 
     [Test]
@@ -49,11 +56,19 @@ public sealed class PracticeEntryTests
     {
         var eden = Duty("fru", "FruEncounterScenario.Ice", "FruEncounterScenario.P2", "FruEncounterScenario",
             "FruEncounterScenario.P3", "FruEncounterScenario.debug", "FruEncounterScenario.ResumePractice");
-        eden.phases[^1].name = "继续上次进度 · P3 开场·阶段验证";
+        eden.phases[^1].name = "繼續上次進度 · P3 開場·階段驗證";
         var entries = PracticeEntry.Available(eden);
-        Assert.That(entries.Select(e => e.Label), Is.EqualTo(new[] { "P1 绝命战士", "P2 希瓦·米特隆",
-            "P2.5 冰晶转场", "P3 暗之巫女", "继续上次进度 · P3 开场" }));
+        Assert.That(entries.Select(e => e.Label), Is.EqualTo(new[] { "P1 絕命戰士", "P2 希瓦·米特隆",
+            "P2.5 冰晶轉場", "P3 暗之巫女", "繼續上次進度 · P3 開場" }));
         Assert.That(PracticeEntry.ForStage("fru", "Oracle of Darkness"), Is.SameAs(entries[3]));
+        eden = Duty("fru", "FruEncounterScenario", "FruEncounterScenario.P2", "FruP2LightRampantScenario",
+            "FruP3UltimateRelativityScenario", "FruP3ApocalypseScenario", "FruP4DarklitDragonsongScenario",
+            "FruP4CrystallizeTimeScenario", "FruP2DiamondDustScenario");
+        entries = PracticeEntry.Available(eden);
+        Assert.That(entries.Select(e => e.Id), Is.EqualTo(new[] { "FruEncounterScenario", "FruEncounterScenario.P2",
+            "FruP2LightRampantScenario", "FruP3UltimateRelativityScenario", "FruP3ApocalypseScenario",
+            "FruP4DarklitDragonsongScenario", "FruP4CrystallizeTimeScenario" }));
+        Assert.That(entries.Skip(2).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
         Assert.That(PracticeEntry.Available(Duty("training", "dummies5", "dummies1")).Select(e => e.Label),
             Is.EqualTo(new[] { "dummies5", "dummies1" }));
         Assert.That(PracticeEntry.Available(null), Is.Empty);

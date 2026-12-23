@@ -20,6 +20,8 @@ namespace AnoMech.Scenarios.Fru.P4DarklitDragonsong;
 public sealed class FruP4DarklitDragonsongScenario : IScenario
 {
     internal const float OracleTargetableAt = 12.6f;
+    internal const float MechanicCastAt = 16.1f;
+    internal bool MechanicCastStart { get; set; }
     public string Name => "Darklit Dragonsong";
     public IPhase Phase => FruZone.P4;
 
@@ -79,76 +81,99 @@ public sealed class FruP4DarklitDragonsongScenario : IScenario
         towers.Clear();
         akhRhaiPuddles = 0;
         pathOfLightBaits = 0;
+        state.ClockSkip = MechanicCastStart ? MechanicCastAt : 0f;
         ai = selectedAi is { } idx && idx >= 0 && idx < AiStrats.Count ? (IFruDarklitAi)AiStrats[idx] : null;
         ai?.Run(state, world, sharedActors);
 
-        world.Events.Add(0f, SpawnActors);
-        world.Events.Add(1f, () => usurper?.SetTarget(Tank(PartyRole.MainTank), follow: false));
-        world.Events.Add(1f, () => oracle?.SetTarget(Tank(PartyRole.OffTank), follow: false));
-        world.Events.Add(1.5f, () => BattleTalk(usurper, 5, UsurperBattleTalk));
-        world.Events.Add(1.5f, () => usurper?.ActorControl.Transform(UsurperDragonBNpcState));
-        world.Events.Add(1.5f, () => usurper?.AddStatusParam(TransfigurationStatus, UsurperDragonTransformation));
-        world.Events.Add(1.5f, () => usurper?.SetModelState(4));
-        world.Events.Add(1.8f, SpawnGreatWyrm);
-        world.Events.Add(2.4f, () => wyrm?.SetTarget(Tank(PartyRole.OffTank), follow: false));
-        world.Events.Add(6.6f, AkhRhai);
-        world.Events.Add(6.6f, DrachenArmor);
-        world.Events.Add(6.6f, EdgeOfOblivion);
-        for (var hit = 0; hit < 10; hit++)
-            world.Events.Add(9.15f + hit * 0.59f, RepeatAkhRhai);
-        world.Events.Add(OracleTargetableAt, () => oracle?.PlayActionTimeline(TimelineId.OracleShow));
-        world.Events.Add(OracleTargetableAt, () => oracle?.SetTargetable(true));
-        world.Events.Add(14.8f, () => usurper?.Cast(ActionId.Unnamed, animationLock: 1.1f));
-        world.Events.Add(14.8f, () => oracle?.Face(OracleCenterSpot));
-        world.Events.Add(14.8f, () => oracle?.Cast(ActionId.OracleReposition, animationLock: 1.1f));
-        world.Events.Add(15.4f, () => oracle?.SetPosition(OracleCenterSpot));
-        world.Events.Add(16f, () => oracle?.SetRotation(0f));
-        world.Events.Add(16f, () => BattleTalk(usurper, 0x6, UsurperBattleTalk));
-        world.Events.Add(16f, () => MarkWaters(LockonId.Stack));
-        world.Events.Add(16.1f, () => usurper?.Cast(Actions.DarklitDragonsong));
-        world.Events.Add(16.1f, () => oracle?.Cast(ActionId.DarklitDragonsongOracle, animationLock: 3.1f));
-        world.Events.Add(18f, () => gaia?.PlayActionTimeline(TimelineId.GaiaDarklit));
-        world.Events.Add(18f, () => ryne?.PlayActionTimeline(TimelineId.RyneDarklit));
-        world.Events.Add(19.2f, () => gaia?.SetModelState(0x1F));
-        world.Events.Add(19.2f, () => ryne?.SetModelState(0x05));
-        world.Events.Add(21.1f, () => Waters().ForEach(m => m.AddStatus(StatusId.DarkWaterWaiting, DarkWaterAt - 21.1f)));
-        world.Events.Add(21.1f, () => Waters().ForEach(m => m.AddStatus(StatusId.DarkWaterMarkerDelay, 35.1f - 21.1f)));
-        world.Events.Add(ChainsAt, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.Lightsteeped, 12f, 3, overrideStacks: true)));
-        world.Events.Add(ChainsAt, () => Chain(StatusId.RefulgentChain, TetherId.ChainsOfEverlastingLight, CursesAt - ChainsAt));
-        world.Events.Add(24.1f, ShowTowers);
-        world.Events.Add(24.1f, () => BattleTalk(gaia, 0x7, BNpcNameId.Gaia));
-        world.Events.Add(24.2f, () => usurper?.Cast(ActionId.PathOfLightCast, animationLock: 2.1f));
-        world.Events.Add(CursesAt, () => Chain(StatusId.RefulgentFate, TetherId.CurseOfEverlastingLight, CursesEndAt - CursesAt)
+        if (MechanicCastStart) world.Events.Add(0f, PrepareMechanicCast);
+        else
+        {
+            world.Events.Add(0f, SpawnActors);
+            world.Events.Add(1f, () => usurper?.SetTarget(Tank(PartyRole.MainTank), follow: false));
+            world.Events.Add(1f, () => oracle?.SetTarget(Tank(PartyRole.OffTank), follow: false));
+            world.Events.Add(1.5f, () => BattleTalk(usurper, 5, UsurperBattleTalk));
+            world.Events.Add(1.5f, () => usurper?.ActorControl.Transform(UsurperDragonBNpcState));
+            world.Events.Add(1.5f, () => usurper?.AddStatusParam(TransfigurationStatus, UsurperDragonTransformation));
+            world.Events.Add(1.5f, () => usurper?.SetModelState(4));
+            world.Events.Add(1.8f, SpawnGreatWyrm);
+            world.Events.Add(2.4f, () => wyrm?.SetTarget(Tank(PartyRole.OffTank), follow: false));
+            world.Events.Add(6.6f, AkhRhai);
+            world.Events.Add(6.6f, DrachenArmor);
+            world.Events.Add(6.6f, EdgeOfOblivion);
+            for (var hit = 0; hit < 10; hit++)
+                world.Events.Add(9.15f + hit * 0.59f, RepeatAkhRhai);
+            world.Events.Add(OracleTargetableAt, () => oracle?.PlayActionTimeline(TimelineId.OracleShow));
+            world.Events.Add(OracleTargetableAt, () => oracle?.SetTargetable(true));
+            world.Events.Add(14.8f, () => usurper?.Cast(ActionId.Unnamed, animationLock: 1.1f));
+            world.Events.Add(14.8f, () => oracle?.Face(OracleCenterSpot));
+            world.Events.Add(14.8f, () => oracle?.Cast(ActionId.OracleReposition, animationLock: 1.1f));
+            world.Events.Add(15.4f, () => oracle?.SetPosition(OracleCenterSpot));
+        }
+        At(16f, () => oracle?.SetRotation(0f));
+        At(16f, () => BattleTalk(usurper, 0x6, UsurperBattleTalk));
+        At(16f, () => MarkWaters(LockonId.Stack));
+        At(16.1f, () => usurper?.Cast(Actions.DarklitDragonsong));
+        At(16.1f, () => oracle?.Cast(ActionId.DarklitDragonsongOracle, animationLock: 3.1f));
+        At(18f, () => gaia?.PlayActionTimeline(TimelineId.GaiaDarklit));
+        At(18f, () => ryne?.PlayActionTimeline(TimelineId.RyneDarklit));
+        At(19.2f, () => gaia?.SetModelState(0x1F));
+        At(19.2f, () => ryne?.SetModelState(0x05));
+        At(21.1f, () => Waters().ForEach(m => m.AddStatus(StatusId.DarkWaterWaiting, DarkWaterAt - 21.1f)));
+        At(21.1f, () => Waters().ForEach(m => m.AddStatus(StatusId.DarkWaterMarkerDelay, 35.1f - 21.1f)));
+        At(ChainsAt, () => world.Party.ActiveMembers().ToList().ForEach(m => m.AddStatus(StatusId.Lightsteeped, 12f, 3, overrideStacks: true)));
+        At(ChainsAt, () => Chain(StatusId.RefulgentChain, TetherId.ChainsOfEverlastingLight, CursesAt - ChainsAt));
+        At(24.1f, ShowTowers);
+        At(24.1f, () => BattleTalk(gaia, 0x7, BNpcNameId.Gaia));
+        At(24.2f, () => usurper?.Cast(ActionId.PathOfLightCast, animationLock: 2.1f));
+        At(CursesAt, () => Chain(StatusId.RefulgentFate, TetherId.CurseOfEverlastingLight, CursesEndAt - CursesAt)
             .ForEach(curse => curse.BreaksWhen(t => t.StretchLt(ChainMin) || t.StretchGt(ChainMax))));
-        world.Events.Add(29.1f, () => BattleTalk(ryne, 0x8, BNpcNameId.Ryne));
-        world.Events.Add(TowersAt, BrightHunger);
-        world.Events.Add(32.2f, () => oracle?.Cast(ActionId.SpiritTakerCast, animationLock: 0.2f));
-        world.Events.Add(33f, AimPathOfLight);
-        world.Events.Add(33.05f, PathOfLight);
-        world.Events.Add(35f, () => BattleTalk(gaia, 0x9, BNpcNameId.Gaia));
-        world.Events.Add(35.1f, () => MarkWaters(LockonId.WaterCountdown));
-        world.Events.Add(35.3f, () => HallowedWings(usurper, state.EastWing));
-        world.Events.Add(35.6f, SpiritTaker);
-        world.Events.Add(38.4f, () => oracle?.Cast(ActionId.SomberDanceCast, animationLock: 0.2f));
-        world.Events.Add(DarkWaterAt, DarkWater);
-        world.Events.Add(43.8f, () => SomberDance(Actions.SomberDanceFar, farthest: true));
-        world.Events.Add(45.4f, EdgeOfOblivion);
-        world.Events.Add(47f, () => SomberDance(Actions.SomberDanceNear, farthest: false));
-        world.Events.Add(51.55f, () => usurper?.Face(UsurperAkhMornSpot));
-        world.Events.Add(51.55f, () => oracle?.Face(OracleAkhMornSpot));
-        world.Events.Add(51.55f, () => usurper?.Cast(ActionId.Unnamed, animationLock: 1.1f));
-        world.Events.Add(51.55f, () => oracle?.Cast(ActionId.OracleReposition, animationLock: 1.1f));
-        world.Events.Add(52.2f, () => usurper?.SetPosition(UsurperAkhMornSpot));
-        world.Events.Add(52.2f, () => oracle?.SetPosition(OracleAkhMornSpot));
-        world.Events.Add(52.4f, () => wyrm?.SetPosition(new Placement(UsurperAkhMornSpot, -0.6f)));
-        world.Events.Add(52.65f, () => oracle?.SetRotation(MathF.PI / 4));
-        world.Events.Add(52.8f, () => usurper?.SetRotation(-MathF.PI / 4));
-        world.Events.Add(52.8f, () => BattleTalk(usurper, 0x35, BNpcNameId.UsurperAndOracle));
-        world.Events.Add(52.9f, () => usurper?.Cast(ActionId.AkhMornUsurper, animationLock: 4.1f));
-        world.Events.Add(52.9f, () => usurper?.VoiceLine(VoiceLineId.AkhMorn));
-        world.Events.Add(52.9f, () => oracle?.Cast(ActionId.AkhMornOracle, animationLock: 4.1f));
+        At(29.1f, () => BattleTalk(ryne, 0x8, BNpcNameId.Ryne));
+        At(TowersAt, BrightHunger);
+        At(32.2f, () => oracle?.Cast(ActionId.SpiritTakerCast, animationLock: 0.2f));
+        At(33f, AimPathOfLight);
+        At(33.05f, PathOfLight);
+        At(35f, () => BattleTalk(gaia, 0x9, BNpcNameId.Gaia));
+        At(35.1f, () => MarkWaters(LockonId.WaterCountdown));
+        At(35.3f, () => HallowedWings(usurper, state.EastWing));
+        At(35.6f, SpiritTaker);
+        At(38.4f, () => oracle?.Cast(ActionId.SomberDanceCast, animationLock: 0.2f));
+        At(DarkWaterAt, DarkWater);
+        At(43.8f, () => SomberDance(Actions.SomberDanceFar, farthest: true));
+        At(45.4f, EdgeOfOblivion);
+        At(47f, () => SomberDance(Actions.SomberDanceNear, farthest: false));
+        At(51.55f, () => usurper?.Face(UsurperAkhMornSpot));
+        At(51.55f, () => oracle?.Face(OracleAkhMornSpot));
+        At(51.55f, () => usurper?.Cast(ActionId.Unnamed, animationLock: 1.1f));
+        At(51.55f, () => oracle?.Cast(ActionId.OracleReposition, animationLock: 1.1f));
+        At(52.2f, () => usurper?.SetPosition(UsurperAkhMornSpot));
+        At(52.2f, () => oracle?.SetPosition(OracleAkhMornSpot));
+        At(52.4f, () => wyrm?.SetPosition(new Placement(UsurperAkhMornSpot, -0.6f)));
+        At(52.65f, () => oracle?.SetRotation(MathF.PI / 4));
+        At(52.8f, () => usurper?.SetRotation(-MathF.PI / 4));
+        At(52.8f, () => BattleTalk(usurper, 0x35, BNpcNameId.UsurperAndOracle));
+        At(52.9f, () => usurper?.Cast(ActionId.AkhMornUsurper, animationLock: 4.1f));
+        At(52.9f, () => usurper?.VoiceLine(VoiceLineId.AkhMorn));
+        At(52.9f, () => oracle?.Cast(ActionId.AkhMornOracle, animationLock: 4.1f));
         for (var hit = 0; hit < 4; hit++)
-            world.Events.Add(57.75f + 1.05f * hit, AkhMorn);
+            At(57.75f + 1.05f * hit, AkhMorn);
+    }
+
+    private void At(float at, Action action)
+        => world.Events.Add(MechanicCastStart ? MathF.Max(0f, at - MechanicCastAt) : at, action);
+
+    private void PrepareMechanicCast()
+    {
+        SpawnActors();
+        usurper?.SetTarget(Tank(PartyRole.MainTank), follow: false);
+        oracle?.SetTarget(Tank(PartyRole.OffTank), follow: false);
+        usurper?.ActorControl.Transform(UsurperDragonBNpcState);
+        usurper?.AddStatusParam(TransfigurationStatus, UsurperDragonTransformation);
+        usurper?.SetModelState(4);
+        SpawnGreatWyrm();
+        wyrm?.SetTarget(Tank(PartyRole.OffTank), follow: false);
+        oracle?.PlayActionTimeline(TimelineId.OracleShow);
+        oracle?.SetTargetable(true);
+        oracle?.SetPosition(OracleCenterSpot);
     }
 
     private void SpawnActors()

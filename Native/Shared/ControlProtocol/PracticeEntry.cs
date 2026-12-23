@@ -5,11 +5,12 @@ using System.Linq;
 
 namespace Moniqi.Control.Protocol
 {
-    // Both pickers project the runtime's available IDs. Mechanic blocks remain addressable by
-    // development tools without turning into duplicate or mid-phase player entry points.
+    // Both pickers project the runtime's available IDs. Full-phase openings stay in 完整流程.
+    // Listed mechanic blocks are player entries under 機制練習 and start from that mechanic's cast.
     internal sealed class PracticeEntry
     {
-        internal const string OpeningGroup = "階段開場";
+        internal const string OpeningGroup = "完整流程";
+        internal const string MechanicGroup = "機制練習";
         internal const string ResumeGroup = "繼續上次進度";
         internal string Id { get; }
         internal string Label { get; }
@@ -47,8 +48,29 @@ namespace Moniqi.Control.Protocol
             new("FruEncounterScenario.P5", "P5 潘多拉", "Pandora")
         };
 
+        private static readonly PracticeEntry[] DragonsongMechanics =
+        {
+            new("DragonsongP2StrengthPractice", "P2 雷槍I&II", group: MechanicGroup),
+            new("DragonsongP2SanctityPractice", "P2 聖杖I&II", group: MechanicGroup)
+        };
+
+        private static readonly PracticeEntry[] EdenMechanics =
+        {
+            new("FruP2LightRampantScenario", "P2 光之失控", group: MechanicGroup),
+            new("FruP3UltimateRelativityScenario", "P3 時間壓縮", group: MechanicGroup),
+            new("FruP3ApocalypseScenario", "P3 啟示", group: MechanicGroup),
+            new("FruP4DarklitDragonsongScenario", "P4 光與暗的龍詩", group: MechanicGroup),
+            new("FruP4CrystallizeTimeScenario", "P4 時間結晶", group: MechanicGroup)
+        };
+
         private static PracticeEntry[]? Catalog(string duty)
             => duty == "dragonsong" ? Dragonsong : duty == "fru" ? Eden : null;
+
+        private static PracticeEntry[]? Mechanics(string duty)
+            => duty == "dragonsong" ? DragonsongMechanics : duty == "fru" ? EdenMechanics : null;
+
+        internal static bool IsMechanic(string? id)
+            => !string.IsNullOrEmpty(id) && (DragonsongMechanics.Any(entry => entry.Id == id) || EdenMechanics.Any(entry => entry.Id == id));
 
         internal static PracticeEntry? ForStage(string duty, string? stage)
             => Catalog(duty)?.FirstOrDefault(entry => entry.Stage ==
@@ -89,6 +111,8 @@ namespace Moniqi.Control.Protocol
 
             var ids = new HashSet<string>(phases.Select(p => p.id), StringComparer.Ordinal);
             var entries = catalog.Where(entry => ids.Contains(entry.Id)).ToList();
+            if (Mechanics(duty.id) is { } mechanics)
+                entries.AddRange(mechanics.Where(entry => ids.Contains(entry.Id)));
             var resumeId = catalog[0].Id + ".ResumePractice";
             var resume = phases.FirstOrDefault(p => p.id == resumeId);
             if (resume != null)

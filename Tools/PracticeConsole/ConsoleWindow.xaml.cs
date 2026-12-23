@@ -623,7 +623,7 @@ namespace Moniqi.Desktop
         {
             UpdateLocalTargetEditor();
             var selected = current?.duties?.FirstOrDefault(d => d.id == Id(Duty))?.phases?.FirstOrDefault(p => p.id == Id(Phase));
-            var help = selected == null ? Id(Duty) == "fru" ? "勾選「連續練習」後可選擇起點。" : null
+            var help = selected == null ? Id(Duty) == "fru" ? "可選機制練習；勾選「連續練習」後可選 P1–P5。" : null
                 : string.Join("\n", new[] { Phase.SelectedItem?.ToString(),
                 string.IsNullOrWhiteSpace(selected.strategy) ? null : "打法  " + selected.strategy,
                 selected.validation }.Where(s => !string.IsNullOrWhiteSpace(s)));
@@ -1084,7 +1084,7 @@ namespace Moniqi.Desktop
                     : countingDown ? "開戰倒計時"
                     : waitingForPull ? current.room?.state == "running" && !current.room.host
                         ? "已就位 · 等待房主倒計時" : "已就位 · 請在遊戲內開始倒計時"
-                    : edenUnchecked ? "勾選「連續練習」後選擇階段"
+                    : edenUnchecked && (Phase == null || Phase.Items.Count == 0) ? "勾選「連續練習」後選擇階段"
                     : state == "offline" ? view.Can("enter") ? "旅館已就緒" : "等待場地就緒"
                     : state == "ready" ? "場地已就緒"
                     : state == "running" ? string.Join(" · ", new[] { "練習中", PracticeEntry.ForStage(current.dutyId, current.damageMeter?.phase)?.Label ?? current.damageMeter?.phase, Time(current.elapsed) }.Where(s => !string.IsNullOrWhiteSpace(s)))

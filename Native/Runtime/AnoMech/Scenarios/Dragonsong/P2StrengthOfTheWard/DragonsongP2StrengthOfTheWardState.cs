@@ -10,6 +10,7 @@ namespace AnoMech.Scenarios.Dragonsong.P2StrengthOfTheWard;
 public sealed class DragonsongP2StrengthOfTheWardState
 {
     internal bool PaladinTakesHeel { get; set; }
+    internal float ClockSkip { get; set; }
 
     // cactbot phase 2 with 0 = Ascalon's Mercy Concealed starting (550.0).
     public const float SpiralThrustAt = 33.0f;

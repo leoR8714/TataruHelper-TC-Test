@@ -28,6 +28,8 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
     public IPhase Phase => DragonsongZone.Thordan;
     // The block starts this long before the old P2 8.6s start, for the opening speech box.
     public const float IntroLead = 3f;
+    public const float StrengthCastAt = 16.4f;
+    internal bool MechanicCastStart { get; set; }
     internal bool CountdownEnabled { get; set; }
     internal bool UsePrecast { get; set; }
     internal Func<SimWorld, bool>? PrepareFreshParty { get; set; }
@@ -35,7 +37,7 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
     private float openingEndsAt;
     internal bool FromIntermission { get; set; }
     internal PartyRole MightTank => world != null && DragonsongFight.Of(world)?.HeelMightHolder is { } holder ? holder : PartyRole.OffTank;
-    public float BgmSecondsAtStart => FromIntermission ? 0 : 8.6f - IntroLead;
+    public float BgmSecondsAtStart => MechanicCastStart ? 8.6f + StrengthCastAt : FromIntermission ? 0 : 8.6f - IntroLead;
     public bool SupportsSolo => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP2StrengthOfTheWardMoguAi(), new DragonsongP2StrengthOfTheWardTuufAi()];
 
@@ -129,6 +131,30 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
         }
     }
 
+    private void After(float at, Action action)
+    {
+        if (MechanicCastStart && at + 1e-4f < StrengthCastAt)
+        {
+            if (MathF.Abs(at - SummonAt) < 1e-3f) world.Events.Add(0f, action);
+            return;
+        }
+        world.Events.Add(MechanicCastStart ? MathF.Max(0f, at - StrengthCastAt) : at, action);
+    }
+
+    private void PlanAt(float at, PartyRole role, DragonsongFight.Move move, Func<SimEnemy?> boss, PartyRole? target = null, float? patience = null)
+    {
+        if (MechanicCastStart && at + 1e-4f < StrengthCastAt) return;
+        var when = MechanicCastStart ? MathF.Max(0f, at - StrengthCastAt) : at;
+        if (patience is { } wait) DragonsongFight.Plan(world, when, role, move, boss, target, wait);
+        else DragonsongFight.Plan(world, when, role, move, boss, target);
+    }
+
+    private void HealersAt(float at, DragonsongFight.Move move, PartyRole on, Func<SimEnemy?> boss)
+    {
+        if (MechanicCastStart && at + 1e-4f < StrengthCastAt) return;
+        DragonsongFight.Healers(world, MechanicCastStart ? MathF.Max(0f, at - StrengthCastAt) : at, move, on, boss);
+    }
+
     internal void StageOpening(int? selectedAi)
     {
         if (selectedAi is not (0 or 1) || world.Events.Elapsed >= openingEndsAt || thordan is not { IsActive: true } ||
@@ -145,6 +171,13 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
 
     private void StartOpening(int? selectedAi)
     {
+        if (MechanicCastStart)
+        {
+            openingEndsAt = world.Events.Elapsed;
+            world.Events.Add(0f, PlacePlayerBehindThordan);
+            Main(selectedAi);
+            return;
+        }
         var intro = FromIntermission ? 8.6f : IntroLead;
         openingEndsAt = world.Events.Elapsed + intro;
         if (selectedAi is 0 or 1 && DragonsongFight.Of(world) is { SourceOwnsActions: true })
@@ -190,13 +223,16 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
         var protectDance = FromIntermission && DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true };
         state.PaladinTakesHeel = protectDance && world.Party.Get(PartyRole.MainTank)?.Proxy?.ClassJob == 21 &&
             world.Party.Get(PartyRole.OffTank)?.Proxy?.ClassJob == 19;
+        state.ClockSkip = MechanicCastStart ? StrengthCastAt : 0f;
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<DragonsongP2StrengthOfTheWardState>)AiStrats[idx]).Run(state, world);
         // The shield healer keeps an Aetherflow stack for the Sacred Soil under Conviction (cast 41.8, hit +11.2),
         // which also covers Holy Bladedance; TH9 P2 laid it 5.4s before the first Bladedance hit. Without it the
         // opener's Excogitation and Lustrates spend all three (game runs 2026-11-13: Soil never cast).
-        DragonsongFight.ReserveSoil(world, 53f);
+        DragonsongFight.ReserveSoil(world, MechanicCastStart ? 53f - StrengthCastAt : 53f);
         // The logged actors around the mechanics (P2 log time = this block + 8.6s, up to Sanctity).
+        var logFrom = MechanicCastStart ? 8.6f + StrengthCastAt : 8f;
+        var clock = MechanicCastStart ? 8.6f + StrengthCastAt : 8.6f;
         stage.Own(BNpcBaseId.KingThordan, () => thordan, 25544, 25541, 25581, 25555, 25548, 25550, 25542, 25543, DragonsongThordanMotion.LeapAction)
             .Own([BNpcBaseId.SerIgnasse, BNpcBaseId.SerPaulecrain, BNpcBaseId.SerVellguine], () => spiralKnights, 25556, ActionId.SkywardLeap)
             .Own(BNpcBaseId.SerAdelphel, () => rightKnight, 25297, 25298)
@@ -204,10 +240,10 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
             .Own(BNpcBaseId.SerGuerrique, () => guerrique)
             .Own(BNpcBaseId.SerHermenost, () => hermenost, 25566)
             .Own(BNpcBaseId.SerGrinnaux, () => grinnaux)
-            .Play(world, DragonsongChoreography.P2, offset: 8.6f, from: 8f, to: 93f, layouts: DragonsongChoreography.P2Layouts);
-        if (!FromIntermission) DragonsongFight.Clock(world, 8.6f);
-        DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P2Thordan, offset: 8.6f, from: 8f, to: 93f);
-        world.Events.Add(0f, () => thordan?.Cast(Actions.AscalonsMercyConcealed));
+            .Play(world, DragonsongChoreography.P2, offset: clock, from: logFrom, to: 93f, layouts: DragonsongChoreography.P2Layouts);
+        if (!FromIntermission) DragonsongFight.Clock(world, clock);
+        DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P2Thordan, offset: clock, from: logFrom, to: 93f);
+        After(0f, () => thordan?.Cast(Actions.AscalonsMercyConcealed));
         // The tanks' cooldowns around the opening Mights and the Holy Shield Bash charges (P2 log time
         // = this + 8.6s, three kills): Rampart at 5.7-7.3, a short cooldown 2.1-4.7s after Mercy, both
         // tanks' 30% 1.9-4.5s after Dragon's Rage begins (Shadow Wall 54.7, 56.8; Vengeance 54.2;
@@ -221,116 +257,116 @@ public sealed class DragonsongP2StrengthOfTheWardScenario : IScenario
         if (protectDance)
         {
             // Cover all three opening cleaves while Holmgang is reserved for Bladedance.
-            DragonsongFight.Plan(world, 1.3f, PartyRole.OffTank, DragonsongFight.Move.Reprisal, () => thordan);
-            DragonsongFight.Plan(world, 2.1f, PartyRole.PhysRangedDps, DragonsongFight.Move.RangedParty, () => thordan);
+            PlanAt(1.3f, PartyRole.OffTank, DragonsongFight.Move.Reprisal, () => thordan);
+            PlanAt(2.1f, PartyRole.PhysRangedDps, DragonsongFight.Move.RangedParty, () => thordan);
         }
-        if (!FromIntermission) DragonsongFight.Plan(world, 0f, PartyRole.MainTank, DragonsongFight.Move.Rampart, () => thordan);
-        DragonsongFight.Plan(world, FromIntermission ? 4.7f : 2.5f, PartyRole.MainTank, DragonsongFight.Move.Short, () => thordan);
+        if (!FromIntermission) PlanAt(0f, PartyRole.MainTank, DragonsongFight.Move.Rampart, () => thordan);
+        PlanAt(FromIntermission ? 4.7f : 2.5f, PartyRole.MainTank, DragonsongFight.Move.Short, () => thordan);
         // The three opening Mights are lethal when the local model does not settle the layered
         // shield receipts before the first hit. Reserve the tank invulnerability in the full P2
         // path so a lethal chain always uses the direct death-prevention fallback.
-        if (!FromIntermission) DragonsongFight.Plan(world, 4.6f, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, () => thordan, patience: 1.2f);
-        DragonsongFight.Healers(world, 4.2f, DragonsongFight.Move.TankCooldown, PartyRole.MainTank, () => thordan);
+        if (!FromIntermission) PlanAt(4.6f, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, () => thordan, patience: 1.2f);
+        HealersAt(4.2f, DragonsongFight.Move.TankCooldown, PartyRole.MainTank, () => thordan);
         if (FromIntermission && DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true } &&
             world.Party.Get(PartyRole.ShieldHealer)?.Proxy?.ClassJob == 28)
         {
             // TH9 SCH keeps the third stack for Soil. Both early Benisons belong to WHM.
-            DragonsongFight.Plan(world, 3.4f, PartyRole.RegenHealer, DragonsongFight.Move.TankShield, () => thordan, PartyRole.MainTank);
-            DragonsongFight.Plan(world, 56.175f - 8.6f, PartyRole.ShieldHealer, DragonsongFight.Move.HealerField, () => thordan);
+            PlanAt(3.4f, PartyRole.RegenHealer, DragonsongFight.Move.TankShield, () => thordan, PartyRole.MainTank);
+            PlanAt(56.175f - 8.6f, PartyRole.ShieldHealer, DragonsongFight.Move.HealerField, () => thordan);
         }
-        else DragonsongFight.Healers(world, FromIntermission ? 3.4f : 4.6f, DragonsongFight.Move.TankShield, PartyRole.MainTank, () => thordan);
+        else HealersAt(FromIntermission ? 3.4f : 4.6f, DragonsongFight.Move.TankShield, PartyRole.MainTank, () => thordan);
         // WHM applied both original Benison charges to the sword holder at 12.457 and 17.222.
         if (FromIntermission && world.Party.Get(PartyRole.RegenHealer)?.Proxy?.ClassJob == 24)
-            DragonsongFight.Plan(world, 8.3f, PartyRole.RegenHealer, DragonsongFight.Move.TankShield, () => thordan, PartyRole.MainTank);
-        DragonsongFight.Plan(world, 5.0f, PartyRole.OffTank, DragonsongFight.Move.TankCover, () => thordan, PartyRole.MainTank);
+            PlanAt(8.3f, PartyRole.RegenHealer, DragonsongFight.Move.TankShield, () => thordan, PartyRole.MainTank);
+        PlanAt(5.0f, PartyRole.OffTank, DragonsongFight.Move.TankCover, () => thordan, PartyRole.MainTank);
         if (protectDance && world.Party.Get(PartyRole.MainTank)?.Proxy?.ClassJob == 21)
         {
-            DragonsongFight.Plan(world, 2.8f, PartyRole.MainTank, DragonsongFight.Move.ThrillOfBattle, () => thordan);
-            DragonsongFight.Plan(world, 8.5f, PartyRole.MainTank, DragonsongFight.Move.Equilibrium, () => thordan);
+            PlanAt(2.8f, PartyRole.MainTank, DragonsongFight.Move.ThrillOfBattle, () => thordan);
+            PlanAt(8.5f, PartyRole.MainTank, DragonsongFight.Move.Equilibrium, () => thordan);
         }
         if (protectDance)
         {
             // Benison has to land before the two tower groups separate beyond healing range.
             var shieldTank = state.PaladinTakesHeel ? PartyRole.OffTank : PartyRole.MainTank;
-            DragonsongFight.Plan(world, state.PaladinTakesHeel ? BashAt - 7f : BashAt - 2f,
+            PlanAt(state.PaladinTakesHeel ? BashAt - 7f : BashAt - 2f,
                 PartyRole.RegenHealer, DragonsongFight.Move.TankShield, () => thordan, shieldTank);
             if (state.PaladinTakesHeel)
-                DragonsongFight.Plan(world, BashAt - 6f, PartyRole.OffTank, DragonsongFight.Move.Rampart, () => thordan);
+                PlanAt(BashAt - 6f, PartyRole.OffTank, DragonsongFight.Move.Rampart, () => thordan);
             if (world.Party.Get(PartyRole.MainTank)?.Proxy?.ClassJob == 21)
-                DragonsongFight.Plan(world, state.PaladinTakesHeel ? BashAt - 1.4f : BashAt + .2f, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, () => thordan);
-            DragonsongFight.Plan(world, BashAt + 1f, PartyRole.OffTank, DragonsongFight.Move.TankCover, () => thordan, PartyRole.MainTank);
+                PlanAt(state.PaladinTakesHeel ? BashAt - 1.4f : BashAt + .2f, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, () => thordan);
+            PlanAt(BashAt + 1f, PartyRole.OffTank, DragonsongFight.Move.TankCover, () => thordan, PartyRole.MainTank);
         }
         foreach (var tank in new[] { PartyRole.MainTank, PartyRole.OffTank })
         {
             // The split can leave one tank beyond the opposite healer's range. Cover Bash and
             // all six hits without spending Rampart, which may be needed for the Heel swap.
             if (protectDance && world.Party.Get(tank)?.Proxy?.ClassJob is 32 or 37)
-                DragonsongFight.Plan(world, BashAt - 2.5f, tank, DragonsongFight.Move.SecondaryDefense, () => thordan);
+                PlanAt(BashAt - 2.5f, tank, DragonsongFight.Move.SecondaryDefense, () => thordan);
             var majorAt = state.PaladinTakesHeel && tank == PartyRole.MainTank ? 68f : 43.56f + 2.5f;
-            DragonsongFight.Plan(world, majorAt, tank, DragonsongFight.Move.Major, () => thordan);
-            DragonsongFight.Plan(world, DanceShortAt(protectDance, tank, world.Party.Get(tank)?.Proxy?.ClassJob), tank, DragonsongFight.Move.Short, () => thordan);
+            PlanAt(majorAt, tank, DragonsongFight.Move.Major, () => thordan);
+            PlanAt(DanceShortAt(protectDance, tank, world.Party.Get(tank)?.Proxy?.ClassJob), tank, DragonsongFight.Move.Short, () => thordan);
         }
-        world.Events.Add(3.0f, MercyCones);
+        After(3.0f, MercyCones);
         for (var hit = 0; hit < 3; hit++)
-            world.Events.Add(6.2f + hit * 1.6f, () => thordan?.Cast(Actions.AscalonsMight, DragonsongFight.Tank(world, thordan, PartyRole.MainTank)));
-        world.Events.Add(12.2f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
-        world.Events.Add(13.3f, () => thordan?.Cast(ActionId.KnightsOfTheRound, animationLock: 2.1f));
-        world.Events.Add(16.4f, () => thordan?.Cast(Actions.StrengthOfTheWard));
-        world.Events.Add(SummonAt, Summon);
-        world.Events.Add(GloryAt, () => world.Yell(thordan, NpcYellId.ImperialGloryP2, VoiceLineId.ImperialGlory));
-        world.Events.Add(23.5f, () => thordan?.SetTargetable(false));
-        world.Events.Add(KnightsLeaveAt, () => { foreach (var k in Ring) DragonsongChoreography.Stage.Hide(k); });
-        world.Events.Add(ThordanLeavesAt, () => DragonsongChoreography.Stage.Hide(thordan));
+            After(6.2f + hit * 1.6f, () => thordan?.Cast(Actions.AscalonsMight, DragonsongFight.Tank(world, thordan, PartyRole.MainTank)));
+        After(12.2f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
+        After(13.3f, () => thordan?.Cast(ActionId.KnightsOfTheRound, animationLock: 2.1f));
+        After(StrengthCastAt, () => thordan?.Cast(Actions.StrengthOfTheWard));
+        After(SummonAt, Summon);
+        After(GloryAt, () => world.Yell(thordan, NpcYellId.ImperialGloryP2, VoiceLineId.ImperialGlory));
+        After(23.5f, () => thordan?.SetTargetable(false));
+        After(KnightsLeaveAt, () => { foreach (var k in Ring) DragonsongChoreography.Stage.Hide(k); });
+        After(ThordanLeavesAt, () => DragonsongChoreography.Stage.Hide(thordan));
 
         // Spiral Thrust, Lightning Storm and Heavy Impact.
-        world.Events.Add(KnightsLandAt, LandFirstKnights);
-        world.Events.Add(GrinnauxLandsAt, () => Land(grinnaux, Bearing(state.ThordanBearing, 15f)));
-        world.Events.Add(27.0f, () => thordan?.Cast(Actions.LightningStorm));
-        world.Events.Add(27.0f, () => { foreach (var knight in spiralKnights) knight.Cast(Actions.SpiralThrust); });
-        world.Events.Add(27.0f, () => helpers.At(Vector3.Zero)?.Cast(Actions.HeavyImpactFirst));
-        world.Events.Add(SpiralThrustAt - 0.3f, LightningStormSpreads);
+        After(KnightsLandAt, LandFirstKnights);
+        After(GrinnauxLandsAt, () => Land(grinnaux, Bearing(state.ThordanBearing, 15f)));
+        After(27.0f, () => thordan?.Cast(Actions.LightningStorm));
+        After(27.0f, () => { foreach (var knight in spiralKnights) knight.Cast(Actions.SpiralThrust); });
+        After(27.0f, () => helpers.At(Vector3.Zero)?.Cast(Actions.HeavyImpactFirst));
+        After(SpiralThrustAt - 0.3f, LightningStormSpreads);
         for (var ring = 1; ring < HeavyImpactRings; ring++)
         {
             var action = Actions.HeavyImpactRings[ring - 1];
-            world.Events.Add(HeavyImpactAt(ring), () => helpers.At(Vector3.Zero)?.Cast(action));
+            After(HeavyImpactAt(ring), () => helpers.At(Vector3.Zero)?.Cast(action));
         }
         // warp_start hid him at ThordanLeavesAt and 25540 doesn't undo it (seen in game): video 2 has him
         // back at the centre for the second Mercy (P2 ~44) before the leap to the edge.
-        world.Events.Add(ThordanBackAt, () => stage.Reveal(thordan));
-        world.Events.Add(35.1f, () => thordan?.Cast(Actions.AscalonsMercyConcealed));
-        world.Events.Add(MercyConesAt, MercyCones);
+        After(ThordanBackAt, () => stage.Reveal(thordan));
+        After(35.1f, () => thordan?.Cast(Actions.AscalonsMercyConcealed));
+        After(MercyConesAt, MercyCones);
 
         // Leaps, Dragon's Rage, the two Holy Shield Bash charges and the Conviction towers.
-        world.Events.Add(ThordanEdgeAt, () =>
+        After(ThordanEdgeAt, () =>
         {
             var edge = Bearing(state.ThordanBearing, DragonsongZone.RoundRadius);
             DragonsongThordanMotion.Leap(world, thordan, new Placement(edge, MathF.Atan2(-edge.X, -edge.Z)));
         });
-        world.Events.Add(40.5f, RepositionForSecondHalf);
-        world.Events.Add(DimensionalCollapseAt, VoidZones);
-        world.Events.Add(41.8f, () => hermenost?.Cast(Actions.Conviction));
-        world.Events.Add(41.8f, Towers);
-        world.Events.Add(LeapMarkerAt, MarkLeaps);
-        world.Events.Add(BashTethersAt, BashTethers);
-        world.Events.Add(43.56f, () => thordan?.Cast(Actions.DragonsRage));
-        world.Events.Add(DragonsRageAt, () => { if (world.Party.Get(state.RageTarget) is { } target && target.IsAlive()) helpers.At(target.Position)?.Cast(Actions.DragonsRageAoe, target); });
-        world.Events.Add(LeapAt, Leaps);
-        world.Events.Add(BashAt, Bash);
-        world.Events.Add(TowersAt, SoakCheck);
-        world.Events.Add(52.66f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
-        world.Events.Add(54.5f, ReturnThordan);
-        world.Events.Add(KnightsWarpOutAt, KnightsWarpOut);
+        After(40.5f, RepositionForSecondHalf);
+        After(DimensionalCollapseAt, VoidZones);
+        After(41.8f, () => hermenost?.Cast(Actions.Conviction));
+        After(41.8f, Towers);
+        After(LeapMarkerAt, MarkLeaps);
+        After(BashTethersAt, BashTethers);
+        After(43.56f, () => thordan?.Cast(Actions.DragonsRage));
+        After(DragonsRageAt, () => { if (world.Party.Get(state.RageTarget) is { } target && target.IsAlive()) helpers.At(target.Position)?.Cast(Actions.DragonsRageAoe, target); });
+        After(LeapAt, Leaps);
+        After(BashAt, Bash);
+        After(TowersAt, SoakCheck);
+        After(52.66f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
+        After(54.5f, ReturnThordan);
+        After(KnightsWarpOutAt, KnightsWarpOut);
 
-        world.Events.Add(55.0f, () => thordan?.Cast(Actions.AncientQuaga));
-        world.Events.Add(67.2f, () => thordan?.Cast(Actions.HeavenlyHeel, DragonsongFight.Tank(world, thordan, PartyRole.MainTank)));
+        After(55.0f, () => thordan?.Cast(Actions.AncientQuaga));
+        After(67.2f, () => thordan?.Cast(Actions.HeavenlyHeel, DragonsongFight.Tank(world, thordan, PartyRole.MainTank)));
         if (state.PaladinTakesHeel)
-            DragonsongFight.Plan(world, 65.8f, PartyRole.MeleeDpsA, DragonsongFight.Move.Feint, () => thordan);
-        DragonsongFight.PlanHeel(world, 67.2f, () => thordan, provokeBack: true, allowPrecastProvoke: !FromIntermission || state.PaladinTakesHeel);
+            PlanAt(65.8f, PartyRole.MeleeDpsA, DragonsongFight.Move.Feint, () => thordan);
+        DragonsongFight.PlanHeel(world, MechanicCastStart ? 67.2f - StrengthCastAt : 67.2f, () => thordan, provokeBack: true, allowPrecastProvoke: !FromIntermission || state.PaladinTakesHeel);
         for (var hit = 0; hit < 3; hit++)
-            world.Events.Add(74.4f + hit * 1.65f, () => thordan?.Cast(Actions.AscalonsMight, DragonsongFight.Tank(world, thordan, PartyRole.OffTank)));
-        world.Events.Add(80.59f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
+            After(74.4f + hit * 1.65f, () => thordan?.Cast(Actions.AscalonsMight, DragonsongFight.Tank(world, thordan, PartyRole.OffTank)));
+        After(80.59f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
         // The second summon (P2 90.31); its knights come down as Sanctity of the Ward begins.
-        world.Events.Add(81.71f, () => thordan?.Cast(ActionId.KnightsOfTheRound, animationLock: 2.1f));
+        After(81.71f, () => thordan?.Cast(ActionId.KnightsOfTheRound, animationLock: 2.1f));
     }
 
     private void SpawnThordan()

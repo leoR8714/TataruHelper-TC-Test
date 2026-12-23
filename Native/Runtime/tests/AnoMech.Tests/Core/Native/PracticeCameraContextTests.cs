@@ -3,8 +3,6 @@ using System.Text.Json;
 using AnoMech.Core.Native.Implementations;
 using Camera = FFXIVClientStructs.FFXIV.Client.Game.Camera;
 using CameraManager = FFXIVClientStructs.FFXIV.Client.Game.Control.CameraManager;
-using CameraControlMode = FFXIVClientStructs.FFXIV.Client.Game.CameraControlMode;
-using CameraZoomMode = FFXIVClientStructs.FFXIV.Client.Game.CameraZoomMode;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 
 namespace AnoMech.Tests;
@@ -175,8 +173,6 @@ public sealed unsafe class PracticeCameraContextTests
         Camera camera = default;
         GameObject player = default;
         manager.Camera = &camera;
-        camera.ZoomMode = CameraZoomMode.ThirdPerson;
-        camera.ControlMode = CameraControlMode.ThirdPersonFixed;
         camera.DirH = 0; camera.DirV = -.3f;
         camera.DirVMin = -1.5f; camera.DirVMax = .75f;
         camera.Distance = 12; camera.InterpDistance = 11; camera.SavedDistance = 10;
@@ -188,20 +184,18 @@ public sealed unsafe class PracticeCameraContextTests
         camera.SceneCamera.ViewMatrix = Matrix4x4.CreateLookAt(new(100, 3, 130), new(100, 2, 100), Vector3.UnitY);
         player.Position = new(100, 0, 118);
         var read = PracticeCameraContext.ReadTyped(&manager, &camera, &player)!;
-        Assert.That(read.Normal, Is.True);
+        // API 13 has no ControlMode/ZoomMode, so the practice camera refuses mutation.
+        Assert.That(read.Normal, Is.False);
         Assert.That(read.Owner, Is.EqualTo((nint)(&camera)));
         Assert.That(read.Values, Is.EqualTo(new PracticeCameraContext.Angles(0, -.3f, 12, 11, 10)));
         Assert.That(read.LookYaw, Is.Zero);
         Assert.That(read.MatrixYaw, Is.Zero);
         Assert.That(read.PlayerPosition, Is.EqualTo(new Vector3(100, 0, 118)));
-        Assert.That(read.ControlMode, Is.EqualTo("ThirdPersonFixed"));
+        Assert.That(read.ControlMode, Is.EqualTo("unavailable-on-api13"));
         Assert.That(read.Input, Is.EqualTo(new PracticeCameraContext.InputDeltas(.2f, -.1f, .03f, -.04f)));
         manager.ActiveCameraIndex = 1;
         Assert.That(PracticeCameraContext.ReadTyped(&manager, &camera, &player)!.Normal, Is.False);
         manager.ActiveCameraIndex = 0;
-        camera.ShouldResetAngles = true;
-        Assert.That(PracticeCameraContext.ReadTyped(&manager, &camera, &player)!.Normal, Is.False);
-        camera.ShouldResetAngles = false;
         camera.Distance = float.NaN;
         Assert.That(PracticeCameraContext.ReadTyped(&manager, &camera, &player)!.Normal, Is.False);
         Assert.That(camera.DirH, Is.Zero);

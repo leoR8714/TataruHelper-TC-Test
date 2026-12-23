@@ -17,6 +17,7 @@ public sealed class FruP4DarklitDragonsongState
     public const float TowersAt = 32.2f;
     public const float DarkWaterAt = 40.15f;
     public const float TowerRadius = 4f;
+    internal float ClockSkip { get; set; }
 
     private static readonly PartyRole[] LineupDps = [PartyRole.PhysRangedDps, PartyRole.CasterDps, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB];
     private static readonly PartyRole[] BaitDps = [PartyRole.CasterDps, PartyRole.PhysRangedDps, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB];

@@ -554,6 +554,12 @@ public sealed class DragonsongP5Run() : DragonsongRun("P4.5–P5", ScenarioCatal
 // A phase started on its own from the console runs on to P7 as part of the fight, so each boss falls
 // at its HP gate (when the party kills it), never at the block's clock (user, 2026-11-13: "boss到点直接就
 // 死亡了，即便没有被击杀或到达血量点"). Starts at `first`'s block in a fresh catalogue.
+// Isolated mechanic practice. The listed blocks run once and do not continue into later phases.
+public sealed class DragonsongMechanicPractice : DragonsongRun
+{
+    public DragonsongMechanicPractice(string label, IReadOnlyList<IScenario> sequence) : base(label, sequence) { }
+}
+
 public sealed class DragonsongRunFrom : DragonsongRun
 {
     public DragonsongRunFrom(IScenario first) : base($"{first.Phase.Name}–P7", From(first)) { }
