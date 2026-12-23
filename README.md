@@ -1,7 +1,10 @@
 # 塔塔露幫手｜繁中版
 
-繁中版 FF14 練習外掛，用來在旅館單人/多人練習絕龍詩與絕伊甸。
-此只為Dalamud plusin，必須搭配繁中適配塔塔露幫手Console使用。
+原版為 <a href="https://github.com/florence130/Moniqi.Practice">Moniqi.Practice</a>，這是繁中移植版，目前尚在測試階段。
+
+繁中版 FF14 練習外掛，用來在旅館單人/多人練習絕龍詩與絕伊甸。 
+
+這只是Dalamud plusin，必須搭配繁中適配塔塔露幫手Console使用。 
 
 ## 使用網址安裝
 
