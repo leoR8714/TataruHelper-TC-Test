@@ -27,16 +27,17 @@ public sealed class FruControlDuty : IControlDuty
         new(DevelopmentId + ".P5", "P5 開場·階段驗證", EdenPhase.Pandora, StageValidation)
     ];
     private readonly Game game;
-    private readonly bool developmentEntry;
 
     private readonly Action? persistCheckpoint;
-    private bool DevelopmentAvailable => developmentEntry || (persistCheckpoint != null && Plugin.Config?.EnableEdenDevelopmentPractice == true);
+    // Full-phase openings stay player entries. The old development flag only gated these
+    // while isolated mechanic blocks were hidden from the picker.
+    private bool DevelopmentAvailable => true;
     public FruControlDuty(Game game) : this(game, Plugin.Config.EnableEdenDevelopmentPractice || Environment.GetEnvironmentVariable("MONIQI_FRU_DEVELOPMENT") == "1", () => Plugin.Config.Save()) { }
     internal FruControlDuty(Game game, bool developmentEntry, Action? persistCheckpoint = null)
     {
         this.game = game;
-        this.developmentEntry = developmentEntry;
         this.persistCheckpoint = persistCheckpoint;
+        _ = developmentEntry;
     }
     private string lastPhaseId = "";
 
@@ -53,7 +54,7 @@ public sealed class FruControlDuty : IControlDuty
     {
         var info = new DutyInfo
         {
-            id = "fru", name = "伊甸絕境戰", available = true, validation = "8 個專項練習可用。整本另列開發驗證狀態。",
+            id = "fru", name = "伊甸絕境戰", available = true, validation = "P1–P5 完整流程與所列機制練習可用。",
             phases = Scenarios.Select(s => new PhaseInfo
             {
                 id = Id(s), strategy = s.AiStrats.FirstOrDefault()?.Name, name = "專項 · " + s.DisplayName(), available = true, validation = MechanicValidation
@@ -104,7 +105,7 @@ public sealed class FruControlDuty : IControlDuty
     {
         if (phaseId == ResumeId)
         {
-            if (!DevelopmentAvailable || SavedEntry() is not { } saved)
+            if (SavedEntry() is not { } saved)
             {
                 completed(new(false, "沒有可恢復的絕伊甸階段存檔。"));
                 return;
@@ -113,7 +114,6 @@ public sealed class FruControlDuty : IControlDuty
             seed = Plugin.Config.EdenPracticeCheckpointSeed;
         }
         var entry = Entries.FirstOrDefault(candidate => candidate.Id == phaseId);
-        if (entry != null && !DevelopmentAvailable) { completed(new(false, entry.Validation)); return; }
         if (entry == null && !Scenarios.Any(s => Id(s) == phaseId)) { completed(new(false, "Unknown Futures Rewritten entry")); return; }
         if (!OwnsCurrentSession) { completed(new(false, "Enter Futures Rewritten before starting")); return; }
         var controls = NpcControlService.For(game);

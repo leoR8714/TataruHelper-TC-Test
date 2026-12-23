@@ -623,7 +623,7 @@ namespace Moniqi.Desktop
         {
             UpdateLocalTargetEditor();
             var selected = current?.duties?.FirstOrDefault(d => d.id == Id(Duty))?.phases?.FirstOrDefault(p => p.id == Id(Phase));
-            var help = selected == null ? Id(Duty) == "fru" ? "可選機制練習；勾選「連續練習」後可選 P1–P5。" : null
+            var help = selected == null ? Id(Duty) == "fru" ? "可選 P1–P5 完整流程，或所列機制練習。" : null
                 : string.Join("\n", new[] { Phase.SelectedItem?.ToString(),
                 string.IsNullOrWhiteSpace(selected.strategy) ? null : "打法  " + selected.strategy,
                 selected.validation }.Where(s => !string.IsNullOrWhiteSpace(s)));

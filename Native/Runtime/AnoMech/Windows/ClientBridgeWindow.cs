@@ -351,7 +351,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
             ImGui.EndDisabled();
             if (ImGui.IsItemHovered()) ImGui.SetTooltip("攻略");
         }
-        if (empty && info.id == "fru") ImGui.TextWrapped("請在桌面控制台勾選「連續練習」，或選擇機制練習。");
+        if (empty && info.id == "fru") ImGui.TextWrapped("請選擇 P1–P5 完整流程，或所列機制練習。");
         else if (ImGui.IsItemHovered() && info.id != "training")
         {
             var mode = info.id == "dragonsong" ? "完整流程從所選階段連續練習至 P7。機制練習從該技能讀條開始，只打這一段。\n" :

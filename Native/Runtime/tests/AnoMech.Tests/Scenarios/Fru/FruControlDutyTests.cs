@@ -16,16 +16,16 @@ public sealed class FruControlDutyTests
         FakeGame.Install();
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Config), new Configuration { EdenPracticeCheckpoint = "FruEncounterScenario.Ice" });
-        Assert.That(PracticeEntry.Available(new FruControlDuty(game, developmentEntry: false).Describe()).Select(e => e.Id),
-            Is.EqualTo(new[] { "FruP2LightRampantScenario", "FruP3UltimateRelativityScenario", "FruP3ApocalypseScenario",
-                "FruP4DarklitDragonsongScenario", "FruP4CrystallizeTimeScenario" }));
-        var duty = new FruControlDuty(game, developmentEntry: true).Describe();
-        var entries = PracticeEntry.Available(duty);
-        Assert.That(entries.Select(e => e.Id), Is.EqualTo(new[] { "FruEncounterScenario", "FruEncounterScenario.P2",
+        var expected = new[] { "FruEncounterScenario", "FruEncounterScenario.P2",
             "FruEncounterScenario.Ice", "FruEncounterScenario.P3", "FruEncounterScenario.P4", "FruEncounterScenario.P5",
             "FruP2LightRampantScenario", "FruP3UltimateRelativityScenario", "FruP3ApocalypseScenario",
             "FruP4DarklitDragonsongScenario", "FruP4CrystallizeTimeScenario",
-            "FruEncounterScenario.ResumePractice" }));
+            "FruEncounterScenario.ResumePractice" };
+        Assert.That(PracticeEntry.Available(new FruControlDuty(game, developmentEntry: false).Describe()).Select(e => e.Id),
+            Is.EqualTo(expected));
+        var duty = new FruControlDuty(game, developmentEntry: true).Describe();
+        var entries = PracticeEntry.Available(duty);
+        Assert.That(entries.Select(e => e.Id), Is.EqualTo(expected));
         Assert.That(entries.Take(6).All(e => e.Group == PracticeEntry.OpeningGroup), Is.True);
         Assert.That(entries.Skip(6).Take(5).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
         Assert.That(PracticeEntry.WithCustomSeed(duty, entries.Last().Id), Is.EqualTo(entries[2].Id));
@@ -60,8 +60,8 @@ public sealed class FruControlDutyTests
         void Frame() => fake.Frame(1f / 60f, game.Tick);
         var phases = registry.Find("fru")!.Describe().phases;
         var development = phases.Single(p => p.id == nameof(FruEncounterScenario));
-        Assert.That(development.available, Is.False);
-        Assert.That(phases.Count(p => p.available), Is.EqualTo(8));
+        Assert.That(development.available, Is.True);
+        Assert.That(phases.Count(p => p.available), Is.EqualTo(14));
         duty.Start(phases[0].id, 1, value => result = value);
         Assert.That(result?.Succeeded, Is.False);
         Assert.That(game.Zone, Is.Null);
@@ -69,8 +69,8 @@ public sealed class FruControlDutyTests
         Assert.That(result?.Succeeded, Is.True);
         Assert.That(game.Zone, Is.SameAs(FruZone.Instance));
         Assert.That(registry.Active, Is.SameAs(duty));
-        duty.Jump(development.id, 7, value => result = value);
-        Assert.That(result?.Succeeded, Is.False);
+        duty.Jump(development.id, 7, value => result = value); Frame();
+        Assert.That(result?.Succeeded, Is.True, result?.Message);
         foreach (var phase in phases.Where(p => p.available))
         {
             duty.Jump(phase.id, 7, value => result = value); Frame();
@@ -87,7 +87,7 @@ public sealed class FruControlDutyTests
         Assert.That(game.ActiveScenario, Is.Not.SameAs(previous));
         Assert.That(duty.CurrentPhaseId, Is.EqualTo(phases.Last(p => p.available).id));
         Assert.That(fake.UserActions.SessionStarts, Is.EqualTo(1));
-        Assert.That(fake.UserActions.ScenarioStarts, Is.EqualTo(9));
+        Assert.That(fake.UserActions.ScenarioStarts, Is.EqualTo(16));
         game.Leave(); Frame();
         Assert.That(duty.OwnsCurrentSession, Is.False);
         Assert.That(registry.Active, Is.Null);
@@ -185,10 +185,7 @@ public sealed class FruControlDutyTests
         duty.Enter(r => result = r);
         fake.Frame(.04f, game.Tick);
         Assert.That(result?.Succeeded, Is.True);
-        Assert.That(ordinary.Describe().phases.Single(p => p.id == id).available, Is.False);
-        ordinary.Jump(id, 1079, r => result = r);
-        Assert.That(result?.Succeeded, Is.False);
-        Assert.That(game.ActiveScenario, Is.Null);
+        Assert.That(ordinary.Describe().phases.Single(p => p.id == id).available, Is.True);
         Assert.That(duty.Describe().phases.Single(p => p.id == id).available, Is.True);
         duty.Jump(id, 1079, r => result = r);
         fake.Frame(.04f, game.Tick);
