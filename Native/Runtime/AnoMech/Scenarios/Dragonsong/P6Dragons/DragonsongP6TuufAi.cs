@@ -148,11 +148,11 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
 
     internal static Vector3 WyrmsbreathHoldingSpot(PartyRole role, bool sourceMeleeUptime) => role switch
     {
-        PartyRole.MainTank => new Vector3(-6, 0, 0),
-        PartyRole.OffTank => new Vector3(6, 0, 0),
-        PartyRole.MeleeDpsA when sourceMeleeUptime => new Vector3(-3, 0, 4),
-        PartyRole.MeleeDpsB when sourceMeleeUptime => new Vector3(3, 0, 4),
-        _ => Ring(role, new Vector3(0, 0, 6), 2f),
+        PartyRole.MainTank => new Vector3(-11.5f, 0, -12.3f),
+        PartyRole.OffTank => new Vector3(13.1f, 0, -12.9f),
+        PartyRole.CasterDps or PartyRole.PhysRangedDps => new Vector3(0, 0, 7.6f),
+        PartyRole.RegenHealer or PartyRole.MeleeDpsA => new Vector3(-6.8f, 0, 16.8f),
+        _ => new Vector3(6.8f, 0, 16.8f),
     };
 
     internal static Vector3 MortalVowSpreadSpot(PartyRole role, bool sourceMeleeUptime)
@@ -225,23 +225,23 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
 
     private Vector3 Wyrmsbreath1Spot(PartyRole role)
     {
-        if (role is PartyRole.MainTank or PartyRole.OffTank) return TankSpot(role, state.Glow1, solo: new Vector3(17.5f, 0, -5.5f));
+        if (role is PartyRole.MainTank or PartyRole.OffTank) return TankSpot(role, state.Glow1);
         return FirstBreathTetherSpot(role, state.Tethers1);
     }
 
     private static string BreathTankHint(PartyRole role, DragonGlow glow) => glow == DragonGlow.Both
         ? "雙龍發光，雙坦在場中重合分攤。"
         : (role == PartyRole.MainTank) == (glow == DragonGlow.Nidhogg)
-            ? "在場中接發光龍的吐息。" : "去場邊單吃死刑，遠離隊友。";
+            ? "留在北側接發光龍的吐息。" : "留在北側單吃死刑，遠離隊友。";
 
     // Mogu 03:46–04:37. There are three of each colour. Either all home
     // pairs cancel or exactly two pairs need to exchange their flex players.
     // TUUF: D3 D4 centre, H1 D1 south-west, H2 D2 south-east. H1 H2 D4 stay; D1 D2 D3 swap.
     private static readonly (PartyRole Anchor, PartyRole Flex, Vector3 Spot)[] FirstPairs =
     [
-        (PartyRole.CasterDps, PartyRole.PhysRangedDps, new(0, 0, -8f)),
-        (PartyRole.RegenHealer, PartyRole.MeleeDpsA, new(-8f, 0, 12f)),
-        (PartyRole.ShieldHealer, PartyRole.MeleeDpsB, new(8f, 0, 12f)),
+        (PartyRole.CasterDps, PartyRole.PhysRangedDps, new(0, 0, 7.6f)),
+        (PartyRole.RegenHealer, PartyRole.MeleeDpsA, new(-6.8f, 0, 16.8f)),
+        (PartyRole.ShieldHealer, PartyRole.MeleeDpsB, new(6.8f, 0, 16.8f)),
     ];
 
     private static PartyRole FirstBreathPartner(PartyRole role, IReadOnlyDictionary<PartyRole, bool> tethers)
@@ -259,17 +259,12 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         return FirstPairs.Single(pair => pair.Anchor == anchor).Spot;
     }
 
-    // Both glowing: both tanks share in the middle. One glowing: its tank takes the cone in the
-    // middle, the other dragon's tank the 15y solo buster out at `solo` (mirrored for the main tank).
-    private static Vector3 TankSpot(PartyRole role, DragonGlow glow, Vector3 solo)
+    // Guide image: both glowing, tanks stack just north of centre. One glowing, MT stays north-west
+    // and ST north-east, matching the solo-buster example. Both corners stay outside the south pairs.
+    private static Vector3 TankSpot(PartyRole role, DragonGlow glow)
     {
-        var mt = role == PartyRole.MainTank;
-        return glow switch
-        {
-            DragonGlow.Both => new Vector3(mt ? -0.5f : 0.5f, 0, -1),
-            DragonGlow.Nidhogg => mt ? new Vector3(0, 0, 4) : solo,
-            _ => mt ? new Vector3(-solo.X, 0, solo.Z) : new Vector3(0, 0, 4),
-        };
+        if (glow == DragonGlow.Both) return new Vector3(role == PartyRole.MainTank ? -0.5f : 0.5f, 0, -3.2f);
+        return role == PartyRole.MainTank ? new Vector3(-11.5f, 0, -12.3f) : new Vector3(13.1f, 0, -12.9f);
     }
 
     private void ExplainPlumes(float cast, float hit, bool far, Func<PartyRole, Vector3> spot) =>
@@ -546,9 +541,9 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         var z = -(tail ? 15.75f : 2f) * MathF.Sign(DragonsongP6ScenarioBase.WingsZ(left));
         if (role == PartyRole.MainTank) return new Vector3(far ? -19f : 19f, 0, z);
         if (role == PartyRole.OffTank) return new Vector3(0, 0, z);
-        var x = far ? 12f : -12f;
-        if (selected) x = far ? 7.75f : -7.75f;
-        return new Vector3(x, 0, z);
+        // Guide diagrams put the party on the far edge from the tanks, outside the 10y plumes.
+        var x = far ? 16.4f : -16.4f;
+        return new Vector3(x + ((int)role - 4) * 0.12f, 0, z);
     }
 
     private Vector3 Wyrmsbreath2Spot(PartyRole role)
