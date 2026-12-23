@@ -40,10 +40,10 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
     private float elapsed;
     private CrystallizeTimeAssignment? teachingPuddle;
 
-    public void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam)
+    public virtual void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam)
         => Run(stateParam, worldParam, encounterReturn: false);
 
-    public void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
+    public virtual void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
     {
         state = stateParam;
         world = worldParam;
@@ -91,7 +91,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
             CrystallizeCorner.SE => POST_EXA_4_SE,
             _ => POST_EXA_4_SW,
         }, arriveBy: 40.5f));
-        var resistFirst = encounterReturn && world.PrepareEnemyDamageAbsorption != null;
+        var resistFirst = ResistFirstKnockback(encounterReturn);
         world.Teaching.Explain(StopCleansingAt, ReturnSavedAt - StopCleansingAt, "時間結晶 · Y 字回返",
             $"以第二組地火起點{(state.North ? " A" : " C")}為 12 點。", role =>
             $"第二組地火從 {(state.North ? "A" : "C")} 起，把它當 12 點。" +
@@ -107,7 +107,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
                 PartyRole.ShieldHealer => "去正右。",
                 PartyRole.MeleeDpsA => "去左下。",
                 _ => "去右下。"
-            }) + (resistFirst ? "碎靈一擊後開防擊退，擋第一下，吃第二下。" : "回返後吃兩次擊退。"));
+            }) + (resistFirst ? "回返前 2 秒開防擊退，擋第一下，吃第二下。" : "回返後吃兩次擊退。"));
         world.Teaching.Explain(StunEndsAt, 11.5f, "死亡輪迴 · 一七分攤", "回中後再分組，四次判定結束再集合。", role =>
             AkhMornTeachingForRole(role, resistFirst));
         world.Events.Add(StopCleansingAt, () => MoveEveryBot(role => RewindSpot(role, resistFirst), arriveBy: 42.5f));
@@ -298,11 +298,14 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
                 bot.MoveTo(puddle, RunSpeed);
     }
 
-    private Vector3 Relative(float right, float forward) => new Vector3(right, 0, -forward) * (state.North ? 1 : -1);
+    protected virtual bool ResistFirstKnockback(bool encounterReturn) =>
+        encounterReturn && world.PrepareEnemyDamageAbsorption != null;
 
-    private int FirstWaveSide => state.East == state.North ? 1 : -1;
+    protected Vector3 Relative(float right, float forward) => new Vector3(right, 0, -forward) * (state.North ? 1 : -1);
 
-    private string RewindInstruction(PartyRole role, bool resistFirst)
+    protected int FirstWaveSide => state.East == state.North ? 1 : -1;
+
+    protected virtual string RewindInstruction(PartyRole role, bool resistFirst)
     {
         if (resistFirst)
             return role switch
@@ -319,7 +322,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
                 "你靠第二組地火起點記錄，引聖翼。");
     }
 
-    private Vector3 RewindSpot(PartyRole role, bool resistFirst)
+    protected virtual Vector3 RewindSpot(PartyRole role, bool resistFirst)
     {
         var side = (int)role % 2 == 0 ? -1 : 1;
         var first = FirstWaveSide;

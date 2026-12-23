@@ -1,19 +1,59 @@
-using System.Numerics;
+using System.Linq;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 using AnoMech.Scenarios.Fru;
+using static FruConstants;
 
 public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 {
     public override string Name => "日野 · 安置基準";
     public override string Group => "日野";
 
-    protected override Vector3 AkhMornSpot(PartyRole role) => FruHinoAkhMornPositions.CrystallizeAkhMorn(role);
+    // Return resolves at 52.8. Arm's Length / Surecast lasts 6s, so the press is 2s earlier.
+    internal const float ResistAt = 50.8f;
+    internal const float ResistUntil = 56.8f;
+
+    public override void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam)
+        => Run(stateParam, worldParam, encounterReturn: true);
+
+    public override void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
+    {
+        base.Run(stateParam, worldParam, encounterReturn: true);
+        worldParam.Events.Add(ResistAt, () => ResistFirstWing(worldParam));
+        // Practice wings treat a repeated front hit as lethal. The Y keeps one tank in both fronts,
+        // which retail survives with mitigation. Clear the first-wing vuln only when there is no HP model.
+        worldParam.Events.Add(56.9f, () => ClearPracticeWingVulnerability(worldParam));
+    }
+
+    protected override bool ResistFirstKnockback(bool encounterReturn) => true;
+
+    protected override string RewindInstruction(PartyRole role, bool resistFirst) =>
+        base.RewindInstruction(role, resistFirst) + "回返前 2 秒開防擊退，擋第一下，吃第二下。";
+
+    protected override System.Numerics.Vector3 AkhMornSpot(PartyRole role) => FruHinoAkhMornPositions.CrystallizeAkhMorn(role);
 
     protected override string AkhMornTeachingForRole(PartyRole role, bool resistFirst) =>
         role == PartyRole.OffTank
-            ? resistFirst ? "ST 去場外單吃，提前安排減傷。" : "ST 去場外單吃，脫離場中七人堆。"
+            ? "ST 去 D 點單吃，不要去 A，避免打到回憶水晶。"
             : "去場正中與其餘六人重疊分攤。";
+
+    private static void ResistFirstWing(SimWorld world)
+    {
+        var context = world.DamageContext;
+        var token = new object();
+        foreach (var member in world.Party.ActiveMembers().Where(world.Party.IsBotDriven))
+            member.RegisterKnockbackImmunity(token, () => world.DamageContext == context && member.IsAlive() &&
+                world.Party.IsBotDriven(member) && world.Events.Elapsed < ResistUntil);
+    }
+
+    private static void ClearPracticeWingVulnerability(SimWorld world)
+    {
+        if (world.Numbers != null) return;
+        foreach (var member in world.Party.ActiveMembers())
+            if (member.HasStatus(StatusId.MagicVulnerabilityUp))
+                member.RemoveStatus(StatusId.MagicVulnerabilityUp);
+    }
 }
