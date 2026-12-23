@@ -30,6 +30,7 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
     private SimWorld world = null!;
     private DamageEventContext context = null!;
     private bool active;
+    private float preySeenAt;
     private bool stormsDone;
     private bool firstTowersDone;
     private bool finalTowersDone;
@@ -50,6 +51,7 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
         zonesEnd = world.Events.Elapsed + VoidzonesEndAt;
         context = world.DamageContext;
         active = true;
+        preySeenAt = 0;
         stormsDone = firstTowersDone = finalTowersDone = false;
         resistanceCaster = null;
         quadrant.Clear(); prey.Clear(); firstTowers.Clear(); orbitStart.Clear(); dropped.Clear();
@@ -72,7 +74,6 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
         foreach (var member in orders.Keys.ToArray())
             if (!CanDrive(member) || orders[member].Life != member.LifeRevision) Retire(member);
         ObservePrey();
-        if (prey.Count != 2) return;
         var enemies = world.Children.OfType<SimEnemy>().Where(e => e.IsActive && e.IsAlive()).ToArray();
         var first = enemies.Where(e => Casting(e, ActionId.ConvictionMeteorAoe)).ToArray();
         // The native cast bar can disappear a frame before ActionResolved. Keep the eight observed
@@ -97,6 +98,10 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
             {
                 desired = DragonsongP2UltimateEndMoguAi.GatherAtA;
                 budget = 4f;
+            }
+            else if (prey.Count != 2 || world.Events.Elapsed < preySeenAt + 3.2f)
+            {
+                desired = HomeSpot(role);
             }
             else if (!stormsDone)
             {
@@ -155,8 +160,16 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
         foreach (var member in orders.Keys.ToArray()) Retire(member);
         firstTowers.Clear();
         prey.Clear(); prey.UnionWith(visible);
+        preySeenAt = world.Events.Elapsed;
         quadrant.Clear();
         foreach (var (role, point) in MeteorGroups(visible)) quadrant.Add(role, point);
+    }
+
+    private static Vector3 HomeSpot(PartyRole role)
+    {
+        var bearing = HomePoint(role) * 90;
+        var side = role is PartyRole.MainTank or PartyRole.ShieldHealer or PartyRole.OffTank or PartyRole.RegenHealer ? -1.4f : 1.4f;
+        return Bearing(bearing, 13f) + Bearing(bearing + 90f, side);
     }
 
     // North MT/D3, west H1/D1, east H2/D2, south ST/D4.
@@ -190,7 +203,9 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
 
     private string TowerInstruction(PartyRole role)
     {
-        if (!quadrant.TryGetValue(role, out var point)) return "觀察隕石點名，A、C 或 B、D 對點不換。";
+        if (!quadrant.TryGetValue(role, out var point)) return "先站對應標點，觀察隕石點名。";
+        if (world.Events.Elapsed < preySeenAt + 3.2f)
+            return $"先停在 {"ABCD"[HomePoint(role)]} 點，看清隕石點名後再換位。";
         var group = $"{(point == HomePoint(role) ? "留在" : "整組換到")} {"ABCD"[point]} 點";
         if (!stormsDone) return $"{group}分攤冰圈，{(prey.Contains(role) ? "你有隕石，優先外塔。" : "觀察外塔數量。")}";
         if (!firstTowersDone)

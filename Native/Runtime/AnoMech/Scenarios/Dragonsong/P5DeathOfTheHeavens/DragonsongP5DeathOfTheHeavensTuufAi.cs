@@ -64,7 +64,7 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
             if (Doom(role) && state.Shapes[role] == PlaystationShape.Circle)
             {
                 var circles = state.Dooms.Where(seat => state.Shapes[seat] == PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
-                return Relative((circles[0] == role ? -1 : 1) * 16f, 0);
+                return Relative((circles[0] == role ? -1 : 1) * 13f, 0);
             }
             if (Doom(role))
             {
@@ -101,7 +101,7 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
             !Doom(role) && End(role) ? Relative(Side(role) * 14.5f, 4f) : null), sprint: true);
         ai.Move(When(HeavyImpactRingAt[2] + .05f), () => ByRole(role =>
             !Doom(role) ? Relative(Side(role) * 8f, End(role) ? 4f : -8f) : null), jitter: 0, sprint: true, precise: true);
-        ai.Move(When(HeavyImpactRingAt[3] + .05f), () => ByRole(role => Regroup(role)), jitter: 0, sprint: true, precise: true);
+        ai.Move(When(TwistersEndAt + .05f), () => ByRole(role => Regroup(role)), jitter: 0, sprint: true, precise: true);
         ai.Move(When(IconsAt + 0.2f), () => ByRole(role => KnockbackSpot(role)), jitter: 0, precise: true);
         world.Events.Add(When(GazeAt - 0.4f), () => FaceAwayFromGazes(world));
         ai.Move(When(HeavensflameAt + 1.7f), () => ByRole(role =>
@@ -339,28 +339,20 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
 
     private Vector3 KnockbackSpot(PartyRole role)
     {
-        Vector3 Rel(float right, float forward) => relative != null ? relative(right, forward) : state.Orient(new(state.GuerriqueSide * forward, 0, state.GuerriqueSide * right));
-        var doomed = state.Dooms.Contains(role);
+        if (salvation.Length != 4) return Bearing((int)role * 45f, Spoke);
         var shape = state.Shapes[role];
-        if (doomed && shape == PlaystationShape.Circle)
-        {
-            var circles = state.Dooms.Where(seat => state.Shapes[seat] == PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
-            return Rel((circles[0] == role ? -1 : 1) * 4.2f, 0);
-        }
-        if (doomed)
-        {
-            var rest = state.Dooms.Where(seat => state.Shapes[seat] != PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
-            return Rel((rest[0] == role ? -1 : 1) * 11f, -9f);
-        }
+        var axis = state.GuerriqueBearing;
         if (shape == PlaystationShape.Cross)
+            return Bearing(axis + (state.Shapes.Where(p => p.Value == shape).Min(p => p.Key) == role ? 0 : 180), Spoke);
+        var index = shape switch
         {
-            var crosses = Enum.GetValues<PartyRole>().Where(seat => !state.Dooms.Contains(seat) && state.Shapes[seat] == PlaystationShape.Cross).OrderBy(seat => seat).ToArray();
-            return Rel(0, crosses[0] == role ? 16f : -16f);
-        }
-        var partner = state.Dooms.First(seat => state.Shapes[seat] == shape);
-        var anchored = state.Dooms.Where(seat => state.Shapes[seat] != PlaystationShape.Circle).OrderBy(seat => seat).ToArray();
-        var partnerSide = anchored[0] == partner ? -1 : 1;
-        return Rel(-partnerSide * 11f, 9f);
+            PlaystationShape.Circle => leftCircle == role ? 0 : 3,
+            PlaystationShape.Triangle => 2,
+            _ => 1,
+        };
+        var pool = salvation[index];
+        return state.Dooms.Contains(role) ? Bearing(BearingOf(pool), Math.Clamp(pool.Length() - 16f, .5f, 4.5f))
+            : Bearing(BearingOf(pool) + 180f, Spoke);
     }
 
     // The facing that keeps both the eye and King Thordan furthest out of the front 90°.

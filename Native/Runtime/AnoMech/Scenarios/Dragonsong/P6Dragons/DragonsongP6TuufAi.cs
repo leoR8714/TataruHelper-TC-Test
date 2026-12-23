@@ -177,7 +177,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         world.Teaching.Explain(VowApplyAt - offset, 4f, $"首毒 · {SeatNames[(int)state.VowFirst]}",
             "首毒 DPS → MT → ST → 兩名近戰。", role => role == state.VowFirst ? "你帶首毒，第一次遠近死刑後到場中傳給 MT。" : "留意持毒者，交接時避開傳毒範圍。");
         world.Teaching.Explain(Tethers1At - offset, Breaths1At - Tethers1At, "雙龍 · 第一次冰火線",
-            "D1/D2、H1/D3、H2/D4 先配對。同色兩組由 D2、D3、D4 中對應的兩人換位。",
+            "中央 D3/D4，左下 H1/D1，右下 H2/D2。H1、H2、D4 不動；同色時由 D1、D2、D3 換位。",
             role => role.IsTank() ? BreathTankHint(role, state.Glow1) :
                 $"和 {SeatNames[(int)FirstBreathPartner(role, state.Tethers1)]} 重合，一冰一火抵消。", role => Wyrmsbreath1Spot(role));
         Move(0f, role => WyrmsbreathHoldingSpot(role, SourceMeleeUptime));
@@ -225,7 +225,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
 
     private Vector3 Wyrmsbreath1Spot(PartyRole role)
     {
-        if (role is PartyRole.MainTank or PartyRole.OffTank) return TankSpot(role, state.Glow1, solo: new Vector3(12, 0, -14));
+        if (role is PartyRole.MainTank or PartyRole.OffTank) return TankSpot(role, state.Glow1, solo: new Vector3(17.5f, 0, -5.5f));
         return FirstBreathTetherSpot(role, state.Tethers1);
     }
 
@@ -248,17 +248,14 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
     {
         var home = FirstPairs.Single(pair => pair.Anchor == role || pair.Flex == role);
         if (tethers[home.Anchor] != tethers[home.Flex]) return role == home.Anchor ? home.Flex : home.Anchor;
-        // Anchors stay. The flex of a same-colour pair swaps with the other same-colour flex.
-        if (role == home.Anchor) return home.Flex;
         var other = FirstPairs.Single(pair => pair.Anchor != home.Anchor && tethers[pair.Anchor] == tethers[pair.Flex]);
-        return other.Flex;
+        return role == home.Anchor ? other.Flex : other.Anchor;
     }
 
     internal static Vector3 FirstBreathTetherSpot(PartyRole role, IReadOnlyDictionary<PartyRole, bool> tethers)
     {
         var partner = FirstBreathPartner(role, tethers);
-        var anchor = FirstPairs.Any(pair => pair.Anchor == role) ? role : partner == role ? FirstPairs.Single(pair => pair.Flex == role).Anchor : partner;
-        if (FirstPairs.Any(pair => pair.Anchor == partner)) anchor = partner;
+        var anchor = FirstPairs.Any(pair => pair.Anchor == role) ? role : partner;
         return FirstPairs.Single(pair => pair.Anchor == anchor).Spot;
     }
 
@@ -270,8 +267,8 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         return glow switch
         {
             DragonGlow.Both => new Vector3(mt ? -0.5f : 0.5f, 0, -1),
-            DragonGlow.Nidhogg => mt ? new Vector3(0, 0, -1) : solo,
-            _ => mt ? new Vector3(-solo.X, 0, solo.Z) : new Vector3(0, 0, -1),
+            DragonGlow.Nidhogg => mt ? new Vector3(0, 0, 4) : solo,
+            _ => mt ? new Vector3(-solo.X, 0, solo.Z) : new Vector3(0, 0, 4),
         };
     }
 
@@ -280,8 +277,8 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
             far ? "聖龍抬頭，雙坦引導最遠兩人。" : "聖龍低頭，雙坦引導最近兩人。",
             role => role switch
             {
-                PartyRole.MainTank => "靠場中引導，和 ST 拉開。",
-                PartyRole.OffTank => "靠場邊引導，和 MT 拉開。",
+                PartyRole.MainTank => "靠場外側引導，和 ST 拉開。",
+                PartyRole.OffTank => "靠場中引導，和 MT 拉開。",
                 _ => far ? "人群靠近聖龍。" : "人群遠離聖龍。",
             }, role => spot(role));
 
@@ -547,10 +544,10 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
     internal static Vector3 Wings2Spot(PartyRole role, bool tail, bool left, bool far, bool selected)
     {
         var z = -(tail ? 15.75f : 2f) * MathF.Sign(DragonsongP6ScenarioBase.WingsZ(left));
-        // Head up: MT west edge. Head down: MT east edge. ST stays centre.
         if (role == PartyRole.MainTank) return new Vector3(far ? -19f : 19f, 0, z);
         if (role == PartyRole.OffTank) return new Vector3(0, 0, z);
-        var x = selected ? MathF.CopySign(7.75f, role is PartyRole.MeleeDpsA or PartyRole.RegenHealer or PartyRole.PhysRangedDps ? -1f : 1f) : (role.IsTank() ? 0f : 12f);
+        var x = far ? 12f : -12f;
+        if (selected) x = far ? 7.75f : -7.75f;
         return new Vector3(x, 0, z);
     }
 

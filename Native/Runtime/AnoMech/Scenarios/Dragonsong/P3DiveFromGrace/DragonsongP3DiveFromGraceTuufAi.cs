@@ -298,18 +298,24 @@ public sealed class DragonsongP3DiveFromGraceTuufAi : IDragonsongP3Ai
 
     private static string JumpInstruction(DragonsongP3DiveFromGraceState state, PartyRole role)
     {
-        var jump = state.Kind[role] switch { JumpKind.Forward => "前跳，面朝西", JumpKind.Backward => "後跳，面朝西", _ => "原地跳" };
+        var jump = state.Kind[role] switch { JumpKind.Forward => "前跳，面朝東", JumpKind.Backward => "後跳，面朝東", _ => "原地跳" };
         if (state.Order[role] == 2)
         {
-            var left = state.SecondLeft(role);
-            return $"二{(left ? "左" : "右")}，A 分攤後去{(left ? "西北" : "東北")}{jump}。回 A 分攤，再踩第三輪 {(left ? "D" : "B")} 塔並向外引槍。";
+            var group = state.InOrder(2).ToList();
+            var left = TuufJumpPositions.SecondLeft(state.Kind[role], group[0] == role);
+            return $"二{(left ? "左" : "右")}，先到{(left ? "西北" : "東北")}預站位，再去 A 點分攤，然後去{(left ? "西北" : "東北")}{jump}。回 A 分攤，再踩第三輪 {(left ? "D" : "B")} 塔並向外引槍。";
         }
-        var letter = state.Letter(role) switch { 90 => "B", 180 => "C", _ => "D" };
+        float LetterOf(PartyRole seat)
+        {
+            var group = state.InOrder(state.Order[seat]).ToList();
+            return TuufJumpPositions.Letter(state.Kind[seat], group.Any(other => state.Kind[other] != JumpKind.High), group.IndexOf(seat));
+        }
+        var letter = LetterOf(role) switch { 90 => "B", 180 => "C", _ => "D" };
         if (state.Order[role] == 3)
-            return $"三{letter}，A 分攤後踩第一輪 {letter} 塔並向外引槍。第三輪站 {letter} {jump}，分攤結束再回人群。";
+            return $"三{letter}，先站 {letter} 預站位，再去 A 點分攤，然後踩第一輪 {letter} 塔並向外引槍。第三輪站 {letter} {jump}，分攤結束再回人群。";
         var next = letter == "C" ? "第二次 A 分攤後踩第三輪 C 塔並向外引槍" :
             $"踩第二輪{(letter == "B" ? "東北" : "西北")}塔並向外引槍，再回 A 分攤";
-        return $"一{letter}，站 {letter} {jump}，分攤結束再回人群。{next}。";
+        return $"一{letter}，先站 {letter} 預站位，有箭頭就面朝東。留在 {letter} 放塔，不用回 A。{next}。";
     }
 
     public void RefreshJumpFacing(int order)
@@ -564,6 +570,18 @@ public sealed class DragonsongP3DiveFromGraceTuufAi : IDragonsongP3Ai
             if (!ownTower.RayStarted) return WheelSafe(Radial(ownTower.Position, ownTower.Wave == 2 ? 15 : 11));
             if (ownTower.Wave != 2) return WheelSafe(Sidestep(ownTower.Position, 11));
         }
+        if (assignment is { Order: > 0 } && assignment.Order > jumpWave && jumpWave == 0)
+        {
+            var untilJump = assignment.Kind is null ? float.PositiveInfinity : assignment.JumpDue - world.Events.Elapsed;
+            if (assignment.Order == 1)
+            {
+                if (assignment.Kind is not null and not JumpKind.High && untilJump < 10f) facing = TuufJumpPositions.Facing;
+                return Bearing(Letter(role), 7.5f);
+            }
+            var firstDue = assignments.Values.Where(a => a.Order == 1 && a.Kind != null).Select(a => a.JumpDue).DefaultIfEmpty(float.PositiveInfinity).Min();
+            if (assignment.Kind is null || firstDue - world.Events.Elapsed > 4.5f)
+                return NumberSpot(role, assignment.Order);
+        }
         if (assignment is { Order: > 0, Kind: not null } && assignment.Order > jumpWave)
         {
             var untilJump = assignment.JumpDue - world.Events.Elapsed;
@@ -572,12 +590,6 @@ public sealed class DragonsongP3DiveFromGraceTuufAi : IDragonsongP3Ai
             {
                 if (assignment.Kind != JumpKind.High) facing = TuufJumpPositions.Facing;
                 return assignment.Order == 2 ? WheelSafe(Bearing(SecondLeft(role) ? 326 : 38.6f, 11.8f)) : Bearing(Letter(role), assignment.Order == 3 ? 7.3f : 7.5f);
-            }
-            if (jumpWave == 0 && assignment.Order is 2 or 3 && !comboReleased &&
-                assignments.Values.Any(a => a.Order == 1 && a.Kind != null && a.JumpDue - world.Events.Elapsed > 4.5f))
-            {
-                if (assignment.Order == 2) return new Vector3(SecondLeft(role) ? -6.5f : 6.5f, 0, -5.8f);
-                return new Vector3(Letter(role) switch { 270 => -2.2f, 90 => 2.2f, _ => 0 }, 0, -6.5f);
             }
         }
         regroup = true;
@@ -598,6 +610,10 @@ public sealed class DragonsongP3DiveFromGraceTuufAi : IDragonsongP3Ai
         if (target is null) return false;
         return ReferenceEquals(tower, towers.Where(t => t.Wave == tower.Wave && !t.Cancelled).MinBy(t => Vector3.Distance(t.Position, target.Value)));
     }
+
+    private Vector3 NumberSpot(PartyRole role, int order) => order == 2
+        ? new Vector3(SecondLeft(role) ? -6.5f : 6.5f, 0, -5.8f)
+        : Bearing(Letter(role), 9f);
 
     private float Letter(PartyRole role)
     {

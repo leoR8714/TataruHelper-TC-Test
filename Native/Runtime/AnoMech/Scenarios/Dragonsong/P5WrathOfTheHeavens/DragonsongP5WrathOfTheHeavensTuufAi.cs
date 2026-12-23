@@ -47,11 +47,11 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         // Spread for the charges, the leap and Twisting Dive.
         var spread = new Dictionary<PartyRole, float>
         {
-            [state.LeapTarget] = d + 315f,
-            [state.SpiralTargets[0]] = d + 135f,
-            [state.SpiralTargets[1]] = d + 225f,
+            [state.LeapTarget] = d + 300f,
+            [state.SpiralTargets[0]] = d + 157.5f,
+            [state.SpiralTargets[1]] = d + 202.5f,
         };
-        for (var i = 0; i < idle.Count; i++) spread[idle[i]] = d + 50f + i * 20f;
+        for (var i = 0; i < idle.Count; i++) spread[idle[i]] = d + 60f + i * 15f;
         ai.Move(When(TethersAt + 0.2f), () => ByRole(role => Bearing(spread[role], Edge)), casterArrivalTime: When(SkywardLeapAt - 1.5f));
         // Off the twisters, straight in.
         ai.Move(When(TwisterSnapshotAt + 0.05f), () => ByRole(role => Bearing(spread[role], Inner)), sprint: true);
@@ -59,43 +59,158 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         // TUUF: leap, both spirals and the green divebomb dodge clockwise. Green stands behind Charibert.
         // The other four spread along the east side, at least two tiles apart.
         var greenHasAltar = state.GreenTarget == state.AltarTarget;
-        var spoke = new Dictionary<PartyRole, (float Bearing, float R)>
+        var spoke = new Dictionary<PartyRole, (float Bearing, float R)>();
+        var taken = new List<float>();
+        var snapshots = spread.Values.ToArray();
+        void Seat(PartyRole role, float bearing, float radius)
         {
-            [state.LeapTarget] = (d + 315f + 40f, Edge),
-            [state.SpiralTargets[0]] = (d + 135f + 40f, Edge),
-            [state.SpiralTargets[1]] = (d + 225f + 40f, Edge),
-            [state.GreenTarget] = (state.CharibertBearing, 18f),
-        };
-        var east = idle.Where(role => role != state.GreenTarget).ToArray();
+            spoke[role] = (bearing, radius);
+            taken.Add(bearing);
+        }
+        float Norm(float degrees) => ((degrees % 360f) + 360f) % 360f;
+        float Signed(float from, float to) => Norm(to - from + 180f) - 180f;
+        bool Free(float bearing) => taken.All(other => MathF.Abs(Signed(other, bearing)) >= 32f);
+        bool Clear(float bearing, float radius)
+        {
+            var at = Bearing(bearing, radius);
+            return Free(bearing) && snapshots.All(snap => Vector3.Distance(at, Bearing(snap, Edge)) >= 2.8f) &&
+                Vector3.Distance(at, Bearing(g, GrinnauxRadius)) >= 7f;
+        }
+        (float Bearing, float Radius) Place(float prefer, bool clockwise)
+        {
+            foreach (var radius in new[] { 18.5f, 16.5f, 14.5f, 12.5f })
+            {
+                for (var step = 0; step <= 90; step++)
+                {
+                    var delta = step * 2f;
+                    if (Clear(prefer + delta, radius)) return (prefer + delta, radius);
+                    if (!clockwise && step > 0 && Clear(prefer - delta, radius)) return (prefer - delta, radius);
+                }
+            }
+            var best = prefer;
+            var bestGap = -1f;
+            for (var step = 0; step < 180; step++)
+            {
+                var bearing = prefer + step * 2f;
+                var gap = taken.Count == 0 ? 180f : taken.Min(other => MathF.Abs(Signed(other, bearing)));
+                if (gap > bestGap) { bestGap = gap; best = bearing; }
+            }
+            return (best, 16.5f);
+        }
+        var pocket = PocketSpots(g);
+        var thunder = state.Thunderstruck.Select(role => pocket[role]).ToArray();
+        bool Away(float bearing, float radius)
+        {
+            var at = Bearing(bearing, radius);
+            return thunder.All(spot => Vector3.Distance(at, spot) >= 9.5f);
+        }
+        (float Bearing, float Radius) SeatSide(float prefer)
+        {
+            var placed = Place(prefer, false);
+            return Away(placed.Bearing, placed.Radius) ? placed : Place(prefer, true);
+        }
+        float AngleOf(Vector3 point) => MathF.Atan2(point.X, -point.Z) * 180f / MathF.PI;
+        float Nearer(float a, float b, float want) =>
+            MathF.Abs(Signed(want, a)) <= MathF.Abs(Signed(want, b)) ? a : b;
+        (float Bearing, float Radius) Beside(float side)
+        {
+            var point = Bearing(g, GrinnauxRadius) + Bearing(side, 13.5f);
+            var radius = Math.Clamp(point.Length(), 16.2f, 18f);
+            return (AngleOf(point), radius);
+        }
+        var eastSide = Nearer(g + 90f, g - 90f, d + 90f);
+        var liquidEnd = Beside(eastSide);
+        var altarEnd = Beside(eastSide + 180f);
+        var liquidPrefer = d + 90f;
+        var liquidToward = Signed(liquidPrefer, liquidEnd.Bearing);
+        if (MathF.Abs(liquidToward) < 96f) liquidPrefer = liquidEnd.Bearing - MathF.CopySign(96f, liquidToward == 0f ? 1f : liquidToward);
+        var liquidSeat = SeatSide(liquidPrefer);
+        Seat(state.LiquidTarget, liquidSeat.Bearing, liquidSeat.Radius);
+        if (!greenHasAltar)
+        {
+            var altarPrefer = d - 90f;
+            var towardEnd = Signed(altarPrefer, altarEnd.Bearing);
+            if (MathF.Abs(towardEnd) < 84f) altarPrefer = altarEnd.Bearing - MathF.CopySign(84f, towardEnd == 0f ? 1f : towardEnd);
+            var altarSeat = SeatSide(altarPrefer);
+            Seat(state.AltarTarget, altarSeat.Bearing, altarSeat.Radius);
+        }
+        var green = Place(state.CharibertBearing, false);
+        Seat(state.GreenTarget, green.Bearing, green.Radius);
+        if (!spoke.ContainsKey(state.LeapTarget))
+        {
+            var leap = Place(spread[state.LeapTarget] + 28f, true);
+            Seat(state.LeapTarget, leap.Bearing, leap.Radius);
+        }
+        foreach (var role in state.SpiralTargets.Where(role => !spoke.ContainsKey(role)))
+        {
+            var dodge = Place(spread[role] + 22f, true);
+            Seat(role, dodge.Bearing, dodge.Radius);
+        }
+        var east = idle.Where(role => !spoke.ContainsKey(role)).ToArray();
+        float[] eastSlots = [d + 42f, d + 78f, d + 114f, d + 150f];
         for (var i = 0; i < east.Length; i++)
-            spoke[east[i]] = (d + 55f + i * 18f, 16f);
-        ai.Move(When(TwistersActiveAt - 0.1f), () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: When(ProteansAt - 1.2f));
+        {
+            var slot = Place(eastSlots[Math.Min(i, eastSlots.Length - 1)], false);
+            Seat(east[i], slot.Bearing, slot.Radius);
+        }
+        float[] RimBearings(float start, float end, int drops, float travel)
+        {
+            var delta = Signed(start, end);
+            delta = Math.Clamp(delta, -travel * (drops - 1), travel * (drops - 1));
+            var bearings = new float[drops];
+            bearings[0] = start;
+            for (var i = 1; i < drops; i++) bearings[i] = start + delta * i / (drops - 1);
+            return bearings;
+        }
+        var liquidBearings = RimBearings(spoke[state.LiquidTarget].Bearing, liquidEnd.Bearing, LiquidHeavenAt.Length, 26f);
+        var liquidRadius = spoke[state.LiquidTarget].R;
+        var altarTravel = greenHasAltar ? 36f : 30f;
+        var altarDelta = Signed(spoke[state.AltarTarget].Bearing, altarEnd.Bearing);
+        altarDelta = Math.Clamp(altarDelta, -altarTravel * (AltarFlareCastAt.Length - 1), altarTravel * (AltarFlareCastAt.Length - 1));
+        var altarBearings = new float[AltarFlareCastAt.Length];
+        altarBearings[0] = spoke[state.AltarTarget].Bearing;
+        for (var i = 1; i < altarBearings.Length; i++)
+            altarBearings[i] = altarBearings[0] + altarDelta * i / (altarBearings.Length - 1);
+        var altarRadius = spoke[state.AltarTarget].R;
+        ai.Move(When(TwistersActiveAt - 0.1f), () => ByRole(role => Bearing(spoke[role].Bearing, Inner)),
+            sprint: true, jitter: 0, precise: true);
+        ai.Move(When(TwistersActiveAt + 1.3f), () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)),
+            arrivalTime: When(ProteansAt - 1.2f), jitter: 0, precise: true);
 
         // The green bait stays south until both dragons have locked their lanes.
-        var pocket = PocketSpots(g);
         ai.Move(When(ProteansAt + 0.07f), () => ByRole(role => role == state.GreenTarget || role == state.LiquidTarget || role == state.AltarTarget ? null : pocket[role]));
         if (!greenHasAltar)
             ai.Move(When(CauterizeCastAt + 0.1f), () => ByRole(role => role == state.GreenTarget ? pocket[role] : null));
-        // Dive-east is the Liquid Heaven side. Drops stay outside the pocket, then the player enters from that side.
-        var liquidSide = state.DiveBearing + 90f;
-        float[] liquidEast = [55f, 80f, 105f, 130f, 150f];
-        for (var i = 0; i < liquidEast.Length; i++)
+        for (var i = 0; i < liquidBearings.Length - 1; i++)
         {
-            var next = Bearing(state.DiveBearing + liquidEast[i], 17f);
-            ai.Move(When(LiquidHeavenAt[i] + 0.03f), () => ByRole(role => role == state.LiquidTarget ? next : null), jitter: 0.2f);
+            var depart = LiquidHeavenAt[i] + .03f;
+            var arrive = LiquidHeavenAt[i + 1] - .08f;
+            var from = liquidBearings[i];
+            var to = liquidBearings[i + 1];
+            var hops = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(to - from) / 16f));
+            for (var hop = 1; hop <= hops; hop++)
+            {
+                var at = depart + (arrive - depart) * (hop - 1) / hops;
+                var next = Bearing(from + (to - from) * hop / hops, liquidRadius);
+                ai.Move(When(at), () => ByRole(role => role == state.LiquidTarget ? next : null), sprint: true, jitter: 0, precise: true);
+            }
         }
-        ai.Move(When(LiquidHeavenAt[^1] + 0.45f), () => ByRole(role => role == state.LiquidTarget ? SideEntry(g, liquidSide) : null));
-        ai.Move(When(LiquidHeavenAt[^1] + 0.55f), () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
-        // Altar Pyre is baited on the dive-west side, then the target walks toward Grinnaux.
-        var west = state.DiveBearing - 90f;
-        float[] altarWest = [-40f, -10f, 20f, 50f];
-        for (var i = 0; i < altarWest.Length; i++)
+        ai.Move(When(LiquidHeavenAt[^1] + 0.03f), () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null), sprint: true, jitter: 0, precise: true);
+        for (var i = 0; i < altarBearings.Length - 1; i++)
         {
-            var at = greenHasAltar && i == 0 ? CauterizeCastAt + .1f : AltarFlareCastAt[i] + .03f;
-            var next = Bearing(west + altarWest[i], 18f);
-            ai.Move(When(at), () => ByRole(role => role == state.AltarTarget ? next : null), jitter: 0.2f);
+            var depart = greenHasAltar && i == 0 ? CauterizeCastAt + .1f : AltarFlareCastAt[i] + .03f;
+            var arrive = AltarFlareCastAt[i + 1] - .12f;
+            var from = altarBearings[i];
+            var to = altarBearings[i + 1];
+            var hops = Math.Max(1, (int)MathF.Ceiling(MathF.Abs(to - from) / 18f));
+            for (var hop = 1; hop <= hops; hop++)
+            {
+                var at = depart + (arrive - depart) * (hop - 1) / hops;
+                var next = Bearing(from + (to - from) * hop / hops, altarRadius);
+                ai.Move(When(at), () => ByRole(role => role == state.AltarTarget ? next : null), sprint: true, jitter: 0, precise: true);
+            }
         }
-        ai.Move(When(AltarFlareCastAt[^1] + 0.03f), () => ByRole(role => role == state.AltarTarget ? pocket[role] : null));
+        ai.Move(When(AltarFlareCastAt[^1] + 0.03f), () => ByRole(role => role == state.AltarTarget ? pocket[role] : null), sprint: true, jitter: 0, precise: true);
 
         // Boss back, facing south: the main tank in front for the swings and Heavenly Heel, the off tank
         // beside it, everyone else behind him; as Heel lands the tanks swap in place (FFLogs: the off tank
@@ -103,15 +218,6 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         ai.Move(When(ReappearAt + 0.6f), () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: When(ReappearAt + 6f));
         foreach (var offset in new[] { 4.1f, 6.1f })
                 ai.Move(When(HeavenlyHeelCastAt + offset), () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
-    }
-
-    private Vector3 SideEntry(float g, float east)
-    {
-        var pocket = Bearing(g, GrinnauxRadius);
-        var from = Bearing(east, GrinnauxRadius + 4f);
-        var delta = from - pocket;
-        var length = delta.Length();
-        return length < 0.1f ? pocket : pocket + delta * (4.5f / length);
     }
 
     // In Ser Grinnaux's frame (him 9y north): the Thunderstruck two stand outside the stack, 8y apart,
