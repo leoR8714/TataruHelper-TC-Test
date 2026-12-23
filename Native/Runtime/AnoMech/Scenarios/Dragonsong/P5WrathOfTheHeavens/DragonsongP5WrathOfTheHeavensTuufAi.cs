@@ -35,12 +35,14 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
     {
         state = stateParam;
         var ai = new AiManager(world);
+        float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+        bool Keep(float at) => at + 1e-4f >= state.ClockSkip;
         var d = state.DiveBearing;
         var g = state.GrinnauxBearing;
         var idle = Enum.GetValues<PartyRole>().Where(r => !state.Vulnerable(r)).ToList();
 
         // Stack south of the boss with the tank north, as the guide opens.
-        ai.Move(0f, () => ByRole(role => role == PartyRole.MainTank ? Bearing(g, 4f) : Bearing(g + 180f, 5f)), casterArrivalTime: 4f);
+        if (Keep(0f)) ai.Move(When(0f), () => ByRole(role => role == PartyRole.MainTank ? Bearing(g, 4f) : Bearing(g + 180f, 5f)), casterArrivalTime: When(4f));
 
         // Spread for the charges, the leap and Twisting Dive.
         var spread = new Dictionary<PartyRole, float>
@@ -50,9 +52,9 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
             [state.SpiralTargets[1]] = d + 225f,
         };
         for (var i = 0; i < idle.Count; i++) spread[idle[i]] = d + 50f + i * 20f;
-        ai.Move(TethersAt + 0.2f, () => ByRole(role => Bearing(spread[role], Edge)), casterArrivalTime: SkywardLeapAt - 1.5f);
+        ai.Move(When(TethersAt + 0.2f), () => ByRole(role => Bearing(spread[role], Edge)), casterArrivalTime: When(SkywardLeapAt - 1.5f));
         // Off the twisters, straight in.
-        ai.Move(TwisterSnapshotAt + 0.05f, () => ByRole(role => Bearing(spread[role], Inner)), sprint: true);
+        ai.Move(When(TwisterSnapshotAt + 0.05f), () => ByRole(role => Bearing(spread[role], Inner)), sprint: true);
 
         // TUUF: leap, both spirals and the green divebomb dodge clockwise. Green stands behind Charibert.
         // The other four spread along the east side, at least two tiles apart.
@@ -67,23 +69,23 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         var east = idle.Where(role => role != state.GreenTarget).ToArray();
         for (var i = 0; i < east.Length; i++)
             spoke[east[i]] = (d + 55f + i * 18f, 16f);
-        ai.Move(TwistersActiveAt - 0.1f, () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: ProteansAt - 1.2f);
+        ai.Move(When(TwistersActiveAt - 0.1f), () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: When(ProteansAt - 1.2f));
 
         // The green bait stays south until both dragons have locked their lanes.
         var pocket = PocketSpots(g);
-        ai.Move(ProteansAt + 0.07f, () => ByRole(role => role == state.GreenTarget || role == state.LiquidTarget || role == state.AltarTarget ? null : pocket[role]));
+        ai.Move(When(ProteansAt + 0.07f), () => ByRole(role => role == state.GreenTarget || role == state.LiquidTarget || role == state.AltarTarget ? null : pocket[role]));
         if (!greenHasAltar)
-            ai.Move(CauterizeCastAt + 0.1f, () => ByRole(role => role == state.GreenTarget ? pocket[role] : null));
+            ai.Move(When(CauterizeCastAt + 0.1f), () => ByRole(role => role == state.GreenTarget ? pocket[role] : null));
         // Dive-east is the Liquid Heaven side. Drops stay outside the pocket, then the player enters from that side.
         var liquidSide = state.DiveBearing + 90f;
         float[] liquidEast = [55f, 80f, 105f, 130f, 150f];
         for (var i = 0; i < liquidEast.Length; i++)
         {
             var next = Bearing(state.DiveBearing + liquidEast[i], 17f);
-            ai.Move(LiquidHeavenAt[i] + 0.03f, () => ByRole(role => role == state.LiquidTarget ? next : null), jitter: 0.2f);
+            ai.Move(When(LiquidHeavenAt[i] + 0.03f), () => ByRole(role => role == state.LiquidTarget ? next : null), jitter: 0.2f);
         }
-        ai.Move(LiquidHeavenAt[^1] + 0.45f, () => ByRole(role => role == state.LiquidTarget ? SideEntry(g, liquidSide) : null));
-        ai.Move(LiquidHeavenAt[^1] + 0.55f, () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
+        ai.Move(When(LiquidHeavenAt[^1] + 0.45f), () => ByRole(role => role == state.LiquidTarget ? SideEntry(g, liquidSide) : null));
+        ai.Move(When(LiquidHeavenAt[^1] + 0.55f), () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
         // Altar Pyre is baited on the dive-west side, then the target walks toward Grinnaux.
         var west = state.DiveBearing - 90f;
         float[] altarWest = [-40f, -10f, 20f, 50f];
@@ -91,16 +93,16 @@ public sealed class DragonsongP5WrathOfTheHeavensTuufAi : IScenarioAi<Dragonsong
         {
             var at = greenHasAltar && i == 0 ? CauterizeCastAt + .1f : AltarFlareCastAt[i] + .03f;
             var next = Bearing(west + altarWest[i], 18f);
-            ai.Move(at, () => ByRole(role => role == state.AltarTarget ? next : null), jitter: 0.2f);
+            ai.Move(When(at), () => ByRole(role => role == state.AltarTarget ? next : null), jitter: 0.2f);
         }
-        ai.Move(AltarFlareCastAt[^1] + 0.03f, () => ByRole(role => role == state.AltarTarget ? pocket[role] : null));
+        ai.Move(When(AltarFlareCastAt[^1] + 0.03f), () => ByRole(role => role == state.AltarTarget ? pocket[role] : null));
 
         // Boss back, facing south: the main tank in front for the swings and Heavenly Heel, the off tank
         // beside it, everyone else behind him; as Heel lands the tanks swap in place (FFLogs: the off tank
         // takes the three Mights where the main tank stood, the boss never turns).
-        ai.Move(ReappearAt + 0.6f, () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: ReappearAt + 6f);
+        ai.Move(When(ReappearAt + 0.6f), () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: When(ReappearAt + 6f));
         foreach (var offset in new[] { 4.1f, 6.1f })
-                ai.Move(HeavenlyHeelCastAt + offset, () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
+                ai.Move(When(HeavenlyHeelCastAt + offset), () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
     }
 
     private Vector3 SideEntry(float g, float east)

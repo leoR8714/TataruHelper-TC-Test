@@ -26,7 +26,8 @@ public sealed class DragonsongP7Scenario : IScenario
     public IPhase Phase => DragonsongZone.DragonKing;
     // Video 2's audio fingerprinted against the track (31 aligned peak pairs over 888-1111s): 907
     // starts 2.1s after P7 0, so the block opens on silence.
-    public float BgmSecondsAtStart => -2.1f;
+    internal bool MechanicCastStart { get; set; }
+    public float BgmSecondsAtStart => MechanicCastStart ? 25.01f : -2.1f;
     public bool SupportsSolo => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP7MoguAi(), new DragonsongP7TuufAi()];
 
@@ -60,6 +61,7 @@ public sealed class DragonsongP7Scenario : IScenario
     {
         world = worldParam;
         state = new DragonsongP7State(world.Rng, overrides);
+        state.ClockSkip = MechanicCastStart ? state.Cycles[0].AkhMornCastAt : 0f;
         trackedTank = null;
         facingLockedUntil = 0;
         mechanicsHolder = PartyRole.MainTank;
@@ -101,8 +103,14 @@ public sealed class DragonsongP7Scenario : IScenario
         TrackTank();
         // The Dragon-king's other logged casts (Akh Morn's Edge's swings among them).
         stage.Own(BNpcBaseId.DragonKingThordan, () => thordan, ActionId.ExaflaresEdge, ActionId.Trinity, ActionId.AkhMornsEdge, ActionId.GigaflaresEdge, ActionId.MornAfahsEdge)
-            .Play(world, DragonsongChoreography.P7, offset: 0f, to: state.KillAt);
-        DragonsongFight.Clock(world, 0f);
+            .Play(world, DragonsongChoreography.P7, offset: state.ClockSkip, from: state.ClockSkip, to: MechanicCastStart ? state.Cycles[0].GigaflareCastAt : state.KillAt);
+        DragonsongFight.Clock(world, state.ClockSkip);
+        if (MechanicCastStart)
+        {
+            Stage(state.Cycles[0], 0, last: true);
+            After(state.Cycles[0].TrinityB[^1] + 2f, () => { });
+            return;
+        }
         if (DragonsongFight.Of(world) is { } fight)
         {
             fight.SetFinalOutputDeadline(state.MornAfahAt);
@@ -121,6 +129,14 @@ public sealed class DragonsongP7Scenario : IScenario
         world.Events.Add(24.3f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.EdgeResentment, BNpcNameId.DragonKingThordan));
         world.Events.Add(48.9f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.EdgeRegret, BNpcNameId.DragonKingThordan));
         world.Events.Add(state.EndAt, () => { });
+    }
+
+    private float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+
+    private void After(float at, Action action)
+    {
+        if (state.ClockSkip > 0f && at + 1e-4f < state.ClockSkip) return;
+        world.Events.Add(When(at), action);
     }
 
     // Movement forecasting also reads this property. Only the encounter updates enmity.
@@ -184,7 +200,7 @@ public sealed class DragonsongP7Scenario : IScenario
     private void Stage(DragonsongP7Cycle cycle, int cycleIndex, bool last)
     {
         // Exaflares.
-        world.Events.Add(cycle.ExaflareCastAt, () =>
+        After(cycle.ExaflareCastAt, () =>
         {
             cycle.SnapshotExaflares(LockFacing(cycle.ExaflareTurnAt - cycle.ExaflareCastAt));
             thordan?.Cast(Actions.Shown(ActionId.ExaflaresEdge, 1.1f));
@@ -196,18 +212,18 @@ public sealed class DragonsongP7Scenario : IScenario
         for (var k = 1; k < 6; k++)
         {
             var step = k;
-            world.Events.Add(cycle.Step(step), () =>
+            After(cycle.Step(step), () =>
             {
                 foreach (var at in cycle.Explosions(step)) helpers.At(at)?.Cast(Actions.ExaflaresEdgeRest);
             });
         }
         Sword(cycle.InOut1At, cycle.Ice[0]);
-        world.Events.Add(cycle.TrinityA[0] - 2.5f, () => PlanCycleTrinitySupport(world, () => thordan, cycleIndex));
+        After(cycle.TrinityA[0] - 2.5f, () => PlanCycleTrinitySupport(world, () => thordan, cycleIndex));
         TrinityPair(cycle.TrinityA);
 
         // Towers.
         var soilQueued = false;
-        world.Events.Add(cycle.AkhMornCastAt, () =>
+        After(cycle.AkhMornCastAt, () =>
         {
             if (DragonsongFight.Of(world) is { SourceOwnsActions: true, HasFinalRaidPlan90: true } fight)
                 fight.AkhMornTankWindow = (world.Events.Elapsed + (cycle.TowerAt[0] - cycle.AkhMornCastAt) - 2.5f,
@@ -225,19 +241,19 @@ public sealed class DragonsongP7Scenario : IScenario
             foreach (var (spot, action, delay) in landings)
                 helpers.At(spot)?.Cast(TowerAction(action, delay));
         });
-        world.Events.Add(cycle.AkhMornCastAt + 2.5f, () => PlanAkhMornDefense(world, () => thordan, cycleIndex, soilQueued));
+        After(cycle.AkhMornCastAt + 2.5f, () => PlanAkhMornDefense(world, () => thordan, cycleIndex, soilQueued));
         for (var h = 1; h < cycle.TowerHits; h++)
         {
-            world.Events.Add(cycle.TowerAt[h], () => RepeatTowers(cycle));
+            After(cycle.TowerAt[h], () => RepeatTowers(cycle));
         }
         Sword(cycle.InOut2At, cycle.Ice[1]);
-        world.Events.Add(cycle.TrinityB[0] - 2.5f, () => PlanPostAkhMornTrinitySupport(world, () => thordan, cycleIndex));
+        After(cycle.TrinityB[0] - 2.5f, () => PlanPostAkhMornTrinitySupport(world, () => thordan, cycleIndex));
         TrinityPair(cycle.TrinityB);
         if (last) return;
 
         // The three separate impacts fit in one Bell. Centering it keeps both successive safe spots
         // in the original field while the party moves between them.
-        world.Events.Add(cycle.GigaflareAt[0] - 4.5f, () =>
+        After(cycle.GigaflareAt[0] - 4.5f, () =>
         {
             if (DragonsongFight.Of(world) is not { SourceOwnsActions: true, HasFinalRaidPlan90: true } fight ||
                 !fight.ObservesRaidwide(world, 6f, actionId: ActionId.GigaflaresEdgeAoe[0])) return;
@@ -254,7 +270,7 @@ public sealed class DragonsongP7Scenario : IScenario
             DragonsongFight.Plan(world, 2.2f, PartyRole.RegenHealer, DragonsongFight.Move.Plenary, () => thordan, patience: 5.0f);
         });
         // Gigaflares.
-        world.Events.Add(cycle.GigaflareCastAt, () =>
+        After(cycle.GigaflareCastAt, () =>
         {
             cycle.SnapshotGigaflares(LockFacing(cycle.GigaflareTurnAt - cycle.GigaflareCastAt));
             thordan?.Cast(Actions.Shown(ActionId.GigaflaresEdge, 1.1f));
@@ -657,12 +673,12 @@ public sealed class DragonsongP7Scenario : IScenario
         // DSW2 P7FlamesIceOfAscalon. The same roll owns the visible sword
         // colour, its self-targeted release and the 8y in/out snapshot.
         const float warning = 6.2f;
-        world.Events.Add(at - warning, () =>
+        After(at - warning, () =>
         {
             if (thordan is { Targetable: true, Dead: false })
                 thordan.AddStatusParam(StatusId.GenericMechanic, ice ? 0x12B : 0x12A, warning);
         });
-        world.Events.Add(at, () =>
+        After(at, () =>
         {
             if (thordan is not { Targetable: true, Dead: false }) return;
             thordan.RemoveStatus(StatusId.GenericMechanic);
@@ -691,14 +707,14 @@ public sealed class DragonsongP7Scenario : IScenario
 
     private void Trinity(float hitAt, float warnAt)
     {
-        var impact = world.Events.Elapsed + hitAt + Actions.TrinityLight.Timing.DamageDelay;
-        world.Events.Add(warnAt, () =>
+        var impact = world.Events.Elapsed + When(hitAt) + Actions.TrinityLight.Timing.DamageDelay;
+        After(warnAt, () =>
         {
             if (DragonsongFight.Of(world) is { HasFinalRaidPlan90: true, SourceOwnsActions: true } fight)
                 fight.TrinityTankImpactAt = impact;
         });
-        world.Events.Add(hitAt - 1.07f, () => thordan?.Cast(Actions.Shown(ActionId.Trinity)));
-        world.Events.Add(hitAt, () =>
+        After(hitAt - 1.07f, () => thordan?.Cast(Actions.Shown(ActionId.Trinity)));
+        After(hitAt, () =>
         {
             if (thordan is not { Targetable: true, Dead: false }) return;
             // Mogu 06:22. Take all three targets together. The nearest can also be

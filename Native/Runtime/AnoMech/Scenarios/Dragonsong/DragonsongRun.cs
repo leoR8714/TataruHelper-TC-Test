@@ -214,6 +214,9 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
             phaseActors ??= new DragonsongPhaseActors(world, fight, entryHealth);
             fight.PhaseActors = phaseActors;
             var nextPhase = NextPhaseIndex();
+            // Mechanic practice completes when this block's events drain. Do not wait for a kill gate.
+            if (this is not DragonsongMechanicPractice)
+            {
             if (progression is null && Current.Phase == DragonsongZone.Thordan && nextPhase < blocks.Count
                 && blocks[nextPhase] is DragonsongP3DiveFromGraceScenario
                 && blocks.Skip(index).Take(nextPhase - index).Any(block => block is DragonsongP2UltimateEndScenario))
@@ -250,6 +253,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
             {
                 progression = new DragonsongProgression(world, fight, phaseActors);
                 fight.Progression = progression;
+            }
             }
         }
         blockStarted = world.Events.Elapsed;

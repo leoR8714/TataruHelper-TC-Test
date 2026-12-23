@@ -35,12 +35,14 @@ public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5Wr
     {
         state = stateParam;
         var ai = new AiManager(world);
+        float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+        bool Keep(float at) => at + 1e-4f >= state.ClockSkip;
         var d = state.DiveBearing;
         var g = state.GrinnauxBearing;
         var idle = Enum.GetValues<PartyRole>().Where(r => !state.Vulnerable(r)).ToList();
 
         // Stack south of the boss with the tank north, as the guide opens.
-        ai.Move(0f, () => ByRole(role => role == PartyRole.MainTank ? Bearing(g, 4f) : Bearing(g + 180f, 5f)), casterArrivalTime: 4f);
+        if (Keep(0f)) ai.Move(When(0f), () => ByRole(role => role == PartyRole.MainTank ? Bearing(g, 4f) : Bearing(g + 180f, 5f)), casterArrivalTime: When(4f));
 
         // Spread for the charges, the leap and Twisting Dive.
         var spread = new Dictionary<PartyRole, float>
@@ -50,9 +52,9 @@ public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5Wr
             [state.SpiralTargets[1]] = d + 202.5f,
         };
         for (var i = 0; i < idle.Count; i++) spread[idle[i]] = d + 60f + i * 15f;
-        ai.Move(TethersAt + 0.2f, () => ByRole(role => Bearing(spread[role], Edge)), casterArrivalTime: SkywardLeapAt - 1.5f);
+        ai.Move(When(TethersAt + 0.2f), () => ByRole(role => Bearing(spread[role], Edge)), casterArrivalTime: When(SkywardLeapAt - 1.5f));
         // Off the twisters, straight in.
-        ai.Move(TwisterSnapshotAt + 0.05f, () => ByRole(role => Bearing(spread[role], Inner)), sprint: true);
+        ai.Move(When(TwisterSnapshotAt + 0.05f), () => ByRole(role => Bearing(spread[role], Inner)), sprint: true);
 
         // Proteans: one 45° spoke each.
         var greenHasAltar = state.GreenTarget == state.AltarTarget;
@@ -66,20 +68,20 @@ public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5Wr
             .Where(b => greenHasAltar || b != 225f).Select(b => g + b));
         foreach (var role in Enum.GetValues<PartyRole>().Where(r => !spoke.ContainsKey(r)))
             spoke[role] = (free.Dequeue(), Inner);
-        ai.Move(TwistersActiveAt - 0.1f, () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: ProteansAt - 1.2f);
+        ai.Move(When(TwistersActiveAt - 0.1f), () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: When(ProteansAt - 1.2f));
 
         // The green bait stays south until both dragons have locked their lanes.
         var pocket = PocketSpots(g);
-        ai.Move(ProteansAt + 0.07f, () => ByRole(role => role == state.GreenTarget || role == state.LiquidTarget || role == state.AltarTarget ? null : pocket[role]));
+        ai.Move(When(ProteansAt + 0.07f), () => ByRole(role => role == state.GreenTarget || role == state.LiquidTarget || role == state.AltarTarget ? null : pocket[role]));
         if (!greenHasAltar)
-            ai.Move(CauterizeCastAt + 0.1f, () => ByRole(role => role == state.GreenTarget ? pocket[role] : null));
+            ai.Move(When(CauterizeCastAt + 0.1f), () => ByRole(role => role == state.GreenTarget ? pocket[role] : null));
         float[] liquidRoute = [115f, 95f, 75f, 55f];
         for (var i = 0; i < liquidRoute.Length; i++)
         {
             var b = g + liquidRoute[i];
-            ai.Move(LiquidHeavenAt[i] + 0.03f, () => ByRole(role => role == state.LiquidTarget ? Bearing(b, 18f) : null), jitter: 0.2f);
+            ai.Move(When(LiquidHeavenAt[i] + 0.03f), () => ByRole(role => role == state.LiquidTarget ? Bearing(b, 18f) : null), jitter: 0.2f);
         }
-        ai.Move(LiquidHeavenAt[^1] + 0.03f, () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
+        ai.Move(When(LiquidHeavenAt[^1] + 0.03f), () => ByRole(role => role == state.LiquidTarget ? pocket[role] : null));
         // A green Altar target leaves later and has farther to run. Cut in
         // along the west side so the fourth puddle still clears the pocket.
         float[] altarRoute = greenHasAltar ? [220f, 246f, 278f] : [250f, 275f, 300f];
@@ -87,16 +89,16 @@ public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5Wr
         {
             var at = greenHasAltar && i == 0 ? CauterizeCastAt + .1f : AltarFlareCastAt[i] + .03f;
             var next = Bearing(g + altarRoute[i], greenHasAltar ? 15f : 18f);
-            ai.Move(at, () => ByRole(role => role == state.AltarTarget ? next : null), jitter: 0.2f);
+            ai.Move(When(at), () => ByRole(role => role == state.AltarTarget ? next : null), jitter: 0.2f);
         }
-        ai.Move(AltarFlareCastAt[^1] + 0.03f, () => ByRole(role => role == state.AltarTarget ? pocket[role] : null));
+        ai.Move(When(AltarFlareCastAt[^1] + 0.03f), () => ByRole(role => role == state.AltarTarget ? pocket[role] : null));
 
         // Boss back, facing south: the main tank in front for the swings and Heavenly Heel, the off tank
         // beside it, everyone else behind him; as Heel lands the tanks swap in place (FFLogs: the off tank
         // takes the three Mights where the main tank stood, the boss never turns).
-        ai.Move(ReappearAt + 0.6f, () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: ReappearAt + 6f);
+        ai.Move(When(ReappearAt + 0.6f), () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: When(ReappearAt + 6f));
         foreach (var offset in new[] { 4.1f, 6.1f })
-                ai.Move(HeavenlyHeelCastAt + offset, () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
+                ai.Move(When(HeavenlyHeelCastAt + offset), () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
     }
 
     // In Ser Grinnaux's frame (him 9y north): the Thunderstruck two 5y out on his far side, 8y apart, the

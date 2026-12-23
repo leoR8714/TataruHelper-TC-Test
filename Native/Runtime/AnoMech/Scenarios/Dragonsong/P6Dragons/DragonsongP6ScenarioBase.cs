@@ -33,7 +33,9 @@ public abstract class DragonsongP6ScenarioBase : IScenario
     public abstract float Offset { get; }
     // Seconds the block runs before P6 time `Offset`, and the P6 time at its start.
     protected virtual float Lead => 0f;
-    protected float Clock => Offset - Lead;
+    internal bool MechanicCastStart { get; set; }
+    internal float MechanicCastAt { get; set; }
+    protected float Clock => MechanicCastStart ? MechanicCastAt : Offset - Lead;
     // Where the next block takes over (the last runs to the phase's end).
     private float BlockEnd => Offset < 62f ? 62f : Offset < 107f ? 107f : DragonsongP6State.EndAt;
     protected virtual float ChoreographyEnd => BlockEnd;
@@ -82,10 +84,11 @@ public abstract class DragonsongP6ScenarioBase : IScenario
                 ActionId.HallowedWingsLeftNear, ActionId.HallowedWingsLeftFar, ActionId.HallowedWingsRightNear, ActionId.HallowedWingsRightFar,
                 ActionId.CauterizeHraesvelgr, ActionId.Touchdown, ActionId.RevengeOfTheHordeP6);
         OwnActors(stage);
-        stage.Play(world, DragonsongChoreography.P6, offset: Clock, from: Offset, to: ChoreographyEnd, layouts: DragonsongChoreography.P6Layouts);
+        var from = MechanicCastStart ? Clock : Offset;
+        stage.Play(world, DragonsongChoreography.P6, offset: Clock, from: from, to: ChoreographyEnd, layouts: DragonsongChoreography.P6Layouts);
         DragonsongFight.Clock(world, Clock);
-        DragonsongAutoAttack.Swings(world, () => nidhogg, DragonsongAutoAttack.Id.NidhoggP6, PartyRole.MainTank, DragonsongAutoAttack.Times.P6Nidhogg, offset: Clock, from: Offset, to: BlockEnd, enraged: () => state.Vows.DarkEnraged);
-        DragonsongAutoAttack.Swings(world, () => hraesvelgr, DragonsongAutoAttack.Id.HraesvelgrP6, PartyRole.OffTank, DragonsongAutoAttack.Times.P6Hraesvelgr, offset: Clock, from: Offset, to: BlockEnd, enraged: () => state.Vows.LightEnraged);
+        DragonsongAutoAttack.Swings(world, () => nidhogg, DragonsongAutoAttack.Id.NidhoggP6, PartyRole.MainTank, DragonsongAutoAttack.Times.P6Nidhogg, offset: Clock, from: from, to: BlockEnd, enraged: () => state.Vows.DarkEnraged);
+        DragonsongAutoAttack.Swings(world, () => hraesvelgr, DragonsongAutoAttack.Id.HraesvelgrP6, PartyRole.OffTank, DragonsongAutoAttack.Times.P6Hraesvelgr, offset: Clock, from: from, to: BlockEnd, enraged: () => state.Vows.LightEnraged);
         if (enteringMidPhase) world.Events.Add(Lead + OpeningStatusDelay, RestoreOpeningVow);
         Stage();
     }
@@ -96,7 +99,11 @@ public abstract class DragonsongP6ScenarioBase : IScenario
     protected virtual void OwnActors(DragonsongChoreography.Stage stage) { }
 
     // Schedules on the phase clock.
-    protected void At(float p6Time, Action action) => world.Events.Add(MathF.Max(0f, p6Time - Clock), action);
+    protected void At(float p6Time, Action action)
+    {
+        if (MechanicCastStart && p6Time + 1e-4f < Clock) return;
+        world.Events.Add(MathF.Max(0f, p6Time - Clock), action);
+    }
 
     // A timeline sent before the model exists is lost, so it waits for the model (a second at most).
     protected void PlayOnceDrawn(SimEnemy? actor, ushort timeline, float deadline)
@@ -166,14 +173,14 @@ public abstract class DragonsongP6ScenarioBase : IScenario
             Placement: new Placement(Hraesvelgr, Facing(270f))), placeExisting: false);
         vowHelper = DragonsongPhaseActors.Spawn(world, new EnemySpawnConfig(BNpcBaseId.Helper, Level: Level,
             EnemyList: EnemyListMode.Never, Visibility: SpawnVisibility.InvisibleHelper), placeExisting: false);
-        At(Offset > 0 ? Offset + OpeningStatusDelay : -.30f, () =>
+        At(MechanicCastStart ? Clock : Offset > 0 ? Offset + OpeningStatusDelay : -.30f, () =>
         {
             if (!state.Vows.LightEnraged && hraesvelgr is { } light && !light.HasStatus(StatusId.SolemnVow))
                 light.AddStatus(StatusId.SolemnVow);
         });
         helpers.Spawn(world, 20);
         // The first block opens on both coming down (video 2, P6 -2.8 to -0.3).
-        if (Lead <= 0f) return;
+        if (Lead <= 0f || MechanicCastStart) return;
         PlayOnceDrawn(nidhogg, Landing, world.Events.Elapsed + 1f);
         PlayOnceDrawn(hraesvelgr, Landing, world.Events.Elapsed + 1f);
     }

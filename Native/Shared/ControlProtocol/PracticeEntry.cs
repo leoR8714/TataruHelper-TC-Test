@@ -51,7 +51,12 @@ namespace Moniqi.Control.Protocol
         private static readonly PracticeEntry[] DragonsongMechanics =
         {
             new("DragonsongP2StrengthPractice", "P2 雷槍I&II", group: MechanicGroup),
-            new("DragonsongP2SanctityPractice", "P2 聖杖I&II", group: MechanicGroup)
+            new("DragonsongP2SanctityPractice", "P2 聖杖I&II", group: MechanicGroup),
+            new("DragonsongP5WrathPractice", "P5 風槍", group: MechanicGroup),
+            new("DragonsongP5DeathPractice", "P5 死刻", group: MechanicGroup),
+            new("DragonsongP6FirstHalfPractice", "P6 前半", group: MechanicGroup),
+            new("DragonsongP6SecondHalfPractice", "P6 後半", group: MechanicGroup),
+            new("DragonsongP7AkhMornPractice", "P7 百京核爆劍", group: MechanicGroup)
         };
 
         private static readonly PracticeEntry[] EdenMechanics =

@@ -6,6 +6,10 @@ using AnoMech.Core.Game;
 using AnoMech.Scenarios.Dragonsong.P2SanctityMeteors;
 using AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard;
 using AnoMech.Scenarios.Dragonsong.P2StrengthOfTheWard;
+using AnoMech.Scenarios.Dragonsong.P5DeathOfTheHeavens;
+using AnoMech.Scenarios.Dragonsong.P5WrathOfTheHeavens;
+using AnoMech.Scenarios.Dragonsong.P6Dragons;
+using AnoMech.Scenarios.Dragonsong.P7DragonKing;
 using Moniqi.Control.Protocol;
 
 namespace AnoMech.Scenarios.Dragonsong;
@@ -19,6 +23,11 @@ public sealed class DragonsongControlDuty : IControlDuty
     internal const string ResumeId = nameof(DragonsongRun) + ".ResumePractice";
     internal const string StrengthPracticeId = "DragonsongP2StrengthPractice";
     internal const string SanctityPracticeId = "DragonsongP2SanctityPractice";
+    internal const string WrathPracticeId = "DragonsongP5WrathPractice";
+    internal const string DeathPracticeId = "DragonsongP5DeathPractice";
+    internal const string P6FirstHalfPracticeId = "DragonsongP6FirstHalfPractice";
+    internal const string P6SecondHalfPracticeId = "DragonsongP6SecondHalfPractice";
+    internal const string AkhMornPracticeId = "DragonsongP7AkhMornPractice";
     private readonly Game game;
     private readonly DragonsongPracticeSave progress;
 
@@ -37,12 +46,42 @@ public sealed class DragonsongControlDuty : IControlDuty
 
     private static string Id(IScenario scenario) => scenario.GetType().Name;
 
-    private static bool IsMechanic(string phaseId) => phaseId is StrengthPracticeId or SanctityPracticeId;
+    private static bool IsMechanic(string phaseId) => phaseId is StrengthPracticeId or SanctityPracticeId
+        or WrathPracticeId or DeathPracticeId or P6FirstHalfPracticeId or P6SecondHalfPracticeId or AkhMornPracticeId;
+
+    private static string MechanicLabel(string phaseId) => phaseId switch
+    {
+        StrengthPracticeId => "P2 雷槍I&II",
+        SanctityPracticeId => "P2 聖杖I&II",
+        WrathPracticeId => "P5 風槍",
+        DeathPracticeId => "P5 死刻",
+        P6FirstHalfPracticeId => "P6 前半",
+        P6SecondHalfPracticeId => "P6 後半",
+        AkhMornPracticeId => "P7 百京核爆劍",
+        _ => phaseId
+    };
+
+    private static DragonsongP6WyrmsbreathScenario P6FirstHalf() => new()
+    {
+        MechanicCastStart = true,
+        MechanicCastAt = DragonsongP6State.Tethers1At
+    };
+
+    private static DragonsongP6WrothFlamesScenario P6SecondHalfWroth() => new()
+    {
+        MechanicCastStart = true,
+        MechanicCastAt = DragonsongP6State.WrothCastAt
+    };
 
     private static IScenario Preview(string phaseId) => phaseId switch
     {
         StrengthPracticeId => new DragonsongP2StrengthOfTheWardScenario { MechanicCastStart = true },
         SanctityPracticeId => new DragonsongP2SanctityOfTheWardScenario(),
+        WrathPracticeId => new DragonsongP5WrathOfTheHeavensScenario { MechanicCastStart = true },
+        DeathPracticeId => new DragonsongP5DeathOfTheHeavensScenario { MechanicCastStart = true },
+        P6FirstHalfPracticeId => P6FirstHalf(),
+        P6SecondHalfPracticeId => P6SecondHalfWroth(),
+        AkhMornPracticeId => new DragonsongP7Scenario { MechanicCastStart = true },
         _ => Scenarios.First(s => Id(s) == phaseId)
     };
 
@@ -52,6 +91,15 @@ public sealed class DragonsongControlDuty : IControlDuty
             [new DragonsongP2StrengthOfTheWardScenario { MechanicCastStart = true }]),
         SanctityPracticeId => new DragonsongMechanicPractice("P2 聖杖I&II",
             [new DragonsongP2SanctityOfTheWardScenario(), new DragonsongP2SanctityMeteorsScenario()]),
+        WrathPracticeId => new DragonsongMechanicPractice("P5 風槍",
+            [new DragonsongP5WrathOfTheHeavensScenario { MechanicCastStart = true }]),
+        DeathPracticeId => new DragonsongMechanicPractice("P5 死刻",
+            [new DragonsongP5DeathOfTheHeavensScenario { MechanicCastStart = true }]),
+        P6FirstHalfPracticeId => new DragonsongMechanicPractice("P6 前半", [P6FirstHalf()]),
+        P6SecondHalfPracticeId => new DragonsongMechanicPractice("P6 後半",
+            [P6SecondHalfWroth(), new DragonsongP6TouchdownScenario()]),
+        AkhMornPracticeId => new DragonsongMechanicPractice("P7 百京核爆劍",
+            [new DragonsongP7Scenario { MechanicCastStart = true }]),
         _ => throw new InvalidOperationException("Unknown Dragonsong mechanic practice")
     };
 
@@ -76,7 +124,17 @@ public sealed class DragonsongControlDuty : IControlDuty
                 new PhaseInfo { id = StrengthPracticeId, strategy = new DragonsongP2StrengthOfTheWardScenario().AiStrats.FirstOrDefault()?.Name,
                     name = "P2 雷槍I&II", available = true, validation = MechanicValidation },
                 new PhaseInfo { id = SanctityPracticeId, strategy = new DragonsongP2SanctityOfTheWardScenario().AiStrats.FirstOrDefault()?.Name,
-                    name = "P2 聖杖I&II", available = true, validation = MechanicValidation }
+                    name = "P2 聖杖I&II", available = true, validation = MechanicValidation },
+                new PhaseInfo { id = WrathPracticeId, strategy = new DragonsongP5WrathOfTheHeavensScenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P5 風槍", available = true, validation = MechanicValidation },
+                new PhaseInfo { id = DeathPracticeId, strategy = new DragonsongP5DeathOfTheHeavensScenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P5 死刻", available = true, validation = MechanicValidation },
+                new PhaseInfo { id = P6FirstHalfPracticeId, strategy = new DragonsongP6WyrmsbreathScenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P6 前半", available = true, validation = MechanicValidation },
+                new PhaseInfo { id = P6SecondHalfPracticeId, strategy = new DragonsongP6WrothFlamesScenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P6 後半", available = true, validation = MechanicValidation },
+                new PhaseInfo { id = AkhMornPracticeId, strategy = new DragonsongP7Scenario().AiStrats.FirstOrDefault()?.Name,
+                    name = "P7 百京核爆劍", available = true, validation = MechanicValidation }
             ]).Concat(ResumeEntry(scenarios)).ToArray()
         };
         PracticeStrategyRuntime.Publish(info);
@@ -149,8 +207,7 @@ public sealed class DragonsongControlDuty : IControlDuty
         game.SelectPractice(Create, error =>
         {
             if (error == null) lastPhaseId = phaseId;
-            var name = mechanic ? (phaseId == StrengthPracticeId ? "P2 雷槍I&II" : "P2 聖杖I&II")
-                : scenarios.First(s => Id(s) == phaseId).DisplayName();
+            var name = mechanic ? MechanicLabel(phaseId) : scenarios.First(s => Id(s) == phaseId).DisplayName();
             completed(new(error == null, error ?? (game.Opening != null ? "已就位，請在遊戲內點選倒計時。" : "Started " + name)));
         }, rerollOnRetry);
     }

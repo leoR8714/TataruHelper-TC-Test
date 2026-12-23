@@ -43,10 +43,14 @@ public sealed class PracticeEntryTests
         duty.available = false;
         Assert.That(PracticeEntry.Available(duty), Is.Empty);
         duty = Duty("dragonsong", "DragonsongRun", "DragonsongThordanCheckpoint",
-            "DragonsongP2StrengthPractice", "DragonsongP2SanctityPractice", "DragonsongP2UltimateEndScenario");
+            "DragonsongP2StrengthPractice", "DragonsongP2SanctityPractice", "DragonsongP5WrathPractice",
+            "DragonsongP5DeathPractice", "DragonsongP6FirstHalfPractice", "DragonsongP6SecondHalfPractice",
+            "DragonsongP7AkhMornPractice", "DragonsongP2UltimateEndScenario");
         entries = PracticeEntry.Available(duty);
         Assert.That(entries.Select(e => e.Id), Is.EqualTo(new[] { "DragonsongRun", "DragonsongThordanCheckpoint",
-            "DragonsongP2StrengthPractice", "DragonsongP2SanctityPractice" }));
+            "DragonsongP2StrengthPractice", "DragonsongP2SanctityPractice", "DragonsongP5WrathPractice",
+            "DragonsongP5DeathPractice", "DragonsongP6FirstHalfPractice", "DragonsongP6SecondHalfPractice",
+            "DragonsongP7AkhMornPractice" }));
         Assert.That(entries.Skip(2).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
         Assert.That(PracticeEntry.Selected(entries, "DragonsongP2UltimateEndScenario"), Is.Null);
     }

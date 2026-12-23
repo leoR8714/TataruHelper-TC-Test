@@ -71,8 +71,11 @@ public sealed class DragonsongConsoleFlowTests
         var catalog = duty.Describe();
         var entries = PracticeEntry.Available(catalog);
         Assert.That(entries.Select(e => e.Id), Is.EqualTo(stages.Select(p => PracticeEntry.ForStage("dragonsong", p.Name)!.Id)
-            .Concat(new[] { DragonsongControlDuty.StrengthPracticeId, DragonsongControlDuty.SanctityPracticeId, DragonsongControlDuty.ResumeId })));
-        Assert.That(entries.Skip(stages.Length).Take(2).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
+            .Concat(new[] { DragonsongControlDuty.StrengthPracticeId, DragonsongControlDuty.SanctityPracticeId,
+                DragonsongControlDuty.WrathPracticeId, DragonsongControlDuty.DeathPracticeId,
+                DragonsongControlDuty.P6FirstHalfPracticeId, DragonsongControlDuty.P6SecondHalfPracticeId,
+                DragonsongControlDuty.AkhMornPracticeId, DragonsongControlDuty.ResumeId })));
+        Assert.That(entries.Skip(stages.Length).Take(7).All(e => e.Group == PracticeEntry.MechanicGroup), Is.True);
         Assert.That(entries.Last().Group, Is.EqualTo(PracticeEntry.ResumeGroup));
         var selected = PracticeEntry.ForStage("dragonsong", phase)!;
         Assert.That(PracticeEntry.WithCustomSeed(catalog, DragonsongControlDuty.ResumeId), Is.EqualTo(selected.Id));
@@ -98,6 +101,40 @@ public sealed class DragonsongConsoleFlowTests
         Until(70f);
         Assert.That(sanctity.Current.Phase, Is.SameAs(DragonsongZone.Thordan));
         Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.Nidhogg && e.IsActive), Is.False);
+
+        Start(DragonsongControlDuty.WrathPracticeId);
+        UntilCast(BNpcBaseId.KingThordanP5, ActionId.WrathOfTheHeavens);
+        Start(DragonsongControlDuty.DeathPracticeId);
+        UntilCast(BNpcBaseId.KingThordanP5, ActionId.DeathOfTheHeavens);
+        Start(DragonsongControlDuty.P6FirstHalfPracticeId);
+        UntilCast(BNpcBaseId.NidhoggP6, ActionId.DreadWyrmsbreathNormal, ActionId.DreadWyrmsbreathGlow);
+        Until(55f);
+        Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.NidhoggP6 && e.CastActionId == ActionId.WrothFlames), Is.False);
+        Start(DragonsongControlDuty.P6SecondHalfPracticeId);
+        UntilCast(BNpcBaseId.NidhoggP6, ActionId.WrothFlames);
+        fake.BattleCharas.PreloadedActors.Add(BNpcBaseId.DragonKingThordan);
+        Start(DragonsongControlDuty.AkhMornPracticeId);
+        UntilCast(BNpcBaseId.DragonKingThordan, ActionId.AkhMornsEdge, timeout: 12f);
+        Until(30f);
+        Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.DragonKingThordan && e.CastActionId == ActionId.GigaflaresEdge), Is.False);
+    }
+
+    private void UntilCast(uint bossId, uint actionId, uint alternate = 0, float timeout = 2f)
+    {
+        var start = game.Events.Elapsed;
+        while (game.Events.Elapsed - start < timeout && !game.Paused)
+        {
+            Frame();
+            foreach (var actor in game.World.Children.OfType<SimEnemy>())
+                if (actor.Proxy is { } proxy && fake.BattleCharas.ActorAt(proxy.Slot) is { } native)
+                    native.IsModelReady = true;
+            if (game.World.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == bossId && e.IsActive) is { } boss &&
+                (boss.CastActionId == actionId || alternate != 0 && boss.CastActionId == alternate))
+                return;
+        }
+        Assert.That(game.Paused, Is.False);
+        var seen = game.World.Children.OfType<SimEnemy>().FirstOrDefault(e => e.BNpcBaseId == bossId && e.IsActive);
+        Assert.That(seen?.CastActionId, Is.EqualTo(actionId).Or.EqualTo(alternate == 0 ? actionId : alternate));
     }
 
     [Test]

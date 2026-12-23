@@ -39,7 +39,8 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     // Both clears' audio fingerprinted against 925 (video 1: -1.0s, video 2: -1.15s): the track starts
     // 1.0s before P5 0, and its first 0.9s are silent.
     public const float MusicLead = 1.0f;
-    public float BgmSecondsAtStart => MusicLead - IntroLead;
+    internal bool MechanicCastStart { get; set; }
+    public float BgmSecondsAtStart => MechanicCastStart ? MusicLead + WrathCastAt : MusicLead - IntroLead;
 
     // P5 log time of the opening (FFLogs, three kills).
     private const float TargetableAt = -0.13f;
@@ -94,12 +95,32 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
         cleanDives.Clear();
         releasedDives.Clear();
         state = new DragonsongP5WrathOfTheHeavensState(world.Rng, overrides, DragonsongTargets.For(world));
-        world.Teaching.Explain(TethersAt, SkywardLeapAt - TethersAt, "風槍 · 跳躍與雙線", "跳躍、騎士連線或無點名。", role => role == state.LeapTarget
+        state.ClockSkip = MechanicCastStart ? WrathCastAt : 0f;
+        world.Teaching.Explain(When(TethersAt), SkywardLeapAt - TethersAt, "風槍 · 跳躍與雙線", "跳躍、騎士連線或無點名。", role => role == state.LeapTarget
             ? "你有跳躍點名，遠離隊伍放圈。" : state.SpiralTargets.Contains(role) ? "你有衝鋒連線，向外拉開。" : "無點名，躲跳躍和衝鋒。");
         tethers.Clear(); twisters.Clear(); pools.Clear(); struck.Clear();
         twistersUp = poolsUp = false;
         twisterEffects.Clear(); poolEffects.Clear();
         fallen.Clear(); edges.Clear();
+
+        if (MechanicCastStart)
+        {
+            world.Events.Add(0f, SpawnMechanicThordan);
+            stage.Own(BNpcBaseId.KingThordanP5, () => thordan, DragonsongThordanMotion.LeapAction, ActionId.Incarnation, ActionId.DragonsEye, ActionId.KnightsOfTheRound, ActionId.WrathOfTheHeavens,
+                    ActionId.AscalonsMercyRevealed, ActionId.AncientQuaga, ActionId.HeavenlyHeel, ActionId.AscalonsMight)
+                .Own(BNpcBaseId.Vedrfolnir, () => vedrfolnir, ActionId.TwistingDive, ActionId.LiquidHeaven)
+                .Own(BNpcBaseId.Darkscale, () => darkscale, ActionId.ChainLightning, ActionId.CauterizeDarkscale)
+                .Own(BNpcBaseId.Vidofnir, () => vidofnir, ActionId.CauterizeVidofnir)
+                .Own(BNpcBaseId.SerVellguine, () => vellguine, ActionId.SpiralPierce)
+                .Own(BNpcBaseId.SerIgnasse, () => ignasse, ActionId.SpiralPierce)
+                .Own(BNpcBaseId.SerPaulecrain, () => paulecrain, ActionId.SkywardLeapP5)
+                .Own(BNpcBaseId.SerGrinnaux, () => grinnaux, ActionId.EmptyDimension)
+                .Own(BNpcBaseId.SerCharibert, () => charibert, ActionId.AltarFlare)
+                .Play(world, DragonsongChoreography.P5, offset: WrathCastAt, from: WrathCastAt, to: 80f);
+            DragonsongFight.Clock(world, WrathCastAt);
+            Main(selectedAi);
+            return;
+        }
 
         world.Events.Add(0f, SpawnOpening);
         // The rest of what the logged actors cast (P5 log time + IntroLead), Thordan's leaps among it.
@@ -119,87 +140,95 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
         world.Events.Add(IntroLead, () => Main(selectedAi));
     }
 
+    private float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+
+    private void After(float at, Action action)
+    {
+        if (state.ClockSkip > 0f && at + 1e-4f < state.ClockSkip) return;
+        world.Events.Add(When(at), action);
+    }
+
     // From P5 log time 0 (IntroLead into the block): everything below keeps the state's log times.
     private void Main(int? selectedAi)
     {
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<DragonsongP5WrathOfTheHeavensState>)AiStrats[idx]).Run(state, world);
         world.Events.Add(0f, Spawn);
-        DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, to: 80f);
-        world.Events.Add(IncarnationAt + 0.05f, () => thordan?.Cast(Actions.Incarnation));
-        world.Events.Add(DragonsRiseAt, RaiseFallen);
-        world.Events.Add(VileDragonsAt, () => world.Yell(thordan, NpcYellId.VileDragons, VoiceLineId.VileDragons));
+        DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: state.ClockSkip, from: state.ClockSkip, to: 80f);
+        After(IncarnationAt + 0.05f, () => thordan?.Cast(Actions.Incarnation));
+        After(DragonsRiseAt, RaiseFallen);
+        After(VileDragonsAt, () => world.Yell(thordan, NpcYellId.VileDragons, VoiceLineId.VileDragons));
         for (var i = 0; i < Fallen.Length; i++)
         {
             var n = i;
-            world.Events.Add(DragonsRiseAt + 0.7f + 0.25f * n, () => world.Yell(n < fallen.Count ? fallen[n] : null, Fallen[n].Answer));
+            After(DragonsRiseAt + 0.7f + 0.25f * n, () => world.Yell(n < fallen.Count ? fallen[n] : null, Fallen[n].Answer));
         }
-        world.Events.Add(FallenUntargetableAt, () => { foreach (var t in tethers) t.Despawn(); tethers.Clear(); });
-        world.Events.Add(FallenLeaveAt, () => { foreach (var d in fallen) DragonsongChoreography.Stage.Hide(d); });
-        world.Events.Add(FallenGoneAt, () => { foreach (var d in fallen) d.Despawn(); fallen.Clear(); });
-        world.Events.Add(KnightsOfTheRoundAt + 0.1f, () => world.Yell(thordan, NpcYellId.ToMeMyServants));
-        world.Events.Add(WrathCastAt, Summon);
-        world.Events.Add(65.65f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.IAsk, BNpcNameId.KingThordan));
-        world.Events.Add(WrathCastAt + 4.95f, () => world.Yell(thordan, NpcYellId.ImperialGlory, VoiceLineId.ImperialGlory));
-        world.Events.Add(UntargetableAt, () => { paulecrain?.SetVisibleInEnemyList(false); foreach (var a in Summoned) DragonsongChoreography.Stage.Hide(a); });
-        world.Events.Add(EdgeReturnAt, () => { foreach (var (a, at) in edges) a.SetPosition(at); });
-        world.Events.Add(DragonsEyeAt, () => thordan?.Cast(Actions.DragonsEye));
+        After(FallenUntargetableAt, () => { foreach (var t in tethers) t.Despawn(); tethers.Clear(); });
+        After(FallenLeaveAt, () => { foreach (var d in fallen) DragonsongChoreography.Stage.Hide(d); });
+        After(FallenGoneAt, () => { foreach (var d in fallen) d.Despawn(); fallen.Clear(); });
+        After(KnightsOfTheRoundAt + 0.1f, () => world.Yell(thordan, NpcYellId.ToMeMyServants));
+        After(WrathCastAt, Summon);
+        After(65.65f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.IAsk, BNpcNameId.KingThordan));
+        After(WrathCastAt + 4.95f, () => world.Yell(thordan, NpcYellId.ImperialGlory, VoiceLineId.ImperialGlory));
+        After(UntargetableAt, () => { paulecrain?.SetVisibleInEnemyList(false); foreach (var a in Summoned) DragonsongChoreography.Stage.Hide(a); });
+        After(EdgeReturnAt, () => { foreach (var (a, at) in edges) a.SetPosition(at); });
+        After(DragonsEyeAt, () => thordan?.Cast(Actions.DragonsEye));
         // He faces south at the centre throughout (FFLogs facing, every cast from (0, 0)).
-        world.Events.Add(20.52f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, Facing0)));
-        world.Events.Add(KnightsOfTheRoundAt, () => thordan?.Cast(Actions.KnightsOfTheRound));
-        world.Events.Add(WrathCastAt, () => thordan?.Cast(Actions.WrathOfTheHeavens));
-        world.Events.Add(WrathCastAt + 3.96f, () => thordan?.PlayActionTimeline(P5DeathOfTheHeavens.DragonsongP5DeathOfTheHeavensState.ThordanJumpOut));
-        world.Events.Add(UntargetableAt, () => thordan?.SetTargetable(false));
+        After(20.52f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, Facing0)));
+        After(KnightsOfTheRoundAt, () => thordan?.Cast(Actions.KnightsOfTheRound));
+        After(WrathCastAt, () => thordan?.Cast(Actions.WrathOfTheHeavens));
+        After(WrathCastAt + 3.96f, () => thordan?.PlayActionTimeline(P5DeathOfTheHeavens.DragonsongP5DeathOfTheHeavensState.ThordanJumpOut));
+        After(UntargetableAt, () => thordan?.SetTargetable(false));
         // Back at the centre with Vidofnir at the east edge (moeshen 09:04, its clock 0.8s ahead of the log's).
-        world.Events.Add(40.2f, () => { stage.Reveal(thordan); stage.Reveal(vidofnir); });
+        After(40.2f, () => { stage.Reveal(thordan); stage.Reveal(vidofnir); });
         // Back at the edge one after another (moeshen 08:56, 09:00, 09:03): Vedrfolnir with the two
         // Spiral Pierce knights, then Darkscale, then Ser Grinnaux and Ser Charibert; Ser Paulecrain only
         // as Skyward Leap lands.
-        world.Events.Add(33.35f, () => { foreach (var a in new[] { vedrfolnir, vellguine, ignasse }) stage.Reveal(a); });
-        world.Events.Add(36.2f, () => stage.Reveal(darkscale));
-        world.Events.Add(39.75f, () => { stage.Reveal(charibert); stage.Reveal(grinnaux); });
-        world.Events.Add(SkywardLeapAt, () => stage.Reveal(paulecrain));
-        world.Events.Add(43.25f, () => { paulecrain?.SetVisibleInEnemyList(false); foreach (var a in new[] { vellguine, ignasse, paulecrain }) a?.FadeOut(); });
-        world.Events.Add(57.75f, () => { foreach (var a in new[] { vedrfolnir, darkscale, vidofnir, charibert, grinnaux }) a?.FadeOut(); });
+        After(33.35f, () => { foreach (var a in new[] { vedrfolnir, vellguine, ignasse }) stage.Reveal(a); });
+        After(36.2f, () => stage.Reveal(darkscale));
+        After(39.75f, () => { stage.Reveal(charibert); stage.Reveal(grinnaux); });
+        After(SkywardLeapAt, () => stage.Reveal(paulecrain));
+        After(43.25f, () => { paulecrain?.SetVisibleInEnemyList(false); foreach (var a in new[] { vellguine, ignasse, paulecrain }) a?.FadeOut(); });
+        After(57.75f, () => { foreach (var a in new[] { vedrfolnir, darkscale, vidofnir, charibert, grinnaux }) a?.FadeOut(); });
 
-        world.Events.Add(TethersAt, MarkTargets);
-        world.Events.Add(TwistingDiveCastAt, () => vedrfolnir?.Cast(Actions.TwistingDive));
-        world.Events.Add(ChainLightningAt, () => darkscale?.Cast(Actions.ChainLightning(Members(state.Thunderstruck).ToArray())));
-        world.Events.Add(SkywardLeapAt, SkywardLeap);
-        world.Events.Add(SpiralPierceAt, SpiralPierce);
-        world.Events.Add(GreenMarkerAt, () => Member(state.GreenTarget)?.AttachLockonVfx(LockonId.Cauterize, "綠點，龍衝"));
-        world.Events.Add(SpiralPierceAt + 0.2f, () => vedrfolnir?.SetPosition(new Placement(Bearing(state.DiveBearing + 180f, KnightRadius), Facing(state.DiveBearing))));
-        world.Events.Add(TwisterSnapshotAt, () =>
+        After(TethersAt, MarkTargets);
+        After(TwistingDiveCastAt, () => vedrfolnir?.Cast(Actions.TwistingDive));
+        After(ChainLightningAt, () => darkscale?.Cast(Actions.ChainLightning(Members(state.Thunderstruck).ToArray())));
+        After(SkywardLeapAt, SkywardLeap);
+        After(SpiralPierceAt, SpiralPierce);
+        After(GreenMarkerAt, () => Member(state.GreenTarget)?.AttachLockonVfx(LockonId.Cauterize, "綠點，龍衝"));
+        After(SpiralPierceAt + 0.2f, () => vedrfolnir?.SetPosition(new Placement(Bearing(state.DiveBearing + 180f, KnightRadius), Facing(state.DiveBearing))));
+        After(TwisterSnapshotAt, () =>
         {
             twisters.AddRange(world.Party.ActiveMembers().Where(m => m.IsAlive()).Select(m => DragonsongHelpers.Flat(m.Position)));
             foreach (var at in twisters) twisterEffects.Add(world, DragonsongConstants.EObjId.Twister, at, TwistersActiveAt - TwisterSnapshotAt);
         });
-        world.Events.Add(TwistersActiveAt, () => twistersUp = true);
-        world.Events.Add(RevealedCastAt, () => thordan?.Cast(Actions.AscalonsMercyRevealed));
-        world.Events.Add(ProteansAt, Proteans);
-        world.Events.Add(ProteansAt, () => { twistersUp = false; twisters.Clear(); twisterEffects.Clear(); });
+        After(TwistersActiveAt, () => twistersUp = true);
+        After(RevealedCastAt, () => thordan?.Cast(Actions.AscalonsMercyRevealed));
+        After(ProteansAt, Proteans);
+        After(ProteansAt, () => { twistersUp = false; twisters.Clear(); twisterEffects.Clear(); });
 
         Chase(state.LiquidTarget, LiquidHeavenAt, "dsr-wrath-liquid", LiquidDrop);
-        world.Events.Add(LiquidPoolsEndAt, () => { poolsUp = false; pools.Clear(); poolEffects.Clear(); });
-        world.Events.Add(AltarFlareCastAt[0], () => charibert?.Cast(Actions.AltarFlare));
+        After(LiquidPoolsEndAt, () => { poolsUp = false; pools.Clear(); poolEffects.Clear(); });
+        After(AltarFlareCastAt[0], () => charibert?.Cast(Actions.AltarFlare));
         Chase(state.AltarTarget, AltarFlareCastAt, "dsr-wrath-altar",
             at => helpers.At(at)?.Cast(Actions.AltarFlareAoe));
-        world.Events.Add(CauterizeCastAt, Cauterize);
-        world.Events.Add(EmptyDimensionCastAt, () => grinnaux?.Cast(Actions.EmptyDimension));
+        After(CauterizeCastAt, Cauterize);
+        After(EmptyDimensionCastAt, () => grinnaux?.Cast(Actions.EmptyDimension));
 
         // Untargetable but on stage at the centre since 40.2: retail never warps him out after the proteans.
-        world.Events.Add(ReappearAt, () => thordan?.SetTargetable(true));
+        After(ReappearAt, () => thordan?.SetTargetable(true));
         if (DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true } &&
             world.Party.GetByJobSeat(PartyRole.PhysRangedDps) is SimPartyNpc { ClassJob: 23 })
-            DragonsongFight.Plan(world, AncientQuagaCastAt - 3f, PartyRole.PhysRangedDps, DragonsongFight.Move.RangedParty, () => thordan);
-        world.Events.Add(AncientQuagaCastAt, () => thordan?.Cast(Actions.AncientQuaga));
-        world.Events.Add(HeavenlyHeelCastAt, () => { if (Tank(PartyRole.MainTank) is { } mt) thordan?.Cast(Actions.HeavenlyHeel, mt); });
+            DragonsongFight.Plan(world, When(AncientQuagaCastAt - 3f), PartyRole.PhysRangedDps, DragonsongFight.Move.RangedParty, () => thordan);
+        After(AncientQuagaCastAt, () => thordan?.Cast(Actions.AncientQuaga));
+        After(HeavenlyHeelCastAt, () => { if (Tank(PartyRole.MainTank) is { } mt) thordan?.Cast(Actions.HeavenlyHeel, mt); });
         if (DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true } &&
             world.Party.Get(PartyRole.MainTank) is SimPartyNpc { ClassJob: 21 })
         {
             // With Holmgang available, Rampart covers the lead-in and recovers for the final three Mights.
             // Vengeance has a 120s recast and the two Heels are only about 83s apart.
-            world.Events.Add(HeavenlyHeelCastAt - 8f, () =>
+            After(HeavenlyHeelCastAt - 8f, () =>
             {
                 var fight = DragonsongFight.Of(world)!;
                 var war = (SimPartyNpc)world.Party.Get(PartyRole.MainTank)!;
@@ -209,10 +238,10 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
                     reserveMajor ? DragonsongFight.Move.Rampart : DragonsongFight.Move.Major, () => thordan);
             });
         }
-        DragonsongFight.PlanHeel(world, HeavenlyHeelCastAt, () => thordan, provokeBack: true, allowPrecastProvoke: true);
+        DragonsongFight.PlanHeel(world, When(HeavenlyHeelCastAt), () => thordan, provokeBack: true, allowPrecastProvoke: true);
         foreach (var t in AscalonsMightAt)
-            world.Events.Add(t, () => { if (Tank(PartyRole.OffTank) is { } ot) thordan?.Cast(Actions.AscalonsMight, ot); });
-        world.Events.Add(AscalonsMightAt[^1] + 1.5f, () => { });
+            After(t, () => { if (Tank(PartyRole.OffTank) is { } ot) thordan?.Cast(Actions.AscalonsMight, ot); });
+        After(AscalonsMightAt[^1] + 1.5f, () => { });
     }
 
     private static float Facing(float bearing) => MathF.PI - bearing * MathF.PI / 180f;
@@ -233,6 +262,13 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
             if (world.SpawnEnemy(new EnemySpawnConfig(baseId, NameId: nameId, Level: Level, EnemyList: EnemyListMode.Never,
                     Placement: new Placement(at, rotation), ModelState: ModelStateId.Lying)) is { } dragon)
                 fallen.Add(dragon);
+    }
+
+    private void SpawnMechanicThordan()
+    {
+        thordan = DragonsongPhaseActors.Spawn(world, new EnemySpawnConfig(BNpcBaseId.KingThordanP5, NameId: BNpcNameId.KingThordan, Level: Level,
+            Targetable: true, EnemyList: EnemyListMode.Always, Placement: new Placement(Vector3.Zero, Facing0)));
+        stage.Reveal(thordan);
     }
 
     // Targetable a moment before Incarnation, which tethers the fallen to him.
@@ -335,7 +371,7 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     {
         ActionActorSnapshot? original = null;
         foreach (var time in times)
-            world.Events.Add(time, () =>
+            After(time, () =>
             {
                 if (time == times[0] && Member(role) is { } first) original = ActionActorSnapshot.Capture(first);
                 if (original is { IsCurrent: true }) drop(DragonsongHelpers.Flat(original.Actor.Position));

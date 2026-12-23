@@ -12,6 +12,7 @@ namespace AnoMech.Scenarios.Dragonsong.P5WrathOfTheHeavens;
 // one), Ser Charibert (Altar Flare) across from him. Bearings clockwise from north.
 public sealed class DragonsongP5WrathOfTheHeavensState
 {
+    internal float ClockSkip { get; set; }
     public const float IncarnationAt = 0f;
     public const float DragonsEyeAt = 7.07f;
     public const float KnightsOfTheRoundAt = 21.63f;

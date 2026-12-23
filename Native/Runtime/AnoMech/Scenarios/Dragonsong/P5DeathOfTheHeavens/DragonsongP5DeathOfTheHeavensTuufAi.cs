@@ -43,6 +43,8 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
         shot = null;
         released = false;
         var ai = new AiManager(world);
+        float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+        bool Keep(float at) => at + 1e-4f >= state.ClockSkip;
         Vector3 Relative(float right, float forward) => state.Orient(new(state.GuerriqueSide * forward, 0, state.GuerriqueSide * right));
         relative = Relative;
         Vector3 Line(PartyRole role, float forward) => Relative(((int)role - 3.5f) * 2.1f, forward);
@@ -72,46 +74,46 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
             return Relative(((int)role - 3.5f) * 2.2f, 3.2f);
         }
         string Rank(PartyRole role) => $"{(Doom(role) ? "死宣" : "無死宣")}左起第 {order[role] + 1} 位";
-        world.Teaching.Explain(GuerriqueRevealAt, DoomAt - GuerriqueRevealAt, "二運 · 橫排",
+        world.Teaching.Explain(When(GuerriqueRevealAt), DoomAt - GuerriqueRevealAt, "二運 · 橫排",
             "面對錘騎士，從左到右排成一行。", _ => "按 MT、ST、H1、H2、D1、D2、D3、D4 排隊。", role => Line(role, 0));
-        world.Teaching.Explain(DoomAt, SpreadAt - DoomAt, "二運 · 分兩排", "死宣向前，無死宣向後。",
+        world.Teaching.Explain(When(DoomAt), SpreadAt - DoomAt, "二運 · 分兩排", "死宣向前，無死宣向後。",
             role => $"你是{Rank(role)}。{(Doom(role) ? "向前" : "後退")}一步，記住本排次序。");
-        world.Teaching.Explain(SpreadAt, LightningStormAt - SpreadAt, "二運 · 橫排散開",
+        world.Teaching.Explain(When(SpreadAt), LightningStormAt - SpreadAt, "二運 · 橫排散開",
             "面向錘騎士，兩排分別從左向右數。", role => $"{Rank(role)}，去{(Side(role) < 0 ? "左" : "右")}" +
                 (End(role) ? Doom(role) ? "側內點。" : "側外點放白圈。" : Doom(role) ? "前方場邊。" : "後方場邊放白圈。"), role => Spread(role));
-        world.Teaching.Explain(LightningStormAt, IconsAt - LightningStormAt, "二運 · 月環與旋風",
+        world.Teaching.Explain(When(LightningStormAt), IconsAt - LightningStormAt, "二運 · 月環與旋風",
             "避開腳下旋風，跟在月環後面回場。", role => Doom(role) ? "穿進錘騎士腳下的安全區，再回場等圖形。" : "先橫移躲旋風，等月環過去，從後方空隙回場。");
-        world.Teaching.Explain(IconsAt, GazeAt - IconsAt, "二運 · 聖鎖與雙凝視",
+        world.Teaching.Explain(When(IconsAt), GazeAt - IconsAt, "二運 · 聖鎖與雙凝視",
             "按圖形拉斷鎖鏈，背對眼睛和托爾丹。", role => Doom(role) ? "對準白圈，背對雙凝視，等擊退淨化死宣。" : "讓出白圈，背對雙凝視，等擊退拉斷鎖鏈。",
             role => KnockbackSpot(role));
-        ai.Move(0f, () => ByRole(role => Bearing((int)role * 45f, 3f) + new Vector3(0, 0, 3)));
-        ai.Move(GuerriqueRevealAt, () => ByRole(role => Line(role, 0)), jitter: 0, precise: true);
-        ai.Move(DoomAt + .1f, () => ByRole(role => Line(role, Doom(role) ? 3.5f : -3.5f)), jitter: 0, precise: true);
-        ai.Move(SpreadAt, () => ByRole(role => Spread(role)), jitter: 0, precise: true);
+        if (Keep(0f)) ai.Move(When(0f), () => ByRole(role => Bearing((int)role * 45f, 3f) + new Vector3(0, 0, 3)));
+        ai.Move(When(GuerriqueRevealAt), () => ByRole(role => Line(role, 0)), jitter: 0, precise: true);
+        ai.Move(When(DoomAt + .1f), () => ByRole(role => Line(role, Doom(role) ? 3.5f : -3.5f)), jitter: 0, precise: true);
+        ai.Move(When(SpreadAt), () => ByRole(role => Spread(role)), jitter: 0, precise: true);
         bool SteeredSidestep(PartyRole role) => !Doom(role) &&
             world.Party.Get(role) is SimPlayer player && world.Party.IsBotDriven(player);
-        ai.Move(SteeredTwisterDeparture, () => ByRole(role =>
+        ai.Move(When(SteeredTwisterDeparture), () => ByRole(role =>
             SteeredSidestep(role) ? state.Orient(MovingTwisterExit(state.Unorient(Spread(role)), state.GuerriqueSide)) : null), jitter: 0, sprint: true, precise: true);
-        ai.Move(TwisterSnapshotAt + .05f, () => ByRole(role => Doom(role)
+        ai.Move(When(TwisterSnapshotAt + .05f), () => ByRole(role => Doom(role)
             ? End(role) ? Relative(Side(role) * 9f, 3.5f) : Relative(Side(role) * 5f, 8f)
             : SteeredSidestep(role) ? null : End(role) ? Relative(Side(role) * 19.5f, 3f) : Relative(Side(role) * 12.5f, -12.6f)), jitter: 0, sprint: true);
-        ai.Move(HeavyImpactRingAt[1] + .05f, () => ByRole(role =>
+        ai.Move(When(HeavyImpactRingAt[1] + .05f), () => ByRole(role =>
             !Doom(role) && End(role) ? Relative(Side(role) * 14.5f, 4f) : null), sprint: true);
-        ai.Move(HeavyImpactRingAt[2] + .05f, () => ByRole(role =>
+        ai.Move(When(HeavyImpactRingAt[2] + .05f), () => ByRole(role =>
             !Doom(role) ? Relative(Side(role) * 8f, End(role) ? 4f : -8f) : null), jitter: 0, sprint: true, precise: true);
-        ai.Move(HeavyImpactRingAt[3] + .05f, () => ByRole(role => Regroup(role)), jitter: 0, sprint: true, precise: true);
-        ai.Move(IconsAt + 0.2f, () => ByRole(role => KnockbackSpot(role)), jitter: 0, precise: true);
-        world.Events.Add(GazeAt - 0.4f, () => FaceAwayFromGazes(world));
-        ai.Move(HeavensflameAt + 1.7f, () => ByRole(role =>
+        ai.Move(When(HeavyImpactRingAt[3] + .05f), () => ByRole(role => Regroup(role)), jitter: 0, sprint: true, precise: true);
+        ai.Move(When(IconsAt + 0.2f), () => ByRole(role => KnockbackSpot(role)), jitter: 0, precise: true);
+        world.Events.Add(When(GazeAt - 0.4f), () => FaceAwayFromGazes(world));
+        ai.Move(When(HeavensflameAt + 1.7f), () => ByRole(role =>
             world.Party.Get(role)?.Proxy?.ClassJob == 24 && DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true }
                 ? Vector3.Zero : Bearing((int)role * 45f, 3f) + new Vector3(0, 0, 3)));
 
         // Boss back at the centre: the same tank swap in front of him as after Wrath of the Heavens.
         if (DragonsongFight.Of(world)?.Progression?.HasSurrenderGate != true)
         {
-            ai.Move(ReturnAt + 0.6f, () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: ReturnAt + 6f);
+            ai.Move(When(ReturnAt + 0.6f), () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: When(ReturnAt + 6f));
             foreach (var offset in new[] { 4.1f, 6.1f })
-                ai.Move(FinaleHeelCastAt + offset, () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
+                ai.Move(When(FinaleHeelCastAt + offset), () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
         }
     }
 

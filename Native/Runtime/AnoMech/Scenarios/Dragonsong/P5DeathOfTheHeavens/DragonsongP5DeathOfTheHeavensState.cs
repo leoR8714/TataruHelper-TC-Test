@@ -13,6 +13,7 @@ public enum PlaystationShape { Circle, Triangle, Square, Cross }
 // Circle goes to two Dooms, cross to two unmarked players, and square and triangle to one of each.
 public sealed class DragonsongP5DeathOfTheHeavensState
 {
+    internal float ClockSkip { get; set; }
     public const float KnightsOfTheRoundAt = 1.89f;
     public const float DeathCastAt = 5.0f;
     public const float UntargetableAt = 12.0f;

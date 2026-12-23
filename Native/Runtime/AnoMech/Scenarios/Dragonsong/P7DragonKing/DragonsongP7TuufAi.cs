@@ -78,33 +78,44 @@ public sealed class DragonsongP7TuufAi : IDragonsongP7Ai
         catchers = targets?.Has("p7.trinity") == true
             ? All.Where(r => !r.IsTank()).OrderBy(r => targets.Choice("p7.trinity", (int)r), StringComparer.Ordinal).ToArray()
             : DragonsongP7State.Catchers;
+        var skip = state.ClockSkip;
+        float When(float at) => MathF.Max(0f, at - skip);
         var opening = state.Cycles[0].StartingFacing;
-        world.Teaching.Explain(0, state.Cycles[0].ExaflareCastAt, "龍王 · 拉麵向", "一仇把龍王拉向 A 或 C，讀條開始後鎖定方向。",
-            role => role == PartyRole.MainTank ? "先到正點拉麵向，等地火起讀再去背後。" : "確認龍王背後的位置，準備躲地火。");
-        ai.Move(0f, () => ByRole(role => DragonsongP7Cycle.Relative(opening, 0, role == PartyRole.MainTank ? 7 : -6)), jitter: 0, precise: true);
+        if (skip <= 0f)
+        {
+            world.Teaching.Explain(0, state.Cycles[0].ExaflareCastAt, "龍王 · 拉麵向", "一仇把龍王拉向 A 或 C，讀條開始後鎖定方向。",
+                role => role == PartyRole.MainTank ? "先到正點拉麵向，等地火起讀再去背後。" : "確認龍王背後的位置，準備躲地火。");
+            ai.Move(0f, () => ByRole(role => DragonsongP7Cycle.Relative(opening, 0, role == PartyRole.MainTank ? 7 : -6)), jitter: 0, precise: true);
+        }
         for (var c = 0; c < state.Cycles.Count; c++)
         {
             var cycle = state.Cycles[c];
-            world.Teaching.Explain(cycle.ExaflareCastAt, cycle.Step(3) - cycle.ExaflareCastAt, "龍王 · 連續地火",
-                "以龍王背後的地火為準，一炸後進圓心，二炸後向後退。", _ =>
-                (cycle.Ice[0] ? "月環靠內。" : "鋼鐵靠外。") + "四炸後雙坦和接刀人直線進場。");
-            for (var k = 0; k <= 2; k++)
+            if (skip <= 0f || c == 0 && skip + 1e-4f < cycle.AkhMornCastAt)
             {
-                var step = k;
-                var at = k switch { 0 => cycle.ExaflareCastAt + .12f, 1 => cycle.InOut1At + .04f, _ => cycle.Step(1) + .04f };
-                ai.Move(at, () =>
+                world.Teaching.Explain(When(cycle.ExaflareCastAt), cycle.Step(3) - cycle.ExaflareCastAt, "龍王 · 連續地火",
+                    "以龍王背後的地火為準，一炸後進圓心，二炸後向後退。", _ =>
+                    (cycle.Ice[0] ? "月環靠內。" : "鋼鐵靠外。") + "四炸後雙坦和接刀人直線進場。");
+                for (var k = 0; k <= 2; k++)
                 {
-                    var stop = ExaflareStop(cycle, step);
-                    return ByRole(_ => stop);
-                }, sprint: k != 0, jitter: 0, precise: true, casterArrivalTime: k == 0 ? cycle.ExaflareFirstAt - .8f : null);
+                    var step = k;
+                    var at = k switch { 0 => cycle.ExaflareCastAt + .12f, 1 => cycle.InOut1At + .04f, _ => cycle.Step(1) + .04f };
+                    ai.Move(When(at), () =>
+                    {
+                        var stop = ExaflareStop(cycle, step);
+                        return ByRole(_ => stop);
+                    }, sprint: k != 0, jitter: 0, precise: true, casterArrivalTime: k == 0 ? When(cycle.ExaflareFirstAt - .8f) : null);
+                }
+                TrinityPair(world, When(cycle.Step(3) + .05f), [When(cycle.TrinityA[0]), When(cycle.TrinityA[1])], () => cycle.ExaflareFacing, afterFire: true);
             }
-            TrinityPair(world, cycle.Step(3) + .05f, cycle.TrinityA, () => cycle.ExaflareFacing, afterFire: true);
-            Towers(cycle, world, ai, c);
-            TrinityPair(world, cycle.TowerAt[^1] + .2f, cycle.TrinityB, () => cycle.TowerFacing + MathF.PI);
-            if (c == state.Cycles.Count - 1) break;
+            if (skip <= 0f || c == 0)
+            {
+                Towers(cycle, world, ai, c, skip);
+                TrinityPair(world, When(cycle.TowerAt[^1] + .2f), [When(cycle.TrinityB[0]), When(cycle.TrinityB[1])], () => cycle.TowerFacing + MathF.PI);
+            }
+            if (c == state.Cycles.Count - 1 || skip > 0f) break;
             Gigaflares(cycle, world);
-            TrinityPair(world, cycle.GigaflareAt[2] + .2f, cycle.TrinityC,
-                () => cycle.Gigaflare(2).Z > 0 ? MathF.PI : 0, casterArrivalTime: cycle.TrinityC[0] - 1f);
+            TrinityPair(world, When(cycle.GigaflareAt[2] + .2f), [When(cycle.TrinityC[0]), When(cycle.TrinityC[1])],
+                () => cycle.Gigaflare(2).Z > 0 ? MathF.PI : 0, casterArrivalTime: When(cycle.TrinityC[0] - 1f));
         }
     }
 
@@ -182,13 +193,14 @@ public sealed class DragonsongP7TuufAi : IDragonsongP7Ai
         };
     }
 
-    internal static void Towers(DragonsongP7Cycle cycle, SimWorld world, AiManager ai, int index = 0)
+    internal static void Towers(DragonsongP7Cycle cycle, SimWorld world, AiManager ai, int index = 0, float skip = 0f)
     {
+        float When(float at) => MathF.Max(0f, at - skip);
         var targets = DragonsongTargets.For(world);
         var id = $"p7.tower{index + 1}";
         bool Left(PartyRole role) => targets?.Has(id) == true ? targets.Choice(id, (int)role) == "left"
             : role is PartyRole.RegenHealer or PartyRole.MeleeDpsA or PartyRole.PhysRangedDps;
-        world.Teaching.Explain(cycle.AkhMornCastAt, cycle.TowerAt[^1] - cycle.AkhMornCastAt, "龍王 · 死亡輪迴",
+        world.Teaching.Explain(When(cycle.AkhMornCastAt), cycle.TowerAt[^1] - cycle.AkhMornCastAt, "龍王 · 死亡輪迴",
             $"以龍王面向為正前，分攤 {cycle.TowerHits} 次。二仇起讀後挑釁。", role =>
             (role.IsTank() ? "雙坦去正後。" : Left(role) ? "去左前方。" : "去右前方。") +
             (cycle.Ice[1] ? "月環，在目標圈內分攤。" : "鋼鐵，在目標圈外接第一擊，隨後向內收。"));
@@ -205,9 +217,9 @@ public sealed class DragonsongP7TuufAi : IDragonsongP7Ai
                 return centre + tangent * (role.IsTank() ? (rank - .5f) * 1.5f : rank - 1f);
             });
         }
-        ai.Move(cycle.AkhMornCastAt + .2f, () => Soak(cycle.Ice[1] ? 6f : 10f), arrivalTime: cycle.TowerAt[0] - 2f, jitter: 0, precise: true,
+        ai.Move(When(cycle.AkhMornCastAt + .2f), () => Soak(cycle.Ice[1] ? 6f : 10f), arrivalTime: When(cycle.TowerAt[0] - 2f), jitter: 0, precise: true,
             useArrivalTime: member => member is not SimPlayer || DragonsongFight.Of(world) is not { SourceOwnsActions: true, HasFinalRaidPlan90: true });
-        if (!cycle.Ice[1]) ai.Move(cycle.InOut2At + .1f, () => Soak(6f), casterArrivalTime: cycle.TowerAt[1] - .5f, jitter: 0, precise: true);
+        if (!cycle.Ice[1]) ai.Move(When(cycle.InOut2At + .1f), () => Soak(6f), casterArrivalTime: When(cycle.TowerAt[1] - .5f), jitter: 0, precise: true);
     }
 
     // Aim for at least 20y from the meteor, consistent with the recorded

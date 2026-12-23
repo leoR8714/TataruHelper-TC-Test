@@ -28,7 +28,8 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
     public string Name => "Death of the Heavens";
     public IPhase Phase => DragonsongZone.ThordanReturns;
     // P5 80s, on Wrath's music clock.
-    public float BgmSecondsAtStart => 80f + P5WrathOfTheHeavens.DragonsongP5WrathOfTheHeavensScenario.MusicLead;
+    internal bool MechanicCastStart { get; set; }
+    public float BgmSecondsAtStart => (MechanicCastStart ? DeathCastAt : 0f) + 80f + P5WrathOfTheHeavens.DragonsongP5WrathOfTheHeavensScenario.MusicLead;
     public bool SupportsSolo => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP5DeathOfTheHeavensAi(), new DragonsongP5DeathOfTheHeavensTuufAi()];
 
@@ -71,6 +72,14 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
     public static Vector3 Eye(DragonsongP5DeathOfTheHeavensState s) => Bearing(s.EyeBearing, 40f);
     public static Vector3 ThordanAtEdge(DragonsongP5DeathOfTheHeavensState s) => Bearing(s.ThordanBearing, ThordanRadius);
 
+
+    private float When(float at) => MathF.Max(0f, at - state.ClockSkip);
+
+    private void After(float at, Action action)
+    {
+        if (state.ClockSkip > 0f && at + 1e-4f < state.ClockSkip) return;
+        world.Events.Add(When(at), action);
+    }
     public void Run(SimWorld worldParam, int? selectedAi)
     {
         world = worldParam;
@@ -80,6 +89,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         meteorLives.Clear(); defeatedMeteors.Clear();
         selectedStrategy = null;
         state = new DragonsongP5DeathOfTheHeavensState(world.Rng, overrides, DragonsongTargets.For(world));
+        state.ClockSkip = MechanicCastStart ? DeathCastAt : 0f;
         twisters.Clear(); chains.Clear(); struck.Clear(); edges.Clear();
         twistersUp = salvationWindow = false;
         activeCleanses.Clear();
@@ -89,7 +99,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             selectedStrategy = (IDragonsongDeathAi)AiStrats[idx];
             selectedStrategy.Run(state, world);
         }
-        else world.Teaching.Explain(DoomAt, DoomExpiresAt - DoomAt, "死刻 · 死亡宣告", "四人有宣告，四人無宣告。", role => state.Dooms.Contains(role)
+        else world.Teaching.Explain(When(DoomAt), DoomExpiresAt - DoomAt, "死刻 · 死亡宣告", "四人有宣告，四人無宣告。", role => state.Dooms.Contains(role)
             ? "有宣告，躲地震和直線，擊退落白圈。" : "無宣告，讓出白圈。");
 
         world.Events.Add(0f, Spawn);
@@ -104,42 +114,42 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             .Own(BNpcBaseId.SerCharibert, () => charibert, ActionId.Heavensflame)
             .Own(BNpcBaseId.SerNoudenet, () => noudenet, ActionId.HolyMeteor)
             .Own(BNpcBaseId.SerGrinnaux, () => grinnaux, ActionId.FaithUnmoving)
-            .Play(world, DragonsongChoreography.P5, offset: 80f, from: 80f, to: 158f);
-        DragonsongFight.Clock(world, 80f);
-        if (!healthGated) DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: 80f, from: 80f);
+            .Play(world, DragonsongChoreography.P5, offset: 80f + state.ClockSkip, from: 80f + state.ClockSkip, to: 158f);
+        DragonsongFight.Clock(world, 80f + state.ClockSkip);
+        if (!healthGated) DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: 80f + state.ClockSkip, from: 80f + state.ClockSkip);
         // HP-gated runs skip the timed swings, but he still holds his tank until he leaves (user, 2026-11-13).
-        else DragonsongAutoAttack.Hold(world, () => thordan, PartyRole.MainTank, 0f, UntargetableAt);
-        world.Events.Add(.78f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
-        world.Events.Add(KnightsOfTheRoundAt, () => thordan?.Cast(Actions.KnightsOfTheRound));
-        world.Events.Add(KnightsOfTheRoundAt + 0.1f, () => world.Yell(thordan, NpcYellId.ToMeMyServants));
+        else DragonsongAutoAttack.Hold(world, () => thordan, PartyRole.MainTank, 0f, When(UntargetableAt));
+        After(.78f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
+        After(KnightsOfTheRoundAt, () => thordan?.Cast(Actions.KnightsOfTheRound));
+        After(KnightsOfTheRoundAt + 0.1f, () => world.Yell(thordan, NpcYellId.ToMeMyServants));
         // "我乃人中之神！" as Death of the Heavens ends (the clear's voice at block 10.0s).
-        world.Events.Add(10.0f, () => world.Yell(thordan, NpcYellId.GodAmongMen, VoiceLineId.GodAmongMen));
+        After(10.0f, () => world.Yell(thordan, NpcYellId.GodAmongMen, VoiceLineId.GodAmongMen));
         // P5 144.65, and the poet's narration 5.45s before P6.
-        if (!healthGated) world.Events.Add(64.65f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.ThousandYears, BNpcNameId.KingThordan));
-        if (!healthGated) world.Events.Add(P6ZeroAt - 5.45f, () => DragonsongZone.Narrate(world, BattleTalkLine.P6Narration));
-        world.Events.Add(DeathCastAt, () => thordan?.Cast(Actions.DeathOfTheHeavens));
+        if (!healthGated) After(64.65f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.ThousandYears, BNpcNameId.KingThordan));
+        if (!healthGated) After(P6ZeroAt - 5.45f, () => DragonsongZone.Narrate(world, BattleTalkLine.P6Narration));
+        After(DeathCastAt, () => thordan?.Cast(Actions.DeathOfTheHeavens));
         // Thordan jumps out (user, 2026-11-13: he stood still and then vanished). FFLogs logs no cast for
         // it, so it is a server-played timeline: d1053's hide/mon_sp004 (4576) fades the model 4.17-4.50s in
         // (lum tmbt). Started as Death of the Heavens' cast ends (FFLogs 88.96 = block 8.96), the fade
         // lands at 93.1-93.5; video 2 has him crouch at 92.6, leap at 92.8 and be gone by 93.0-93.2.
         // The warp afterwards only keeps the faded model hidden until ReturnAt.
-        world.Events.Add(JumpOutAt, () => thordan?.PlayActionTimeline(ThordanJumpOut));
-        world.Events.Add(UntargetableAt, () => thordan?.SetTargetable(false));
-        world.Events.Add(JumpOutAt + JumpOutFadedAfter, () => DragonsongChoreography.Stage.Hide(thordan));
+        After(JumpOutAt, () => thordan?.PlayActionTimeline(ThordanJumpOut));
+        After(UntargetableAt, () => thordan?.SetTargetable(false));
+        After(JumpOutAt + JumpOutFadedAfter, () => DragonsongChoreography.Stage.Hide(thordan));
         // As in Wrath, video 2 (P5 84.5-92.5): with the cast the knights stand around him, leap away with
         // him, and return at their attack positions.
-        world.Events.Add(DeathCastAt, Summon);
-        world.Events.Add(UntargetableAt, () => { foreach (var a in Summoned) DragonsongChoreography.Stage.Hide(a);
+        After(DeathCastAt, Summon);
+        After(UntargetableAt, () => { foreach (var a in Summoned) DragonsongChoreography.Stage.Hide(a);
             foreach (var dragon in new[] { vedrfolnir, darkscale, vidofnir }) DragonsongChoreography.Stage.Hide(dragon); });
-        world.Events.Add(UntargetableAt + 1.2f, () => { foreach (var (a, at) in edges) a.SetPosition(at); });
-        world.Events.Add(GuerriqueRevealAt, () => stage.Reveal(guerrique));
-        world.Events.Add(DeathstormAt - .5f, () => { foreach (var a in new[] { zephirin, vedrfolnir, darkscale, vidofnir }) stage.Reveal(a); });
-        world.Events.Add(32.5f, () => { stage.Reveal(charibert); stage.Reveal(noudenet); stage.Reveal(grinnaux); });
-        world.Events.Add(32.7f, () => { foreach (var a in new[] { guerrique, zephirin, vedrfolnir, darkscale }) a?.FadeOut(); });
-        world.Events.Add(43.6f, () => { foreach (var a in new[] { vidofnir, charibert, noudenet, grinnaux }) a?.FadeOut(); });
-        world.Events.Add(DeathstormAt, () => darkscale?.Cast(Actions.Deathstorm));
-        world.Events.Add(DoomAt, () => { foreach (var role in state.Dooms) Member(role)?.AddStatus(StatusId.Doom, DoomExpiresAt - DoomAt + 1f); });
-        world.Events.Add(DoomExpiresAt, () =>
+        After(UntargetableAt + 1.2f, () => { foreach (var (a, at) in edges) a.SetPosition(at); });
+        After(GuerriqueRevealAt, () => stage.Reveal(guerrique));
+        After(DeathstormAt - .5f, () => { foreach (var a in new[] { zephirin, vedrfolnir, darkscale, vidofnir }) stage.Reveal(a); });
+        After(32.5f, () => { stage.Reveal(charibert); stage.Reveal(noudenet); stage.Reveal(grinnaux); });
+        After(32.7f, () => { foreach (var a in new[] { guerrique, zephirin, vedrfolnir, darkscale }) a?.FadeOut(); });
+        After(43.6f, () => { foreach (var a in new[] { vidofnir, charibert, noudenet, grinnaux }) a?.FadeOut(); });
+        After(DeathstormAt, () => darkscale?.Cast(Actions.Deathstorm));
+        After(DoomAt, () => { foreach (var role in state.Dooms) Member(role)?.AddStatus(StatusId.Doom, DoomExpiresAt - DoomAt + 1f); });
+        After(DoomExpiresAt, () =>
         {
             foreach (var member in world.Party.ActiveMembers().Where(m => m.IsAlive() && m.HasStatus(StatusId.Doom)))
             {
@@ -148,40 +158,40 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             }
         });
 
-        world.Events.Add(HeavyImpactCastAt, () => guerrique?.Cast(Actions.HeavyImpact));
-        world.Events.Add(HeavyImpactCastAt, () => helpers.At(Guerrique(state))?.Cast(Actions.HeavyImpactFirst));
+        After(HeavyImpactCastAt, () => guerrique?.Cast(Actions.HeavyImpact));
+        After(HeavyImpactCastAt, () => helpers.At(Guerrique(state))?.Cast(Actions.HeavyImpactFirst));
         for (var ring = 0; ring < HeavyImpactRingAt.Length; ring++)
         {
             var action = Actions.HeavyImpactRings[ring];
-            world.Events.Add(HeavyImpactRingAt[ring], () => helpers.At(Guerrique(state))?.Cast(action));
+            After(HeavyImpactRingAt[ring], () => helpers.At(Guerrique(state))?.Cast(action));
         }
 
-        world.Events.Add(LightningStormCastAt - 0.1f, () =>
+        After(LightningStormCastAt - 0.1f, () =>
         {
             thordan?.SetPosition(new Placement(ThordanAtEdge(state), Facing(state.ThordanBearing + 180f)));
             stage.Reveal(thordan);
         });
-        world.Events.Add(LightningStormCastAt, () => thordan?.Cast(Actions.LightningStorm));
-        world.Events.Add(LinesCastAt, () =>
+        After(LightningStormCastAt, () => thordan?.Cast(Actions.LightningStorm));
+        After(LinesCastAt, () =>
         {
             zephirin?.Cast(Actions.SpearOfTheFuryP5);
             vedrfolnir?.Cast(Actions.TwistingDive);
             darkscale?.Cast(Actions.CauterizeDarkscale);
         });
-        world.Events.Add(WingsCastAt, () => vidofnir?.Cast(Actions.WingsOfSalvation));
-        world.Events.Add(LightningStormAt, () =>
+        After(WingsCastAt, () => vidofnir?.Cast(Actions.WingsOfSalvation));
+        After(LightningStormAt, () =>
         {
             foreach (var member in world.Party.ActiveMembers().Where(m => m.IsAlive()))
                 helpers.At(DragonsongHelpers.Flat(member.Position))?.Cast(Actions.LightningStormAoe, member);
         });
-        world.Events.Add(TwisterSnapshotAt, () =>
+        After(TwisterSnapshotAt, () =>
         {
             twisters.AddRange(world.Party.ActiveMembers().Where(m => m.IsAlive()).Select(m => DragonsongHelpers.Flat(m.Position)));
             foreach (var at in twisters) twisterEffects.Add(world, DragonsongConstants.EObjId.Twister, at, TwistersActiveAt - TwisterSnapshotAt);
         });
-        world.Events.Add(TwistersActiveAt, () => twistersUp = true);
-        world.Events.Add(TwistersEndAt, () => { twistersUp = false; twisters.Clear(); twisterEffects.Clear(); });
-        world.Events.Add(CleanseCastAt, () =>
+        After(TwistersActiveAt, () => twistersUp = true);
+        After(TwistersEndAt, () => { twistersUp = false; twisters.Clear(); twisterEffects.Clear(); });
+        After(CleanseCastAt, () =>
         {
             salvationWindow = true;
             var baits = world.Party.ActiveMembers().Where(m => m.IsAlive() && !m.HasStatus(StatusId.Doom))
@@ -189,21 +199,21 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             selectedStrategy?.ObserveSalvation(baits);
             foreach (var at in baits) salvationCasters.At(at)?.Cast(Actions.WingsOfSalvationAoe, at);
         });
-        world.Events.Add(CleansesEndAt, ClearSalvation);
+        After(CleansesEndAt, ClearSalvation);
 
-        world.Events.Add(MathF.Max(1f, GazeAt - 23.5f), () =>
+        After(MathF.Max(1f, GazeAt - 23.5f), () =>
         {
             var slot = MapEffectId.EyeSlotForBearing(state.EyeBearing);
             activeEyeSlot = slot;
             world.Map.AddEffect(MapEffectId.EyeReveal, slot);
         });
-        world.Events.Add(IconsAt, Icons);
-        world.Events.Add(HeavensflameCastAt, () => charibert?.Cast(Actions.Heavensflame));
-        world.Events.Add(GazeCastAt, () => thordan?.Cast(Actions.DragonsGaze));
-        world.Events.Add(FaithUnmovingCastAt, () => grinnaux?.Cast(Actions.FaithUnmoving));
-        world.Events.Add(HolyMeteorCastAt, () => noudenet?.Cast(Actions.HolyMeteor));
-        world.Events.Add(ChainsAt, Chains);
-        world.Events.Add(GazeAt, () =>
+        After(IconsAt, Icons);
+        After(HeavensflameCastAt, () => charibert?.Cast(Actions.Heavensflame));
+        After(GazeCastAt, () => thordan?.Cast(Actions.DragonsGaze));
+        After(FaithUnmovingCastAt, () => grinnaux?.Cast(Actions.FaithUnmoving));
+        After(HolyMeteorCastAt, () => noudenet?.Cast(Actions.HolyMeteor));
+        After(ChainsAt, Chains);
+        After(GazeAt, () =>
         {
             // A targeted heal can turn a managed actor after the strategy's initial turn.
             if (DragonsongFight.Of(world) is { Phase: "P5", SourceOwnsActions: true, SourceOwnsP1Support: true })
@@ -211,15 +221,15 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             helpers.At(Eye(state))?.Cast(Actions.DragonsGazeAoe);
             helpers.At(ThordanAtEdge(state))?.Cast(Actions.DragonsGlory);
         });
-        world.Events.Add(GazeAt + 2.5f, HideOuterEye);
-        world.Events.Add(HeavensflameAt, Heavensflame);
+        After(GazeAt + 2.5f, HideOuterEye);
+        After(HeavensflameAt, Heavensflame);
         Finale();
     }
 
     // Back at the centre for the burn to P5's end; the off tank takes the Might north of him.
     private void Finale()
     {
-        world.Events.Add(MeteorsAt, () =>
+        After(MeteorsAt, () =>
         {
             meteors.Clear();
             for (var i = 0; i < MeteorDownAt.Length; i++)
@@ -247,7 +257,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         if (healthGated)
         {
             // UNVERIFIED exact native deadline; the original mechanic state bounds it at 14.8s.
-            world.Events.Add(MeteorsAt + MeteorWindow, () =>
+            After(MeteorsAt + MeteorWindow, () =>
             {
                 if (returned || meteorsFailed) return;
                 foreach (var (meteor, life) in meteorLives)
@@ -258,32 +268,32 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         for (var i = 0; i < MeteorDownAt.Length; i++)
         {
             var n = i;
-            world.Events.Add(MeteorDownAt[n], () =>
+            After(MeteorDownAt[n], () =>
             {
                 if (n >= meteors.Count || meteors[n] is not { IsActive: true } meteor || !meteor.IsAlive()) return;
                 meteor.Defeat(corpseFadeDelay: 2f);
                 ClearMeteorVisual(meteor);
             });
         }
-        world.Events.Add(ReturnAt - 0.6f, () => { thordan?.SetPosition(new Placement(Vector3.Zero, 0f)); stage.Reveal(thordan); });
-        world.Events.Add(ReturnAt, () => thordan?.SetTargetable(true));
-        world.Events.Add(FinaleQuagaCastAt, () => thordan?.Cast(Actions.AncientQuaga));
-        world.Events.Add(FinaleHeelCastAt, () => { if (Tank(PartyRole.MainTank) is { } mt) thordan?.Cast(Actions.HeavenlyHeel, mt); });
-        DragonsongFight.PlanHeel(world, FinaleHeelCastAt, () => thordan, provokeBack: false, allowPrecastProvoke: true);
-        if (!healthGated) world.Events.Add(YieldAt, () => world.Yell(thordan, NpcYellId.IYield));
+        After(ReturnAt - 0.6f, () => { thordan?.SetPosition(new Placement(Vector3.Zero, 0f)); stage.Reveal(thordan); });
+        After(ReturnAt, () => thordan?.SetTargetable(true));
+        After(FinaleQuagaCastAt, () => thordan?.Cast(Actions.AncientQuaga));
+        After(FinaleHeelCastAt, () => { if (Tank(PartyRole.MainTank) is { } mt) thordan?.Cast(Actions.HeavenlyHeel, mt); });
+        DragonsongFight.PlanHeel(world, When(FinaleHeelCastAt), () => thordan, provokeBack: false, allowPrecastProvoke: true);
+        if (!healthGated) After(YieldAt, () => world.Yell(thordan, NpcYellId.IYield));
         foreach (var at in FinaleMightAt)
-            world.Events.Add(at, () =>
+            After(at, () =>
             {
                 if (Tank(PartyRole.OffTank) is { } ot) thordan?.Cast(Actions.AscalonsMight, ot);
             });
-        world.Events.Add(NaiveAt, () => world.Yell(thordan, NpcYellId.Naive));
+        After(NaiveAt, () => world.Yell(thordan, NpcYellId.Naive));
         // The surrender: he stays targetable (and takes damage) until SurrenderUntargetableAt.
-        world.Events.Add(DefeatAt, () => Actions.Surrender(thordan));
-        world.Events.Add(SurrenderUntargetableAt, () => thordan?.SetTargetable(false));
+        After(DefeatAt, () => Actions.Surrender(thordan));
+        After(SurrenderUntargetableAt, () => thordan?.SetTargetable(false));
         // Video 2: a white pillar takes him about 2.5s after the untargetability, as warp_start does.
-        world.Events.Add(SurrenderUntargetableAt + WarpOutAfter, () => DragonsongChoreography.Stage.Hide(thordan));
+        After(SurrenderUntargetableAt + WarpOutAfter, () => DragonsongChoreography.Stage.Hide(thordan));
         // Holds the block to where P6's dragons become targetable.
-        world.Events.Add(NextPhaseAt, () => { });
+        After(NextPhaseAt, () => { });
     }
 
     public void OnDamageApplied(DamageApplied damage)
