@@ -151,8 +151,8 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         PartyRole.MainTank => new Vector3(-11.5f, 0, -12.3f),
         PartyRole.OffTank => new Vector3(13.1f, 0, -12.9f),
         PartyRole.CasterDps or PartyRole.PhysRangedDps => new Vector3(0, 0, 7.6f),
-        PartyRole.RegenHealer or PartyRole.MeleeDpsA => new Vector3(-6.8f, 0, 16.8f),
-        _ => new Vector3(6.8f, 0, 16.8f),
+        PartyRole.RegenHealer or PartyRole.MeleeDpsA => new Vector3(-6.8f, 0, 18.2f),
+        _ => new Vector3(6.8f, 0, 18.2f),
     };
 
     internal static Vector3 MortalVowSpreadSpot(PartyRole role, bool sourceMeleeUptime)
@@ -240,8 +240,8 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
     private static readonly (PartyRole Anchor, PartyRole Flex, Vector3 Spot)[] FirstPairs =
     [
         (PartyRole.CasterDps, PartyRole.PhysRangedDps, new(0, 0, 7.6f)),
-        (PartyRole.RegenHealer, PartyRole.MeleeDpsA, new(-6.8f, 0, 16.8f)),
-        (PartyRole.ShieldHealer, PartyRole.MeleeDpsB, new(6.8f, 0, 16.8f)),
+        (PartyRole.RegenHealer, PartyRole.MeleeDpsA, new(-6.8f, 0, 18.2f)),
+        (PartyRole.ShieldHealer, PartyRole.MeleeDpsB, new(6.8f, 0, 18.2f)),
     ];
 
     private static PartyRole FirstBreathPartner(PartyRole role, IReadOnlyDictionary<PartyRole, bool> tethers)
@@ -558,10 +558,10 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
     {
         PartyRole.RegenHealer => new(-1.4f, 0, -19.6f),
         PartyRole.ShieldHealer => new(1.4f, 0, 19.6f),
-        PartyRole.MeleeDpsA => new(-3.8f, 0, 9.6f),
-        PartyRole.MeleeDpsB => new(3.8f, 0, -9.6f),
-        PartyRole.PhysRangedDps => new(-7.4f, 0, 18.1f),
-        PartyRole.CasterDps => new(7.4f, 0, -18.1f),
+        PartyRole.MeleeDpsA => new(-1.2f, 0, 11f),
+        PartyRole.MeleeDpsB => new(1.2f, 0, -11f),
+        PartyRole.PhysRangedDps => new(-5.6f, 0, 18.6f),
+        PartyRole.CasterDps => new(5.6f, 0, -18.6f),
         _ => throw new ArgumentOutOfRangeException(nameof(role)),
     };
 

@@ -234,9 +234,11 @@ public sealed partial class MultiplayerManager
             // disconnect, or a peer who is still stale after they arrive would never trip Leave.
             if (stale && pendingEntered != null)
             {
-                DiagnosticLog.Warn($"[Multiplayer] {Session.NameOf(peerId)} ({role}) hasn't reported in over {PeerStaleTimeoutMs / 1000}s while still entering.");
+                if (warnedEnteringStalePeers.Add(peerId))
+                    DiagnosticLog.Warn($"[Multiplayer] {Session.NameOf(peerId)} ({role}) hasn't reported in over {PeerStaleTimeoutMs / 1000}s while still entering.");
                 continue;
             }
+            if (!stale) warnedEnteringStalePeers.Remove(peerId);
             if (stale && warnedStalePeers.Add(peerId))
             {
                 DiagnosticLog.Warn($"[Multiplayer] {Session.NameOf(peerId)} ({role}) hasn't reported in over {PeerStaleTimeoutMs / 1000}s -- likely disconnected.");

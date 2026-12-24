@@ -109,6 +109,71 @@ public class DragonsongP6ScenarioTests
         Assert.That(observed, Is.True);
     }
 
+    [Test]
+    public void TuufBreathSpotsStayBeyondTheShortTetherDistance()
+    {
+        var roles = Enum.GetValues<PartyRole>().Where(role => !role.IsTank()).ToArray();
+        foreach (var mask in Enumerable.Range(0, 64).Where(m => BitOperations.PopCount((uint)m) == 3))
+        {
+            var colours = roles.Select((role, index) => (role, fire: (mask & 1 << index) != 0)).ToDictionary(pair => pair.role, pair => pair.fire);
+            foreach (var role in roles)
+            {
+                var spot = DragonsongP6TuufAi.FirstBreathTetherSpot(role, colours);
+                Assert.That(spot.Length(), Is.LessThan(20f), role.ToString());
+                Assert.That(Vector3.Distance(spot, DragonsongP6State.Nidhogg), Is.GreaterThanOrEqualTo(DragonsongActions.BreathStretch), role.ToString());
+                Assert.That(Vector3.Distance(spot, DragonsongP6State.Hraesvelgr), Is.GreaterThanOrEqualTo(DragonsongActions.BreathStretch), role.ToString());
+            }
+        }
+        foreach (var role in roles)
+        {
+            var spot = DragonsongP6TuufAi.SecondBreathTetherSpot(role);
+            Assert.That(spot.Length(), Is.LessThan(20f), role.ToString());
+            Assert.That(Vector3.Distance(spot, DragonsongP6State.Nidhogg), Is.GreaterThanOrEqualTo(DragonsongActions.BreathStretch), role.ToString());
+            Assert.That(Vector3.Distance(spot, DragonsongP6State.Hraesvelgr), Is.GreaterThanOrEqualTo(DragonsongActions.BreathStretch), role.ToString());
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void TuufBreathLinesStayStretchedUntilTheHit(bool second)
+    {
+        var roles = Enum.GetValues<PartyRole>().Where(role => !role.IsTank()).ToArray();
+        var tethers = roles.Select((role, index) => (role, fire: index < 3)).ToDictionary(pair => pair.role, pair => pair.fire);
+        var phase = second ? typeof(DragonsongP6TouchdownScenario) : typeof(DragonsongP6WyrmsbreathScenario);
+        var hit = second ? DragonsongP6State.Breaths2At - 107f : DragonsongP6State.Breaths1At + DragonsongP6State.DescentLead;
+        var stretched = false;
+        var run = ScenarioRun.Execute(phase, 1, 2026, new()
+        {
+            Overrides = raw =>
+            {
+                var forced = (DragonsongP6StateOverrides)raw;
+                forced.Tethers1 = forced.Tethers2 = tethers;
+            },
+            StopAt = hit + .9f,
+            Probe = p =>
+            {
+                if (!p.Crossed(hit - .12f)) return;
+                var lines = p.World.Children.OfType<SimTether>().Where(t => t.IsActive).ToArray();
+                Assert.That(lines, Has.Length.EqualTo(6));
+                foreach (var role in roles)
+                {
+                    var line = lines.Single(l => l.A == p.Member(role));
+                    Assert.That(line.TetherId, Is.EqualTo(tethers[role] ? TetherId.FlameBreath : TetherId.IceBreath), role.ToString());
+                    var dragon = tethers[role] ? DragonsongP6State.Nidhogg : DragonsongP6State.Hraesvelgr;
+                    Assert.That(Vector3.Distance(DragonsongHelpers.Flat(p.Member(role)!.Position), dragon),
+                        Is.GreaterThanOrEqualTo(DragonsongActions.BreathStretch), role.ToString());
+                }
+                stretched = true;
+            }
+        });
+        Assert.That(run.Passed, Is.True, run.ToString);
+        Assert.That(stretched, Is.True);
+        var cones = ((FakeBattleCharas)Natives.BattleCharas).ActionEffects
+            .Where(e => e.Effect.ActionId is ActionId.FlameBreath or ActionId.IceBreath).ToArray();
+        Assert.That(cones, Has.Length.EqualTo(6));
+        Assert.That(cones.Select(c => c.Effect.Targets!.Count), Is.All.EqualTo(second ? 1 : 2));
+    }
+
     [TestCase(false, DragonGlow.Both)] [TestCase(false, DragonGlow.Nidhogg)] [TestCase(false, DragonGlow.Hraesvelgr)]
     [TestCase(true, DragonGlow.Both)] [TestCase(true, DragonGlow.Nidhogg)] [TestCase(true, DragonGlow.Hraesvelgr)]
     public void AllTwentyTetherPatternsResolveAtTheMoguSpots(bool second, DragonGlow glow)

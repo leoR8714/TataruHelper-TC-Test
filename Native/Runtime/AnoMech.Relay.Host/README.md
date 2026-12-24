@@ -196,7 +196,7 @@ Connects and hangs waiting for input → working.
 - **The relay URL** — same for everyone, doesn't change between sessions.
 - **The session code** — assigned by the relay when the host clicks "Host new
   session" (guaranteed not already in use), shown in-window with a Copy button. A
-  code with no traffic for 10 seconds is disbanded automatically.
+  code with no traffic for 45 seconds is disbanded automatically.
 
 ---
 

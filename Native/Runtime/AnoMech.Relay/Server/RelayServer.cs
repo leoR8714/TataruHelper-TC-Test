@@ -66,9 +66,9 @@ public sealed class RelayServer : IAsyncDisposable
     private static readonly JsonSerializerOptions InfoJson = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
     // A room idle this long is considered abandoned (crashed host, dead sockets that never
-    // closed cleanly). Comfortably above MultiplayerManager's 2s ping, so any live host
-    // keeps its room for free.
-    private static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(10);
+    // closed cleanly). Longer than the guest's 30s entry wait, so a frozen host tick does not
+    // drop the room before that wait can run. Guests also send a keepalive when silent.
+    internal static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(45);
     private static readonly TimeSpan ReapInterval = TimeSpan.FromSeconds(2);
 
     // How often ReapLoop also emits a summary line, independent of idle-session sweeps --

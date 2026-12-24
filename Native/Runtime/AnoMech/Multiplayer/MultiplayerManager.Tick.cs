@@ -170,6 +170,7 @@ public sealed partial class MultiplayerManager
     private const float EnterTimeoutSeconds = 30f;
     // Wipe restage may see ZoneReady drop briefly; do not skip the rest of the host tick forever.
     private const float ReturnDueZoneReadyWaitSeconds = 2f;
+    private const float ReturnDueGiveUpSeconds = 15f;
     private float returnDueWaitSeconds;
     private bool returnDueWaitLogged;
     private bool HasPendingInbound => !pendingMessages.IsEmpty || startHeldMessages.Count > 0;
@@ -297,12 +298,15 @@ public sealed partial class MultiplayerManager
             LobbyChanged?.Invoke();
             return false;
         }
-        else if (HasPendingInbound)
+        else
         {
-            // A hitch can leave host pings queued. Drain them before treating the lobby clock as a lost host.
-            DrainPendingMessages();
+            // Held start traffic cannot drain until loading ends, so it must not hide a silent host.
+            if (!pendingMessages.IsEmpty || (!peerRunStartPending && startHeldMessages.Count > 0))
+                DrainPendingMessages();
+            SendRoomKeepaliveIfSilent();
         }
-        if (!IsHost && !HasPendingInbound && PeerLostHost)
+        var unread = peerRunStartPending ? !pendingMessages.IsEmpty : HasPendingInbound;
+        if (!IsHost && !unread && PeerLostHost)
         {
             // Only a host that vanished without a SessionEnded (crash, hard drop). IsInInstance
             // rather than running: the deferred zone entry may not have happened yet, and
@@ -347,10 +351,17 @@ public sealed partial class MultiplayerManager
                 if (Plugin.Game.World.Map.IsInInstance)
                 {
                     returnDueWaitSeconds += deltaSeconds;
+                    if (returnDueWaitSeconds >= ReturnDueGiveUpSeconds)
+                    {
+                        DiagnosticLog.Warn($"[Multiplayer] Opening restage gave up after {ReturnDueGiveUpSeconds:F0}s (ZoneReady={Plugin.Game.ZoneReady}, ManualPulls={Plugin.Game.ManualPulls}, hostRunParams={(hostRunParams != null)}, pendingEntered={(pendingEntered != null)}).");
+                        Plugin.Game.ResetForPreparation();
+                        BroadcastRunEnded(returnedToInn: false, "無法重置到開場，請重新開始。");
+                        return;
+                    }
                     if (returnDueWaitSeconds < ReturnDueZoneReadyWaitSeconds) return;
                     if (!returnDueWaitLogged)
                     {
-                        DiagnosticLog.Warn($"[Multiplayer] Opening restage still waiting after {ReturnDueZoneReadyWaitSeconds:F0}s (ZoneReady={Plugin.Game.ZoneReady}); retrying without leaving the instance.");
+                        DiagnosticLog.Warn($"[Multiplayer] Opening restage still waiting after {ReturnDueZoneReadyWaitSeconds:F0}s (ZoneReady={Plugin.Game.ZoneReady}, ManualPulls={Plugin.Game.ManualPulls}, hostRunParams={(hostRunParams != null)}, pendingEntered={(pendingEntered != null)}); retrying without leaving the instance.");
                         returnDueWaitLogged = true;
                     }
                 }

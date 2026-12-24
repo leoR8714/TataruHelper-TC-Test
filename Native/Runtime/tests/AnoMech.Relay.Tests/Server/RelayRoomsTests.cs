@@ -211,6 +211,12 @@ public class RelayRoomsTests
     }
 
     [Test]
+    public void IdleTimeoutOutlastsTheGuestEntryWait()
+    {
+        Assert.That(RelayServer.IdleTimeout, Is.GreaterThanOrEqualTo(TimeSpan.FromSeconds(45)));
+    }
+
+    [Test]
     public void IdleRoomsAreReaped()
     {
         var peer = Join(Away);

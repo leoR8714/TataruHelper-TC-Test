@@ -114,10 +114,13 @@ public sealed partial class MultiplayerManager : IDisposable
     private readonly Queue<long> pingsSentMs = new();
     private readonly Dictionary<Guid, long> answeredPingMs = new();
     private readonly HashSet<Guid> warnedStalePeers = new();
+    private readonly HashSet<Guid> warnedEnteringStalePeers = new();
     // Rebuilt by the host each ping cycle and broadcast (PeerStatusMessage).
     private readonly Dictionary<Guid, PeerStatusEntry> peerStatuses = new();
     // Peer-only: the host never pings itself, so its liveness is the time since any host broadcast.
     private long lastHostMessageMs;
+    private long lastOutboundMs;
+    private const long RoomKeepaliveMs = 4000;
     // The built-in relay broadcasts pings before a guest has joined the roster.
     // Only a lobby naming the guest completes that join, even if the link is alive.
     private bool everHeardFromHost;
@@ -497,6 +500,7 @@ public sealed partial class MultiplayerManager : IDisposable
     // or dropped one mustn't start it.
     private async Task SendHelloAsync(IRelayConnection client, HelloMessage hello)
     {
+        NoteOutbound();
         await client.SendAsync(hello);
         if (client != relay || !client.IsConnected) return;
         Interlocked.Exchange(ref helloSentMs, NowMs);
@@ -657,6 +661,7 @@ public sealed partial class MultiplayerManager : IDisposable
         answeredPingMs.Clear();
         peerStatuses.Clear();
         warnedStalePeers.Clear();
+        warnedEnteringStalePeers.Clear();
         pingTimer = 0f;
         pendingStartResponses = null;
         startCheckId = Guid.Empty;
@@ -1032,6 +1037,7 @@ public sealed partial class MultiplayerManager : IDisposable
         answeredPingMs.Remove(peerId);
         peerStatuses.Remove(peerId);
         warnedStalePeers.Remove(peerId);
+        warnedEnteringStalePeers.Remove(peerId);
         CancelChangedLobbyCheck();
         // A missing party member usually dooms the mechanic; Tick() broadcasts the end once
         // ActiveScenario clears.
@@ -1370,6 +1376,7 @@ public sealed partial class MultiplayerManager : IDisposable
         _ = Send(LobbyMessage());
 
         warnedStalePeers.Clear();
+        warnedEnteringStalePeers.Clear();
         aiReplayStateSent = false;
         endSentReturnedToInn = false;
         hostScenarioStarted = false;

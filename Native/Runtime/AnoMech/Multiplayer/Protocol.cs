@@ -46,6 +46,7 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(RunReportMessage), "runReport")]
 [JsonDerivedType(typeof(PingMessage), "ping")]
 [JsonDerivedType(typeof(PongMessage), "pong")]
+[JsonDerivedType(typeof(RoomKeepaliveMessage), "roomKeepalive")]
 [JsonDerivedType(typeof(PeerStatusMessage), "status")]
 [JsonDerivedType(typeof(SessionEndedMessage), "sessionEnded")]
 [JsonDerivedType(typeof(ResetRequestMessage), "resetRequest")]
@@ -298,6 +299,9 @@ public sealed record PingMessage(long SentAtMs, long StreamSent = 0, List<Stream
     : MpMessage, IHostOnlyMessage, IUnsequencedMessage;
 
 public sealed record PongMessage(Guid PeerId, long SentAtMs, long StreamEpoch = 0, long StreamSent = 0, long StreamReceived = -1) : MpMessage, IPeerMessage, IUnsequencedMessage;
+
+// Peer -> host. Keeps a public relay room open while the host's game tick is frozen; it is not a host ping.
+public sealed record RoomKeepaliveMessage(Guid PeerId) : MpMessage, IPeerMessage, IUnsequencedMessage;
 
 public sealed record PeerStatusEntry(float? LatencyMs, float SecondsSinceLastSeen);
 

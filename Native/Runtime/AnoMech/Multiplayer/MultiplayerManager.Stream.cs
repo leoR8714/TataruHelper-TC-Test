@@ -23,18 +23,33 @@ public sealed partial class MultiplayerManager
     {
         var frame = stream?.Prepare(message) ?? new OutboundMessage(message);
         if (stream != null && frame.Message.Seq != 0) StreamSent?.Invoke(frame.Message);
-        return relay is { IsConnected: true } client ? client.SendFrameAsync(frame) : Task.CompletedTask;
+        if (relay is not { IsConnected: true } client) return Task.CompletedTask;
+        NoteOutbound();
+        return client.SendFrameAsync(frame);
     }
 
     // As it is: a stream answer, or a message going out again.
     private void Transmit(MpMessage message)
     {
-        if (relay is { IsConnected: true } client) _ = client.SendAsync(message);
+        if (relay is { IsConnected: true } client)
+        {
+            NoteOutbound();
+            _ = client.SendAsync(message);
+        }
     }
 
     private void Transmit(System.Collections.Generic.IEnumerable<MpMessage> messages)
     {
         foreach (var message in messages) Transmit(message);
+    }
+
+    private void NoteOutbound() => lastOutboundMs = NowMs;
+
+    private void SendRoomKeepaliveIfSilent()
+    {
+        if (IsHost || relay is not { IsConnected: true }) return;
+        if (NowMs - lastOutboundMs < RoomKeepaliveMs) return;
+        Transmit(new RoomKeepaliveMessage(MyPeerId));
     }
 
     // A numbered message is dispatched only as the next one from its sender.

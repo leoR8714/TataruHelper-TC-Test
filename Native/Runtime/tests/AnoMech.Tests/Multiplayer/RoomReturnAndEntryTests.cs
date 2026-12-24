@@ -143,6 +143,98 @@ public sealed class RoomReturnAndEntryTests
     }
 
     [Test]
+    public void GuestKeepaliveGoesOutWhenTheHostTickStops()
+    {
+        using var scope = new TestClient.RoomScope();
+        var room = Open("dragonsong.p3", out var host, out var peer, out _, start: false);
+        var before = room.Relay.Sends.Count(s => s.From == 1 && s.Message is RoomKeepaliveMessage);
+        PeerOnly(room, peer, 5);
+        Assert.That(room.Relay.Sends.Count(s => s.From == 1 && s.Message is RoomKeepaliveMessage), Is.GreaterThan(before));
+        Assert.That(peer.Multiplayer.IsConnected, Is.True, peer.Multiplayer.SessionEndReason);
+        Assert.That(host.Multiplayer.IsConnected, Is.True);
+    }
+
+    [Test]
+    public void LoadingGuestWithHeldStartTrafficLeavesAfterTheHostStaysSilent()
+    {
+        using var scope = new TestClient.RoomScope();
+        var room = Open("dragonsong.p3", out var host, out var peer, out _);
+        peer.Do(() => peer.Fake.Framework.HoldPending = true);
+        host.Do(() => Assert.That(host.Multiplayer.BeginCountdown(), Is.True));
+        room.RunUntil(() => host.Game.ActiveScenario != null && peer.Multiplayer.IsRunning, 20, "host pull");
+        Advance(room, 1);
+        Assert.That(host.StreamSent.Any(s => s.Message is StartMessage), Is.True);
+        // Lobby.Started queues StartRoomScenario. HoldPending keeps that deferred, so Start and
+        // later run traffic stay in startHeldMessages instead of StreamTaken.
+        Assert.That(peer.Game.ActiveScenario, Is.Null);
+        Assert.That(peer.StreamTaken.Any(t => t.Message is StartMessage), Is.False);
+        PeerOnly(room, peer, 6);
+        Assert.That(peer.Multiplayer.IsConnected, Is.True, peer.Multiplayer.SessionEndReason);
+        PeerOnly(room, peer, 4);
+        Assert.That(peer.Multiplayer.IsConnected, Is.False);
+        Assert.That(peer.Multiplayer.SessionEndReason, Is.Not.Null.And.Not.Empty);
+    }
+
+    [Test]
+    public void EnteringGuestWaitsThirtySecondsForASilentHost()
+    {
+        using var scope = new TestClient.RoomScope();
+        var room = Open("dragonsong.p4", out var host, out var peer, out var entry, start: false);
+        peer.Do(() => peer.Fake.Framework.HoldPending = true);
+        host.Do(() => host.Multiplayer.StartScenario(new ScenarioSelection(host.Multiplayer.RoomChoice(entry), 0, 0, 633, null)));
+        room.RunUntil(() => peer.Multiplayer.IsRunning, 12, "peer entering");
+        PeerOnly(room, peer, 25);
+        Assert.That(peer.Multiplayer.IsConnected, Is.True, peer.Multiplayer.SessionEndReason);
+        PeerOnly(room, peer, 7);
+        Assert.That(peer.Multiplayer.IsConnected, Is.False);
+    }
+
+    [Test]
+    public void StuckOpeningRestageEndsTheRunAndLetsTheHostStartAgain()
+    {
+        using var scope = new TestClient.RoomScope();
+        var room = Open("dragonsong.p3", out var host, out var peer, out var entry);
+        Pull(room, host, peer);
+        host.Do(() =>
+        {
+            host.Game.World.Party.WipeAllPlayers(1, "wipe");
+            host.Fake.Zone.DelayLoad = true;
+        });
+        room.RunUntil(() => host.Game.Paused, 8, "wipe pause");
+        Advance(room, 14);
+        Assert.That(host.Multiplayer.IsRunning, Is.True, host.Multiplayer.RunEndReason);
+        Assert.That(host.Fake.Zone.IsActive, Is.True);
+        Assert.That(host.Game.ZoneReady, Is.False);
+        room.RunUntil(() => !host.Multiplayer.IsRunning, 4, "restage give-up");
+        Assert.That(host.Fake.Zone.IsActive && peer.Fake.Zone.IsActive, Is.True);
+        Assert.That(host.StreamSent.Select(s => s.Message).OfType<EndMessage>().Last().ReturnedToInn, Is.False);
+        Assert.That(host.Multiplayer.RunEndReason, Does.Contain("無法重置到開場"));
+        room.RunUntil(() => peer.Multiplayer.RunEndReason != null, 4, "peer sees give-up");
+        Assert.That(peer.Multiplayer.RunEndReason, Does.Contain("無法重置到開場"));
+        host.Do(() => host.Fake.Zone.DelayLoad = false);
+        host.Do(() => host.Multiplayer.StartScenario(new ScenarioSelection(host.Multiplayer.RoomChoice(entry), 0, 0, 633, null)));
+        room.RunUntil(() => host.Game.Opening?.Ready == true && peer.Game.Opening != null, 20, "restart after give-up");
+        Assert.That(host.Multiplayer.StartCheckFailureReason, Is.Null);
+        Assert.That(host.Fake.Zone.IsActive && peer.Fake.Zone.IsActive, Is.True);
+    }
+
+    [Test]
+    public void EnteringStaleWarningIsLoggedOnce()
+    {
+        using var scope = new TestClient.RoomScope();
+        var room = Open("dragonsong.p5", out var host, out var peer, out var entry, start: false);
+        host.Do(() => host.Multiplayer.StartScenario(new ScenarioSelection(host.Multiplayer.RoomChoice(entry), 0, 0, 633, null)));
+        room.RunUntil(() => host.Multiplayer.IsRunning, 12, "host entered");
+        HostOnly(room, host, 9);
+        var first = host.Log.Warnings.Count(w => w.Contains("while still entering"));
+        HostOnly(room, host, 4);
+        var second = host.Log.Warnings.Count(w => w.Contains("while still entering"));
+        Assert.That(first, Is.EqualTo(1));
+        Assert.That(second, Is.EqualTo(1));
+        Assert.That(host.Fake.Zone.IsActive, Is.True);
+    }
+
+    [Test]
     public void InnKeepaliveStillBlocksUntilTheBaselineRefreshesAfterAStay()
     {
         using var scope = new TestClient.RoomScope();
@@ -230,6 +322,16 @@ public sealed class RoomReturnAndEntryTests
         {
             room.Relay.AdvanceTo(room.Relay.Now + .05);
             host.Frame(.05f);
+        }
+    }
+
+    private static void PeerOnly(MultiplayerRun room, TestClient peer, double seconds)
+    {
+        var end = room.Relay.Now + seconds;
+        while (room.Relay.Now < end)
+        {
+            room.Relay.AdvanceTo(room.Relay.Now + .05);
+            peer.Frame(.05f);
         }
     }
 }

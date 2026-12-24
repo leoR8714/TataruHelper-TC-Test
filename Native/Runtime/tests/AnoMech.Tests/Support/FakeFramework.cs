@@ -8,6 +8,7 @@ namespace AnoMech.Tests;
 public class FakeFramework : DispatchProxy
 {
     private readonly Queue<Action> pending = new();
+    internal bool HoldPending { get; set; }
 
     internal static FakeFramework Create() => (FakeFramework)(object)Create<IFramework, FakeFramework>();
 
@@ -25,6 +26,7 @@ public class FakeFramework : DispatchProxy
 
     internal void RunPending()
     {
+        if (HoldPending) return;
         for (var count = pending.Count; count > 0; count--)
             pending.Dequeue()();
     }
