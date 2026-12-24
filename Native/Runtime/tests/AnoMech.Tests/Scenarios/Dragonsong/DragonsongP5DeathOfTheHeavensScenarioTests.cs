@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Numerics;
+using AnoMech.Core.Game;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Dragonsong;
@@ -300,4 +302,115 @@ public class DragonsongP5DeathOfTheHeavensScenarioTests
             .TeleportAt(41.3f, to: new Vector2(0, -5))
             .At(41.6f, p => Assert.That(p.Member(PartyRole.CasterDps)!.HasStatus(StatusId.BurningChains), Is.True))
             .ShouldKill(ActionId.HolyChain, PartyRole.CasterDps, PartyRole.PhysRangedDps);
+
+    private static readonly uint[] LaterActors =
+    [
+        BNpcBaseId.SerGrinnaux, BNpcBaseId.SerGuerrique, BNpcBaseId.SerNoudenet, BNpcBaseId.SerCharibert,
+        BNpcBaseId.SerZephirin, BNpcBaseId.Vedrfolnir, BNpcBaseId.Darkscale, BNpcBaseId.Vidofnir,
+    ];
+
+    private static readonly uint[] DamageActions =
+    [
+        ActionId.Deathstorm, ActionId.HeavyImpact, ActionId.HeavyImpactFirst, ActionId.LightningStorm,
+        ActionId.SpearOfTheFuryP5, ActionId.TwistingDive, ActionId.CauterizeDarkscale, ActionId.WingsOfSalvation,
+    ];
+
+    [Test]
+    public void FullPhaseStartKeepsTheOpeningKnightsHiddenUntilTheDeathCast()
+    {
+        var seen = false;
+        var run = ScenarioRun.Execute(typeof(DragonsongP5DeathOfTheHeavensScenario), 0, 2026, new()
+        {
+            StopAt = 1.2f,
+            Probe = p =>
+            {
+                if (!p.Crossed(.2f) || p.Time >= DragonsongP5DeathOfTheHeavensState.DeathCastAt) return;
+                var later = p.World.Children.OfType<SimEnemy>().Where(e => e.IsActive && LaterActors.Contains(e.BNpcBaseId)).ToArray();
+                Assert.That(later.Select(e => e.BNpcBaseId), Is.EquivalentTo(LaterActors));
+                Assert.That(later.Any(Visible), Is.False);
+                seen = true;
+            },
+        });
+        Assert.That(run.Passed && seen, Is.True, run.ToString());
+    }
+
+    [Test]
+    public void MechanicPracticeStartWaitsToSpawnKnightsAndKeepsTheCastTimeline()
+    {
+        var skip = DragonsongP5DeathOfTheHeavensState.DeathCastAt;
+        var firstOmen = DragonsongP5DeathOfTheHeavensState.DeathstormAt - skip;
+        var firstDamage = DragonsongP5DeathOfTheHeavensState.HeavyImpactFirstAt - skip;
+        var grinnauxAt = 32.5f - skip;
+        var start = false;
+        var hidden = false;
+        var appeared = false;
+        var omen = false;
+        var run = ScenarioRun.Execute(typeof(DragonsongP5DeathOfTheHeavensScenario), 0, 2026, new()
+        {
+            CreateScenario = () => new DragonsongP5DeathOfTheHeavensScenario { MechanicCastStart = true },
+            StopAt = firstOmen + .2f,
+            Overrides = o => Fixed((DragonsongP5DeathOfTheHeavensStateOverrides)o),
+            Probe = p =>
+            {
+                ReadyModels(p);
+                var later = p.World.Children.OfType<SimEnemy>().Where(e => e.IsActive && LaterActors.Contains(e.BNpcBaseId)).ToArray();
+                var grinnaux = later.SingleOrDefault(e => e.BNpcBaseId == BNpcBaseId.SerGrinnaux);
+                if (p.Time < .2f)
+                {
+                    Assert.That(later, Is.Empty);
+                    Assert.That(p.World.Children.OfType<SimEnemy>().Any(e => e.IsActive && e.BNpcBaseId == BNpcBaseId.KingThordanP5), Is.True);
+                    start = true;
+                }
+                if (p.Time >= DragonsongP5DeathOfTheHeavensScenario.MechanicActorsAt
+                    && p.Time < DragonsongP5DeathOfTheHeavensScenario.MechanicAppearAt)
+                {
+                    Assert.That(later.Select(e => e.BNpcBaseId), Is.EquivalentTo(LaterActors));
+                    Assert.That(later, Has.All.Matches<SimEnemy>(e => e.SpawnConfig.Visibility == SpawnVisibility.HiddenUntilShown));
+                    Assert.That(later.Any(Visible), Is.False);
+                    hidden = true;
+                }
+                if (p.Crossed(DragonsongP5DeathOfTheHeavensScenario.MechanicAppearAt + .25f))
+                {
+                    Assert.That(later.Where(e => e.BNpcBaseId != BNpcBaseId.SerGrinnaux).Count(Shown), Is.GreaterThanOrEqualTo(7));
+                    Assert.That(grinnaux is null || !Visible(grinnaux), Is.True);
+                    appeared = true;
+                }
+                if (p.Time + 1e-3f < firstOmen)
+                {
+                    Assert.That(later.Where(e => e.IsCasting && DamageActions.Contains(e.CastActionId)), Is.Empty);
+                    Assert.That(Fake.ActionEffects.Where(e => DamageActions.Contains(e.Effect.ActionId)), Is.Empty);
+                    Assert.That(Casts(DamageActions), Is.Empty);
+                }
+                if (p.Time + 1e-3f < firstDamage)
+                    Assert.That(Fake.ActionEffects.Where(e => e.Effect.ActionId is ActionId.HeavyImpactFirst || e.Effect.ActionId == ActionId.LightningStormAoe), Is.Empty);
+                if (p.Crossed(firstOmen))
+                {
+                    Assert.That(later.Any(e => e.IsCasting && e.CastActionId == ActionId.Deathstorm)
+                        || Fake.ActionEffects.Any(e => e.Effect.ActionId == ActionId.Deathstorm)
+                        || Casts([ActionId.Deathstorm]).Any(), Is.True);
+                    omen = true;
+                }
+                if (p.Time + 1e-3f < grinnauxAt)
+                    Assert.That(grinnaux is null || !Shown(grinnaux), Is.True);
+            },
+        });
+        Assert.That(run.Failure, Is.Null, run.ToString());
+        Assert.That(start && hidden && appeared && omen, Is.True, run.ToString());
+    }
+
+    private static FakeBattleCharas Fake => (FakeBattleCharas)Natives.BattleCharas;
+    private static void ReadyModels(ScenarioProbe p)
+    {
+        foreach (var enemy in p.World.Children.OfType<SimEnemy>())
+            if (enemy.Proxy is { } proxy && Fake.ActorAt(proxy.Slot) is { } native)
+                native.IsModelReady = true;
+    }
+    private static bool Visible(SimEnemy actor)
+        => actor.Proxy is { } proxy && Fake.ActorAt(proxy.Slot) is { IsDrawObjectVisible: true };
+    private static bool Shown(SimEnemy actor)
+        => Fake.Timeline.Rows.Any(row => row["actor"] == actor.EntityId.ToString("X8") && row["kind"] == "ac"
+            && row["id"] == "0x197" && (row["p"] == SimTimeline.Params(ActionTimelineId.WarpEnd)
+                || row["p"] == SimTimeline.Params(ActionTimelineId.WarpEnd2)));
+    private static Dictionary<string, string>[] Casts(IEnumerable<uint> actions)
+        => Fake.Timeline.Rows.Where(row => row["kind"] == "cast" && actions.Select(id => id.ToString()).Contains(row["id"])).ToArray();
 }

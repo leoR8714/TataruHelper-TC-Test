@@ -45,14 +45,23 @@ public sealed partial class MultiplayerManager
 
     // A poses snapshot directly followed by another is skipped: under a bad connection they back
     // up and would replay as a burst. The packets never are: each is an event.
+    // StartRoomScenario is deferred, so sequenced run traffic waits; pings still have to be
+    // answered or the host treats a loading peer as gone after PeerStaleTimeoutMs.
+    private readonly Queue<(MultiplayerSession Session, MpMessage Message, bool IsFromHost, uint SenderId, Guid SenderPeerId)> startHeldMessages = new();
+
     private void DrainPendingMessages()
     {
         var budget = NetGuard.MaxMessagesPerDrain;
-        while (budget-- > 0 && !peerRunStartPending && pendingMessages.TryDequeue(out var entry))
+        while (budget-- > 0 && TryDequeueInbound(out var entry))
         {
-            Interlocked.Decrement(ref pendingMessageCount);
             if (!ReferenceEquals(entry.Session, Session)) continue;
-            if (entry.Message is RolesSnapshotMessage pose && pendingMessages.TryPeek(out var next) &&
+            if (peerRunStartPending && !AnswersWhileStarting(entry.Message))
+            {
+                startHeldMessages.Enqueue(entry);
+                Interlocked.Increment(ref pendingMessageCount);
+                continue;
+            }
+            if (entry.Message is RolesSnapshotMessage pose && TryPeekInbound(out var next) &&
                 ReferenceEquals(next.Session, Session) && next.SenderPeerId == entry.SenderPeerId &&
                 next.Message is RolesSnapshotMessage newer && newer.Pull == pose.Pull && newer.Frame >= pose.Frame)
                 continue;
@@ -60,9 +69,36 @@ public sealed partial class MultiplayerManager
             Dispatch(entry.Message, entry.IsFromHost, entry.SenderId, entry.SenderPeerId);
         }
         // A job change or leave can already be queued behind the final ready reply.
-        if (pendingStartResponses is { Count: 0 } && IsConnected && pendingMessages.IsEmpty)
+        if (pendingStartResponses is { Count: 0 } && IsConnected && pendingMessages.IsEmpty && startHeldMessages.Count == 0)
             FinishStartCheck();
     }
+
+    private bool TryDequeueInbound(out (MultiplayerSession Session, MpMessage Message, bool IsFromHost, uint SenderId, Guid SenderPeerId) entry)
+    {
+        // Held run traffic stays put until the peer's start finishes; later pings still drain.
+        if (!peerRunStartPending && startHeldMessages.Count > 0)
+        {
+            entry = startHeldMessages.Dequeue();
+            Interlocked.Decrement(ref pendingMessageCount);
+            return true;
+        }
+        if (!pendingMessages.TryDequeue(out entry)) return false;
+        Interlocked.Decrement(ref pendingMessageCount);
+        return true;
+    }
+
+    private bool TryPeekInbound(out (MultiplayerSession Session, MpMessage Message, bool IsFromHost, uint SenderId, Guid SenderPeerId) entry)
+    {
+        if (!peerRunStartPending && startHeldMessages.Count > 0)
+        {
+            entry = startHeldMessages.Peek();
+            return true;
+        }
+        return pendingMessages.TryPeek(out entry);
+    }
+
+    private static bool AnswersWhileStarting(MpMessage message) =>
+        message is PingMessage or PongMessage or EndMessage or StreamGapMessage or StreamLostMessage or StreamStateMessage;
 
     // The ReferenceEquals guard drops events from superseded clients, and a manual Leave
     // (which nulls `relay` first) never gets past it.
@@ -188,6 +224,9 @@ public sealed partial class MultiplayerManager
                 }
                 return;
             }
+            // Entered, start-check replies and other peer traffic are proof of life even when a
+            // loading client missed the last pong.
+            peerLastSeenMs[claimedId] = NowMs;
         }
         if (!IsHost && isFromHost)
         {

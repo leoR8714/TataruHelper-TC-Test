@@ -312,6 +312,10 @@ public sealed partial class MultiplayerManager : IDisposable
     // SessionCode is set synchronously on Join; this is what confirms a host is actually there.
     public bool EverHeardFromHost => everHeardFromHost;
     public bool IsHostStale => !IsHost && everHeardFromHost && SecondsSinceHostMessage * 1000f > PeerStaleTimeoutMs;
+
+    // A peer still zoning in can miss the 8s lobby clock while the host is inside EnterTimeoutSeconds.
+    private bool PeerLostHost => IsHostStale &&
+        !(running && !peerEnteredInstance && SecondsSinceHostMessage < EnterTimeoutSeconds);
     public bool IsSessionNotFound
     {
         get
@@ -635,6 +639,11 @@ public sealed partial class MultiplayerManager : IDisposable
         peerEnteredInstance = false;
         peerRunStarted = false;
         peerRunStartPending = false;
+        if (startHeldMessages.Count > 0)
+        {
+            Interlocked.Add(ref pendingMessageCount, -startHeldMessages.Count);
+            startHeldMessages.Clear();
+        }
         hostClockAtStart = null;
         pingClock = null;
         eventClockSynced = false;
@@ -1255,13 +1264,8 @@ public sealed partial class MultiplayerManager : IDisposable
         startCheckTimer = 0f;
         startCheckId = Guid.NewGuid();
         pendingStartResponses = Session.ClaimedBy.Values.Where(id => id != MyPeerId).ToHashSet();
-        // Don't wait out the full timeout for someone already known gone.
-        foreach (var peerId in pendingStartResponses.ToList())
-        {
-            if (!IsPeerStale(peerId)) continue;
-            startCheckFailures[peerId] = "disconnected";
-            pendingStartResponses.Remove(peerId);
-        }
+        // A hitch while a claimed member is settling looks like PeerStaleTimeoutMs of silence.
+        // Wait the start-check window for a reply; a peer that stays silent still fails closed.
         DiagnosticLog.Info($"[Multiplayer] Start requested -- waiting on readiness from: {string.Join(", ", pendingStartResponses.Select(Session.NameOf))}.");
         BroadcastLobbyState();
         if (pendingStartResponses == null) return;

@@ -24,11 +24,17 @@ internal sealed class FakeZoneControl(FakeCharacter player, SimTimeline timeline
     public bool IsReady(uint territoryId) => !DelayLoad && loadedTerritory == territoryId;
 
     public bool IsInInn() => !IsActive;
+    public bool KeepaliveReady { get; set; } = true;
+    public string? Settling { get; set; }
+    public string? Blocked { get; set; }
 
     public string? StartBlockedReason(out string? settling)
     {
-        settling = null;
-        return PetRestoreGate==null?null:NativePetRetirementState.Capture().BlockReason;
+        settling = Settling;
+        if (Blocked != null) return Blocked;
+        if (PetRestoreGate != null) return NativePetRetirementState.Capture().BlockReason;
+        if (!IsActive && !KeepaliveReady) return "等待旅館內正常線上心跳後再進入本地練習。";
+        return null;
     }
 
     public void EndSpeedBuffs() { }

@@ -230,11 +230,16 @@ public sealed partial class MultiplayerManager
         {
             if (peerId == MyPeerId) continue;
             var stale = IsPeerStale(peerId);
+            // Entry already has a 30s window. Do not record that silence as a mid-stay
+            // disconnect, or a peer who is still stale after they arrive would never trip Leave.
+            if (stale && pendingEntered != null)
+            {
+                DiagnosticLog.Warn($"[Multiplayer] {Session.NameOf(peerId)} ({role}) hasn't reported in over {PeerStaleTimeoutMs / 1000}s while still entering.");
+                continue;
+            }
             if (stale && warnedStalePeers.Add(peerId))
             {
                 DiagnosticLog.Warn($"[Multiplayer] {Session.NameOf(peerId)} ({role}) hasn't reported in over {PeerStaleTimeoutMs / 1000}s -- likely disconnected.");
-                // Ends the run but keeps the role claim: staleness may be a blip, and their
-                // client is already reconnecting.
                 if (running && Plugin.Game.World.Map.IsInInstance)
                 {
                     DiagnosticLog.Info($"[Multiplayer] Ending the run because {Session.NameOf(peerId)} went stale mid-fight.");

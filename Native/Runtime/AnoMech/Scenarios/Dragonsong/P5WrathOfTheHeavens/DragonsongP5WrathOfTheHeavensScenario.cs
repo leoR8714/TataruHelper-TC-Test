@@ -52,6 +52,9 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     private const float FallenGoneAt = 12.0f;
     private const float SummonRadius = 9f;
     private const float EdgeReturnAt = 33.0f;
+    // Practice opens on the Wrath cast; spawn hidden, then reveal after the warp window.
+    internal const float MechanicActorsAt = 0.40f;
+    internal const float MechanicAppearAt = 1.20f;
     // King Thordan's facing all P5 long: south (FFLogs θ -4.72).
     private const float Facing0 = 0f;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP5WrathOfTheHeavensAi(), new DragonsongP5WrathOfTheHeavensTuufAi()];
@@ -153,7 +156,12 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     {
         if (selectedAi is { } idx && idx < AiStrats.Count)
             ((IScenarioAi<DragonsongP5WrathOfTheHeavensState>)AiStrats[idx]).Run(state, world);
-        world.Events.Add(0f, Spawn);
+        if (MechanicCastStart)
+        {
+            world.Events.Add(0f, () => helpers.Spawn(world, 20));
+            world.Events.Add(MechanicActorsAt, SpawnAdds);
+        }
+        else world.Events.Add(0f, Spawn);
         DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: state.ClockSkip, from: state.ClockSkip, to: 80f);
         After(IncarnationAt + 0.05f, () => thordan?.Cast(Actions.Incarnation));
         After(DragonsRiseAt, RaiseFallen);
@@ -167,7 +175,8 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
         After(FallenLeaveAt, () => { foreach (var d in fallen) DragonsongChoreography.Stage.Hide(d); });
         After(FallenGoneAt, () => { foreach (var d in fallen) d.Despawn(); fallen.Clear(); });
         After(KnightsOfTheRoundAt + 0.1f, () => world.Yell(thordan, NpcYellId.ToMeMyServants));
-        After(WrathCastAt, Summon);
+        if (MechanicCastStart) world.Events.Add(MechanicAppearAt, Summon);
+        else After(WrathCastAt, Summon);
         After(65.65f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.IAsk, BNpcNameId.KingThordan));
         After(WrathCastAt + 4.95f, () => world.Yell(thordan, NpcYellId.ImperialGlory, VoiceLineId.ImperialGlory));
         After(UntargetableAt, () => { paulecrain?.SetVisibleInEnemyList(false); foreach (var a in Summoned) DragonsongChoreography.Stage.Hide(a); });
@@ -304,6 +313,12 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
 
     private void Spawn()
     {
+        SpawnAdds();
+        helpers.Spawn(world, 20);
+    }
+
+    private void SpawnAdds()
+    {
         var d = state.DiveBearing;
         // Each faces the centre from outside the arena.
         Vector3 At(float bearing, float r) => Bearing(bearing, r);
@@ -316,7 +331,6 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
         paulecrain = Spawn(BNpcBaseId.SerPaulecrain, BNpcNameId.SerPaulecrain, At(d, 20f), Inward(d));
         grinnaux = Spawn(BNpcBaseId.SerGrinnaux, BNpcNameId.SerGrinnaux, At(state.GrinnauxBearing, GrinnauxRadius), Inward(state.GrinnauxBearing));
         charibert = Spawn(BNpcBaseId.SerCharibert, BNpcNameId.SerCharibert, At(state.CharibertBearing, GrinnauxRadius), Inward(state.CharibertBearing));
-        helpers.Spawn(world, 20);
     }
 
     private SimCharacter? Member(PartyRole role) => world.Party.Get(role) is { } m && m.IsAlive() ? m : null;

@@ -40,6 +40,7 @@ public sealed partial class MultiplayerManager
     {
         var game = Plugin.Game;
         if (!IsHost || !running || game.Mode != SessionMode.Host || !game.ZoneReady ||
+            !game.World.Map.IsInInstance ||
             !game.ManualPulls || hostRunParams == null || pendingEntered != null ||
             game.ActiveScenario == null && game.Opening is not { Requested: true }) return false;
         game.ResetForPreparation();

@@ -25,6 +25,8 @@ public sealed partial class MultiplayerManager
         Session.RoomPhase = null;
         pendingEntered = null;
         hostStageSetFor = null;
+        returnDueWaitSeconds = 0f;
+        returnDueWaitLogged = false;
         DebugBotControl.Enabled = false;
         Plugin.Game.PartyMemberKilled -= OnPartyMemberKilledHost;
         Session.Started = false; // or the Start button stays disabled
@@ -166,6 +168,11 @@ public sealed partial class MultiplayerManager
 
     // Zone loads take seconds on a slow client; past this the run is called off.
     private const float EnterTimeoutSeconds = 30f;
+    // Wipe restage may see ZoneReady drop briefly; do not skip the rest of the host tick forever.
+    private const float ReturnDueZoneReadyWaitSeconds = 2f;
+    private float returnDueWaitSeconds;
+    private bool returnDueWaitLogged;
+    private bool HasPendingInbound => !pendingMessages.IsEmpty || startHeldMessages.Count > 0;
 
     // As Game.EnterAndStart waits after seating: the doppels stand on every client before the
     // run talks to them.
@@ -290,12 +297,17 @@ public sealed partial class MultiplayerManager
             LobbyChanged?.Invoke();
             return false;
         }
-        else if (IsHostStale)
+        else if (HasPendingInbound)
+        {
+            // A hitch can leave host pings queued. Drain them before treating the lobby clock as a lost host.
+            DrainPendingMessages();
+        }
+        if (!IsHost && !HasPendingInbound && PeerLostHost)
         {
             // Only a host that vanished without a SessionEnded (crash, hard drop). IsInInstance
             // rather than running: the deferred zone entry may not have happened yet, and
             // Leave() assumes it has.
-            DiagnosticLog.Warn($"[Multiplayer] Lost contact with the host (no message in {SecondsSinceHostMessage:F1}s, threshold {PeerStaleTimeoutMs / 1000}s) -- leaving.");
+            DiagnosticLog.Warn($"[Multiplayer] Lost contact with the host (no message in {SecondsSinceHostMessage:F1}s, threshold {(running && !peerEnteredInstance ? EnterTimeoutSeconds : PeerStaleTimeoutMs / 1000f):F0}s) -- leaving.");
             if (running && Plugin.Game.World.Map.IsInInstance) LeavePeerStay();
             var room = projectRelayRoom || directRoomGuest;
             LeaveSession();
@@ -322,7 +334,32 @@ public sealed partial class MultiplayerManager
 
         if (IsHost)
         {
-            if (Plugin.Game.ReturnDue && ReturnToRoomOpening()) return;
+            if (Plugin.Game.ReturnDue)
+            {
+                if (ReturnToRoomOpening())
+                {
+                    returnDueWaitSeconds = 0f;
+                    returnDueWaitLogged = false;
+                    return;
+                }
+                // A wipe restage can drop ZoneReady for a frame. Stay in the instance and retry
+                // instead of falling through to BroadcastRunEnded after the scenario unloads.
+                if (Plugin.Game.World.Map.IsInInstance)
+                {
+                    returnDueWaitSeconds += deltaSeconds;
+                    if (returnDueWaitSeconds < ReturnDueZoneReadyWaitSeconds) return;
+                    if (!returnDueWaitLogged)
+                    {
+                        DiagnosticLog.Warn($"[Multiplayer] Opening restage still waiting after {ReturnDueZoneReadyWaitSeconds:F0}s (ZoneReady={Plugin.Game.ZoneReady}); retrying without leaving the instance.");
+                        returnDueWaitLogged = true;
+                    }
+                }
+            }
+            else
+            {
+                returnDueWaitSeconds = 0f;
+                returnDueWaitLogged = false;
+            }
             TickHostEntry(deltaSeconds);
             if (Plugin.Game.ActiveScenario != null)
             {
@@ -339,6 +376,11 @@ public sealed partial class MultiplayerManager
                     FlushPackets();
                     BroadcastRoles();
                 }
+                return;
+            }
+            else if (Plugin.Game.ReturnDue && Plugin.Game.World.Map.IsInInstance)
+            {
+                // Restage is still due; do not treat a missing scenario as the stay ending.
                 return;
             }
             else

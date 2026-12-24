@@ -50,6 +50,9 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
     private readonly Dictionary<SimEnemy, DamageApplied> defeatedMeteors = [];
     private readonly Dictionary<SimEnemy, Placement> edges = [];
     private const float SummonRadius = 9f;
+    // Practice opens on the Death cast; spawn hidden, then reveal after the warp window.
+    internal const float MechanicActorsAt = 0.40f;
+    internal const float MechanicAppearAt = 1.20f;
     private readonly DragonsongChoreography.Stage stage = new();
     private readonly List<Vector3> twisters = [];
     private readonly DragonsongGroundEffects twisterEffects = new();
@@ -102,7 +105,12 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         else world.Teaching.Explain(When(DoomAt), DoomExpiresAt - DoomAt, "死刻 · 死亡宣告", "四人有宣告，四人無宣告。", role => state.Dooms.Contains(role)
             ? "有宣告，躲地震和直線，擊退落白圈。" : "無宣告，讓出白圈。");
 
-        world.Events.Add(0f, Spawn);
+        if (MechanicCastStart)
+        {
+            world.Events.Add(0f, SpawnMechanicStart);
+            world.Events.Add(MechanicActorsAt, SpawnAdds);
+        }
+        else world.Events.Add(0f, Spawn);
         // The rest of what the logged actors cast (P5 log time = this block + 80s), Ser Grinnaux among them.
         stage.Own(BNpcBaseId.KingThordanP5, () => thordan, DragonsongThordanMotion.LeapAction, ActionId.KnightsOfTheRound, ActionId.DeathOfTheHeavens, ActionId.LightningStorm, ActionId.DragonsGaze,
                 ActionId.AncientQuaga, ActionId.HeavenlyHeel, ActionId.AscalonsMight)
@@ -116,7 +124,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
             .Own(BNpcBaseId.SerGrinnaux, () => grinnaux, ActionId.FaithUnmoving)
             .Play(world, DragonsongChoreography.P5, offset: 80f + state.ClockSkip, from: 80f + state.ClockSkip, to: 158f);
         DragonsongFight.Clock(world, 80f + state.ClockSkip);
-        if (!healthGated) DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: 80f + state.ClockSkip, from: 80f + state.ClockSkip);
+        if (!healthGated) DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan, PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: 80f + state.ClockSkip, from: 80f + state.ClockSkip, to: 158f);
         // HP-gated runs skip the timed swings, but he still holds his tank until he leaves (user, 2026-11-13).
         else DragonsongAutoAttack.Hold(world, () => thordan, PartyRole.MainTank, 0f, When(UntargetableAt));
         After(.78f, () => DragonsongThordanMotion.Leap(world, thordan, new Placement(Vector3.Zero, MathF.PI)));
@@ -138,7 +146,8 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         After(JumpOutAt + JumpOutFadedAfter, () => DragonsongChoreography.Stage.Hide(thordan));
         // As in Wrath, video 2 (P5 84.5-92.5): with the cast the knights stand around him, leap away with
         // him, and return at their attack positions.
-        After(DeathCastAt, Summon);
+        if (MechanicCastStart) world.Events.Add(MechanicAppearAt, SummonMechanic);
+        else After(DeathCastAt, Summon);
         After(UntargetableAt, () => { foreach (var a in Summoned) DragonsongChoreography.Stage.Hide(a);
             foreach (var dragon in new[] { vedrfolnir, darkscale, vidofnir }) DragonsongChoreography.Stage.Hide(dragon); });
         After(UntargetableAt + 1.2f, () => { foreach (var (a, at) in edges) a.SetPosition(at); });
@@ -359,7 +368,7 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         selectedStrategy?.Finale(world);
         DragonsongFight.Clock(world, ReturnAt + 80f);
         DragonsongAutoAttack.Swings(world, () => thordan, DragonsongAutoAttack.Id.KingThordan,
-            PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: ReturnAt + 80f, from: ReturnAt + 80f);
+            PartyRole.MainTank, DragonsongAutoAttack.Times.P5Thordan, offset: ReturnAt + 80f, from: ReturnAt + 80f, to: 158f);
         world.Events.Add(64.65f - ReturnAt, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.ThousandYears, BNpcNameId.KingThordan));
         world.Events.Add(FinaleQuagaCastAt - ReturnAt, () => thordan?.Cast(Actions.AncientQuaga));
         world.Events.Add(FinaleHeelCastAt - ReturnAt, () =>
@@ -381,10 +390,15 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
 
     // Each knight stands SummonRadius out on its own side, facing him. The dragons come in at their
     // own spots by the rim before the trio departs.
-    private void Summon()
+    private void Summon() => SummonAdds(Summoned);
+
+    // Practice keeps Grinnaux off the opening Death ring; he appears later with Charibert and Noudenet.
+    private void SummonMechanic() => SummonAdds(Summoned.Where(a => a != grinnaux));
+
+    private void SummonAdds(IEnumerable<SimEnemy> knights)
     {
         foreach (var a in new[] { vedrfolnir, darkscale, vidofnir }) stage.Reveal(a);
-        foreach (var a in Summoned)
+        foreach (var a in knights)
         {
             edges[a] = new Placement(a.Position, a.Rotation);
             var flat = DragonsongHelpers.Flat(a.Position);
@@ -401,8 +415,29 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
 
     private void Spawn()
     {
+        SpawnThordan();
+        SpawnAdds();
+        SpawnHelpers();
+    }
+
+    private void SpawnMechanicStart()
+    {
+        SpawnThordan();
+        SpawnHelpers();
+    }
+
+    private void SpawnThordan()
+        => thordan = Spawn(BNpcBaseId.KingThordanP5, BNpcNameId.KingThordan, Vector3.Zero, 0f, targetable: true);
+
+    private void SpawnHelpers()
+    {
+        helpers.Spawn(world, 20);
+        salvationCasters.Spawn(world, 4);
+    }
+
+    private void SpawnAdds()
+    {
         var axis = state.GuerriqueBearing;
-        thordan = Spawn(BNpcBaseId.KingThordanP5, BNpcNameId.KingThordan, Vector3.Zero, 0f, targetable: true);
         grinnaux = Spawn(BNpcBaseId.SerGrinnaux, BNpcNameId.SerGrinnaux, Vector3.Zero, 180f);
         guerrique = Spawn(BNpcBaseId.SerGuerrique, BNpcNameId.SerGuerrique, Guerrique(state), axis + 180f);
         noudenet = Spawn(BNpcBaseId.SerNoudenet, BNpcNameId.SerNoudenet, -Guerrique(state), axis);
@@ -412,8 +447,6 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         vedrfolnir = AtRim(BNpcBaseId.Vedrfolnir, BNpcNameId.Vedrfolnir, state.DiveBearing);
         darkscale = AtRim(BNpcBaseId.Darkscale, BNpcNameId.Darkscale, state.DarkscaleBearing);
         vidofnir = AtRim(BNpcBaseId.Vidofnir, BNpcNameId.Vidofnir, state.VidofnirBearing);
-        helpers.Spawn(world, 20);
-        salvationCasters.Spawn(world, 4);
     }
 
     private SimCharacter? Member(PartyRole role) => world.Party.Get(role) is { } m && m.IsAlive() ? m : null;
