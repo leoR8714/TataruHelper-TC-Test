@@ -49,10 +49,13 @@ public static class PartyPresets
 // leaves the preset's job.
 public sealed record NetworkSeat(string Name, byte ClassJob)
 {
+    internal PartyAppearance? Appearance { get; init; }
+
     public PartyMemberPreset Dress(PartyMemberPreset preset) => preset with
     {
         Name = Name.Length > 0 ? Name : preset.Name,
         ClassJob = ClassJob != 0 ? ClassJob : preset.ClassJob,
+        Appearance = Appearance is { Valid: true } ? Appearance : null,
     };
 }
 
@@ -68,6 +71,7 @@ public sealed record PartyMemberPreset(
     uint OffHand = 0)
 {
     internal bool UseTataruAppearance { get; init; }
+    internal PartyAppearance? Appearance { get; init; }
 
     // Set only by a duty-specific roster when it constructs a local NPC.
     internal uint? EncounterMaximumHealth { get; init; }

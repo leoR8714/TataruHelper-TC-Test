@@ -2,6 +2,7 @@
 using AnoMech.Core.Game;
 using AnoMech.Scenarios.Dragonsong.P1Knights;
 using AnoMech.Scenarios.Fru.Encounter;
+using AnoMech.Scenarios.Top;
 
 namespace AnoMech.Control;
 
@@ -15,13 +16,16 @@ internal sealed class LocalVictoryReturn
     {
         victorySince = null;
         owner = action == "start" && mode == SessionMode.Local && (duty, phase) is
-            ("dragonsong", nameof(DragonsongP1KnightsScenario)) or ("fru", nameof(FruEncounterScenario)) ? run : null;
+            ("dragonsong", nameof(DragonsongP1KnightsScenario)) or ("fru", nameof(FruEncounterScenario)) or
+            ("top", TopControlDuty.StackChasesFire or TopControlDuty.FireChasesStack) ? run : null;
     }
+
+    internal bool Owns(object? run, SessionMode? mode) => owner != null && ReferenceEquals(owner, run) && mode == SessionMode.Local;
 
     internal bool Due(object? run, SessionMode? mode, bool complete, bool playing, bool busy, long now)
     {
         if (owner == null) return false;
-        if (!ReferenceEquals(owner, run) || mode != SessionMode.Local)
+        if (!Owns(run, mode))
         {
             owner = null;
             return false;

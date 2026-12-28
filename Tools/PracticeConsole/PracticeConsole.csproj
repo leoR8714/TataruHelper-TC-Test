@@ -5,7 +5,7 @@
     <PreviousConsoleVersion>1.0.3.2</PreviousConsoleVersion>
     <ConsolePatchBaseline>1.0.4.0</ConsolePatchBaseline>
     <Product>塔塔露幫手</Product><AssemblyTitle>塔塔露幫手</AssemblyTitle>
-    <Description>塔塔露幫手 · 最終幻想14國服絕境戰本地模擬與實戰練習控制台</Description>
+    <Description>塔塔露幫手 · 最終幻想14國服絕境戰本地模擬與實戰練習控制臺</Description>
     <ApplicationIcon>TataruHelper.ico</ApplicationIcon>
     <LangVersion>latest</LangVersion><DebugType>none</DebugType><GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <InformationalVersion>$(Version)</InformationalVersion>
@@ -20,12 +20,20 @@
     <Resource Include="UiIcons/*.png"/>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Speech" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <EmbeddedResource Include="Chair/Expressions/NOTICE.txt" LogicalName="Chair.NOTICE.txt"/>
+    <EmbeddedResource Include="$(PracticeActPlugin)" LogicalName="Moniqi.Practice.ACT.dll" Condition="'$(PracticeActPlugin)' != ''"/>
     <Compile Include="../../Native/Runtime/AnoMech/Cn/CnClientRelease.cs" Link="CnClientRelease.cs" />
     <EmbeddedResource Include="ActMeter.html" LogicalName="ActMeter.html"/><EmbeddedResource Include="MoniqiTimeline.js" LogicalName="MoniqiTimeline.js"/>
     <EmbeddedResource Include="../../Native/Runtime/AnoMech/Cn/cn-client-build.json" LogicalName="Moniqi.CnClientBuild.json" />
     <Reference Include="Microsoft.CSharp"/><Reference Include="System.Web"/><Reference Include="System.Web.Extensions"/><Reference Include="System.Net.Http"/>
     <Reference Include="System.IO.Compression"/><Reference Include="System.IO.Compression.FileSystem"/>
     <Compile Include="../../Native/Shared/ControlProtocol/ControlContract.cs" Link="ControlContract.cs"/>
+    <Compile Include="../../Native/Shared/ControlProtocol/PracticeAct.cs" Link="PracticeAct.cs"/>
+    <Compile Include="../../Native/Shared/GameHall/HallContract.cs" Link="HallContract.cs"/>
+    <Compile Include="../../Native/Shared/GameHall/HallLan.cs" Link="HallLan.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeStrategies.cs" Link="PracticeStrategies.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeFault.cs" Link="PracticeFault.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/RoomIPv6.cs" Link="RoomIPv6.cs"/>

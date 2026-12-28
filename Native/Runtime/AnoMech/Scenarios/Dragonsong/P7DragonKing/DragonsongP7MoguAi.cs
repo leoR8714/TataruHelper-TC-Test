@@ -193,28 +193,52 @@ public sealed class DragonsongP7MoguAi : IDragonsongP7Ai
         };
     }
 
+    internal static PartyRole? SoloRear(SimWorld world, int index)
+    {
+        if (index == 0 || DragonsongTargets.For(world)?.Has(index == 1 ? "p7.tower2" : "p7.tower3") == true) return null;
+        var off = world.Party.Get(PartyRole.OffTank);
+        var warriorOff = (off is SimPartyNpc npc ? npc.ClassJob : off?.Proxy?.ClassJob) == 21;
+        return (index == 2) == warriorOff ? PartyRole.OffTank : PartyRole.MainTank;
+    }
+
+    internal static bool SaveDiveInvulnerability(SimWorld world, PartyRole role)
+    {
+        if (DragonsongFight.Of(world) is not { SourceOwnsActions: true, SourceOwnsP6Healing: true }) return false;
+        if (SoloRear(world, 1) == role) return true;
+        var tank = world.Party.Get(role);
+        return SoloRear(world, 2) == role && (tank is SimPartyNpc npc ? npc.ClassJob : tank?.Proxy?.ClassJob) != 21;
+    }
+
     internal static void Towers(DragonsongP7Cycle cycle, SimWorld world, AiManager ai, int index = 0, float skip = 0f)
     {
         float When(float at) => MathF.Max(0f, at - skip);
         var targets = DragonsongTargets.For(world);
         var id = $"p7.tower{index + 1}";
+        var rear = SoloRear(world, index);
         bool Left(PartyRole role) => targets?.Has(id) == true ? targets.Choice(id, (int)role) == "left"
             : role is PartyRole.RegenHealer or PartyRole.MeleeDpsA or PartyRole.PhysRangedDps;
+        int Group(PartyRole role) => rear.HasValue
+            ? !role.IsTank() ? 0 : role == rear ? 2 : 1
+            : role.IsTank() ? 2 : Left(role) ? 0 : 1;
+        string Hint(PartyRole role) => rear.HasValue
+            ? Group(role) switch { 0 => "六人去左前。", 1 => "右前單吃，開全減傷。", _ => "正後單吃，開無敵覆蓋全部傷害。" }
+            : role.IsTank() ? "雙坦去正後。" : Left(role) ? "去左前方。" : "去右前方。";
         world.Teaching.Explain(When(cycle.AkhMornCastAt), cycle.TowerAt[^1] - cycle.AkhMornCastAt, "龍王 · 死亡輪迴",
-            $"以龍王面向為正前，分攤 {cycle.TowerHits} 次。二仇起讀後挑釁。", role =>
-            (role.IsTank() ? "雙坦去正後。" : Left(role) ? "去左前方。" : "去右前方。") +
+            $"{(rear.HasValue ? "116" : "332")}，以龍王面向為正前，分攤 {cycle.TowerHits} 次。二仇起讀後挑釁。", role =>
+            Hint(role) +
             (cycle.Ice[1] ? "月環，在目標圈內分攤。" : "鋼鐵，在目標圈外接第一擊，隨後向內收。"));
         IAiMove Soak(float radius)
         {
             var spots = DragonsongP7Cycle.Triangle(cycle.TowerFacing, radius);
-            int Group(PartyRole role) => role.IsTank() ? 2 : Left(role) ? 0 : 1;
             return ByRole(role =>
             {
                 var group = Group(role);
                 var rank = All.Count(r => r < role && Group(r) == group);
                 var centre = spots[group];
                 var tangent = Vector3.Normalize(new Vector3(-centre.Z, 0, centre.X));
-                return centre + tangent * (role.IsTank() ? (rank - .5f) * 1.5f : rank - 1f);
+                var offset = rear.HasValue ? role.IsTank() ? 0f : (rank - 2.5f) * .65f
+                    : role.IsTank() ? (rank - .5f) * 1.5f : rank - 1f;
+                return centre + tangent * offset;
             });
         }
         ai.Move(When(cycle.AkhMornCastAt + .2f), () => Soak(cycle.Ice[1] ? 6f : 10f), arrivalTime: When(cycle.TowerAt[0] - 2f), jitter: 0, precise: true,

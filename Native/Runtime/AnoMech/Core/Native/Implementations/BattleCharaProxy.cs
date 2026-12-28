@@ -200,6 +200,15 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
 
     public bool IsModelReady => ReadModelReady(Ptr);
 
+    public uint? ModelSkeletonId
+    {
+        get
+        {
+            var obj = Ptr;
+            return obj == null ? null : (uint)obj->ModelContainer.ModelSkeletonId;
+        }
+    }
+
     // API 13 DrawObject has no LoadState. TODO: confirm IsReadyToDraw matches the old LoadState==3 gate in game.
     internal static bool ReadModelReady(BattleChara* actor) => actor != null && actor->DrawObject != null
         && (actor->TargetableStatus & ObjectTargetableFlags.ReadyToDraw) != 0 && actor->IsReadyToDraw();
@@ -275,6 +284,16 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
 
     private const byte ComboMarkerType = 0x1B;
 
+    // The TC Action sheet points Heated Slug and Heated Clean at the unheated
+    // predecessors. Only the combo field uses that id. Keep the actual spell and hit.
+    internal static ushort LocalComboMarker(uint action, ActionEffectEntry entry) =>
+        entry.Type == ComboMarkerType && entry.Value == action ? action switch
+        {
+            7411 => (ushort)2866,
+            7412 => (ushort)2868,
+            _ => entry.Value,
+        } : entry.Value;
+
     private static bool PreservesCombo(uint actionId)
         => Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().TryGetRow(actionId, out var row) && row.PreservesCombo;
 
@@ -312,7 +331,8 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
         // action. Retail sends none on combo-preserving actions (every oGCD, Piercing Talon; drg100-retail
         // trace); the source models emit one on all of them, so each weave reset the native combo and
         // the client then refused Drakesbane (player AI Talon loops, game run 2026-11-14 15:20).
-        var dropMarker = obj == PtrAt(-1) && effect.ActionType == ActionType.Action && PreservesCombo(effect.ActionId);
+        var localAction = obj == PtrAt(-1) && effect.ActionType == ActionType.Action;
+        var dropMarker = localAction && effect.ActionId is not (7411 or 7412) && PreservesCombo(effect.ActionId);
         for (var i = 0; i < count; i++)
         {
             targetIds[i] = targets[i].Id;
@@ -328,7 +348,7 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
                     Param2 = entries[k].Param2,
                     Param3 = entries[k].Param3,
                     Param4 = entries[k].Param4,
-                    Value = entries[k].Value,
+                    Value = localAction ? LocalComboMarker(effect.ActionId, entries[k]) : entries[k].Value,
                 };
         }
         var position = effect.Position;

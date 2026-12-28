@@ -43,10 +43,7 @@ public class TopP2PartySynergyAi : IScenarioAi<TopP2PartySynergyState>
                          AttackSafeCardinal,
                          AttackSafeSpot
                      );
-    }
-
-
-    private IAiMove SpreadPositions()
+    }    private IAiMove SpreadPositions()
     {
         return AiMove.Create(
                          new(-11, -16),
@@ -95,10 +92,7 @@ public class TopP2PartySynergyAi : IScenarioAi<TopP2PartySynergyState>
                      .Assignments(state.Order.List)
                      .ApplySwaps(SwapForCongaOrder, GlitchSwap, AdjustForStacks)
                      .ApplyPositions(AdjustKbForFarGlitch, state.NewNorthB.Apply);
-    }
-
-
-    private void AttackSafeCardinal(IAiPositions move)
+    }    private void AttackSafeCardinal(IAiPositions move)
     {
         state.AttackDir.Rotate(1).Apply(move);
     }
@@ -140,10 +134,7 @@ public class TopP2PartySynergyAi : IScenarioAi<TopP2PartySynergyState>
             move.MultiplyX(4, mul);
             move.MultiplyX(5, mul);
         }
-    }
-
-
-    private void AdjustForStacks(IAiRoles s)
+    }    private void AdjustForStacks(IAiRoles s)
     {
         var pos0 = s.PositionOf(state.Stacks[0]);
         var pos1 = s.PositionOf(state.Stacks[1]);

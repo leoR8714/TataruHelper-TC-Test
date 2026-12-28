@@ -21,14 +21,20 @@ public sealed partial class Game : IDisposable
     private bool godMode;
     public bool GodMode
     {
-        get => godMode;
+        get => Mode is SessionMode.Peer or SessionMode.Host && Plugin.Multiplayer is { InSession: true } room
+            ? room.Session.Invincible : godMode;
         set
         {
             godMode = value;
-            if (!value) return;
-            foreach (var member in World.Party.AllMembers()) member.ReleasePracticeControl();
-            run?.ResumeProtectedPractice();
+            if (value) ApplyPracticeProtection();
         }
+    }
+
+    internal void ApplyPracticeProtection()
+    {
+        foreach (var member in World.Party.AllMembers())
+            if (member.PracticeProtected) member.ReleasePracticeControl();
+        run?.ResumeProtectedPractice();
     }
     
     public SimPlayer? Player => World.Party.Player;
@@ -206,7 +212,13 @@ public sealed partial class Game : IDisposable
         World.Reseed(p.Seed!.Value);
         World.SeatParty(p.Party.Roster(player.ClassJob));
         if (!manual) return;
+        World.ClearStagedEnemies();
         instance!.PrepareOpening(p.Scenario.PreparationPhase);
+        foreach (var config in p.Scenario.OpeningEnemies(World))
+        {
+            if (instance.EntranceEnemy?.BNpcBaseId == config.BNpcBaseId) continue;
+            World.StageEnemy(config);
+        }
         World.Waymarks.Prepare(p.Scenario.PreparationPhase, p.SelectedWaymark);
         Opening = new(p) { Ready = Mode == SessionMode.Local };
         OpeningPrepared?.Invoke();
@@ -445,7 +457,7 @@ public sealed partial class Game : IDisposable
             run?.OnDeathReported(deathMessage);
         }
 
-        if (GodMode)
+        if (target is SimCharacter { PracticeProtected: true } || GodMode)
         {
             // TODO: don't kill player but indicate damage was fatal
             return false;

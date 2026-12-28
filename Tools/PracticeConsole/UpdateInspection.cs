@@ -54,7 +54,7 @@ namespace Moniqi.Desktop
             (string.IsNullOrEmpty(selected.previousConsoleVersion)
                 ? "此版本沒有可用的自動升級路徑。"
                 : selected.latestSourceConsoleVersion != null && selected.latestSourceConsoleVersion != selected.previousConsoleVersion
-                ? "當前控制台不在 v" + Display(selected.previousConsoleVersion) + " 至 v" + Display(selected.latestSourceConsoleVersion) + " 的自動升級範圍內。"
+                ? "當前控制臺不在 v" + Display(selected.previousConsoleVersion) + " 至 v" + Display(selected.latestSourceConsoleVersion) + " 的自動升級範圍內。"
                 : "僅 v" + Display(selected.previousConsoleVersion) + " 可直接更新到 v" + Display(selected.version) + "。") +
             "請下載最新版 Windows 完整包，解壓到新目錄後執行 MoniqiConsole.exe。";
 

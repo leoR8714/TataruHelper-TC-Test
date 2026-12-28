@@ -77,6 +77,24 @@ internal static class PullCountdown
     internal static bool PlayerInitiated(SimWorld world) =>
         ReferenceEquals(Plugin.Game?.World, world) && Plugin.Game.LastRun is { Interactive: true, Ended: false };
 
+    internal static void OnAttack(SimWorld world, Action pull)
+    {
+        if (!PlayerInitiated(world) || Plugin.Game.LastRun is not { OpeningCountdownDue: not null } session) return;
+        var scope = world.Events.CurrentScope;
+        session.AttackPull = () =>
+        {
+            session.AttackPull = null;
+            session.OpeningCountdownDue = world.Events.Elapsed;
+            if (scope == null) pull();
+            else scope.Run(pull);
+        };
+    }
+
+    internal static void Pulled(SimWorld world)
+    {
+        if (PlayerInitiated(world)) Plugin.Game.LastRun!.AttackPull = null;
+    }
+
     internal static float Start(SimWorld world, Action<float, Action> schedule)
     {
         var seconds = Duration(world);

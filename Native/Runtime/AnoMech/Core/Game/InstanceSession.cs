@@ -23,6 +23,7 @@ public sealed class InstanceSession
     private bool phaseApplied;
     private bool playerPlaced;
     private SimEnemy? entranceEnemy;
+    internal SimEnemy? EntranceEnemy => entranceEnemy;
 
     public IZone Zone { get; }
 
@@ -96,7 +97,7 @@ public sealed class InstanceSession
                 if (!IsInitialized) Natives.Zone.InitializeArenaView(Zone.Origin);
             }
             entranceEnemy = world.SpawnEnemy(config) ?? throw new System.InvalidOperationException($"Could not place the entrance enemy in {Zone.Name}.");
-            entranceEnemy.HealthFloor = uint.MaxValue;
+            entranceEnemy.PrepareOpening();
         }
     }
 

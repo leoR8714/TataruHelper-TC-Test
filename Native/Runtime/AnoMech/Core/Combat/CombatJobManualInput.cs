@@ -31,6 +31,7 @@ public sealed partial class CombatJobModelBridge
         manualResponses.Remove(key);
         pendingInputs.Remove(key);
         cancelledInputs.Add(key);
+        RetireDeployment(key);
     }
 
     // Retain the damage window for delayed hits and ground effects. Once released,
@@ -85,6 +86,9 @@ public sealed partial class CombatJobModelBridge
         pendingManual.Remove(key);
         releasedManualWindows.Add(key, held.Origin.Context);
         if (!CompletePendingInput(key) || Faulted) return false;
+        if (job == "SCH" && inputActions.GetValueOrDefault(key) == "DEPLOYMENT_TACTICS" &&
+            transport is OwnedWorldCombatTransport owner && owner.TryBind(held.Origin.Target.Actor, out var donor))
+            DeployReleasedGalvanize(key, donor!);
         if (ManualTargeting && inputActions.GetValueOrDefault(key) == "SHIRK" && TryGetConfirmedStatusSequence(key, out _))
             held.Origin.World.SimEvents.Threat.Shirk(held.Origin.World, actor, held.Origin.Target.Actor);
         // The client can inspect the next replacement or cast time before the next

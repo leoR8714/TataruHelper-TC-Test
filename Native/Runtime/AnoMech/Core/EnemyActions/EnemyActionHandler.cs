@@ -324,6 +324,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
         {
             var (who, amount) = (outcome.Target, outcome.HealthDamage);
             var life = who.LifeRevision;
+            var window = action.CanReceiveDelayedHit != null ? (who as SimEnemy)?.TargetabilityRevision : null;
             Schedule(action.Timing.DamageDelay, () =>
             {
                 if (who.LifeRevision != life || who.ResurrectionActionLocked) return;
@@ -331,6 +332,8 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
                     (delivery.Sequence == 0 || world.DamageContext != delivery.Context || casterSnapshot?.IsCurrent != true ||
                      targetSnapshots?.Any(s => ReferenceEquals(s.Actor, who) && s.IsCurrent) != true ||
                      !delivery.Confirmations.Any(c => ReferenceEquals(c.Target, who)))) return;
+                if (action.CanReceiveDelayedHit is { } eligible &&
+                    (who is not SimEnemy enemy || enemy.TargetabilityRevision != window || !eligible(enemy))) return;
                 if (who.IsAlive() && who.Proxy is { Exists: true } native)
                 {
                     var before = native.Health;

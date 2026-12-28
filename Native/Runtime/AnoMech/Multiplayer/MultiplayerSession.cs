@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Core.Game.Party;
+using Moniqi.Control.Protocol;
 
 namespace AnoMech.Multiplayer;
 
@@ -17,6 +18,12 @@ public sealed class MultiplayerSession
     public Dictionary<Guid, byte> Jobs { get; private set; } = new();
     // The players whose own debug bot plays their seat.
     public HashSet<Guid> DebugBots { get; private set; } = new();
+    // A room override belongs to the session, never to a joining player's saved configuration.
+    internal AiBonusSettings? AiBonuses { get; set; }
+    internal bool Invincible { get; set; }
+    internal HashSet<Guid> ProtectedPlayers { get; private set; } = new();
+    internal bool Protects(PartyRole role) =>
+        !ClaimedBy.TryGetValue(role, out var peer) || peer == HostId ? Invincible : ProtectedPlayers.Contains(peer);
     public bool Started { get; set; }
 
     // Indices into Game.Catalog.Scenarios and that scenario's AiStrats/WaymarkPresets; -1 = the host
@@ -52,6 +59,14 @@ public sealed class MultiplayerSession
             : RoomAlias.FromPeer(kv.Value, trustedHost ? Builds.GetValueOrDefault(kv.Key) : null));
         Jobs = (msg.Jobs ?? new()).Take(NetGuard.MaxSessionPeers).ToDictionary(kv => kv.Key, kv => NetGuard.ClassJob(kv.Value));
         DebugBots = NetGuard.Cap(msg.DebugBots, NetGuard.MaxSessionPeers).ToHashSet();
+        AiBonuses = msg.AiDamageBonusPercent is int damage && msg.AiHealingBonusPercent is int healing &&
+            AiBonusSettings.InRange(damage) && AiBonusSettings.InRange(healing) &&
+            msg.AiHealingPriority is >= 0 and <= AiBonusSettings.MaxPriority
+            ? new AiBonusSettings { damagePercent = damage, healingPercent = healing,
+                healingPriority = msg.AiHealingPriority, autoStop = msg.AiAutoStop } : null;
+        Invincible = msg.Invincible;
+        ProtectedPlayers = NetGuard.Cap(msg.ProtectedPlayers, NetGuard.MaxSessionPeers)
+            .Where(peer => peer != Guid.Empty && ClaimedBy.ContainsValue(peer)).ToHashSet();
         PullId = msg.PullId;
         Started = msg.Started;
         RoomPhase = msg.Started && msg.RoomPhase != null ? NetGuard.Clean(msg.RoomPhase) : null;
@@ -67,7 +82,15 @@ public sealed class MultiplayerSession
         Names.ToDictionary(kv => kv.Key, kv => RoomAlias.FromPeer(kv.Value, Builds.GetValueOrDefault(kv.Key))),
         new Dictionary<Guid, PeerBuildInfo>(Builds), new Dictionary<Guid, byte>(Jobs), Started, ScenarioIndex, SelectedAi, SelectedWaymark,
         new List<string>(ScenarioSettings), ScenarioSettingsJson, DebugBots: DebugBots.ToList(), RoomPhase: RoomPhase, PullId: PullId)
-        { LocalPreview = HostId == Guid.Empty };
+        {
+            LocalPreview = HostId == Guid.Empty,
+            AiDamageBonusPercent = AiBonuses?.damagePercent,
+            AiHealingBonusPercent = AiBonuses?.healingPercent,
+            AiHealingPriority = AiBonuses?.healingPriority ?? 0,
+            AiAutoStop = AiBonuses?.autoStop == true,
+            Invincible = Invincible,
+            ProtectedPlayers = ProtectedPlayers.Count == 0 ? null : ProtectedPlayers.Where(ClaimedBy.ContainsValue).ToList(),
+        };
 
     public PartyRole? RoleOf(Guid peerId) =>
         ClaimedBy.Where(kv => kv.Value == peerId).Select(kv => (PartyRole?)kv.Key).FirstOrDefault();

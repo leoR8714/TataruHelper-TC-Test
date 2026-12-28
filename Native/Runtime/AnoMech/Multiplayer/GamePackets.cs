@@ -13,8 +13,12 @@ public sealed record GamePacketsMessage(List<GamePacket> Packets, RoomEvents? Ev
 {
     public System.Guid Pull { get; init; }
     public float HostTime { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ClockHeld { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RoomPracticeBatch? Practice { get; init; }
 }
 public sealed record RoomEvents(System.Guid Pull, int Last, string[] Lines);
+public sealed record RoomPracticeBatch(int First, RoomPracticeHit[] Hits);
+public readonly record struct RoomPracticeHit(int Ms, int Seat, int Job, int Target, uint Action, uint Amount);
 
 // An actor as every client can find it: a party seat, the receiving client's own player, or an
 // actor the host spawned, by its entity id on the host. Never a party member's entity id, which

@@ -7,6 +7,7 @@ using AnoMech.Core.Game;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.Dragonsong.P7DragonKing;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P6Dragons.DragonsongP6State;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
@@ -283,7 +284,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
             hraesvelgr?.Cast(Actions.Shown(glow is DragonGlow.Both or DragonGlow.Hraesvelgr ? ActionId.GreatWyrmsbreathGlow : ActionId.GreatWyrmsbreathNormal, 1.1f));
             helpers.At(Vector3.Zero)?.Cast(Actions.SwirlingBlizzard);
         });
-        At(breathsAt - 8f, () => PlanTankBreathDefense(world, second, glow, () => nidhogg, () => hraesvelgr));
+        At(breathsAt - 8f, () => PlanTankBreathDefense(world, second, glow, () => nidhogg, () => hraesvelgr, selectedStrategy is DragonsongP6MoguAi));
         At(breathsAt, () =>
         {
             foreach (var line in tethers)
@@ -334,7 +335,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
         }
     }
 
-    internal static void PlanTankBreathDefense(SimWorld world, bool second, DragonGlow glow, Func<SimEnemy?> nidhogg, Func<SimEnemy?> hraesvelgr)
+    internal static void PlanTankBreathDefense(SimWorld world, bool second, DragonGlow glow, Func<SimEnemy?> nidhogg, Func<SimEnemy?> hraesvelgr, bool moguDiveSave = false)
     {
         if (DragonsongFight.Of(world) is not { SourceOwnsActions: true, SourceOwnsP6Healing: true } fight) return;
         var now = world.Events.Elapsed;
@@ -349,12 +350,19 @@ public abstract class DragonsongP6ScenarioBase : IScenario
             if (role == solo || glow == DragonGlow.Both && (second || !majorReady && !rampartReady)) exposed.Add(tank);
             // The incoming breath follows the mechanic seat even when its tank is manually controlled.
             if (DragonsongFight.AutomaticPartyMember(world, role) == null) continue;
-            if (majorReady)
+            var saveDive = moguDiveSave && second && DragonsongP7MoguAi.SaveDiveInvulnerability(world, role);
+            if (majorReady && saveDive)
+                DragonsongFight.Plan(world, 6.75f, role, DragonsongFight.Move.Major, dragon, patience: 1.2f);
+            else if (majorReady)
                 DragonsongFight.Plan(world, 0, role, DragonsongFight.Move.Major, dragon, patience: 5f);
             if (rampartReady && (!majorReady || second))
                 DragonsongFight.Plan(world, majorReady ? 3.8f : 0f, role, DragonsongFight.Move.Rampart, dragon,
                     patience: majorReady ? 3f : 5f);
-            if (solo is { } recipient && role != recipient && tank.Proxy?.ClassJob is 19 or 21 &&
+            if (saveDive)
+            {
+                DragonsongFight.Plan(world, 5f, role, DragonsongFight.Move.SecondaryDefense, dragon, patience: 1.5f);
+            }
+            else if (solo is { } recipient && role != recipient && tank.Proxy?.ClassJob is 19 or 21 &&
                 !fight.RechargingAt(tank, DragonsongFight.Move.TankCover, now + 6f))
             {
                 // Keep the eight-second Intervention on the bait through both the breath and the next claw.

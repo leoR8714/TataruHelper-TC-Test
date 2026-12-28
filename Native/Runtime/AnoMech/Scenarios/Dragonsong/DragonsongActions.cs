@@ -287,7 +287,7 @@ public static class DragonsongActions
     // Ser Grinnaux's void zones: the sheet's 3y grows to 9y by the time they go off (BossMod DSW2).
     public static readonly EnemyAction DimensionalCollapseAoe = new(ActionId.DimensionalCollapseAoe)
     {
-        Area = new() { Range = 9f },
+        Area = new() { Range = 9f, CircleOmenSteps = 6 },
         Effects = [Damage(Lethal)],
         DeathExplanation = "caught in a Dimensional Collapse void zone",
     };

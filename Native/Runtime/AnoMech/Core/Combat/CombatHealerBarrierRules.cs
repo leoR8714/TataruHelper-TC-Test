@@ -34,6 +34,9 @@ public sealed class CombatHealerBarrierRules
     internal static bool CanStackHealerBarriers(string? profile, CombatHealerBarrierAmount amount,
         CombatShieldActor source, IReadOnlyList<CombatShieldEntry> current)
     {
+        if (profile == CombatHealerShieldPolicy.Profile)
+            return amount is { Job: 28 or 40, Level: 80 or 90 or 100, EmergencyTactics: false, Barriers.Count: > 0 } &&
+                amount.Barriers.All(g => CombatHealerShieldPolicy.Managed(g.Status));
         if (profile == DsrShellShake90)
             return amount is { Profile: ComboProfile, Job: 37, Level: 90, Action: 16139, Barriers: [{ Status: 1898 }] } &&
                 current is [{ Key.StatusId: 1457, Evidence: CombatPercentBarrierRules.CurrentProfile } shake] &&

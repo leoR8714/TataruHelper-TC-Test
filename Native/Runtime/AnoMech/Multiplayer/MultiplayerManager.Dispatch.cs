@@ -277,6 +277,20 @@ public sealed partial class MultiplayerManager
             case ResurrectionOfferMessage offer when !IsHost && senderPeerId == Session.HostId:
                 ReceiveResurrectionOffer(offer);
                 break;
+            case ClaimRoleMessage request when request.LimitBreak is { } lb:
+                if (IsHost && !isFromHost && senderPeerId == request.PeerId && request.Pull == Session.PullId &&
+                    CanAdjustLimitBreak && !IsVersionMismatched(request.PeerId) && Session.RoleOf(request.PeerId) == request.Role &&
+                    request.SeatAi == null && request.SeatAiRequest == Guid.Empty && request.PersonalProtection == null &&
+                    request.ResurrectionId == Guid.Empty && request.AcceptResurrection == null &&
+                    lb.Units is not (< 0 or > 30000) && (lb.Units != null || lb.Locked != null || lb.Reserve != null))
+                    Plugin.Game.World.Party.LimitBreak.ApplyControl(lb.Units, lb.Locked, lb.Reserve);
+                break;
+            case ClaimRoleMessage protection when protection.PersonalProtection is { } enabled:
+                if (IsHost && !isFromHost && senderPeerId == protection.PeerId && protection.Pull == Session.PullId &&
+                    protection.SeatAi == null && protection.SeatAiRequest == Guid.Empty &&
+                    protection.ResurrectionId == Guid.Empty && protection.AcceptResurrection == null)
+                    SetSeatProtection(protection.PeerId, protection.Role, enabled);
+                break;
             case ClaimRoleMessage reply when reply.ResurrectionId != Guid.Empty || reply.AcceptResurrection != null:
                 if (IsHost && !isFromHost) ReceiveResurrectionReply(reply);
                 break;
@@ -423,8 +437,16 @@ public sealed partial class MultiplayerManager
                 if (hostChecking && !lobby.Checking) startCheckReplyWaited = null;
                 hostChecking = lobby.Checking && !lobby.Started;
                 var previousPull = Session.PullId;
+                var wasProtected = Session.Invincible;
+                var wasPersonallyProtected = MySeatProtected;
                 if (!lobby.Started || previousPull != lobby.PullId) ClearResurrectionOffers(endPull: true);
                 Session.ApplyLobbyState(lobby);
+                if (!wasProtected && Session.Invincible && Plugin.Game.Mode == SessionMode.Peer)
+                    Plugin.Game.ApplyPracticeProtection();
+                if (!wasPersonallyProtected && MySeatProtected && Plugin.Game.Mode == SessionMode.Peer)
+                    Plugin.Game.Player?.ReleasePracticeControl();
+                if (Session.AiBonuses is { } roomAi)
+                    Core.Combat.CombatAiBonusRuntime.Apply(roomAi.damagePercent, roomAi.healingPercent, roomAi.healingPriority, roomAi.autoStop);
                 if (Session.Names.ContainsKey(MyPeerId)) everHeardFromHost = true;
                 ObserveLiveSeatAi(lobby, previousPull);
                 ObserveOpening(lobby);

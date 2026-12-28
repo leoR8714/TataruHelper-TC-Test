@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Moniqi.Desktop"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="塔塔露幫手"
         Icon="pack://application:,,,/MoniqiConsole;component/TataruHelper.ico"
@@ -21,8 +22,16 @@
  </shell:WindowChrome.WindowChrome>
 
  <Window.Resources>
+  <ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries>
+   <ResourceDictionary Source="ChristmasArt.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+  <Visibility x:Key="ChristmasVisibility">Collapsed</Visibility>
   <PathGeometry x:Key="NewsBell" Figures="M 3,15 C 5,13 5,12 5,8 A 5,5 0 0 1 15,8 C 15,12 15,13 17,15 Z M 8,18 Q 10,20 12,18 M 10,1 L 10,3"/>
   <PathGeometry x:Key="LoginMoon" Figures="M 14,1 A 11,11 0 1 0 23,15 A 9.5,9.5 0 0 1 14,1 Z"/>
+  <DataTemplate x:Key="RoomGuideTemplate">
+   <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="10,2,10,8" LineHeight="21"/>
+  </DataTemplate>
   <!-- Job Option Templates -->
   <DataTemplate x:Key="FormationJob">
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -52,6 +61,11 @@
    <Setter Property="FontSize" Value="12"/>
    <Setter Property="Margin" Value="0,0,0,4"/>
    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style x:Key="ActCaption" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+   <Style.Triggers>
+    <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+   </Style.Triggers>
   </Style>
   <Style x:Key="FieldLabel" TargetType="TextBlock">
    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
@@ -583,6 +597,7 @@
     </Setter.Value>
    </Setter>
   </Style>
+  </ResourceDictionary>
  </Window.Resources>
 
  <!-- Outer Window Border -->
@@ -613,7 +628,7 @@
        </Grid>
        <StackPanel Grid.Column="1" VerticalAlignment="Center">
         <TextBlock Text="塔塔露幫手" Foreground="{DynamicResource Ink}" FontWeight="Bold" FontSize="16" TextWrapping="NoWrap"/>
-        <TextBlock x:Name="VersionBadgeText" Text="絕境戰練習台" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,1,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="VersionBadgeText" Text="絕境戰練習臺" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,1,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
        </StackPanel>
       </Grid>
 
@@ -623,6 +638,7 @@
       <Button x:Name="PracticeTab" Style="{StaticResource NavButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Navigate" Tag="0"/>
       <Button x:Name="MeterTab" Style="{StaticResource NavButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Navigate" Tag="1"/>
       <Button x:Name="RoomsTab" Style="{StaticResource NavButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Navigate" Tag="3"/>
+      <Button x:Name="gameHallTab" Style="{StaticResource NavButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Navigate" Tag="4" AutomationProperties.Name="遊戲大廳"/>
       <Button x:Name="SetupTab" Style="{StaticResource NavButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="Navigate" Tag="2"/>
       <Button x:Name="NewsButton" Style="{StaticResource NavButton}" Click="OpenNews" AutomationProperties.Name="訊息中心" ToolTip="檢視版本訊息和更新記錄">
        <Grid>
@@ -664,15 +680,22 @@
         <ColumnDefinition Width="Auto"/>
         <ColumnDefinition Width="*"/>
        </Grid.ColumnDefinitions>
-       <TextBlock Text="主題" Foreground="{DynamicResource Muted}" FontSize="12" FontWeight="SemiBold" Margin="2,0,8,0" VerticalAlignment="Center"/>
+       <StackPanel Orientation="Horizontal">
+        <Image x:Name="ChristmasMiniWreath" Style="{StaticResource Stationery}" Visibility="{DynamicResource ChristmasVisibility}" Width="30" Height="30"
+               Margin="0,0,3,0" Source="/MoniqiConsole;component/UiIcons/christmas_wreath.png"/>
+        <TextBlock Text="主題" Foreground="{DynamicResource Muted}" FontSize="12" FontWeight="SemiBold" Margin="2,0,8,0" VerticalAlignment="Center"/>
+       </StackPanel>
        <ComboBox x:Name="Theme" Grid.Column="1" SelectionChanged="ThemeChanged" MinHeight="30">
         <ComboBoxItem>暗金</ComboBoxItem>
         <ComboBoxItem>星夜</ComboBoxItem>
         <ComboBoxItem>墨玉</ComboBoxItem>
         <ComboBoxItem>淺色</ComboBoxItem>
+        <ComboBoxItem>聖誕</ComboBoxItem>
        </ComboBox>
       </Grid>
      </StackPanel>
+     <Control x:Name="ChristmasTree" Template="{StaticResource TreeArt}" Visibility="{DynamicResource ChristmasVisibility}"
+              Margin="-8,4,-8,6" ClipToBounds="True" IsHitTestVisible="False" Focusable="False"/>
     </DockPanel>
    </Border>
 
@@ -705,12 +728,6 @@
         </StackPanel>
        </Border>
 
-       <Button x:Name="HudSpeedButton" Style="{StaticResource PillButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True" Margin="8,0,0,0" Padding="8,2.5" Click="ResetSpeedClicked" ToolTip="點選恢復 1.0x 原速">
-        <StackPanel Orientation="Horizontal">
-         <Image Width="12" Height="12" Source="/MoniqiConsole;component/UiIcons/ic_speed.png" Margin="0,0,4,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-         <TextBlock x:Name="HudSpeedText" Text="1.00x" FontFamily="Consolas, Microsoft YaHei UI" FontSize="11.5" FontWeight="SemiBold" TextWrapping="NoWrap"/>
-        </StackPanel>
-       </Button>
       </StackPanel>
 
       <!-- Game Process Selector & Connection Status -->
@@ -748,6 +765,7 @@
     <!-- Main Scrollable Page Viewport -->
     <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,15,14,10">
      <Grid Margin="0,0,4,4">
+      <local:GameHallPage x:Name="gameHall" Visibility="Collapsed"/>
 
       <!-- ==================== PAGE 0: Practice Cockpit ==================== -->
       <Grid x:Name="Practice">
@@ -885,7 +903,7 @@
          </StackPanel>
         </Border>
 
-        <!-- Card 2: Tactical Switches & Speed -->
+        <!-- Card 2: Tactical Switches -->
         <Border Style="{StaticResource PanelCard}">
          <StackPanel>
           <TextBlock Text="輔助開關" Style="{StaticResource Head}" Margin="0,0,0,10"/>
@@ -900,22 +918,8 @@
 
           <Border Height="1" Background="{DynamicResource Line}" Margin="0,0,0,11"/>
 
-          <DockPanel Margin="0,0,0,6">
-           <TextBlock x:Name="SpeedValueText" DockPanel.Dock="Right" Text="1.00x" FontFamily="Consolas, Microsoft YaHei UI" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource Gold}" VerticalAlignment="Center"/>
-           <WrapPanel VerticalAlignment="Center">
-            <TextBlock Text="倍速" FontSize="13" FontWeight="SemiBold" Margin="0,0,7,0" VerticalAlignment="Center"/>
-            <Button x:Name="SpeedPreset05" Style="{StaticResource PillButton}" Content="0.5x" Tag="0.5" Click="SpeedPresetClicked"/>
-            <Button x:Name="SpeedPreset075" Style="{StaticResource PillButton}" Content="0.75x" Tag="0.75" Click="SpeedPresetClicked"/>
-            <Button x:Name="SpeedPreset10" Style="{StaticResource PillButton}" Content="1.0x" Tag="1.0" Click="SpeedPresetClicked"/>
-            <Button x:Name="SpeedPreset15" Style="{StaticResource PillButton}" Content="1.5x" Tag="1.5" Click="SpeedPresetClicked"/>
-            <Button x:Name="SpeedPreset20" Style="{StaticResource PillButton}" Content="2.0x" Tag="2.0" Click="SpeedPresetClicked"/>
-           </WrapPanel>
-          </DockPanel>
-          <Slider x:Name="SpeedSlider" Style="{StaticResource TacticalSlider}" Minimum="0.20" Maximum="3.00" Value="1.00" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SpeedSliderValueChanged" PreviewMouseLeftButtonUp="SpeedSliderCommitted" LostKeyboardFocus="SpeedSliderCommitted"/>
-
-          <Border Height="1" Background="{DynamicResource Line}" Margin="0,12,0,10"/>
-
-          <DockPanel Margin="0,0,0,2">
+          <ContentControl x:Name="LocalLimitBreak" HorizontalContentAlignment="Stretch">
+          <DockPanel x:Name="LimitBreakPanel" Margin="0,0,0,2">
            <TextBlock x:Name="LbValueText" DockPanel.Dock="Right" Text="0/3 格" FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Gold}" VerticalAlignment="Center"/>
            <WrapPanel VerticalAlignment="Center">
             <TextBlock Text="LB" ToolTip="極限技" FontSize="13" FontWeight="SemiBold" Margin="0,0,7,0" VerticalAlignment="Center"/>
@@ -927,6 +931,7 @@
             <Button x:Name="LbNoBotBtn" Style="{StaticResource PillButton}" Content="禁AI" Click="LimitBreakReserveClicked" ToolTip="禁止 AI 隊友自動消耗極限技，留給玩家釋放"/>
            </WrapPanel>
           </DockPanel>
+          </ContentControl>
          </StackPanel>
         </Border>
        </StackPanel>
@@ -1038,6 +1043,43 @@
          </StackPanel>
         </Border>
 
+        <local:ConsoleCard x:Name="AiBonusCard" Style="{StaticResource PanelCard}" Visibility="Collapsed">
+         <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+           <Button x:Name="SaveAiBonusButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="儲存設定" Padding="12,5.5" Margin="6,0,0,0" Click="SaveAiBonuses"/>
+           <Button x:Name="ResetAiBonusButton" DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="恢復預設" Margin="0" Click="ResetAiBonuses"/>
+           <TextBlock Text="AI 設定" Style="{StaticResource Head}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Grid>
+           <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="54"/>
+           </Grid.ColumnDefinitions>
+           <Grid.RowDefinitions>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="30"/>
+           </Grid.RowDefinitions>
+           <TextBlock Text="DPS 提升" Style="{StaticResource FieldLabel}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+           <Slider x:Name="AiDamageBonus" Grid.Column="1" Style="{StaticResource TacticalSlider}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AiBonusChanged" AutomationProperties.Name="AI 傷害增益百分比"/>
+           <TextBlock Grid.Column="2" Text="{Binding Value, ElementName=AiDamageBonus, StringFormat='+{0:0}%'}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+           <TextBlock Grid.Row="1" Text="治療提升" Style="{StaticResource FieldLabel}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+           <Slider x:Name="AiHealingBonus" Grid.Row="1" Grid.Column="1" Style="{StaticResource TacticalSlider}" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AiBonusChanged" AutomationProperties.Name="AI 治療量增益百分比"/>
+           <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding Value, ElementName=AiHealingBonus, StringFormat='+{0:0}%'}" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+          </Grid>
+          <DockPanel Margin="0,5,0,7">
+           <TextBlock DockPanel.Dock="Left" Text="AI 治療優先級" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+           <TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=AiHealingPriority, StringFormat='{}{0:0} 檔'}" Width="54" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+           <Slider x:Name="AiHealingPriority" Style="{StaticResource TacticalSlider}" Minimum="0" Maximum="4" SmallChange="1" LargeChange="1" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="AiBonusChanged" ToolTip="0 檔沿用原策略。1～4 檔會更早安排補血。"/>
+          </DockPanel>
+          <WrapPanel Margin="0,3,0,8">
+           <CheckBox x:Name="AiAutoStop" Content="自動停手" Click="AiOptionChanged" Margin="0,0,18,4" ToolTip="首領血量較低時暫停 AI 攻擊。不會阻止治療、復活和真人操作。"/>
+           <CheckBox x:Name="AiMuteVoices" Content="AI 叫喊聲靜音" Click="AiOptionChanged" Margin="0,0,0,4" ToolTip="僅影響本機的 AI 隊友語音。"/>
+          </WrapPanel>
+          <TextBlock x:Name="AiBonusHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+         </StackPanel>
+        </local:ConsoleCard>
+
         <!-- Card 4: 8-Person Party Formation -->
         <Border x:Name="FormationCard" Style="{StaticResource PanelCard}" Visibility="Collapsed">
          <StackPanel>
@@ -1108,7 +1150,9 @@
          <Expander x:Name="RoomMeter" Margin="0,0,0,10" Visibility="Collapsed">
           <TextBlock x:Name="RoomMeterRows" Margin="4,6,0,0" LineHeight="21" TextWrapping="Wrap"/>
          </Expander>
-         <Button x:Name="RoomBriefing" Tag="setBriefing" Click="Command" HorizontalContentAlignment="Stretch" Padding="9,5" Margin="0,0,0,10" ToolTip="僅對本人生效，在聊天欄提示已編寫簡述的機制。"/>
+         <Button x:Name="RoomBriefing" Tag="setBriefing" Click="Command" HorizontalContentAlignment="Stretch" Padding="9,5" Margin="0,0,0,6" ToolTip="僅對本人生效，在聊天欄提示已編寫簡述的機制。"/>
+         <Button x:Name="RoomPersonalProtection" Tag="setInvincible" Click="Command" HorizontalContentAlignment="Stretch" Padding="9,5" Margin="0,0,0,10" ToolTip="只保護自己，仍記錄失誤。請先選擇站位。"/>
+         <ContentControl x:Name="RoomLimitBreak" HorizontalContentAlignment="Stretch" Margin="0,0,0,10" ToolTip="隊伍共享極限技設定，調整後由房主同步。"/>
 
          <Border Style="{StaticResource SubtleCard}" Margin="0,0,0,10" Padding="12,10">
           <StackPanel>
@@ -1403,20 +1447,33 @@
        </Border>
 
        <!-- Card 2: ACT / Cactbot Integration -->
-       <Border Style="{StaticResource PanelCard}">
+       <Border x:Name="ActCard" Style="{StaticResource PanelCard}">
         <StackPanel>
          <DockPanel Margin="0,0,0,4">
+          <Button x:Name="CheckActButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="測試聯動" Click="CheckAct" Padding="14,6" Margin="8,0,0,0"
+                  ToolTip="首次接入時自動登記隨包元件。空閒時試聽語音並預覽 25 秒，練習中只重新整理檢測。"/>
           <Button x:Name="ReloadCactbotButton" DockPanel.Dock="Right" Content="檢查並重新載入 cactbot" Click="ReloadCactbot" Padding="10,4.5" Margin="8,0,0,0" FontSize="12"/>
           <TextBlock Text="ACT / Cactbot 聯動" Style="{StaticResource Head}" VerticalAlignment="Center"/>
          </DockPanel>
-         <TextBlock Text="咖啡 ACT 和呆萌 ACT 均使用本機 OverlayPlugin。啟用 WebSocket 和 raidboss 音訊、語音後，點選「檢查並重新載入 cactbot」。" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
+         <TextBlock Text="咖啡 ACT 和呆萌 ACT 均使用本機 OverlayPlugin。啟用 WebSocket 和 raidboss 音訊、語音後，點選「檢查並重新載入 cactbot」。新副本播報與寶寶椅語音可另外開啟。" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
          <TextBlock x:Name="ReloadCactbotStatus" Style="{StaticResource Caption}" Foreground="{DynamicResource Gold}" Visibility="Collapsed"/>
 
          <WrapPanel Margin="0,6,0,10">
+          <ComboBox x:Name="CalloutChoice" Width="156" SelectionChanged="ActChanged" AutomationProperties.Name="選擇 ACT" Margin="0,0,14,4">
+           <ComboBoxItem>呆萌 ACT</ComboBoxItem>
+           <ComboBoxItem>咖啡 ACT</ComboBoxItem>
+          </ComboBox>
           <CheckBox x:Name="SpeakLive" Content="Cactbot 語音播報" Click="ActChanged" Margin="0,0,20,4"/>
+          <CheckBox x:Name="CalloutsEnabled" Content="TTS 播報" Click="ActChanged" Margin="0,0,20,4"/>
           <CheckBox x:Name="ActTimeline" Content="同步時間軸" Click="ActChanged" Margin="0,0,20,4"/>
           <CheckBox x:Name="ActMeter" Content="同步練習 DPS" Click="ActChanged" Margin="0,0,0,4"/>
          </WrapPanel>
+         <TextBlock x:Name="PanelStatus" Style="{StaticResource ActCaption}"/>
+         <TextBlock x:Name="ChairVoiceCount" Style="{StaticResource ActCaption}"/>
+         <TextBlock x:Name="ActNativeStatus" Style="{StaticResource ActCaption}"/>
+         <TextBlock x:Name="ChairRuleStatus" Style="{StaticResource ActCaption}" Foreground="{DynamicResource Gold}"/>
+         <TextBlock x:Name="SpeechReceipt" Style="{StaticResource ActCaption}" Foreground="{DynamicResource Gold}"/>
+         <Button x:Name="ChairImport" Content="選擇寶寶椅規則" Click="ImportChairVoices" HorizontalAlignment="Left" Margin="0,2,0,6"/>
 
          <Grid Margin="0,0,0,8">
           <Grid.ColumnDefinitions>
@@ -1463,6 +1520,29 @@
          <TextBlock x:Name="CopyStatus" Style="{StaticResource Caption}" Foreground="{DynamicResource Gold}"/>
          <TextBlock x:Name="VoiceMode" Foreground="{DynamicResource Gold}" FontSize="12"/>
          <TextBlock x:Name="OverlayStatus" Style="{StaticResource Caption}"/>
+         <Expander x:Name="AdvancedAct" Header="高級設定" FontSize="12" Margin="0,8,0,0">
+          <StackPanel Margin="0,8,0,0">
+           <WrapPanel>
+            <Button x:Name="TestSpeechButton" Content="測試語音" Click="TestSpeech" Margin="0,0,8,4"/>
+            <Button x:Name="AdvancedChairImport" Content="更換寶寶椅規則" Click="ImportChairVoices" Margin="0,0,8,4"/>
+            <Button x:Name="RemoveActReader" Content="移除練習插件" Visibility="Collapsed" Click="ForgetActReader" Margin="0,0,8,4"/>
+           </WrapPanel>
+           <TextBlock x:Name="CalloutHint" Style="{StaticResource ActCaption}"/>
+           <CheckBox x:Name="LocalCallouts" Content="本機 Windows 語音" Click="ActChanged" Margin="0,4,0,4"/>
+           <StackPanel x:Name="TriggerOptions" Visibility="Collapsed">
+            <WrapPanel Margin="0,6,0,0">
+             <CheckBox x:Name="ChairRules" Content="只讀使用原版寶寶椅" Click="ChairChanged" Margin="0,0,16,4"/>
+             <CheckBox x:Name="ChairBeeps" Content="提示音" Click="ChairChanged" Margin="0,0,0,4"/>
+            </WrapPanel>
+            <WrapPanel Margin="0,4,0,6">
+             <Button x:Name="ChairStrategy" Content="攻略設定" Click="EditChairStrategy" Margin="0,0,8,0"/>
+            </WrapPanel>
+            <TextBlock Text="支援龍詩 U6a 1.2.1，伊甸 U7a 0.10.2、0.15.0。可選 .7z、ACT 主程式或 XML。絕歐使用練習席位播報，無需在 ACT 儲存小隊。" Style="{StaticResource Caption}"/>
+            <Button Content="重設為基礎練習播報" Click="ResetChairVoices" HorizontalAlignment="Left" Margin="0,0,0,4"/>
+           </StackPanel>
+           <CheckBox x:Name="DesktopPanels" Content="只用幫手的本地面板（不使用 ACT 樣式）" Click="ActChanged" Margin="0,6,0,4"/>
+          </StackPanel>
+         </Expander>
         </StackPanel>
        </Border>
 
@@ -1502,7 +1582,7 @@
        <Button x:Name="CloseErrorsButton" DockPanel.Dock="Right" Click="CloseErrors" Content="關閉" ToolTip="關閉錯誤報告 (Esc)" FontSize="12" Margin="0" Padding="10,4"/>
        <TextBlock Text="最近的錯誤報告" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
-      <ComboBox x:Name="ErrorList" DockPanel.Dock="Top" SelectionChanged="ErrorSelected" AutomationProperties.Name="本次打開控制台後記錄的最近八條錯誤" Margin="0,0,0,12"/>
+      <ComboBox x:Name="ErrorList" DockPanel.Dock="Top" SelectionChanged="ErrorSelected" AutomationProperties.Name="本次打開控制臺後記錄的最近八條錯誤" Margin="0,0,0,12"/>
       <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="CopyError" Content="複製錯誤報告" Margin="10,0,0,0"/>
        <TextBlock x:Name="CopyErrorStatus" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" FontSize="12"/>
@@ -1582,6 +1662,8 @@
      </Grid>
     </Border>
    </Grid>
+   <local:ChristmasSnow x:Name="Snowfall" Grid.ColumnSpan="2" Panel.ZIndex="5" ClipToBounds="True" Opacity="0.76"
+                        Visibility="{DynamicResource ChristmasVisibility}"/>
   </Grid>
  </Border>
 </Window>

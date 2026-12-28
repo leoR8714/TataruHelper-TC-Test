@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using AnoMech.Core.Native.Interfaces;
+using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.Dragonsong;
 
@@ -29,8 +31,9 @@ public sealed partial class Game
     private Func<RunScenarioParams>? localEntry;
     private int? retrySeed;
     internal bool RerollOnRetry { get; private set; }
+    internal static int ResolvePracticeSeed(int seed) => seed == 0 ? Random.Shared.Next(1, int.MaxValue) : seed;
     internal bool CanSetRetrySeed => Mode == SessionMode.Local && ZoneReady && localEntry != null &&
-        (Zone == DragonsongZone.Instance || Zone == Scenarios.Fru.FruZone.Instance);
+        (Zone == DragonsongZone.Instance || Zone == Scenarios.Fru.FruZone.Instance || Zone == Scenarios.Top.TopZone.Instance);
 
     // Change only the next retry. The active pull keeps its RNG and target assignments.
     internal bool SetRetrySeed(int seed)
@@ -114,7 +117,39 @@ public sealed partial class Game
         Opening = new(updated) { Ready = true };
     }
 
-    private void ClearOpening() => Opening = null;
+    private void ClearOpening()
+    {
+        Opening = null;
+        World.ClearStagedEnemies();
+    }
+
+    internal bool PullOnAttack(ulong targetId)
+    {
+        if (!ManualPulls || Mode is not (SessionMode.Local or SessionMode.Host) ||
+            Opening == null && run?.AttackPull == null || !ZoneReady || Paused ||
+            EncounterScenePlaying?.Invoke() == true ||
+            Player is not { Dead: false, ActionsLocked: false } ||
+            !World.Children.OfType<SimEnemy>().Any(e => e.IsOpeningTarget && e.IsActive && !e.PacketSpawnPending &&
+                !e.Dead && e.Targetable && e.SpawnConfig.IsHostile && (ulong)e.GameObjectId == targetId)) return false;
+        try
+        {
+            if (Opening is { Requested: false })
+            {
+                if (!CanPull) return false;
+                if (Mode == SessionMode.Local) BeginCountdown(_ => { });
+            }
+            if (Opening is { Requested: true } opening) LaunchOpening(opening);
+            if (run is not { Interactive: true, Ended: false } active) return false;
+            active.AttackPull?.Invoke();
+            Events.Tick(0);
+            return true;
+        }
+        catch (Exception error)
+        {
+            DiagnosticLog.Warn($"[PracticeOpening] Attack pull failed: {error.Message}");
+            return false;
+        }
+    }
 
     private void ForgetOpening()
     {

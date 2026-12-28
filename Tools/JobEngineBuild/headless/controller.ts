@@ -10,6 +10,7 @@ import { nativeConfirm } from "./native-effects";
 import { partyBuffs } from "./party-effects";
 import { captureGrants } from "./native-grants";
 import { shieldHealingGroups } from "./shield-healing";
+import { capturePepsis } from "./shield-reactions";
 import { groundEffectAlias,groundTargetCount,tagGroundHealing,tagGroundInputHealing } from "./ground-effects";
 import { deferConditionalHealing,captureConditionalApplication } from "./conditional-healing";
 import { applyVital,vitalReady,vitalApplicationAllowed } from "./vital-states";
@@ -95,6 +96,7 @@ function captureSelectedTankConfirmation(session:any,game:any,node:any,confirm:(
     try{confirm();}finally{game.addEvent=add;}
 }
 export const controller: any = {
+    capturePepsis,
     nativeAttributeSnapshot:(p:any)=>{snapshotAttributeConfig(controller.session,p);captureEncounterEffects(controller.session,p);},
     nativeNumericTargets:(p:any,own:any[],targets:Map<number,any[]>|undefined,party:boolean)=>numericTargets(controller.session,p,own,targets,party,markers),
     nativeBrotherhoodApplication:(game:any)=>brotherhoodApplication(controller.session,game),

@@ -47,6 +47,7 @@ public interface IBattleCharaProxy
     bool IsDrawObjectVisible { get; }
     // Native draw readiness plus completed model streaming, independent of camera culling.
     bool IsModelReady { get; }
+    uint? ModelSkeletonId => null;
 
     byte ModelState { get; }
 

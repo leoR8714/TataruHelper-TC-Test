@@ -16,7 +16,7 @@ using Lumina.Excel.Sheets;
 
 namespace AnoMech.Core.Native.Implementations;
 
-internal sealed unsafe partial class BattleCharas : IBattleCharas, ICombatPetRegistry, ICombatPetRetirement
+internal sealed unsafe partial class BattleCharas : IBattleCharas, IRoomEmotes, ICombatPetRegistry, ICombatPetRetirement
 {
     private const byte RaceLalafell = 3;
     private const byte TribePlainsfolk = 5;

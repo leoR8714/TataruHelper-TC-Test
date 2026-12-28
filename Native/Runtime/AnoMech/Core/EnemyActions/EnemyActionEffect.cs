@@ -78,6 +78,13 @@ public static class EnemyActionEffects
     // CastSpec.AnimationLock, so set that from a replay.
     public static IEnemyActionEffect DefeatCaster() => new DefeatCasterEffect();
 
+    // `effect` applied to the named bait alone, when the area caught it.
+    public static IEnemyActionEffect OnOnly(SimCharacter bait, params IEnemyActionEffect[] effect)
+        => new FilteredEffect(effect, (_, hits) => hits.Where(t => ReferenceEquals(t, bait)));
+
+    public static IEnemyActionEffect OnAllBut(SimCharacter bait, params IEnemyActionEffect[] effect)
+        => new FilteredEffect(effect, (_, hits) => hits.Where(t => !ReferenceEquals(t, bait)));
+
     // `effect` applied to the cast's target alone, when the area caught it.
     public static IEnemyActionEffect OnTarget(params IEnemyActionEffect[] effect)
         => new FilteredEffect(effect, (ctx, hits) => hits.Where(t => ReferenceEquals(t, ctx.Target)));

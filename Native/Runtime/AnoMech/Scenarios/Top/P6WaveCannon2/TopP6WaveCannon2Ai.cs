@@ -1,25 +1,35 @@
 using System;
+using System.Collections.Generic;
 using AnoMech.Core.Game.Ai;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Top.P6WaveCannon2;
 
-// Party-member movement choreography for TOP P6 Wave Cannon 2. Reads the shared
-// TopP6WaveCannon2State so movement stays in sync with the randomized layout, and
-// schedules moves through the AiManager. See TopP5DeltaAi for the canonical shape.
 public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
 {
     public string Name => "Standard";
 
     private TopP6WaveCannon2State state = null!;
+    private IReadOnlyList<PartyRole>? corners;
 
-    public void Run(TopP6WaveCannon2State s, SimWorld world)
+    public void Run(TopP6WaveCannon2State s, SimWorld world) => Schedule(s, new(world));
+
+    internal void Schedule(TopP6WaveCannon2State s, AiManager ai, IReadOnlyList<PartyRole>? cornerOrder = null)
     {
         state = s;
-        var ai = new AiManager(world);
+        corners = cornerOrder;
 
-        ai.Move(2f, Corners(6, 9));
-        ai.Move(10.5f, Corners(4, 11));
+        if (cornerOrder == null)
+        {
+            ai.Move(2f, Corners(6, 9));
+            ai.Move(10.5f, Corners(4, 11));
+        }
+        else
+        {
+            ai.Move(2, Corners(6, 9), _ => 9.45f, jitter: 0, arrivalTime: 9.45f, precise: true);
+            ai.Move(10.5f, Corners(4, 11), _ => 11.7f, jitter: 0, arrivalTime: 11.7f, precise: true);
+        }
 
         if (state.InFirst)
         {
@@ -33,11 +43,9 @@ public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
             ai.Move(16.5f, Split(11, 1, -10));
             ai.Move(18.5f, Split(9, 1, -8));
         }
-        ai.Move(20f, WildChargeStack, jitter: .9f, arrivalTime: 27f);
-    }
-
-
-    private ISwapStep RolesOnCorners()
+        if (cornerOrder == null) ai.Move(20f, WildChargeStack, jitter: .9f, arrivalTime: 27f);
+        else ai.Move(23.2f, WildChargeStack, _ => 27f, jitter: 0, arrivalTime: 27f, precise: true);
+    }    private ISwapStep RolesOnCorners()
     {
         return AiMove.Create(
             new(1f, -1f),
@@ -48,7 +56,7 @@ public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
             new(1f, 1f),
             new(1f, -1f),
             new(-1f, -1f)
-        ).NaturalOrder();
+        ).Assignments(corners);
     }
 
     private ISwapStep SupportOnCorners()
@@ -58,7 +66,7 @@ public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
             new(-1f, 1f),
             new(-1f, -1f),
             new(1f, 1f)
-        ).NaturalOrder();
+        ).Assignments(corners);
     }
 
     public Func<IAiMove> Corners(float inFirst, float outFirst)
@@ -77,10 +85,7 @@ public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
     {
         return () => SupportOnCorners()
             .ApplyPositions(AdjustSupport(right, front));
-    }
-
-
-    private IAiMove WildChargeStack()
+    }    private IAiMove WildChargeStack()
     {
         return AiMove.Create(
             new(0, 9), new(0, 9),
@@ -91,10 +96,7 @@ public sealed class TopP6WaveCannon2Ai : IScenarioAi<TopP6WaveCannon2State>
             new(0, 11),
             new(0, 11)
         );
-    }
-
-
-    public Action<IAiPositions> AdjustDps(float dist)
+    }    public Action<IAiPositions> AdjustDps(float dist)
     {
         return p =>
         {

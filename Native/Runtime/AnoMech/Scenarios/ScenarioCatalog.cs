@@ -21,6 +21,9 @@ using AnoMech.Scenarios.Fru.P4CrystallizeTime;
 using AnoMech.Scenarios.Fru.P4DarklitDragonsong;
 using AnoMech.Scenarios.Fru.P5FulgentBlade;
 using AnoMech.Scenarios.Fru.P5ParadiseRegained;
+using AnoMech.Scenarios.Tea;
+using AnoMech.Scenarios.Tea.P3AlexanderPrime;
+using AnoMech.Scenarios.Top;
 using AnoMech.Scenarios.Top.P2PartySynergy;
 using AnoMech.Scenarios.Top.P5Delta;
 using AnoMech.Scenarios.Top.P5Omega;
@@ -126,5 +129,21 @@ public sealed class ScenarioCatalog
         new DragonsongP6WrothFlamesScenario(),
         new DragonsongP6TouchdownScenario(),
         new DragonsongP7Scenario(),
+        new TopRun(),
+        new TopP1StackChasesFire(),
+        new TopP1FireChasesStack(),
+        new TopPantokratorStackChasesFire(),
+        new TopPantokratorFireChasesStack(),
+        new TopTwinsOpening(),
+        new TopIntermissionOpening(),
+        new TopHelloWorldOpening(),
+        new TopMonitorOpening(),
+        new TopP4Opening(),
+        new TopP5Opening(),
+        new TopP6Opening(),
+        new TeaP1OpeningScenario(),
+        new TeaP2OpeningScenario(),
+        new TeaP3AlexanderPrimeScenario(),
+        new TeaP4OpeningScenario(),
     ]);
 }

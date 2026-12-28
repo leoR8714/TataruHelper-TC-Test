@@ -800,7 +800,55 @@ public class DragonsongP6ScenarioTests
             Assert.That(Math.Min(Vector3.Distance(position, new Vector3(-22, 0, 0)),
                 Vector3.Distance(position, new Vector3(22, 0, 0))), Is.LessThan(22f));
         Assert.That(DragonsongP6MoguAi.MortalVowSpreadSpot(role, false),
-            Is.EqualTo(Bearing((int)role * 45f, 8f)));
+            Is.EqualTo(DragonsongP6MoguAi.MortalVowSpreadSpot(role)));
+        Assert.That(Vector3.Distance(DragonsongP6MoguAi.MortalVowSpreadSpot(PartyRole.MeleeDpsA),
+            DragonsongP6MoguAi.MortalVowSpreadSpot(PartyRole.CasterDps)), Is.GreaterThan(5f));
+    }
+
+    [TestCase(31, false)]
+    [TestCase(2026, true)]
+    public void WrothFlamesMarksAllEightByStatusAndReleasesOnlyItsOwnSigns(int seed, bool manual)
+    {
+        const float start = DragonsongP6State.FlamesAt - 62f;
+        const float end = DragonsongP6State.FlamesResolveAt - 62f;
+        var checks = 0;
+        var run = ScenarioRun.Execute(typeof(DragonsongP6WrothFlamesScenario), 0, seed, new()
+        {
+            StopAt = end + .5f, PlayerRole = PartyRole.MeleeDpsB,
+            Probe = p =>
+            {
+                var party = p.World.Party;
+                var player = p.Member(PartyRole.MeleeDpsB)!;
+                if (p.Crossed(start - .2f))
+                {
+                    if (manual) party.Mark(Sign.Square, player);
+                    ++checks;
+                }
+                if (p.Crossed(start + .2f))
+                {
+                    var members = party.AllMembers().ToArray();
+                    Assert.That(members, Has.Length.EqualTo(8));
+                    foreach (var member in members)
+                    {
+                        var sign = Enum.GetValues<Sign>().Single(s => party.HasMark(s, member));
+                        if (manual && member == player) Assert.That(sign, Is.EqualTo(Sign.Square));
+                        else if (member.HasStatus(StatusId.SpreadingFlames)) Assert.That(sign, Is.InRange(Sign.Attack1, Sign.Attack4));
+                        else if (member.HasStatus(StatusId.EntangledFlames)) Assert.That(sign, Is.InRange(Sign.Bind1, Sign.Bind2));
+                        else Assert.That(sign, Is.InRange(Sign.Ignore1, Sign.Ignore2));
+                    }
+                    ++checks;
+                }
+                if (p.Crossed(end + .3f))
+                {
+                    foreach (var member in party.AllMembers())
+                    foreach (var sign in Enum.GetValues<Sign>())
+                        Assert.That(party.HasMark(sign, member), Is.EqualTo(manual && member == player && sign == Sign.Square));
+                    ++checks;
+                }
+            }
+        });
+        Assert.That(run.Passed, Is.True, run.ToString);
+        Assert.That(checks, Is.EqualTo(3));
     }
 
     // D1 is poisoned and walks off before the first pass: the vow goes off with nobody in it.

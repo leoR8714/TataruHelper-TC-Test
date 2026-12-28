@@ -14,6 +14,7 @@ public interface IRuntimeControlAdapter
     long Revision { get; }
     RuntimeSnapshot Capture();
     void RequestRaidbossEvents() { }
+    PracticeActPage? ReadActHits(string? pull, int next) => null;
     void Tick();
     void Begin(ControlCommand command, Action<ControlOutcome> completed);
 }
@@ -298,12 +299,20 @@ public sealed class ControlRuntime : IDisposable
                 if (tokens.Contains(ControlContract.CueFeature, StringComparer.Ordinal)) connection.Cues = connection.Teaching = true;
                 if (tokens.Contains(ControlContract.TeachingFeature, StringComparer.Ordinal)) connection.Teaching = true;
                 if (tokens.Contains(ControlContract.FormationFeature, StringComparer.Ordinal)) connection.Formation = true;
+                if (tokens.Contains(ControlContract.AiBonusesFeature, StringComparer.Ordinal)) connection.AiBonuses = true;
                 if (tokens.Contains(ControlContract.CasterMobileCastFeature, StringComparer.Ordinal)) connection.CasterMobileCast = true;
                 if (tokens.Contains(ControlContract.BriefingFeature, StringComparer.Ordinal)) connection.Briefing = true;
                 if (tokens.Contains(ControlContract.LastRunFeature, StringComparer.Ordinal)) connection.LastRun = true;
                 if (tokens.Contains(ControlContract.PracticeOptionsFeature, StringComparer.Ordinal)) connection.PracticeOptions = true;
                 if (tokens.Contains(ControlContract.LimitBreakControlFeature, StringComparer.Ordinal)) connection.LimitBreakControl = true;
-                return Reply(true, "status", "Framework snapshot.");
+                var response = Reply(true, "status", "Framework snapshot.");
+                foreach (var token in tokens)
+                {
+                    if (!PracticeActPage.TryRequest(token, out var pull, out var next)) continue;
+                    response.snapshot.actHits = adapter?.ReadActHits(pull, next);
+                    break;
+                }
+                return response;
             }
             if (request.operation == "receipt")
             {
@@ -328,6 +337,8 @@ public sealed class ControlRuntime : IDisposable
             string? rejection = null;
             if (command.runtimeId != runtimeId || command.expectedGeneration != generation) rejection = PracticeFault.Stale.Message;
             else if (!published.capabilities.Contains("command." + command.action, StringComparer.Ordinal)) rejection = PracticeFault.Rejected.Message;
+            else if (command.action is "setAiBonuses" or "setAiPresentation" && command.aiBonuses?.IsValid() != true)
+                rejection = PracticeFault.Rejected.Message;
             else if (command.action == "setNpc" && (command.npc == null || !published.capabilities.Contains("npc." + command.npc.operation, StringComparer.Ordinal))) rejection = PracticeFault.Rejected.Message;
             else if (queue.Count >= MaximumQueue) rejection = PracticeFault.Busy.Message;
             else if (string.IsNullOrWhiteSpace(command.action) || command.action.Length > 64 || command.dutyId?.Length > 128 || command.phaseId?.Length > 128) rejection = "Invalid command fields.";
@@ -355,7 +366,7 @@ public sealed class ControlConnection
 {
     private readonly ControlRuntime runtime;
     internal readonly string Session = Guid.NewGuid().ToString("D");
-    internal bool Handshaken, Briefing, LastRun, Formation, CasterMobileCast, PracticeOptions, LimitBreakControl, DesktopRooms, Teaching, Cues, Raidboss, Diagnostics;
+    internal bool Handshaken, Briefing, LastRun, Formation, AiBonuses, CasterMobileCast, PracticeOptions, LimitBreakControl, DesktopRooms, Teaching, Cues, Raidboss, Diagnostics;
     internal ControlConnection(ControlRuntime runtime) => this.runtime = runtime;
     public ControlResponse Process(ControlRequest request) => runtime.Process(this, request);
 }

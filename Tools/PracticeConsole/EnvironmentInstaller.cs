@@ -28,7 +28,7 @@ namespace Moniqi.Desktop
         {
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("release.json"))
             {
-                if (stream == null) throw new InvalidOperationException("請使用附有發布清單的控制台。");
+                if (stream == null) throw new InvalidOperationException("請使用附有發布清單的控制臺。");
                 using (var text = new StreamReader(stream))
                 {
                     var release = Parse(text.ReadToEnd());
@@ -280,7 +280,7 @@ namespace Moniqi.Desktop
                 var source = string.IsNullOrWhiteSpace(url) ? release.pluginUrl : url.Trim();
                 var fallback = customOverride ? null : release.FeedPackageUrl;
                 if (string.IsNullOrWhiteSpace(source)) source = fallback;
-                if (string.IsNullOrWhiteSpace(source)) throw new IOException("缺少配套外掛。請將 " + release.ArchiveName + " 放回控制台旁，或填寫該版本的 HTTPS 下載地址。");
+                if (string.IsNullOrWhiteSpace(source)) throw new IOException("缺少配套外掛。請將 " + release.ArchiveName + " 放回控制臺旁，或填寫該版本的 HTTPS 下載地址。");
                 zip = await Fetch("練習外掛", source, release.pluginHash, progress, fallback);
             }
             Stage(destination, temp => {

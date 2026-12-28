@@ -64,10 +64,9 @@ public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5Wr
             [state.LiquidTarget] = (g + 135f, 15f),
         };
         if (!greenHasAltar) spoke[state.AltarTarget] = (g + 225f, 15f);
-        var free = new Queue<float>(new[] { 0f, 45f, 90f, 225f, 270f, 315f }
-            .Where(b => greenHasAltar || b != 225f).Select(b => g + b));
-        foreach (var role in Enum.GetValues<PartyRole>().Where(r => !spoke.ContainsKey(r)))
-            spoke[role] = (free.Dequeue(), Inner);
+        var free = new[] { 0f, 45f, 90f, 225f, 270f, 315f }
+            .Where(b => greenHasAltar || b != 225f).Select(b => g + b).ToArray();
+        AssignNearbySpokes(spread, spoke, free);
         ai.Move(When(TwistersActiveAt - 0.1f), () => ByRole(role => Bearing(spoke[role].Bearing, spoke[role].R)), arrivalTime: When(ProteansAt - 1.2f));
 
         // The green bait stays south until both dragons have locked their lanes.
@@ -99,6 +98,33 @@ public sealed class DragonsongP5WrathOfTheHeavensAi : IScenarioAi<DragonsongP5Wr
         ai.Move(When(ReappearAt + 0.6f), () => DragonsongP5Finale.Spots(swapped: false), casterArrivalTime: When(ReappearAt + 6f));
         foreach (var offset in new[] { 4.1f, 6.1f })
                 ai.Move(When(HeavenlyHeelCastAt + offset), () => DragonsongP5Finale.Spots(DragonsongFight.Of(world)?.HeelMightHolder != PartyRole.MainTank), sprint: true);
+    }
+
+    private static void AssignNearbySpokes(Dictionary<PartyRole, float> spread,
+        Dictionary<PartyRole, (float Bearing, float R)> spoke, float[] free)
+    {
+        var roles = spread.Keys.Where(r => !spoke.ContainsKey(r)).OrderBy(r => spread[r]).ToArray();
+        var best = new float[roles.Length];
+        var bestCost = float.PositiveInfinity;
+        void Assign(int index, float cost)
+        {
+            if (cost >= bestCost) return;
+            if (index == roles.Length)
+            {
+                bestCost = cost;
+                free.CopyTo(best, 0);
+                return;
+            }
+            for (var i = index; i < free.Length; ++i)
+            {
+                var turn = MathF.IEEERemainder(free[i] - spread[roles[index]], 360);
+                (free[index], free[i]) = (free[i], free[index]);
+                Assign(index + 1, cost + turn * turn);
+                (free[index], free[i]) = (free[i], free[index]);
+            }
+        }
+        Assign(0, 0);
+        for (var i = 0; i < roles.Length; ++i) spoke[roles[i]] = (best[i], Inner);
     }
 
     // In Ser Grinnaux's frame (him 9y north): the Thunderstruck two 5y out on his far side, 8y apart, the

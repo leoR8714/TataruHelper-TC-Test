@@ -50,13 +50,27 @@ namespace Moniqi.Desktop
         }
     }
 
-    public sealed class Preferences
+    // DieMoe reader fields stay at the original settings root so an upgrade can
+    // still remove or update the exact component previously registered there.
+    public class ActPreferences
+    {
+        public string detectedActAddress { get; set; }
+        public string detectedActRoot { get; set; }
+        public string actReaderState { get; set; }
+        public string actReaderRoot { get; set; }
+        public string actReaderHash { get; set; }
+        public string cactbotAddress { get; set; }
+        public string actPageId { get; set; }
+        public string actStyle { get; set; }
+    }
+
+    public sealed class Preferences : ActPreferences
     {
         public bool actTimeline { get; set; } = true;
         public bool actMeter { get; set; } = true;
         public bool cactbotVoice { get; set; }
-        public string cactbotAddress { get; set; }
         public int theme { get; set; }
+        public bool christmasThemeApplied { get; set; }
         public string alias { get; set; } = "冒險者";
         public string game { get; set; } = "";
         public string updateSource { get; set; } = "";
@@ -67,8 +81,19 @@ namespace Moniqi.Desktop
         public int seedMode { get; set; }
         public int fixedSeed { get; set; } = 2026;
         public DragonsongTarget[] dragonsongTargets { get; set; }
-        public string actPageId { get; set; }
-        public string actStyle { get; set; } = "";
+        public string actCalloutMode { get; set; }
+        public string lastCalloutMode { get; set; }
+        public string actProvider { get; set; }
+        public ActPreferences cafeAct { get; set; }
+        public bool desktopPanels { get; set; }
+        public double? panelLeft { get; set; }
+        public double? panelTop { get; set; }
+        public Dictionary<string, string> actChairVoices { get; set; }
+        public Dictionary<string, string> actChairOptions { get; set; }
+        public Dictionary<string, string> chairProfileHashes { get; set; }
+        public bool chairRules { get; set; } = true;
+        public bool chairBeeps { get; set; } = true;
+        public int actTriggerPort { get; set; } = ActSpeech.DefaultPort;
         public bool edenAutoEnabled { get; set; }
     }
 
@@ -100,8 +125,12 @@ namespace Moniqi.Desktop
         private readonly string settingsPath = Path.Combine(EnvironmentInstaller.DataPath, "settings.json");
         private static readonly string[] MeterPresets = PracticeOverlayFiles.MeterPresets;
         private readonly ActOverlays overlays = new ActOverlays();
+        private readonly ActSpeech speech = new ActSpeech();
         private LastRunSnapshot lastRun;
         private string lastRuntime;
+        private bool IsCafe => CalloutChoice.SelectedIndex == 1;
+        private string ActName => IsCafe ? "咖啡 ACT" : "呆萌 ACT";
+        private ActPreferences ActProfile => IsCafe ? settings.cafeAct ??= new ActPreferences() : settings;
         private string VoiceEndpoint => string.IsNullOrWhiteSpace(VoiceAddress.Text) ? OverlayConnection.DefaultAddress : VoiceAddress.Text.Trim();
         private int page;
         private DateTime nextConnect;
@@ -157,18 +186,24 @@ namespace Moniqi.Desktop
         private static readonly string[] Jobs = { "騎士", "武僧", "戰士", "龍騎士", "吟遊詩人", "白魔法師", "黑魔法師", "", "召喚師", "學者", "", "忍者", "機工士", "暗黑騎士", "占星術士", "武士", "赤魔法師", "", "絕槍戰士", "舞者", "釤鐮客", "賢者", "蝰蛇劍士", "繪靈法師" };
         private static string JobName(int id) => id >= 19 && id <= 42 ? Jobs[id - 19] : "隊員";
 
-        private static readonly string[] PageTitles = { "副本練習", "戰績歷史", "環境設定", "聯機房間" };
+        private static readonly string[] PageTitles = { "副本練習", "戰績歷史", "環境設定", "聯機房間", "遊戲大廳" };
         private static readonly string[] PageIcons =
         {
             "pack://application:,,,/MoniqiConsole;component/UiIcons/nav_cockpit.png",
             "pack://application:,,,/MoniqiConsole;component/UiIcons/nav_meter.png",
             "pack://application:,,,/MoniqiConsole;component/UiIcons/nav_setup.png",
             "pack://application:,,,/MoniqiConsole;component/UiIcons/nav_rooms.png",
+            "pack://application:,,,/MoniqiConsole;component/UiIcons/nav_teaching.png",
         };
+        private const int ChristmasTheme = 4;
+        private static int StartupTheme(Preferences saved) => saved.christmasThemeApplied
+            ? Math.Max(0, Math.Min(ChristmasTheme, saved.theme))
+            : ChristmasTheme;
 
         public ConsoleWindow(bool launchPractice = false, bool launchSoil = false)
         {
             InitializeComponent();
+            InitializeGameHall();
             ReadInstalledBuild();
             var releaseVer = UpdateInspection.Display(typeof(ConsoleWindow).Assembly.GetName().Version.ToString());
             Title = "塔塔露幫手 · v" + releaseVer;
@@ -176,15 +211,19 @@ namespace Moniqi.Desktop
             {
                 try { bundledNotes = GitHubReleaseNews.Preview(ReleaseInfo.Read().updateNotes); }
                 catch { }
-                VersionBadgeText.Text = "v" + releaseVer + " · 絕境戰練習台";
+                VersionBadgeText.Text = "v" + releaseVer + " · 絕境戰練習臺";
             }
             try { settings = json.Deserialize<Preferences>(File.ReadAllText(settingsPath)) ?? new Preferences(); }
             catch { settings = new Preferences(); }
+            if (string.IsNullOrWhiteSpace(settings.actStyle)) settings.actStyle = "bars";
+            BabyChairVoice.ApplyShortcut(settings, Environment.GetCommandLineArgs().Skip(1).ToArray(), AppDomain.CurrentDomain.BaseDirectory);
             InitializeDragonsongTargets();
 
             PracticeOverlayFiles.Install();
             overlays.Status += message => OverlayStatus.Text = message;
+            overlays.Display += PresentPanels;
             VoiceAddress.Text = string.IsNullOrWhiteSpace(settings.cactbotAddress) ? OverlayConnection.DefaultAddress : settings.cactbotAddress;
+            DesktopPanels.IsChecked = overlays.DesktopOnly = settings.desktopPanels;
             ActTimeline.IsChecked = settings.actTimeline;
             ActMeter.IsChecked = settings.actMeter;
             ActStyle.ItemsSource = MeterPresets;
@@ -194,6 +233,15 @@ namespace Moniqi.Desktop
             if (!Guid.TryParseExact(settings.actPageId, "N", out _)) settings.actPageId = Guid.NewGuid().ToString("N");
             ActStyle.Text = settings.actStyle;
             SpeakLive.IsChecked = requestRaidboss = settings.cactbotVoice;
+            CalloutChoice.SelectedIndex = settings.actProvider == "cafe" || settings.actProvider == null &&
+                (settings.actCalloutMode is "cafe" or "raidboss" || settings.cactbotVoice) ? 1 : 0;
+            // Old cactbotVoice keeps the previous OverlayPlugin raidboss path. New TTS is opt-in.
+            CalloutsEnabled.IsChecked = settings.actCalloutMode is "cafe" or "diemoe";
+            LocalCallouts.IsChecked = settings.actCalloutMode == "local";
+            speech.Status += text => SpeechReceipt.Text = text;
+            speech.ChairVoices = settings.actChairVoices;
+            InitializeChair();
+            ConfigureCallouts();
             client = new ControlClient(Encode, s => json.Deserialize<ControlResponse>(s), sharePipeBetweenPolls: true);
 
             syncingOptions = true;
@@ -216,9 +264,10 @@ namespace Moniqi.Desktop
             }
 
             initialized = true;
-            Theme.SelectedIndex = Math.Max(0, Math.Min(3, settings.theme));
+            Theme.SelectedIndex = StartupTheme(settings);
             ApplyThemePalette(Theme.SelectedIndex);
-            SelectPage(0);
+            var startup = Environment.GetCommandLineArgs().Skip(1).FirstOrDefault();
+            SelectPage(startup == "--diemoe" ? 2 : Environment.GetCommandLineArgs().Contains("--game-hall") ? 4 : 0);
             UpdateDutyBanner();
 
             timer.Tick += (s, e) => Refresh();
@@ -243,14 +292,21 @@ namespace Moniqi.Desktop
                 timer.Stop();
                 StopNews();
                 client.Dispose();
+                gameHall?.Stop();
                 gameClaim?.Dispose();
                 overlays.StopPreview();
+                overlays.Display -= PresentPanels;
+                actLink.Dispose();
                 ObserveAct(null);
+                speech.Stop();
+                practicePanel?.Close();
+                chairTone.Dispose();
                 Save();
             };
         }
 
         private volatile bool requestRaidboss;
+        private readonly PracticeActLink actLink = new PracticeActLink();
 
         private string Encode(ControlRequest request)
         {
@@ -270,6 +326,10 @@ namespace Moniqi.Desktop
                     request.queryCommandId += "+" + ControlContract.PracticeOptionsFeature;
                 if (current?.capabilities?.Contains(ControlContract.LimitBreakControlFeature) == true)
                     request.queryCommandId += "+" + ControlContract.LimitBreakControlFeature;
+                if (current?.capabilities?.Contains(ControlContract.AiBonusesFeature) == true)
+                    request.queryCommandId += "+" + ControlContract.AiBonusesFeature;
+                if (current?.capabilities?.Contains(PracticeActPage.Feature) == true)
+                    request.queryCommandId += "+" + (actLink.Request ?? PracticeActPage.Feature);
                 if (current?.capabilities?.Contains(ControlContract.BriefingFeature) == true)
                     request.queryCommandId += "+" + ControlContract.BriefingFeature;
                 if (current?.capabilities?.Contains(ControlContract.LastRunFeature) == true)
@@ -286,6 +346,7 @@ namespace Moniqi.Desktop
             var body = (Dictionary<string, object>)writer.DeserializeObject(text);
             var fields = (Dictionary<string, object>)body["command"];
             if (request.command.action != "setPartySetup") { fields.Remove("partyJobs"); fields.Remove("dancePartnerSeat"); }
+            if (request.command.action != "setAiBonuses" && request.command.action != "setAiPresentation") fields.Remove("aiBonuses");
             if (request.command.action != "setPresentation" && !UsesRoomAlias(request.command.action)) fields.Remove("playerAlias");
             if (request.command.action != "setPracticeOptions") fields.Remove("practiceOptions");
             if (request.command.action != "setLimitBreak") fields.Remove("limitBreakControl");
@@ -301,9 +362,15 @@ namespace Moniqi.Desktop
         {
             settings.cactbotVoice = SpeakLive.IsChecked == true;
             settings.cactbotAddress = VoiceEndpoint;
+            settings.actProvider = IsCafe ? "cafe" : "diemoe";
+            settings.actCalloutMode = SelectedCallout == CalloutMode.Off
+                ? (SpeakLive.IsChecked == true ? "raidboss" : "off")
+                : SelectedCallout.ToString().ToLowerInvariant();
             settings.actTimeline = ActTimeline.IsChecked == true;
             settings.actMeter = ActMeter.IsChecked == true;
+            settings.desktopPanels = DesktopPanels.IsChecked == true;
             settings.theme = Theme.SelectedIndex;
+            settings.christmasThemeApplied = true;
             settings.alias = Alias.Text.Trim();
             settings.game = GamePath.Text;
             if (SelectedChannel == PracticeChannel.Soil) settings.soilUrl = PluginUrl.Text;
@@ -352,8 +419,8 @@ namespace Moniqi.Desktop
         {
             if (page != index) PageScroll.ScrollToTop();
             page = index;
-            var panels = new FrameworkElement[] { Practice, MeterPage, SetupPage, RoomsPage };
-            var tabs = new[] { PracticeTab, MeterTab, SetupTab, RoomsTab };
+            var panels = new FrameworkElement[] { Practice, MeterPage, SetupPage, RoomsPage, gameHall };
+            var tabs = new[] { PracticeTab, MeterTab, SetupTab, RoomsTab, gameHallTab };
             for (int i = 0; i < panels.Length; i++)
             {
                 bool active = i == index;
@@ -426,13 +493,21 @@ namespace Moniqi.Desktop
                     "#3DB89A", "#57CCAF", "#7EE0C7", "#243DB89A", "#081713", "#62D4B7",
                     "#1FE05D68", "#59E05D68", "#F28B94", "#314247", "#4489A1A4"
                 },
-                // 3: 浅色 (Porcelain Ivory & Royal Bronze)
+                // 3: 淺色 (Porcelain Ivory & Royal Bronze)
                 new[]
                 {
                     "#EAECEF", "#FFFFFF", "#D8DCE5", "#F0F2F6", "#F5F6F9", "#FFFFFF", "#F7F8FB", "#F3F5F8",
                     "#EBEEF3", "#E1E5ED", "#DCE0E9", "#BFC6D6", "#181D27", "#343D4F", "#667085",
                     "#B88022", "#CA9232", "#A47019", "#1EB88022", "#FFFFFF", "#9C6A14",
                     "#16D93848", "#52D93848", "#C92A3A", "#C7CEDB", "#55667085"
+                },
+                // 4: 聖誕
+                new[]
+                {
+                    "#FBFAFA", "#F7FFFFFF", "#EAE6E6", "#F5FFFFFF", "#F8F6F6", "#FEFDFD", "#F8F6F6", "#FFFFFF",
+                    "#F4EFF0", "#F0E7E9", "#E5DFE0", "#D1C4C7", "#292729", "#484446", "#71696B",
+                    "#87565F", "#744750", "#7E535C", "#F1E8EB", "#FFFFFF", "#785159",
+                    "#FBF3F3", "#E1C7C8", "#914949", "#BDB4B6", "#78A28F93"
                 }
             };
             var keys = new[]
@@ -445,13 +520,23 @@ namespace Moniqi.Desktop
             var colors = palettes[Math.Max(0, Math.Min(palettes.Length - 1, themeIndex))];
             for (int i = 0; i < keys.Length; i++)
                 Application.Current.Resources[keys[i]] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colors[i]));
+            bool christmas = themeIndex == ChristmasTheme;
+            var app = Application.Current.Resources;
+            if (christmas)
+            {
+                app["Canvas"] = FindResource("ChristmasPaper");
+                app["RailBg"] = FindResource("ChristmasRail");
+                app["AccentSoft"] = FindResource("ChristmasSelection");
+            }
+            Resources["ChristmasVisibility"] = christmas ? Visibility.Visible : Visibility.Collapsed;
+            TitleIcon.Visibility = christmas ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void ThemeChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!initialized) return;
             ApplyThemePalette(Theme.SelectedIndex);
-            foreach (var b in new[] { Autoplay, CasterMobileCast, God, Teaching, Briefing, RoomBriefing })
+            foreach (var b in new[] { Autoplay, CasterMobileCast, God, Teaching, Briefing, RoomBriefing, RoomPersonalProtection })
                 if (b != null) b.DataContext = null;
             formationKey = null;
             displayedRun = null;
@@ -497,6 +582,8 @@ namespace Moniqi.Desktop
         {
             if (duty.id == "dragonsong") return "龍詩絕境戰";
             if (duty.id == "fru") return "伊甸絕境戰";
+            if (duty.id == "top") return "歐米茄絕境驗證戰";
+            if (duty.id == "tea") return "亞歷山大絕境戰";
             if (duty.id == "uwu") return "神兵絕境戰";
             return duty.name;
         }
@@ -529,6 +616,18 @@ namespace Moniqi.Desktop
                 DutyBannerTitle.Text = "光暗未來絕境戰 (絕伊甸)";
                 DutySyncBadge.Text = "Lv.100 · i735 滿嵌食物 · 4級寶藥";
             }
+            else if (key == "top")
+            {
+                if (DutyBannerCategory != null) DutyBannerCategory.Text = "ULTIMATE RAID · 絕歐米茄 TOP";
+                DutyBannerTitle.Text = "歐米茄絕境驗證戰";
+                DutySyncBadge.Text = "Lv.90 · i635 練習配裝 · 無食物";
+            }
+            else if (key == "tea")
+            {
+                if (DutyBannerCategory != null) DutyBannerCategory.Text = "ULTIMATE RAID · 絕亞歷山大 TEA";
+                DutyBannerTitle.Text = "亞歷山大絕境戰";
+                DutySyncBadge.Text = "Lv.80 · i475 · P3 可練習 · 其餘階段僅入口";
+            }
             else if (key == "uwu")
             {
                 if (DutyBannerCategory != null) DutyBannerCategory.Text = "ULTIMATE RAID · 絕神兵 UWU";
@@ -539,7 +638,7 @@ namespace Moniqi.Desktop
             {
                 if (DutyBannerCategory != null) DutyBannerCategory.Text = "TRAINING GROUND · 木人演練";
                 DutyBannerTitle.Text = "木人練習場";
-                DutySyncBadge.Text = "90 級 · 裝等 605 / 100 級 · 裝等 735";
+                DutySyncBadge.Text = "80 級 · 裝等 475 / 90 級 · 裝等 605 / 100 級 · 裝等 735";
             }
             else
             {
@@ -1008,12 +1107,15 @@ namespace Moniqi.Desktop
             var jobs = current?.practiceJob?.supportedJobs ?? new PracticeJobOption[0];
             var edenCombat = Id(Duty) == "fru" && Id(Phase)?.StartsWith("FruEncounterScenario", StringComparison.Ordinal) == true;
             RenderFormation(view, edenCombat);
-            Options(Job, jobs.Where(j => j.available && (!edenCombat || j.level == 100))
+            var dutyId = Id(Duty);
+            Options(Job, jobs.Where(j => j.available && (!edenCombat || j.level == 100) &&
+                    (dutyId != "top" || j.jobId == 0 || j.level == 90) &&
+                    (dutyId != "tea" || j.jobId == 0 || j.level == 80))
                 .Select(j => new Option(j.jobId + "/" + j.level, j.name, j.jobId)),
                 current?.practiceJob?.effectiveJob + "/" + current?.practiceJob?.effectiveLevel);
 
             bool preparingSummoner = !RoomDisplay.InRoom(current) && (current?.state == "offline" || current?.state == "ready") &&
-                (Id(Duty) == "dragonsong" || Id(Duty) == "fru" || Id(Duty) == "training") &&
+                (dutyId == "dragonsong" || dutyId == "fru" || dutyId == "training" || dutyId == "top" || dutyId == "tea") &&
                 (Id(Job)?.StartsWith("27/", StringComparison.Ordinal) == true || current?.practiceJob?.effectiveJob == 27);
             SummonerEntryHint.Visibility = preparingSummoner ? Visibility.Visible : Visibility.Collapsed;
             if (preparingSummoner)
@@ -1048,6 +1150,8 @@ namespace Moniqi.Desktop
 
             RenderRoom(view);
             RenderTacticalSwitchesAndOptions(view);
+            RenderAiBonuses(view);
+            RefreshGameHall();
             RenderCombatStatsPanel();
             UpdateHud(waitingForPull, countingDown);
 
@@ -1136,19 +1240,17 @@ namespace Moniqi.Desktop
             Autoplay.ToolTip = roomAi ? RoomAiHint.Text : "由 AI 接管主控角色走位與輸出";
             bool casterMobile = current?.casterMobileCast != false;
             StyleIconToggle(CasterMobileCast, view.Can("setCasterMobileCast"), casterMobile, "ic_mobilecast.png", "移動施法");
-            StyleIconToggle(God, view.Can("setInvincible"), current?.invincible == true, "ic_invincible.png", "無敵模式");
+            var protection = roomAi ? current?.room?.host == true ? "自己和 AI 無敵" : "個人無敵" : "無敵模式";
+            StyleIconToggle(God, view.Can("setInvincible"), current?.invincible == true, "ic_invincible.png", protection);
             StyleIconToggle(Teaching, view.Can("setTeaching"), current?.teachingEnabled == true, "ic_guide.png", "場地指引");
             var canBrief = view.Can("setBriefing");
             var briefEnabled = current?.briefingEnabled == true;
             StyleIconToggle(Briefing, canBrief, briefEnabled, "ic_guide.png", "機制簡述");
             StyleIconToggle(RoomBriefing, canBrief, briefEnabled, "ic_guide.png", "個人機制簡述");
-
-            bool canSpeed = view.Can("setSpeed");
-            SpeedSlider.IsEnabled = canSpeed;
-            HudSpeedButton.IsEnabled = canSpeed;
-            float liveSpeed = current?.speed > 0 ? current.speed : 1.0f;
-            HudSpeedText.Text = liveSpeed.ToString("0.00", CultureInfo.InvariantCulture) + "x";
-            HudSpeedButton.SetResourceReference(BorderBrushProperty, Math.Abs(liveSpeed - 1.0f) > 0.02f ? "Gold" : "Line");
+            RoomPersonalProtection.Visibility = RoomDisplay.InRoom(current) ? Visibility.Visible : Visibility.Collapsed;
+            StyleIconToggle(RoomPersonalProtection, view.Can("setInvincible"), current?.invincible == true, "ic_invincible.png", protection);
+            RoomPersonalProtection.ToolTip = God.ToolTip = roomAi ? current?.room?.host == true
+                ? "保護自己和 AI 隊友，不影響其他玩家。" : "只保護自己，仍記錄失誤。" : "致死傷害免死";
 
             RenderLimitBreakControls(view);
 
@@ -1170,11 +1272,6 @@ namespace Moniqi.Desktop
             syncingOptions = true;
             try
             {
-                if (!SpeedSlider.IsMouseCaptureWithin)
-                {
-                    SpeedSlider.Value = Math.Max(0.20, Math.Min(3.00, Math.Round(liveSpeed * 20.0) / 20.0));
-                    UpdateSpeedLabel(SpeedSlider.Value);
-                }
                 if (opts != null)
                 {
                     SafeModeCheck.IsChecked = opts.safeMode;
@@ -1249,68 +1346,17 @@ namespace Moniqi.Desktop
             button.Content = grid;
         }
 
-        private void UpdateSpeedLabel(double val)
-        {
-            if (SpeedValueText == null) return;
-            SpeedValueText.Text = val.ToString("0.00", CultureInfo.InvariantCulture) + "x";
-            var presets = new[]
-            {
-                new KeyValuePair<Button, double>(SpeedPreset05, 0.5),
-                new KeyValuePair<Button, double>(SpeedPreset075, 0.75),
-                new KeyValuePair<Button, double>(SpeedPreset10, 1.0),
-                new KeyValuePair<Button, double>(SpeedPreset15, 1.5),
-                new KeyValuePair<Button, double>(SpeedPreset20, 2.0)
-            };
-            foreach (var p in presets)
-            {
-                if (p.Key == null) continue;
-                bool match = Math.Abs(val - p.Value) < 0.015;
-                p.Key.SetResourceReference(BackgroundProperty, match ? "AccentSoft" : "CardAlt");
-                p.Key.SetResourceReference(BorderBrushProperty, match ? "Accent" : "Line");
-                p.Key.SetResourceReference(ForegroundProperty, match ? "Gold" : "Ink");
-            }
-        }
-
-        private void SubmitSpeed(double speed)
-        {
-            if (!client.View.Can("setSpeed")) return;
-            float clamped = (float)Math.Max(0.2, Math.Min(3.0, Math.Round(speed * 20.0) / 20.0));
-            client.Submit(new ControlCommand { action = "setSpeed", speed = clamped });
-            Refresh();
-        }
-
-        private void SpeedPresetClicked(object sender, RoutedEventArgs e)
-        {
-            if (!double.TryParse((string)((Button)sender).Tag, NumberStyles.Float, CultureInfo.InvariantCulture, out var val)) return;
-            syncingOptions = true;
-            try { SpeedSlider.Value = val; UpdateSpeedLabel(val); }
-            finally { syncingOptions = false; }
-            SubmitSpeed(val);
-        }
-
-        private void ResetSpeedClicked(object sender, RoutedEventArgs e)
-        {
-            syncingOptions = true;
-            try { SpeedSlider.Value = 1.0; UpdateSpeedLabel(1.0); }
-            finally { syncingOptions = false; }
-            SubmitSpeed(1.0);
-        }
-
-        private void SpeedSliderValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            if (!initialized) return;
-            UpdateSpeedLabel(e.NewValue);
-        }
-
-        private void SpeedSliderCommitted(object sender, EventArgs e)
-        {
-            if (!initialized || syncingOptions) return;
-            SubmitSpeed(SpeedSlider.Value);
-        }
-
         private void RenderLimitBreakControls(ControlClientView view)
         {
             if (LbSet0Btn == null) return;
+            bool inRoom = RoomDisplay.InRoom(current);
+            var destination = inRoom ? RoomLimitBreak : LocalLimitBreak;
+            if (destination.Content != LimitBreakPanel)
+            {
+                (inRoom ? LocalLimitBreak : RoomLimitBreak).Content = null;
+                destination.Content = LimitBreakPanel;
+            }
+            RoomLimitBreak.Visibility = inRoom ? Visibility.Visible : Visibility.Collapsed;
             var lb = current?.limitBreak;
             bool canLb = view.Can("setLimitBreak") && lb?.canAdjust != false;
             LbSet0Btn.IsEnabled = LbSet1Btn.IsEnabled = LbSet2Btn.IsEnabled = LbSet3Btn.IsEnabled = canLb;
@@ -1403,6 +1449,8 @@ namespace Moniqi.Desktop
             if (current == null || c == null || (c.level <= 0 && c.mainStat <= 0))
             {
                 ProfileScopeText.Text = current?.dutyId == "fru" ? "Lv.100 · i735 滿嵌食物同步"
+                    : current?.dutyId == "top" ? "Lv.90 · i635"
+                    : current?.dutyId == "tea" ? "Lv.80 · i475"
                     : current?.dutyId == "uwu" ? "Lv.70 · i375 滿嵌食物同步"
                     : "進場後顯示副本同步屬性";
                 StatLevelWd.Text = current?.practiceJob?.effectiveLevel > 0 ? "Lv." + current.practiceJob.effectiveLevel : "—";
@@ -1904,10 +1952,30 @@ namespace Moniqi.Desktop
         private void ActChanged(object sender, RoutedEventArgs e)
         {
             if (!initialized) return;
-            requestRaidboss = SpeakLive.IsChecked == true;
+            if (ReferenceEquals(sender, CalloutChoice))
+            {
+                actLink.Disconnect();
+                overlays.SwitchProvider();
+                actReaderNote = autoHideEndpoint = null;
+                missingActRoot = false;
+                nextReaderCheck = nextChairSearch = default;
+                SpeechReceipt.Text = OverlayStatus.Text = CopyStatus.Text = "";
+            }
+            if (ReferenceEquals(sender, CalloutsEnabled) && CalloutsEnabled.IsChecked == true)
+                LocalCallouts.IsChecked = false;
+            if (ReferenceEquals(sender, LocalCallouts) && LocalCallouts.IsChecked == true)
+                CalloutsEnabled.IsChecked = false;
+            overlays.DesktopOnly = DesktopPanels.IsChecked == true;
+            ConfigureCallouts();
             Save();
-            if (ReferenceEquals(sender, ActMeter) && ActMeter.IsChecked == true)
+            if (ReferenceEquals(sender, CalloutChoice) || ReferenceEquals(sender, CalloutsEnabled) ||
+                ReferenceEquals(sender, LocalCallouts)) _ = FindChairAsync(true);
+            if (ReferenceEquals(sender, ActMeter) && ActMeter.IsChecked == true ||
+                ReferenceEquals(sender, ActTimeline) && ActTimeline.IsChecked == true)
+            {
+                panelDismissed = false;
                 overlays.TriggerPreview(TimeSpan.FromSeconds(25));
+            }
             ObserveAct(client.View.State == "connected" ? client.View.Snapshot : null);
         }
 
@@ -1915,10 +1983,27 @@ namespace Moniqi.Desktop
         {
             EnsureRunHistoryLoaded();
             var fallbackRun = lastRun ?? runHistory.FirstOrDefault()?.ToSnapshot();
+            if (IsLoaded) _ = FindChairAsync();
+            speech.Observe(snapshot);
+            overlays.DesktopOnly = DesktopPanels.IsChecked == true;
+            overlays.Installation = ActProfile.actReaderRoot ?? ActProfile.detectedActRoot;
+            if (IsLoaded) CheckActReader();
+            bool preview = !ActOverlays.InPull(snapshot) && overlays.PreviewActive;
+            actLink.Bind(ActProfile.actReaderState == "ready" ? ActProfile.actReaderRoot : null);
+            if (ActProfile.actReaderState == "ready")
+                actLink.Observe(snapshot, !overlays.DesktopOnly && ActMeter.IsChecked == true,
+                    !overlays.DesktopOnly && ActTimeline.IsChecked == true, !overlays.DesktopOnly && preview, settings.actStyle);
+            ShowActReaderStatus(snapshot);
+            overlays.KeepPreviewVisible = IsActive && VoiceEndpoint == autoHideEndpoint;
             overlays.Observe(snapshot, VoiceEndpoint, snapshot != null && ActTimeline.IsChecked == true,
-                ActMeter.IsChecked == true, snapshot != null && requestRaidboss, settings.actStyle, settings.actPageId, fallbackRun);
+                ActMeter.IsChecked == true, snapshot != null && SpeakLive.IsChecked == true, settings.actStyle, settings.actPageId, fallbackRun);
+            bool overlayVoice = SpeakLive.IsChecked == true;
+            bool helperVoice = SelectedCallout != CalloutMode.Off;
             VoiceMode.Text = !requestRaidboss ? "" : snapshot?.state == "paused" ? "練習已暫停" :
-                snapshot?.state != "running" ? "等待練習開始" : snapshot.raidboss != null ? "本輪事件由 ACT 的 raidboss 處理" :
+                helperVoice && PracticeCallouts.IsOmega(snapshot) ? snapshot.cues != null ? "已接收絕歐米茄練習提示" : "正在等待絕歐米茄練習提示" :
+                helperVoice && settings.chairRules ? "" : helperVoice && snapshot?.cues != null ? "已接收本輪練習提示" :
+                overlayVoice && snapshot?.raidboss != null ? "本輪事件由 ACT 的 raidboss 處理" :
+                snapshot?.state != "running" ? "等待練習開始" :
                 snapshot.capabilities?.Contains(ControlContract.RaidbossFeature) == true ? "正在連線本輪戰鬥事件" : "請重新載入新版練習外掛";
         }
 
@@ -2187,7 +2272,7 @@ namespace Moniqi.Desktop
                 var desktopDir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
                 var desktop = Path.Combine(desktopDir, "塔塔露幫手 · " + label + "登入.lnk");
                 if (channel == PracticeChannel.Blue)
-                    foreach (var oldName in new[] { "国服副本练习.lnk", "塔塔露帮手 · 副本练习.lnk" })
+                    foreach (var oldName in new[] { "國服副本練習.lnk", "塔塔露幫手 · 副本練習.lnk" })
                     {
                         var legacy = Path.Combine(desktopDir, oldName);
                         if (File.Exists(legacy)) EnvironmentInstaller.MakeShortcut(profile, legacy, true);

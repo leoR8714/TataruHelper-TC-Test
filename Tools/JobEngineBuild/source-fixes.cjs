@@ -148,6 +148,35 @@ function transform(file,input){
  if(file.endsWith('/Data/Jobs/BRD.ts')){
   edit('WIDE_VOLLEY: { id: 111,','WIDE_VOLLEY: { id: 36974,','BRD-wide-volley-uses-current-action-id');
  }
+ if(file.endsWith('/Game/Data/Jobs/MCH.ts')){
+  const punch='\tARM_PUNCH: { id: 16504,';
+  edit(punch,'\tROLLER_DASH: { id: 17206, name: "Roller Dash", label: { zh: "滾輪衝" } },\n'+punch,'MCH-CN-roller-dash');
+  const statuses='export const MCH_STATUSES = ensureRecord<ResourceData>()({';
+  edit(statuses,statuses+'\n\tDISMANTLE: { id: 860, name: "Dismantle", label: { zh: "武裝解除" }, specialDebuff: true },','MCH-CN-dismantle-status');
+ }
+ if(file.endsWith('/Game/Jobs/MCH.ts')){
+  const tactician='makeMCHResource("TACTICIAN", 1, { timeout: 15 });';
+  edit(tactician,tactician+'\nmakeMCHResource("DISMANTLE", 1, { timeout: 10 });','MCH-dismantle-duration');
+  const dismantle='makeAbility_MCH("DISMANTLE", 62, "cd_DISMANTLE", {';
+  edit(dismantle,dismantle+`
+	onApplication: (state, node) => {
+		if (state.nativePartyOwned && [80, 90, 100].includes(state.config.level) && node.targetList.length === 1)
+			state.gainDebuff("DISMANTLE", [node.targetList[0]]);
+	},`,'MCH-owned-dismantle-target');
+  const emptyWildfire='if (!this.hasResourceAvailable("WILDFIRE_HITS")) {';
+  edit(emptyWildfire,emptyWildfire+`
+			if (this.nativePartyOwned) {
+				this.tryConsumeResource("WILDFIRE_SELF");
+				this.tryConsumeResource("WILDFIRE");
+			}`,'MCH-owned-empty-wildfire-expiry');
+  const start='\t\t\t// note that queen is summoned, and grant the requisite number of punches and finishers';
+  edit(start,`			if (state.nativeQueen) return state.nativeQueen.deploy(node);
+`+start,'MCH-owned-queen-deployment');
+  edit('validateAttempt: (state) => state.hasResourceAvailable("QUEEN_PUNCHES"),',
+       'validateAttempt: (state) => state.nativeQueen ? state.nativeQueen.canOverdrive() : state.hasResourceAvailable("QUEEN_PUNCHES"),','MCH-owned-overdrive-window');
+  edit('state.tryConsumeResource("QUEEN_PUNCHES", true);',
+       'if (state.nativeQueen) return state.nativeQueen.overdrive();\n\t\t\tstate.tryConsumeResource("QUEEN_PUNCHES", true);','MCH-owned-overdrive');
+ }
  if(file.endsWith('/Game/Jobs/DRK.ts')){
   // Only a currently active Grit can be released. Keep standalone source validation unchanged.
   edit('validateAttempt: (state) => !state.hasResourceAvailable("GRIT"),\n\tonConfirm: (state) => state.tryConsumeResource("GRIT")',
@@ -155,6 +184,7 @@ function transform(file,input){
        'owned-tanks-release-active-grit');
  }
  if(file.endsWith('/Data/Jobs/DRK.ts')){
+  edit('FLOOD_OF_SHADOW_PET: { name:','FLOOD_OF_SHADOW_PET: { id:17907, name:','DRK-flood-pet-uses-installed-native-action-id');
   edit('CARVE_AND_SPIT_PET: { name:','CARVE_AND_SPIT_PET: { id:17915, name:','DRK-carve-pet-uses-installed-native-action-id');
  }
  if(file.endsWith('/Data/Shared/LimitBreak.ts')){
@@ -163,12 +193,12 @@ function transform(file,input){
  if(file.endsWith('/AST.ts')){
   edit('onApplication: (state) => state.gainStatus("WHEEL_OF_FORTUNE"),',
    `onApplication: (state, node) => {
-        if ((state as any).nativePartyOwned && [90, 100].includes(state.config.level)) state.applyHoT("WHEEL_OF_FORTUNE", node);
+        if ((state as any).nativePartyOwned && [80, 90, 100].includes(state.config.level)) state.applyHoT("WHEEL_OF_FORTUNE", node);
         else state.gainStatus("WHEEL_OF_FORTUNE");
    },`,'AST-owned-collective-unconscious-starts-party-hot');
   edit('state.gainStatus("COLLECTIVE_UNCONSCIOUS_MIT");',
    `state.gainStatus("COLLECTIVE_UNCONSCIOUS_MIT");
-        if ((state as any).nativePartyOwned && [90, 100].includes(state.config.level)) node.setHealTargetCount(state.resources.get("PARTY_SIZE").availableAmount());`,'AST-owned-collective-unconscious-party-size');
+        if ((state as any).nativePartyOwned && [80, 90, 100].includes(state.config.level)) node.setHealTargetCount(state.resources.get("PARTY_SIZE").availableAmount());`,'AST-owned-collective-unconscious-party-size');
  }
  if(file.endsWith('/WHM.ts')){
   edit('import { Modifiers, PotencyModifier }','import { Potency, Modifiers, PotencyModifier }','WHM-bell-expiry-potency-import');
@@ -318,6 +348,24 @@ function transform(file,input){
    'const succorConfirm: EffectFn<SCHState> = (state) => {\n    state.tryConsumeResource("RECITATION");','SCH-group-shield-consumes-recitation');
  }
  if(file.endsWith('/SGE.ts')){
+  const pepsisStart='\t\tif (state.hasResourceAvailable("EUKRASIAN_DIAGNOSIS")) {\n\t\t\tstate.addPepsisPotency("EUKRASIAN_DIAGNOSIS", node);';
+  edit(pepsisStart,`        if ((node as any).nativePepsis) {
+            state.addPepsisPotency("EUKRASIAN_DIAGNOSIS", node);
+            state.addPepsisPotency("EUKRASIAN_PROGNOSIS", node);
+            return;
+        }
+${pepsisStart}`,'SGE-owned-pepsis-confirmed-layers');
+  const pepsisTincture='pepsisPotency.addModifiers(Modifiers.Tincture);\n\t\t}';
+  edit(pepsisTincture,pepsisTincture+`
+        if ((node as any).nativePepsis) {
+            controller.capturePepsis(node, consumedShield, pepsisPotency);
+            return;
+        }`,'SGE-owned-pepsis-direct-recipient-potency');
+  edit('this.tryConsumeResource("ADDERSGALL");',
+   `if ((this as any).nativeAddersgallClock) {
+            const gauge = this.resources.get("ADDERSGALL");
+            if (gauge.available(1)) gauge.consume(1);
+        } else this.tryConsumeResource("ADDERSGALL");`, 'SGE-owned-preserve-recurring-addersgall');
   edit('\t\tif (!this.hasTraitUnlocked("ENHANCED_PHYSIS_II")) {\n\t\t\tconst autoPhysisInfo = getAllResources(this.job).get("AUTOPHYSIS") as ResourceInfo;\n\t\t\tautoPhysisInfo.maxTimeout = 10;\n\t\t\tgetAllResources(this.job).set("AUTOPHYSIS", autoPhysisInfo);\n\t\t}\n',
    '','SGE-physis-does-not-mutate-shared-definitions');
   edit('state.gainStatus("AUTOPHYSIS");',

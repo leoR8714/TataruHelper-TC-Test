@@ -25,7 +25,7 @@ internal sealed class RaidbossLog(SimWorld world)
     internal bool HasRoomEvents => RoomMode == SessionMode.Host && serial > sent;
     internal void Request() => Volatile.Write(ref requestedUntil, Environment.TickCount64 + 4000);
     internal void Clear() { lines.Clear(); epoch++; serial = chars = sent = 0; RoomMode = SessionMode.Local; }
-    internal RaidbossEvents? Read(string run, uint zone) => Subscribed && (RoomMode != SessionMode.Peer || serial > 0) ? new() { run = run + "/" + epoch, zone = zone, last = serial, lines = lines.ToArray() } : null;
+    internal RaidbossEvents? Read(string run, uint zone) => Subscribed && (RoomMode != SessionMode.Peer || serial > 0) ? new() { run = run + "/" + epoch, zone = zone, last = serial, scene = 1, lines = lines.ToArray() } : null;
 
     private static string Id(SimCharacter? actor) => (actor?.EntityId ?? 0xE0000000u).ToString("X8");
     private string Name(SimCharacter? actor) => actor switch

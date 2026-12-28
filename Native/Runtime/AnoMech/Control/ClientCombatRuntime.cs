@@ -332,6 +332,7 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             snapshot.skillSpeed = gear.SkillSpeed;
             snapshot.spellSpeed = gear.SpellSpeed;
         }
+        if (LocalEncounter90 is { } encounter) CaptureEncounter90(snapshot, encounter.Sync, false);
         return snapshot;
     }
 
@@ -377,9 +378,11 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
 
     private void OnCombatRunEnding(ScenarioSession ending)
     {
-        if (!ReferenceEquals(owner, ending) || !PlayerDragonsong && ending.Scenario is not
-            Scenarios.Training.TrainingScenario { UsesSelectedProfile: true }) return;
+        var encounter90 = ending.Scenario is ICombatEncounter90 { Sync: var sync } && sync.IsSynchronized();
+        var selectedTraining = ending.Scenario is Scenarios.Training.TrainingScenario { UsesSelectedProfile: true };
+        if (!ReferenceEquals(owner, ending) || !PlayerDragonsong && !encounter90 && !selectedTraining) return;
         ClearModels();
+        ClearEncounterBindings();
         periodic?.Dispose();
         periodic = null;
         if (transport != null && game.World.PrepareEnemyDamageAbsorption == transport.PrepareEncounterShieldAbsorption)
@@ -504,7 +507,7 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
         return ResolveModel(bot, plan.PreparedTarget ?? target, plan);
     }
 
-    private bool UsesClientCombat => game.ActiveScenario is DsrScenario || ActualDsrRun || DragonsongFight || RoomCombatPeer || SelectedTrainingRun;
+    private bool UsesClientCombat => game.ActiveScenario is DsrScenario || ActualDsrRun || DragonsongFight || RoomCombatPeer || SelectedTrainingRun || LocalEncounter90 != null;
 
     private bool EnsureOwner()
     {
@@ -514,21 +517,26 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             ClearModels(); previousModelTime = game.World.Events.Elapsed;
             periodic?.Dispose(); transport?.ClearExactShields();
             owner = run;
-            if (SelectedTrainingRun) results.Clear();
+            if (SelectedTrainingRun || LocalEncounter90 != null) results.Clear();
             ActivateDirectHitSettlement();
             healingProbeReserved = false; healingValidation = null;
             encounterIncomingArm = null; encounterIncomingValidation = null; encounterIncomingBridge = null;
             reportedGaps.Clear(); pendingVitals.Clear();
+            ClearEncounterBindings();
             transport = new(game.World, Guid.NewGuid(), () => 1, () => Plugin.Framework.IsInFrameworkUpdateThread,
                 () => ReferenceEquals(owner, game.LastRun) && !run.Ended && !run.Paused && (game.Mode == SessionMode.Local || RoomCombatHost || RoomCombatPeer) &&
                     (ZoneControl.Current?.IsContained == true || Natives.Zone?.IsActive == true))
             {
-                ObserveRegisteredSummonerPet = PlayerDragonsong || SelectedTrainingRun,
-                JobSync = DefaultSelectedTraining100 ? CombatJobContracts.ForLevel(100) :
+                ObserveRegisteredSummonerPet = PlayerDragonsong || SelectedTrainingRun || LocalEncounter90 != null,
+                JobSync = LocalEncounter90 is { } selected ? selected.Sync :
+                    DefaultSelectedTraining100 ? CombatJobContracts.ForLevel(100) :
                     (PlayerDragonsong || SelectedTrainingRun && game.ActiveScenario is Scenarios.Training.TrainingScenario { Level: 90 }) && directHitsEnabled
-                        ? CombatJobContracts.ForLevel(90) : CombatJobSync.Standalone
+                        ? CombatJobContracts.ForLevel(90) : CombatJobSync.Standalone,
+                PlayerDelegated = LocalEncounter90 != null || PlayerDragonsong ? () => PlayerAiEnabled : null
             };
-            transport.DamageAdmissionPolicy = (source, target, action, category) => game.ActiveScenario is DsrScenario dsr
+            transport.DamageAdmissionPolicy = (source, target, action, category) => LocalEncounter90 is { } encounter
+                ? encounter.QuoteDamage(source, target)
+                : game.ActiveScenario is DsrScenario dsr
                 ? dsr.QuoteOutgoingDamage(source, target, action, category)
                 : AnoMech.Scenarios.Dragonsong.DragonsongFight.QuoteOutgoingDamage(game.World, source, target, category, action);
             transport.EncounterTargetEffectPolicy = target => game.ActiveScenario is AnoMech.Scenarios.Dragonsong.DragonsongRun
@@ -546,7 +554,7 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             settlement = new(npcCatalog, transport);
             periodic = new(transport, Retain);
             dragonsongCombat = DragonsongFight ? new(this, ordinaryDecisionBudget: 1) : null;
-            if(game.ActiveScenario is DsrScenario||DragonsongFight)
+            if(game.ActiveScenario is DsrScenario||DragonsongFight||LocalEncounter90!=null)
                 foreach (var bot in game.World.Party.AllMembers().OfType<SimPartyNpc>())pendingVitals.Add(bot);
         }
         if(transport?.Ready!=true)return false;
@@ -648,7 +656,7 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
         // The run can seat its NPC party after RunStarted (the fake host does this one frame later,
         // and the live client can replace a late doppel). Keep newly visible seats in the vitals
         // queue so the source model is initialized instead of remaining permanently idle.
-        if (DragonsongFight)
+        if (DragonsongFight || LocalEncounter90 != null)
             foreach (var bot in game.World.Party.AllMembers().OfType<SimPartyNpc>())
                 if (!liveJobModels.ContainsKey(bot) && Plugin.Multiplayer?.RemoteCombatSeat(bot) != true) pendingVitals.Add(bot);
         InitializeNpcVitals();
@@ -702,6 +710,8 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
         playerEffects?.UpdatePassage(now);
         if (playerModelJob == 28 && playerModelActor is { } scholar && playerModel is { } model)
             playerEffects?.TickScholarFairy(now, scholar, model);
+        if (LocalEncounter90 != null) transport?.TickEncounterBarriers();
+        TickEncounterFairies(now);
         var inputsStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         TickPlayerAi(now);
         periodic!.Tick(now);
@@ -709,6 +719,7 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
         // An ordinary decision can query a job's action rows (17-33ms in the interpreted engine); keep it off
         // the frame that advanced every model, and to one a frame (in-game timings, 2026-11-13).
         if (DragonsongFight) dragonsongCombat?.Update(game.World, ordinaryDecisions: !modelsAdvancedThisFrame || IsP1Preparing);
+        else if (LocalEncounter90 != null) TickEncounterParty(!modelsAdvancedThisFrame);
         var finished = System.Diagnostics.Stopwatch.GetTimestamp();
         if (System.Diagnostics.Stopwatch.GetElapsedTime(modelsStarted, finished).TotalMilliseconds >= 16 && Environment.TickCount64 >= nextCombatTimingReport)
         {
@@ -726,7 +737,9 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
             if (!NpcCombatPresets.TryGet(bot.ClassJob, out var preset) || preset is not { MaxHealth: > 0 })
             { pendingVitals.Remove(bot); continue; }
             if (CurrentNpcPartyPreset(preset) is not { } composed) continue;
-            var targetMaxHealth = DragonsongFight && directHitsEnabled
+            var targetMaxHealth = LocalEncounter90 != null && EquipmentFor(bot.ClassJob) is { } encounterGear
+                ? encounterGear.Practice.MaxHealth
+                : DragonsongFight && directHitsEnabled
                 ? CombatConfiguredPartyAttributes.FedPartyMaxHealth(preset, composed)
                 : composed.MaxHealth;
             var state = TryInitializeNpcVitals(bot, targetMaxHealth, transport!.TryBind(bot, out _), maximum =>
@@ -830,6 +843,14 @@ public sealed partial class ClientCombatRuntime : IPlayerActionResponseResolver,
     {
         numeric = null; selectedGlobals = globals; selectedJob = 0; spellSpeed = null;
         if (player.Proxy == null) return false;
+        if (LocalEncounter90 != null && PlayerEquipment90() is { } encounterGear)
+        {
+            numeric = encounterGear.Practice.Profile;
+            selectedGlobals = encounterGear.Practice.Globals;
+            selectedJob = encounterGear.Practice.JobId;
+            spellSpeed = encounterGear.Practice.SpellSpeed;
+            return true;
+        }
         if (!PracticeOverrideActive && SelectedTrainingRun && player.Proxy.Level == 100 &&
             CombatGear100.Find(player.Proxy.ClassJob, 100) is { } gear)
         {

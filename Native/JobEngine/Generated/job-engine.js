@@ -3271,7 +3271,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       name: "Edge of Shadow (Esteem)",
       label: { zh: "\u6697\u5F71\u950B\uFF08\u63A0\u5F71\uFF09" }
     },
-    FLOOD_OF_SHADOW_PET: { name: "Flood of Shadow (Esteem)", label: { zh: "\u6697\u5F71\u6CE2\u52A8\uFF08\u63A0\u5F71\uFF09" } },
+    FLOOD_OF_SHADOW_PET: { id: 17907, name: "Flood of Shadow (Esteem)", label: { zh: "\u6697\u5F71\u6CE2\u52A8\uFF08\u63A0\u5F71\uFF09" } },
     BLOODSPILLER_PET: { id: 17909, name: "Bloodspiller (Esteem)", label: { zh: "\u8840\u6E85\uFF08\u63A0\u5F71\uFF09" } },
     CARVE_AND_SPIT_PET: { id: 17915, name: "Carve and Spit (Esteem)", label: { zh: "\u7CBE\u96D5\u6012\u65A9\uFF08\u63A0\u5F71\uFF09" } },
     DISESTEEM_PET: { id: 36933, name: "Disesteem (Esteem)", label: { zh: "\u63A0\u5F71\u7684\u8511\u89C6\uFF08\u63A0\u5F71\uFF09" } }
@@ -3548,6 +3548,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     DISMANTLE: { id: 2887, name: "Dismantle", label: { zh: "\u6B66\u88C5\u89E3\u9664" } },
     TACTICIAN: { id: 16889, name: "Tactician", label: { zh: "\u7B56\u52A8" } },
     VOLLEY_FIRE: { id: 2891, name: "Volley Fire", label: { zh: "\u9F50\u5C04" } },
+    ROLLER_DASH: { id: 17206, name: "Roller Dash", label: { zh: "\u6EFE\u8F2A\u885D" } },
     ARM_PUNCH: { id: 16504, name: "Arm Punch", label: { zh: "\u94C1\u81C2\u62F3" } },
     ROOK_OVERLOAD: { id: 7416, name: "Rook Overload", label: { zh: "\u8D85\u8D1F\u8377\u8F66\u5F0F\u70AE\u5854" } },
     PILE_BUNKER: { id: 16503, name: "Pile Bunker", label: { zh: "\u6253\u6869\u67AA" } },
@@ -3575,6 +3576,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     BATTERY_GAUGE: { name: "Battery", label: { zh: "\u7535\u80FD" } }
   });
   var MCH_STATUSES = ensureRecord()({
+    DISMANTLE: { id: 860, name: "Dismantle", label: { zh: "\u6B66\u88DD\u89E3\u9664" }, specialDebuff: true },
     REASSEMBLED: { name: "Reassembled", label: { zh: "\u6574\u5907\u9884\u5907" } },
     OVERHEATED: { name: "Overheated", label: { zh: "\u8FC7\u70ED\u72B6\u6001" }, maximumStacks: 5 },
     WILDFIRE: { name: "Wildfire", label: { zh: "\u91CE\u706B\uFF08\u654C\uFF09" } },
@@ -9514,9 +9516,10 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
 
   // Tools/JobEngineBuild/headless/pet-numeric.ts
   var actions = {
-    MCH: { ARM_PUNCH: 16504, PILE_BUNKER: 16503, CROWNED_COLLIDER: 25787 },
+    MCH: { ROLLER_DASH: 17206, ARM_PUNCH: 16504, PILE_BUNKER: 16503, CROWNED_COLLIDER: 25787 },
     DRK: {
       ABYSSAL_DRAIN_PET: 17904,
+      FLOOD_OF_SHADOW_PET: 17907,
       SHADOWBRINGER_PET: 25881,
       EDGE_OF_SHADOW_PET: 17908,
       BLOODSPILLER_PET: 17909,
@@ -9538,11 +9541,11 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   function validatePetNumeric(profile2, level, numeric, job) {
     if (profile2 === void 0) return void 0;
     if (job === "SMN") {
-      if (![90, 100].includes(level) || numeric !== `cn-2026.10.06-numeric${level}-v1` || profile2 !== `cn-2026.10.06-smn-pet${level}-v1`)
+      if (![80, 90, 100].includes(level) || numeric !== `cn-2026.10.06-numeric${level}-v1` || profile2 !== `cn-2026.10.06-smn-pet${level}-v1`)
         throw Error("SMN pets require an independent matching level and numerical contract");
       return profile2;
     }
-    if (!numeric || ![90, 100].includes(level) || profile2 !== `cn-2026.10.06-pet${level}-v1` || !(job in actions))
+    if (!numeric || ![80, 90, 100].includes(level) || profile2 !== `cn-2026.10.06-pet${level}-v1` || !(job in actions))
       throw Error("Pet numerical settlement requires its matching level, numerical contract and reviewed job");
     return profile2;
   }
@@ -9612,12 +9615,13 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
 
   // Tools/JobEngineBuild/headless/numeric-inputs.ts
   var numericProfiles = {
+    "cn-2026.10.06-numeric80-v1": 80,
     "cn-2026.10.06-numeric90-v1": 90,
     "cn-2026.10.06-numeric100-v1": 100
   };
   function ownedNumericSession(session) {
     const level = session.game.config.level;
-    return session.game.nativePartyOwned === true && (level === 90 || level === 100) && numericProfiles[session.numericProfile] === level;
+    return session.game.nativePartyOwned === true && [80, 90, 100].includes(level) && numericProfiles[session.numericProfile] === level;
   }
   function validateNumericProfile(profile2, level) {
     if (profile2 === void 0) return void 0;
@@ -9627,7 +9631,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   }
   function validateHealingProfile(profile2, level, numericProfile) {
     if (profile2 === void 0) return void 0;
-    if (!numericProfile || profile2 !== `cn-2026.10.06-healing${level}-v1` || ![90, 100].includes(level))
+    if (!numericProfile || profile2 !== `cn-2026.10.06-healing${level}-v1` || ![80, 90, 100].includes(level))
       throw Error("Healing settlement requires an explicit matching numerical and healing profile");
     return profile2;
   }
@@ -11751,6 +11755,540 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     return true;
   }
 
+  // Tools/JobEngineBuild/headless/dsr-war-shake.ts
+  var dsrShakeProfile = "cn-2026.10.06-dsr-war-shake90-v1";
+  function validateDsrShake(profile2, job, level, numeric, owned) {
+    if (profile2 == null) return null;
+    if (profile2 !== dsrShakeProfile || job !== "WAR" || level !== 90 || numeric !== "cn-2026.10.06-numeric90-v1" || !owned)
+      throw Error("Shake requires its independently selected owned numerical WAR90 contract");
+    return profile2;
+  }
+  var dsrShakeHealingRule = {
+    Job: "WAR",
+    ActionKey: "SHAKE_IT_OFF",
+    ActionId: 7388,
+    MinimumLevel: 90,
+    Target: "party-area",
+    DirectPotency: 300,
+    PartyOnly: true,
+    ExplicitOnly: true,
+    RequiredResources: [],
+    Companions: [],
+    Hot: { Resource: "SHAKE_IT_OFF_OVER_TIME", StatusId: 2108, Potency: 100, SpeedStat: "sks", MinimumLevel: 90, MaximumDuration: 15 }
+  };
+  function dsrShakeRule(session, key) {
+    return session?.dsrShakeProfile === dsrShakeProfile && key === "SHAKE_IT_OFF" ? dsrShakeHealingRule : null;
+  }
+  function applyDsrShake(session, node, callback) {
+    if (!dsrShakeRule(session, node.info.skillName)) {
+      callback();
+      return;
+    }
+    const effect = node.nativeHealingPayload, game = session.game;
+    if (!effect?.direct || !effect.area || effect.rule !== dsrShakeHealingRule) throw Error("Shake requires its frozen original party healing input");
+    if (game.hasResourceAvailable("DAMNATION") || game.hasResourceAvailable("RAW_INTUITION")) throw Error("Unexpected non-WAR90 Shake consumption branch");
+    const consumed = ["THRILL_OF_BATTLE", "VENGEANCE", "BLOODWHETTING"].filter((key) => game.hasResourceAvailable(key));
+    callback();
+    if (consumed.some((key) => game.hasResourceAvailable(key))) throw Error("Original Shake application did not consume its captured resources");
+    const remaining = game.resources.timeTillReady("SHAKE_IT_OFF");
+    if (!game.hasResourceAvailable("SHAKE_IT_OFF") || remaining <= 0 || remaining > 30.001) throw Error("Original Shake shield lifetime is unavailable");
+    const contract = { profile: dsrShakeProfile, consumed, percent: 15 + 2 * consumed.length, remaining };
+    effect.direct.nativeDsrShake = contract;
+    effect.dsrShake = contract;
+  }
+  function dsrShakeShieldRegistration(session, request, action) {
+    if (!dsrShakeRule(session, "SHAKE_IT_OFF") || request.statusId !== 1457 || action !== 7388) return false;
+    const effect = [...session.healingPayloads?.values() ?? []].find((r) => r.origin === request.origin);
+    return !!effect?.applied && !effect.retired && !!effect.dsrShake && request.duration <= effect.dsrShake.remaining + 1e-3 && effect.recipients.some((r) => r.target === request.target);
+  }
+
+  // Sources/Combat/cn-sge-traits-20261026.json
+  var cn_sge_traits_20261026_default = {
+    GameVersion: "2026.10.06.0000.0000",
+    Job: "SGE",
+    Traits: [
+      {
+        TraitId: 368,
+        Name: "\u6280\u80FD\u6548\u679C\u63D0\u9AD8",
+        Level: 20,
+        Value: 10,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u9664\u81EA\u52A8\u653B\u51FB\u5916\u7684\u6280\u80FD\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.1\u500D\uFF0C\u6062\u590D\u6280\u80FD\u7684\u6062\u590D\u91CF\u4E5F\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.1\u500D"
+      },
+      {
+        TraitId: 369,
+        Name: "\u6280\u80FD\u6548\u679C\u63D0\u9AD8II",
+        Level: 40,
+        Value: 30,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u9664\u81EA\u52A8\u653B\u51FB\u5916\u7684\u6280\u80FD\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.3\u500D\uFF0C\u6062\u590D\u6280\u80FD\u7684\u6062\u590D\u91CF\u4E5F\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.3\u500D"
+      },
+      {
+        TraitId: 370,
+        Name: "\u86C7\u80C6",
+        Level: 45,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u5BF9\u81EA\u8EAB\u9644\u52A0<colortype(500)><edgecolortype(501)>\u86C7\u80C6<edgecolortype(0)><colortype(0)>\u72B6\u6001<br><colortype(504)><edgecolortype(505)>\u6700\u5927\u6863\u6570\uFF1A<edgecolortype(0)><colortype(0)>3\u6863<br>\u6BCF\u969420\u79D2\u83B7\u5F97\u4E00\u6863\u86C7\u80C6<br>\u9677\u5165\u65E0\u6CD5\u6218\u6597\u72B6\u6001\u4E0D\u5F71\u54CD\u83B7\u5F97\u86C7\u80C6"
+      },
+      {
+        TraitId: 371,
+        Name: "\u8D24\u5B66\u8A93\u8BCD",
+        Level: 54,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u7684\u5A01\u529B\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>250<br><colortype(504)><edgecolortype(505)>\u53D1\u708E\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>330<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>35"
+      },
+      {
+        TraitId: 372,
+        Name: "\u8D24\u5B66\u8A93\u8BCDII",
+        Level: 64,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u7684\u5A01\u529B\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>300<br><colortype(504)><edgecolortype(505)>\u53D1\u708E\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>400<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>40"
+      },
+      {
+        TraitId: 373,
+        Name: "\u86C7\u523A",
+        Level: 66,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u5BF9\u81EA\u8EAB\u9644\u52A0<colortype(500)><edgecolortype(501)>\u86C7\u523A<edgecolortype(0)><colortype(0)>\u72B6\u6001<br><colortype(504)><edgecolortype(505)>\u6700\u5927\u6863\u6570\uFF1A<edgecolortype(0)><colortype(0)>3\u6863<br><colortype(504)><edgecolortype(505)>\u53D1\u52A8\u6761\u4EF6\uFF1A<edgecolortype(0)><colortype(0)><colortype(500)><edgecolortype(501)>\u5747\u8861\u8BCA\u65AD<edgecolortype(0)><colortype(0)>\u6216\u5BF9\u81EA\u8EAB\u9644\u52A0\u7684<colortype(500)><edgecolortype(501)>\u5747\u8861\u9884\u540E<edgecolortype(0)><colortype(0)>\u56E0\u5438\u6536\u5230\u8DB3\u591F\u7684\u4F24\u5BB3\u800C\u6D88\u5931\u65F6"
+      },
+      {
+        TraitId: 374,
+        Name: "\u653B\u51FB\u9B54\u6CD5\u7CBE\u901A",
+        Level: 72,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u6CE8\u836F\u53D8\u4E3A\u6CE8\u836FII<br>\u53D1\u708E\u53D8\u4E3A\u53D1\u708EII<br>\u5747\u8861\u6CE8\u836F\u53D8\u4E3A\u5747\u8861\u6CE8\u836FII<br>\u540C\u65F6\uFF0C\u7BAD\u6BD2\u7684\u5A01\u529B\u63D0\u9AD8\u5230300"
+      },
+      {
+        TraitId: 375,
+        Name: "\u575A\u89D2\u6E05\u6C41\u6548\u679C\u63D0\u9AD8",
+        Level: 78,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u575A\u89D2\u6E05\u6C41\u8FFD\u52A0\u6301\u7EED\u6062\u590D\u6548\u679C"
+      },
+      {
+        TraitId: 376,
+        Name: "\u653B\u51FB\u9B54\u6CD5\u7CBE\u901AII",
+        Level: 82,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u6CE8\u836FII\u53D8\u4E3A\u6CE8\u836FIII<br>\u53D1\u708EII\u53D8\u4E3A\u53D1\u708EIII<br>\u5747\u8861\u6CE8\u836FII\u53D8\u4E3A\u5747\u8861\u6CE8\u836FIII<br>\u5931\u8861\u53D8\u4E3A\u5931\u8861II<br>\u7BAD\u6BD2\u53D8\u4E3A\u7BAD\u6BD2II"
+      },
+      {
+        TraitId: 377,
+        Name: "\u6CBB\u7597\u6280\u80FD\u6548\u679C\u63D0\u9AD8",
+        Level: 85,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u4E0E\u9632\u62A4\u7F69\u7684\u6548\u679C\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u8BCA\u65AD\u7684\u6062\u590D\u529B\uFF1A<edgecolortype(0)><colortype(0)>450<br><colortype(504)><edgecolortype(505)>\u5FC3\u5173\u7684\u6062\u590D\u529B\uFF1A<edgecolortype(0)><colortype(0)>170<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u8BCA\u65AD\u7684\u6548\u679C\u91CF\uFF1A<edgecolortype(0)><colortype(0)>\u62B5\u6D88\u76F8\u5F53\u4E8E\u6CBB\u7597\u91CF180%\u7684\u4F24\u5BB3<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u9884\u540E\u7684\u6548\u679C\u91CF\uFF1A<edgecolortype(0)><colortype(0)>\u62B5\u6D88\u76F8\u5F53\u4E8E\u6CBB\u7597\u91CF320%\u7684\u4F24\u5BB3"
+      },
+      {
+        TraitId: 378,
+        Name: "\u6D3B\u5316\u6548\u679C\u63D0\u9AD8",
+        Level: 88,
+        Value: -300,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u6D3B\u5316\u7684\u590D\u5531\u65F6\u95F4\u7F29\u77ED\u523090\u79D2"
+      },
+      {
+        TraitId: 510,
+        Name: "\u81EA\u751F\u7CBE\u901A",
+        Level: 60,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u81EA\u751F\u53D8\u4E3A\u81EA\u751FII"
+      },
+      {
+        TraitId: 636,
+        Name: "\u62EF\u6551\u6548\u679C\u63D0\u9AD8",
+        Level: 94,
+        Value: -300,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u62EF\u6551\u7684\u590D\u5531\u65F6\u95F4\u7F29\u77ED\u523060\u79D2"
+      },
+      {
+        TraitId: 637,
+        Name: "\u5747\u8861\u9884\u540E\u7CBE\u901A",
+        Level: 96,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u5747\u8861\u9884\u540E\u53D8\u4E3A\u5747\u8861\u9884\u540EII"
+      },
+      {
+        TraitId: 638,
+        Name: "\u81EA\u751FII\u6548\u679C\u63D0\u9AD8",
+        Level: 98,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u201C\u4EE4\u76EE\u6807\u6240\u53D7\u7684\u4F53\u529B\u6062\u590D\u6548\u679C\u63D0\u9AD810%\u201D\u7684\u6301\u7EED\u65F6\u95F4\u5EF6\u957F\u523015\u79D2"
+      },
+      {
+        TraitId: 644,
+        Name: "\u5373\u523B\u548F\u5531\u6548\u679C\u63D0\u9AD8",
+        Level: 94,
+        Value: -200,
+        ClassJobCategory: 199,
+        DescriptionMacro: "\u5373\u523B\u548F\u5531\u7684\u590D\u5531\u65F6\u95F4\u7F29\u77ED\u523040\u79D2"
+      },
+      {
+        TraitId: 669,
+        Name: "\u6280\u80FD\u5A01\u529B\u63D0\u9AD8",
+        Level: 94,
+        Value: 0,
+        ClassJobCategory: 181,
+        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u7684\u5A01\u529B\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u6CE8\u836FIII\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>380<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u6CE8\u836FIII\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>90<br><colortype(504)><edgecolortype(505)>\u7BAD\u6BD2II\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>380<br><colortype(504)><edgecolortype(505)>\u9B42\u7075\u98CE\u606F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>380"
+      }
+    ]
+  };
+
+  // Sources/Combat/Rules/cn-2026.10.06/combo-barriers.json
+  var combo_barriers_default = {
+    Profile: "cn-2026.10.06-combo-barriers-v1",
+    Revision: 1,
+    HealingPayloadRevision: 2,
+    GameVersion: "2026.10.06.0000.0000",
+    SourceCommit: "a880ff8721bc1f159bbadb1b8276b428f72a6fd7",
+    Source: "cn-gnb-combo-barriers-20261026.json; cn-tank-combo-healing-20261026.json; cn-all-jobs-linked-actions-v2.json; cn-pld-traits-20261026.json Trait414; BossMod 11867936fd87cfe38728deeb4f987a3a249584c4 GNB SID.BrutalShell1898; original source callbacks",
+    Rules: [
+      {
+        Job: 37,
+        JobKey: "GNB",
+        ActionKey: "BRUTAL_SHELL",
+        Action: 16139,
+        HealingMinimumLevel: 4,
+        HealingPotency: 200,
+        ComboResource: "GNB_COMBO_TRACKER",
+        ComboValue: 1,
+        Resource: "BRUTAL_SHELL",
+        MinimumLevel: 52,
+        Trait: "ENHANCED_BRUTAL_SHELL",
+        TraitId: 258,
+        Status: 1898,
+        CriticalStatus: 0,
+        Ratio: 100,
+        EnhancedLevel: 52,
+        EnhancedRatio: 100,
+        Duration: 30,
+        EmergencyTactics: false
+      },
+      {
+        Job: 21,
+        JobKey: "WAR",
+        ActionKey: "STORMS_PATH",
+        Action: 42,
+        HealingMinimumLevel: 26,
+        HealingPotency: 250,
+        ComboResource: "STORM_COMBO",
+        ComboValue: 2,
+        Resource: "",
+        MinimumLevel: 26,
+        Status: 0
+      },
+      {
+        Job: 32,
+        JobKey: "DRK",
+        ActionKey: "SOULEATER",
+        Action: 3632,
+        HealingMinimumLevel: 26,
+        HealingPotency: 300,
+        ComboResource: "DRK_COMBO_TRACKER",
+        ComboValue: 2,
+        Resource: "",
+        MinimumLevel: 26,
+        Status: 0
+      },
+      {
+        Job: 19,
+        JobKey: "PLD",
+        ActionKey: "HOLY_SPIRIT",
+        Action: 7384,
+        HealingMinimumLevel: 84,
+        HealingPotency: 400,
+        Trigger: "source-confirm",
+        HealingTrait: "DIVINE_MAGIC_MASTERY_II",
+        RequireAllowedApplication: true,
+        Resource: "",
+        MinimumLevel: 84,
+        Status: 0
+      },
+      {
+        Job: 19,
+        JobKey: "PLD",
+        ActionKey: "HOLY_CIRCLE",
+        Action: 16458,
+        HealingMinimumLevel: 84,
+        HealingPotency: 400,
+        Trigger: "source-confirm",
+        HealingTrait: "DIVINE_MAGIC_MASTERY_II",
+        RequireAllowedApplication: true,
+        Resource: "",
+        MinimumLevel: 84,
+        Status: 0
+      },
+      {
+        Job: 19,
+        JobKey: "PLD",
+        ActionKey: "CONFITEOR",
+        Action: 16459,
+        HealingMinimumLevel: 84,
+        HealingPotency: 400,
+        Trigger: "source-confirm",
+        HealingTrait: "DIVINE_MAGIC_MASTERY_II",
+        RequireAllowedApplication: true,
+        Resource: "",
+        MinimumLevel: 84,
+        Status: 0
+      },
+      {
+        Job: 19,
+        JobKey: "PLD",
+        ActionKey: "BLADE_OF_FAITH",
+        Action: 25748,
+        HealingMinimumLevel: 90,
+        HealingPotency: 400,
+        Trigger: "source-confirm",
+        RequireAllowedApplication: true,
+        Resource: "",
+        MinimumLevel: 90,
+        Status: 0
+      },
+      {
+        Job: 19,
+        JobKey: "PLD",
+        ActionKey: "BLADE_OF_TRUTH",
+        Action: 25749,
+        HealingMinimumLevel: 90,
+        HealingPotency: 400,
+        Trigger: "source-confirm",
+        RequireAllowedApplication: true,
+        Resource: "",
+        MinimumLevel: 90,
+        Status: 0
+      },
+      {
+        Job: 19,
+        JobKey: "PLD",
+        ActionKey: "BLADE_OF_VALOR",
+        Action: 25750,
+        HealingMinimumLevel: 90,
+        HealingPotency: 400,
+        Trigger: "source-confirm",
+        RequireAllowedApplication: true,
+        Resource: "",
+        MinimumLevel: 90,
+        Status: 0
+      }
+    ],
+    Transfers: [
+      {
+        Job: 37,
+        Action: 16161,
+        ActionKey: "HEART_OF_STONE",
+        MinimumLevel: 68,
+        Status: 1898,
+        Resource: "BRUTAL_SHELL",
+        Duration: 30,
+        Range: 30,
+        AmountMode: "simulated-remaining-hp",
+        Reason: "CN confirms a 30s copy. Initial versus remaining HP is unverified. Conservatively simulate a separate shield using only the confirmed remaining HP without consuming or refreshing the original."
+      },
+      {
+        Job: 37,
+        Action: 25758,
+        ActionKey: "HEART_OF_CORUNDUM",
+        MinimumLevel: 82,
+        Status: 1898,
+        Resource: "BRUTAL_SHELL",
+        Duration: 30,
+        Range: 30,
+        AmountMode: "simulated-remaining-hp",
+        Reason: "CN confirms a 30s copy. Initial versus remaining HP is unverified. Conservatively simulate a separate shield using only the confirmed remaining HP without consuming or refreshing the original."
+      }
+    ]
+  };
+
+  // Tools/JobEngineBuild/headless/shield-reactions.ts
+  var addersting = cn_sge_traits_20261026_default.Traits.find((trait) => trait.TraitId === 373);
+  if (!addersting || cn_sge_traits_20261026_default.GameVersion !== "2026.10.06.0000.0000") throw Error("Missing versioned CN Addersting trait evidence");
+  if (percent_barriers_default.Profile !== "cn-2026.10.06-percent-barriers-v2" || percent_barriers_default.GameVersion !== cn_sge_traits_20261026_default.GameVersion)
+    throw Error("Missing versioned native percent barrier contract");
+  function storage(session) {
+    session.nativeShields ??= /* @__PURE__ */ new Map();
+    session.shieldBreaks ??= /* @__PURE__ */ new Map();
+  }
+  function validId(value) {
+    return typeof value === "string" && value.length > 0 && value.length <= 128;
+  }
+  function resource(status, session) {
+    return status === 1457 && dsrShakeRule(session, "SHAKE_IT_OFF") ? "SHAKE_IT_OFF" : status === 2607 ? "EUKRASIAN_DIAGNOSIS" : status === 2609 ? "EUKRASIAN_PROGNOSIS" : healer_barriers_v2_default.Rules.find((rule2) => rule2.Status === status)?.Resource ?? percent_barriers_default.Rules.find((rule2) => rule2.Status === status)?.Resource ?? combo_barriers_default.Rules.find((rule2) => rule2.Status === status)?.Resource ?? null;
+  }
+  function owner(session, status) {
+    if (status === 1457 && dsrShakeRule(session, "SHAKE_IT_OFF")) return true;
+    if (combo_barriers_default.Rules.some((rule2) => rule2.JobKey === session.game.job && rule2.Status === status)) return true;
+    return healer_barriers_v2_default.Rules.some((rule2) => rule2.Job === 40 && rule2.Status === status) ? session.game.job === "SGE" : percent_barriers_default.Rules.some((rule2) => rule2.Status === status && rule2.JobKey === session.game.job);
+  }
+  function eukrasian(status) {
+    return status === 2607 || status === 2609;
+  }
+  function preparePepsis(session, node, request) {
+    if (request.pepsis == null) return;
+    if (session.game.job !== "SGE" || request.action !== "PEPSIS" || !Array.isArray(request.pepsis) || request.pepsis.length > 8 || request.healTargetCount !== Math.max(1, request.pepsis.length))
+      throw Error("Invalid Pepsis recipient count or source");
+    storage(session);
+    node.nativePepsis = request.pepsis.map((row, index) => {
+      const shield = session.nativeShields.get(row.instance);
+      return shield && !shield.broken && eukrasian(row.statusId) && shield.statusId === row.statusId && row.target === node.nativeReceivedTargets?.[index] && row.target === shield.target ? row : null;
+    });
+  }
+  function capturePepsis(node, key, p) {
+    const status = key === "EUKRASIAN_DIAGNOSIS" ? 2607 : 2609;
+    const indices = [], modifiers3 = /* @__PURE__ */ new Map();
+    node.nativePepsis.forEach((row, index) => {
+      if (row?.statusId !== status) return;
+      indices.push(index + 1);
+      modifiers3.set(index + 1, [...row.autophysis ? [Modifiers.Autophysis] : [], ...row.krasis ? [Modifiers.Krasis] : []]);
+    });
+    if (!indices.length) return;
+    p.healTargetCount = node.nativePepsis.length;
+    p.nativePepsisTargets = indices;
+    p.addTargetSpecificModifiers(modifiers3);
+    node.addHoTPotency(p, "PEPSIS");
+    delete p.nativeOverTime;
+  }
+  function confirmPepsis(session, request) {
+    const node = session.nodes.get(request.sequence);
+    if (!node?.nativePepsis || !session.sequence.get(request.sequence)?.receipt.accepted || node.nativeCancelled) return;
+    for (const row of node.nativePepsis) {
+      if (!row || !request.instances.includes(row.instance)) continue;
+      const shield = session.nativeShields.get(row.instance);
+      if (shield && shield.target === row.target && shield.statusId === row.statusId) shield.broken = true;
+    }
+    projectRemaining(session, "EUKRASIAN_DIAGNOSIS");
+    projectRemaining(session, "EUKRASIAN_PROGNOSIS");
+  }
+  function projectRemaining(session, key) {
+    const game = session.game;
+    const remaining = Math.max(0, ...[...session.nativeShields.values()].filter((shield) => !shield.broken && shield.expires > game.time && resource(shield.statusId, session) === key).map((shield) => shield.expires - game.time));
+    if (remaining <= 0) {
+      game.tryConsumeResource(key, true);
+      return;
+    }
+    const current2 = game.resources.get(key);
+    current2.removeTimer();
+    if (current2.availableAmountIncludingDisabled() === 0) current2.gain(1);
+    game.enqueueResourceDrop(key, remaining);
+  }
+  function registerConfirmedShield(session, request) {
+    storage(session);
+    if (!owner(session, request.statusId) || !resource(request.statusId, session)) return { registered: false, supported: false };
+    if (!validId(request.instance) || !validId(request.origin) || !validId(request.target) || typeof request.self !== "boolean" || !Number.isInteger(request.amount) || request.amount <= 0 || !Number.isFinite(request.duration) || request.duration <= 0 || request.duration > 86400)
+      throw Error("Invalid confirmed native shield registration");
+    const input = session.sequence.get(request.origin)?.receipt;
+    const action = actionData(session.game.job, input?.action)?.id;
+    const healer = healer_barriers_v2_default.Rules.some((rule2) => rule2.Job === 40 && rule2.Status === request.statusId && rule2.Action === action && (rule2.Resource ? request.duration <= rule2.Duration + 1e-3 : rule2.Duration === request.duration));
+    const percent = percent_barriers_default.Rules.some((rule2) => rule2.Status === request.statusId && rule2.Action === action && request.duration <= rule2.MaximumDuration + 1e-3 && session.game.config.level >= rule2.MinimumLevel && (rule2.PartyTarget || request.self));
+    const combo = combo_barriers_default.Rules.some((rule2) => rule2.JobKey === session.game.job && rule2.Status === request.statusId && rule2.Action === action && request.self && session.game.config.level >= rule2.MinimumLevel && session.comboHealingInputs?.has(request.origin) && request.duration === rule2.Duration);
+    if (!input?.accepted || !(healer || percent || combo || dsrShakeShieldRegistration(session, request, action)))
+      throw Error("Native shield registration requires a matching accepted source barrier input");
+    const fingerprint = JSON.stringify([request.origin, request.target, request.statusId, request.self, request.amount, request.duration]);
+    const previous = session.nativeShields.get(request.instance);
+    if (previous) {
+      if (previous.fingerprint !== fingerprint) throw Error("A native shield instance changed its frozen registration");
+      return { registered: true, duplicate: true };
+    }
+    if (session.nativeShields.size >= 8192) throw Error("Native shield instance capacity reached");
+    if (request.replaceEukrasian === true && eukrasian(request.statusId)) {
+      let replacedOther = false;
+      for (const shield of session.nativeShields.values()) {
+        if (shield.broken || shield.target !== request.target || !eukrasian(shield.statusId)) continue;
+        if (shield.statusId !== request.statusId) replacedOther = true;
+        shield.broken = true;
+      }
+      if (replacedOther) projectRemaining(session, request.statusId === 2607 ? "EUKRASIAN_PROGNOSIS" : "EUKRASIAN_DIAGNOSIS");
+    }
+    session.nativeShields.set(request.instance, {
+      fingerprint,
+      target: request.target,
+      statusId: request.statusId,
+      self: request.self,
+      amount: request.amount,
+      expires: session.game.time + request.duration,
+      broken: false
+    });
+    projectRemaining(session, resource(request.statusId, session));
+    return { registered: true };
+  }
+  function confirmedShieldBreak(session, request) {
+    storage(session);
+    if (!validId(request.receipt) || !validId(request.execution) || !validId(request.instance) || !validId(request.target) || !Number.isInteger(request.absorbed) || request.absorbed <= 0) throw Error("A confirmed positive native shield consumption is required");
+    const fingerprint = JSON.stringify([request.execution, request.instance, request.target, request.statusId, request.absorbed, request.healTargetCount ?? null]);
+    const prior = session.shieldBreaks.get(request.receipt);
+    if (prior) {
+      if (prior.fingerprint !== fingerprint) throw Error("A shield break receipt changed its frozen payload");
+      return { ...prior.result, duplicate: true };
+    }
+    if (session.shieldBreaks.size >= 16384) throw Error("Shield break receipt capacity reached");
+    const shield = session.nativeShields.get(request.instance);
+    const result = { triggered: false, supported: owner(session, request.statusId) && resource(request.statusId, session) !== null };
+    session.shieldBreaks.set(request.receipt, { fingerprint, result });
+    if (!result.supported || !shield || shield.broken || shield.expires <= session.game.time || shield.target !== request.target || shield.statusId !== request.statusId || request.absorbed > shield.amount) return result;
+    shield.broken = true;
+    const key = resource(shield.statusId, session);
+    const percentRule = percent_barriers_default.Rules.find((rule2) => rule2.Status === shield.statusId);
+    if (percentRule?.SelfBreakOnly && !shield.self) {
+      projectRemaining(session, key);
+      return result;
+    }
+    if (session.game.job === "SGE" && (shield.statusId === 2609 && !shield.self || session.game.config.level < addersting.Level)) {
+      projectRemaining(session, key);
+      return result;
+    }
+    const helperKey = percentRule?.BreakCallback ?? (shield.statusId === 2607 ? "EUKRASIAN_DIAGNOSIS_POP" : shield.statusId === 2609 ? "EUKRASIAN_PROGNOSIS_POP" : shield.statusId === 1178 ? "THE_BLACKEST_NIGHT_POP" : shield.statusId === 3686 ? "TEMPERA_COAT_POP" : shield.statusId === 2597 ? "ARCANE_CREST_POP" : null);
+    if (!helperKey) {
+      projectRemaining(session, key);
+      return result;
+    }
+    const helper = getAutoReplacedSkillName(session.game.job, helperKey, session.game.config.level);
+    const callback = getAllSkills(session.game.job).get(helper);
+    if (!callback) throw Error("The pinned source shield callback is missing");
+    result.uncertain = true;
+    try {
+      const applied = shieldBreakHealing(session, shield.statusId, "shield-break:" + request.receipt, request.healTargetCount, () => callback.onConfirm(session.game, null));
+      projectRemaining(session, key);
+      result.triggered = applied;
+      if (applied) result.callback = helper;
+      delete result.uncertain;
+    } catch (error) {
+      session.faulted = true;
+      throw error;
+    }
+    return result;
+  }
+  function retireConfirmedShield(session, request) {
+    storage(session);
+    if (!validId(request.instance) || !validId(request.target) || !validId(request.conversionOrigin)) throw Error("A confirmed shield conversion identity is required");
+    const shield = session.nativeShields.get(request.instance), input = session.sequence.get(request.conversionOrigin)?.receipt;
+    const conversion = percent_barriers_default.Rules.find((rule2) => rule2.Action === actionData(session.game.job, input?.action)?.id && rule2.Conversion?.ConsumedStatus === request.statusId && owner(session, rule2.Status));
+    if (!shield || !input?.accepted || !conversion || shield.target !== request.target || shield.statusId !== request.statusId || !shield.self)
+      throw Error("No matching source shield instance and accepted conversion input exist");
+    if (shield.retiredBy) {
+      if (shield.retiredBy !== request.conversionOrigin) throw Error("A shield conversion changed identity");
+      return { retired: true, duplicate: true };
+    }
+    if (shield.broken) return { retired: false };
+    if (shield.expires <= session.game.time || !session.game.hasResourceAvailable(conversion.Resource) || session.nativeGrants?.get(conversion.Resource + ":self")?.sequence !== request.conversionOrigin)
+      throw Error("The source conversion grant is no longer current");
+    shield.broken = true;
+    shield.retiredBy = request.conversionOrigin;
+    projectRemaining(session, resource(shield.statusId, session));
+    return { retired: true };
+  }
+
   // Sources/Combat/Rules/cn-2026.10.06/ground-effects.json
   var ground_effects_default = {
     Profile: "cn-2026.10.06-source-ground-effects-v1",
@@ -12229,7 +12767,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   };
 
   // Tools/JobEngineBuild/headless/layered-barriers.ts
-  var validId = (id) => typeof id === "string" && id.length > 0 && id.length <= 128;
+  var validId2 = (id) => typeof id === "string" && id.length > 0 && id.length <= 128;
   function layeredRule(session, key) {
     return session.ownedLayered ? layered_barriers_default.Rules.find((r) => r.Job === session.game.job && r.ActionKey === key && session.game.config.level >= r.MinimumLevel) : void 0;
   }
@@ -12267,7 +12805,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     const rule2 = layeredRule(session, node.info.skillName);
     if (!rule2) return;
     const recipients = request.layeredRecipients;
-    if (!Array.isArray(recipients) || recipients.length < 1 || recipients.length > 8 || !rule2.PartyArea && recipients.length !== 1 || new Set(recipients.map((r) => r.target)).size !== recipients.length || recipients.some((r) => !validId(r.target) || typeof r.krasis !== "boolean" || typeof r.autophysis !== "boolean"))
+    if (!Array.isArray(recipients) || recipients.length < 1 || recipients.length > 8 || !rule2.PartyArea && recipients.length !== 1 || new Set(recipients.map((r) => r.target)).size !== recipients.length || recipients.some((r) => !validId2(r.target) || typeof r.krasis !== "boolean" || typeof r.autophysis !== "boolean"))
       throw Error("Layered barriers need frozen owned party recipients and confirmed incoming-heal modifiers");
     node.nativeLayeredRecipients = recipients;
   }
@@ -12372,7 +12910,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   }
   function confirmLayer(session, request) {
     const effect = session.layeredEffects?.get(request.instance);
-    if (!effect || effect.retired || effect.target !== request.target || request.layer !== effect.layer || !effect.pending || !validId(request.execution))
+    if (!effect || effect.retired || effect.target !== request.target || request.layer !== effect.layer || !effect.pending || !validId2(request.execution))
       throw Error("Layer confirmation does not match a current per-recipient source grant");
     if (effect.end <= Math.max(session.game.time, effect.latest)) throw Error("Layer confirmation is past original expiry");
     effect.confirmed = true;
@@ -12382,7 +12920,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   }
   function breakLayer(session, request) {
     store(session);
-    if (!validId(request.receipt) || !validId(request.execution) || !Number.isFinite(request.time)) throw Error("Layer break needs a native receipt and source event time");
+    if (!validId2(request.receipt) || !validId2(request.execution) || !Number.isFinite(request.time)) throw Error("Layer break needs a native receipt and source event time");
     const fingerprint = JSON.stringify([request.instance, request.target, request.execution, request.time]);
     if (session.layeredReceipts.has(request.receipt)) {
       if (session.layeredReceipts.get(request.receipt) !== fingerprint) throw Error("Layer receipt changed identity");
@@ -12414,172 +12952,6 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     const effect = session.layeredEffects?.get(p.nativeLayered.instance);
     return !!effect && !effect.retired && effect.confirmed && p.targetCount > 0;
   }
-
-  // Sources/Combat/Rules/cn-2026.10.06/combo-barriers.json
-  var combo_barriers_default = {
-    Profile: "cn-2026.10.06-combo-barriers-v1",
-    Revision: 1,
-    HealingPayloadRevision: 2,
-    GameVersion: "2026.10.06.0000.0000",
-    SourceCommit: "a880ff8721bc1f159bbadb1b8276b428f72a6fd7",
-    Source: "cn-gnb-combo-barriers-20261026.json; cn-tank-combo-healing-20261026.json; cn-all-jobs-linked-actions-v2.json; cn-pld-traits-20261026.json Trait414; BossMod 11867936fd87cfe38728deeb4f987a3a249584c4 GNB SID.BrutalShell1898; original source callbacks",
-    Rules: [
-      {
-        Job: 37,
-        JobKey: "GNB",
-        ActionKey: "BRUTAL_SHELL",
-        Action: 16139,
-        HealingMinimumLevel: 4,
-        HealingPotency: 200,
-        ComboResource: "GNB_COMBO_TRACKER",
-        ComboValue: 1,
-        Resource: "BRUTAL_SHELL",
-        MinimumLevel: 52,
-        Trait: "ENHANCED_BRUTAL_SHELL",
-        TraitId: 258,
-        Status: 1898,
-        CriticalStatus: 0,
-        Ratio: 100,
-        EnhancedLevel: 52,
-        EnhancedRatio: 100,
-        Duration: 30,
-        EmergencyTactics: false
-      },
-      {
-        Job: 21,
-        JobKey: "WAR",
-        ActionKey: "STORMS_PATH",
-        Action: 42,
-        HealingMinimumLevel: 26,
-        HealingPotency: 250,
-        ComboResource: "STORM_COMBO",
-        ComboValue: 2,
-        Resource: "",
-        MinimumLevel: 26,
-        Status: 0
-      },
-      {
-        Job: 32,
-        JobKey: "DRK",
-        ActionKey: "SOULEATER",
-        Action: 3632,
-        HealingMinimumLevel: 26,
-        HealingPotency: 300,
-        ComboResource: "DRK_COMBO_TRACKER",
-        ComboValue: 2,
-        Resource: "",
-        MinimumLevel: 26,
-        Status: 0
-      },
-      {
-        Job: 19,
-        JobKey: "PLD",
-        ActionKey: "HOLY_SPIRIT",
-        Action: 7384,
-        HealingMinimumLevel: 84,
-        HealingPotency: 400,
-        Trigger: "source-confirm",
-        HealingTrait: "DIVINE_MAGIC_MASTERY_II",
-        RequireAllowedApplication: true,
-        Resource: "",
-        MinimumLevel: 84,
-        Status: 0
-      },
-      {
-        Job: 19,
-        JobKey: "PLD",
-        ActionKey: "HOLY_CIRCLE",
-        Action: 16458,
-        HealingMinimumLevel: 84,
-        HealingPotency: 400,
-        Trigger: "source-confirm",
-        HealingTrait: "DIVINE_MAGIC_MASTERY_II",
-        RequireAllowedApplication: true,
-        Resource: "",
-        MinimumLevel: 84,
-        Status: 0
-      },
-      {
-        Job: 19,
-        JobKey: "PLD",
-        ActionKey: "CONFITEOR",
-        Action: 16459,
-        HealingMinimumLevel: 84,
-        HealingPotency: 400,
-        Trigger: "source-confirm",
-        HealingTrait: "DIVINE_MAGIC_MASTERY_II",
-        RequireAllowedApplication: true,
-        Resource: "",
-        MinimumLevel: 84,
-        Status: 0
-      },
-      {
-        Job: 19,
-        JobKey: "PLD",
-        ActionKey: "BLADE_OF_FAITH",
-        Action: 25748,
-        HealingMinimumLevel: 90,
-        HealingPotency: 400,
-        Trigger: "source-confirm",
-        RequireAllowedApplication: true,
-        Resource: "",
-        MinimumLevel: 90,
-        Status: 0
-      },
-      {
-        Job: 19,
-        JobKey: "PLD",
-        ActionKey: "BLADE_OF_TRUTH",
-        Action: 25749,
-        HealingMinimumLevel: 90,
-        HealingPotency: 400,
-        Trigger: "source-confirm",
-        RequireAllowedApplication: true,
-        Resource: "",
-        MinimumLevel: 90,
-        Status: 0
-      },
-      {
-        Job: 19,
-        JobKey: "PLD",
-        ActionKey: "BLADE_OF_VALOR",
-        Action: 25750,
-        HealingMinimumLevel: 90,
-        HealingPotency: 400,
-        Trigger: "source-confirm",
-        RequireAllowedApplication: true,
-        Resource: "",
-        MinimumLevel: 90,
-        Status: 0
-      }
-    ],
-    Transfers: [
-      {
-        Job: 37,
-        Action: 16161,
-        ActionKey: "HEART_OF_STONE",
-        MinimumLevel: 68,
-        Status: 1898,
-        Resource: "BRUTAL_SHELL",
-        Duration: 30,
-        Range: 30,
-        AmountMode: "simulated-remaining-hp",
-        Reason: "CN confirms a 30s copy. Initial versus remaining HP is unverified. Conservatively simulate a separate shield using only the confirmed remaining HP without consuming or refreshing the original."
-      },
-      {
-        Job: 37,
-        Action: 25758,
-        ActionKey: "HEART_OF_CORUNDUM",
-        MinimumLevel: 82,
-        Status: 1898,
-        Resource: "BRUTAL_SHELL",
-        Duration: 30,
-        Range: 30,
-        AmountMode: "simulated-remaining-hp",
-        Reason: "CN confirms a 30s copy. Initial versus remaining HP is unverified. Conservatively simulate a separate shield using only the confirmed remaining HP without consuming or refreshing the original."
-      }
-    ]
-  };
 
   // Tools/JobEngineBuild/headless/combo-healing.ts
   function confirmComboHealing(session, skill, node, confirm) {
@@ -12888,53 +13260,6 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   }
   function friendlyLinkState(session) {
     return [...session.friendlyLinks?.values() ?? []];
-  }
-
-  // Tools/JobEngineBuild/headless/dsr-war-shake.ts
-  var dsrShakeProfile = "cn-2026.10.06-dsr-war-shake90-v1";
-  function validateDsrShake(profile2, job, level, numeric, owned) {
-    if (profile2 == null) return null;
-    if (profile2 !== dsrShakeProfile || job !== "WAR" || level !== 90 || numeric !== "cn-2026.10.06-numeric90-v1" || !owned)
-      throw Error("Shake requires its independently selected owned numerical WAR90 contract");
-    return profile2;
-  }
-  var dsrShakeHealingRule = {
-    Job: "WAR",
-    ActionKey: "SHAKE_IT_OFF",
-    ActionId: 7388,
-    MinimumLevel: 90,
-    Target: "party-area",
-    DirectPotency: 300,
-    PartyOnly: true,
-    ExplicitOnly: true,
-    RequiredResources: [],
-    Companions: [],
-    Hot: { Resource: "SHAKE_IT_OFF_OVER_TIME", StatusId: 2108, Potency: 100, SpeedStat: "sks", MinimumLevel: 90, MaximumDuration: 15 }
-  };
-  function dsrShakeRule(session, key) {
-    return session?.dsrShakeProfile === dsrShakeProfile && key === "SHAKE_IT_OFF" ? dsrShakeHealingRule : null;
-  }
-  function applyDsrShake(session, node, callback) {
-    if (!dsrShakeRule(session, node.info.skillName)) {
-      callback();
-      return;
-    }
-    const effect = node.nativeHealingPayload, game = session.game;
-    if (!effect?.direct || !effect.area || effect.rule !== dsrShakeHealingRule) throw Error("Shake requires its frozen original party healing input");
-    if (game.hasResourceAvailable("DAMNATION") || game.hasResourceAvailable("RAW_INTUITION")) throw Error("Unexpected non-WAR90 Shake consumption branch");
-    const consumed = ["THRILL_OF_BATTLE", "VENGEANCE", "BLOODWHETTING"].filter((key) => game.hasResourceAvailable(key));
-    callback();
-    if (consumed.some((key) => game.hasResourceAvailable(key))) throw Error("Original Shake application did not consume its captured resources");
-    const remaining = game.resources.timeTillReady("SHAKE_IT_OFF");
-    if (!game.hasResourceAvailable("SHAKE_IT_OFF") || remaining <= 0 || remaining > 30.001) throw Error("Original Shake shield lifetime is unavailable");
-    const contract = { profile: dsrShakeProfile, consumed, percent: 15 + 2 * consumed.length, remaining };
-    effect.direct.nativeDsrShake = contract;
-    effect.dsrShake = contract;
-  }
-  function dsrShakeShieldRegistration(session, request, action) {
-    if (!dsrShakeRule(session, "SHAKE_IT_OFF") || request.statusId !== 1457 || action !== 7388) return false;
-    const effect = [...session.healingPayloads?.values() ?? []].find((r) => r.origin === request.origin);
-    return !!effect?.applied && !effect.retired && !!effect.dsrShake && request.duration <= effect.dsrShake.remaining + 1e-3 && effect.recipients.some((r) => r.target === request.target);
   }
 
   // Sources/Combat/Rules/cn-2026.10.06/healing-payloads-v2.json
@@ -14021,13 +14346,13 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   // Tools/JobEngineBuild/headless/auto-application.ts
   function validateAutoApplication(profile2, level) {
     if (profile2 === void 0 || profile2 === null) return void 0;
-    if (![90, 100].includes(level) || profile2 !== `cn-2026.10.06-auto-application${level}-v1`)
+    if (![80, 90, 100].includes(level) || profile2 !== `cn-2026.10.06-auto-application${level}-v1`)
       throw Error("Auto application requires an independent matching level contract");
     return profile2;
   }
   function validateAutoNumeric(profile2, level, numeric, application, delay) {
     if (profile2 === void 0 || profile2 === null) return void 0;
-    if (!numeric || !application || profile2 !== `cn-2026.10.06-auto${level}-v1` || ![90, 100].includes(level) || typeof delay !== "number" || !Number.isFinite(delay) || delay < 1 || delay > 10 || Math.abs(delay * 1e3 - Math.round(delay * 1e3)) > 1e-7)
+    if (!numeric || !application || profile2 !== `cn-2026.10.06-auto${level}-v1` || ![80, 90, 100].includes(level) || typeof delay !== "number" || !Number.isFinite(delay) || delay < 1 || delay > 10 || Math.abs(delay * 1e3 - Math.round(delay * 1e3)) > 1e-7)
       throw Error("Auto settlement requires matching numerical/application contracts and intrinsic weapon delay");
     return profile2;
   }
@@ -14084,7 +14409,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   var barrageOffsets = [0, 0.134, 0.267];
   function validateBarrage(profile2, level, numeric, job) {
     if (profile2 === void 0) return void 0;
-    if (!numeric || job !== "BRD" || ![90, 100].includes(level) || profile2 !== `cn-2026.10.06-barrage${level}-v1`)
+    if (!numeric || job !== "BRD" || ![80, 90, 100].includes(level) || profile2 !== `cn-2026.10.06-barrage${level}-v1`)
       throw Error("Barrage requires its independent level contract and numerical BRD owner");
     return profile2;
   }
@@ -14115,7 +14440,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   var dreamOffsets = [0, 0.134, 0.267];
   function validateDream(profile2, level, numeric, job) {
     if (profile2 === void 0) return void 0;
-    if (!numeric || job !== "NIN" || ![90, 100].includes(level) || profile2 !== `cn-2026.10.06-dream${level}-v1`)
+    if (!numeric || job !== "NIN" || ![80, 90, 100].includes(level) || profile2 !== `cn-2026.10.06-dream${level}-v1`)
       throw Error("Dream Within a Dream requires its independent matching NIN numerical contract");
     return profile2;
   }
@@ -14159,7 +14484,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   // Sources/Combat/Rules/cn-2026.10.06/bunshin-timing.json
   var bunshin_timing_default = {
     GameVersion: "2026.10.06.0000.0000",
-    Profiles: { "90": "cn-2026.10.06-bunshin90-v1", "100": "cn-2026.10.06-bunshin100-v1" },
+    Profiles: { "80": "cn-2026.10.06-bunshin80-v1", "90": "cn-2026.10.06-bunshin90-v1", "100": "cn-2026.10.06-bunshin100-v1" },
     Scope: "Independent source-engine reference. Level90 CN DSR parser timestamps inform the schedule; native snapshot, rendering and level100 timing are not certified. The two area echoes use the corresponding NIN.ts owner delays as provisional post-snapshot intervals. Neither area echo has measured timing.",
     CalculationDelaySeconds: 0.089,
     NinkiOnConfirmedHit: 5,
@@ -14180,7 +14505,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   // Tools/JobEngineBuild/headless/bunshin.ts
   function validateBunshin(profile2, level, numeric, job) {
     if (profile2 === void 0) return void 0;
-    if (!numeric || job !== "NIN" || ![90, 100].includes(level) || profile2 !== bunshin_timing_default.Profiles[level])
+    if (numeric !== `cn-2026.10.06-numeric${level}-v1` || job !== "NIN" || ![80, 90, 100].includes(level) || profile2 !== bunshin_timing_default.Profiles[level])
       throw Error("Bunshin requires its independent matching numerical level contract and NIN owner");
     return profile2;
   }
@@ -14407,6 +14732,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     }
   }
   var controller = {
+    capturePepsis,
     nativeAttributeSnapshot: (p) => {
       snapshotAttributeConfig(controller.session, p);
       captureEncounterEffects(controller.session, p);
@@ -15146,7 +15472,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   ]);
   function initializeSourceLife(session, resources2) {
     const level = session.game.config.level;
-    if (!session.game.nativePartyOwned || !session.ownedResurrection || !(level === 90 && session.numericProfile === "cn-2026.10.06-numeric90-v1" || level === 100 && session.numericProfile === "cn-2026.10.06-numeric100-v1")) return;
+    if (!session.game.nativePartyOwned || !session.ownedResurrection || !(level === 80 && session.numericProfile === "cn-2026.10.06-numeric80-v1" || level === 90 && session.numericProfile === "cn-2026.10.06-numeric90-v1" || level === 100 && session.numericProfile === "cn-2026.10.06-numeric100-v1")) return;
     session.lifeDefaults = resources2.map(({ key, value, enabled: enabled2, remaining }) => ({ key, value, enabled: enabled2, recurring: remaining != null }));
   }
   function clearPersonalState(session) {
@@ -15300,6 +15626,89 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
         session.nativeGrants.set(rule2.Resource + ":self", lease.grant);
       }
     }
+  }
+
+  // Tools/JobEngineBuild/headless/machinist.ts
+  var attacks = [
+    ["ROLLER_DASH", 240],
+    ["ARM_PUNCH", 120],
+    ["ARM_PUNCH", 120],
+    ["ARM_PUNCH", 120],
+    ["PILE_BUNKER", 340],
+    ["CROWNED_COLLIDER", 390]
+  ];
+  function initializeQueen(game) {
+    if (!game.nativePartyOwned || game.job !== "MCH" || ![80, 90, 100].includes(game.config.level)) return;
+    if (game.config.level === 80) game.resources.set(new Resource("QUEEN_FINISHERS", 2, 0));
+    const queen = game.resources.get("QUEEN");
+    const punches = game.resources.get("QUEEN_PUNCHES");
+    const finishers2 = game.resources.get("QUEEN_FINISHERS");
+    let next;
+    let ordered = false;
+    function schedule(delay, step) {
+      const node = queen.node;
+      const event = new Event("owned queen", delay, () => {
+        if (next !== event || queen.node !== node || !queen.availableAmount()) return;
+        next = void 0;
+        step();
+      });
+      next = event;
+      game.addEvent(event);
+    }
+    function strike() {
+      const remaining = punches.availableAmount();
+      game.resolveQueenPotency(queen.node);
+      if (remaining > 0) {
+        punches.consume(1);
+        schedule(remaining === 4 ? 3.12 : 1.56, strike);
+      } else {
+        finishers2.consume(1);
+        if (finishers2.availableAmount()) schedule(2, strike);
+        else {
+          game.tryConsumeResource("BATTERY_BONUS", true);
+          schedule(141 / 30, () => {
+            game.nativeQueen.departing = true;
+            schedule(1, () => {
+              game.nativeQueen.departing = false;
+              game.tryConsumeResource("QUEEN", true);
+            });
+          });
+        }
+      }
+    }
+    game.nativeQueen = {
+      departing: false,
+      deploy(node) {
+        if (next) next.canceled = true;
+        this.departing = false;
+        ordered = false;
+        queen.node = node;
+        punches.gain(4);
+        finishers2.gain(2);
+        queen.gain(attacks.length);
+        for (const [sourceSkill, minimum] of attacks) {
+          node.addDoTPotency(new Potency({
+            config: game.config,
+            sourceTime: game.getDisplayTime(),
+            sourceSkill,
+            aspect: "Physical" /* Physical */,
+            description: "",
+            targetList: node.targetList,
+            basePotency: game.calculateQueenPotency(minimum, minimum * 2),
+            snapshotTime: void 0
+          }), "QUEEN");
+        }
+        schedule(5.5, strike);
+      },
+      canOverdrive: () => !ordered && queen.availableAmount() > 0 && finishers2.availableAmount() === 2 && !!next,
+      overdrive() {
+        if (!next || !this.canOverdrive()) return;
+        ordered = true;
+        next.canceled = true;
+        game.tryConsumeResource("QUEEN_PUNCHES", true);
+        schedule(0, strike);
+      }
+    };
   }
 
   // display-only:Sources/Combat/External/xivintheshell/src/Components/StatusDisplay
@@ -20856,6 +21265,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
   makeMCHResource("FLAMETHROWER", 1, { timeout: 10 });
   makeMCHResource("BIOBLASTER", 1, { timeout: 15 });
   makeMCHResource("TACTICIAN", 1, { timeout: 15 });
+  makeMCHResource("DISMANTLE", 1, { timeout: 10 });
   makeMCHResource("HYPERCHARGED", 1, { timeout: 30.05, warnOnTimeout: true });
   makeMCHResource("EXCAVATOR_READY", 1, { timeout: 30, warnOnTimeout: true });
   makeMCHResource("FULL_METAL_MACHINIST", 1, { timeout: 30.62, warnOnTimeout: true });
@@ -21033,6 +21443,10 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     }
     expireWildfire() {
       if (!this.hasResourceAvailable("WILDFIRE_HITS")) {
+        if (this.nativePartyOwned) {
+          this.tryConsumeResource("WILDFIRE_SELF");
+          this.tryConsumeResource("WILDFIRE");
+        }
         return;
       }
       this.tryConsumeResource("WILDFIRE_SELF");
@@ -21408,6 +21822,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
         const battery = state2.resources.get("BATTERY_GAUGE").availableAmount();
         state2.resources.get("BATTERY_BONUS").gain(battery - 50);
         state2.tryConsumeResource("BATTERY_GAUGE", true);
+        if (state2.nativeQueen) return state2.nativeQueen.deploy(node);
         const punchResource = state2.resources.get("QUEEN_PUNCHES");
         punchResource.gain(5);
         const finishers2 = state2.hasTraitUnlocked("QUEENS_GAMBIT") ? 2 : 1;
@@ -21497,8 +21912,9 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       applicationDelay: 0,
       cooldown: 15,
       maxCharges: 1,
-      validateAttempt: (state2) => state2.hasResourceAvailable("QUEEN_PUNCHES"),
+      validateAttempt: (state2) => state2.nativeQueen ? state2.nativeQueen.canOverdrive() : state2.hasResourceAvailable("QUEEN_PUNCHES"),
       onConfirm: (state2) => {
+        if (state2.nativeQueen) return state2.nativeQueen.overdrive();
         state2.tryConsumeResource("QUEEN_PUNCHES", true);
       }
     });
@@ -21583,6 +21999,10 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     applicationDelay: 0.62
   });
   makeAbility_MCH("DISMANTLE", 62, "cd_DISMANTLE", {
+    onApplication: (state2, node) => {
+      if (state2.nativePartyOwned && [80, 90, 100].includes(state2.config.level) && node.targetList.length === 1)
+        state2.gainDebuff("DISMANTLE", [node.targetList[0]]);
+    },
     maxCharges: 1,
     cooldown: 120,
     applicationDelay: 0.62
@@ -26565,7 +26985,10 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       if (this.hasResourceAvailable("ADDERSGALL", addersgallInfo.maxValue)) {
         this.resources.get("ADDERSGALL").overrideTimer(this, addersgallInfo.maxTimeout);
       }
-      this.tryConsumeResource("ADDERSGALL");
+      if (this.nativeAddersgallClock) {
+        const gauge = this.resources.get("ADDERSGALL");
+        if (gauge.available(1)) gauge.consume(1);
+      } else this.tryConsumeResource("ADDERSGALL");
       this.resources.get("MANA").gain(700);
     }
     addPepsisPotency(consumedShield, node) {
@@ -26581,6 +27004,10 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       });
       if (this.hasResourceAvailable("TINCTURE")) {
         pepsisPotency.addModifiers(Modifiers.Tincture);
+      }
+      if (node.nativePepsis) {
+        controller.capturePepsis(node, consumedShield, pepsisPotency);
+        return;
       }
       if (this.hasResourceAvailable("AUTOPHYSIS")) {
         pepsisPotency.addModifiers(Modifiers.Autophysis);
@@ -27169,6 +27596,11 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     cooldown: 30,
     applicationDelay: 1.16,
     onConfirm: (state2, node) => {
+      if (node.nativePepsis) {
+        state2.addPepsisPotency("EUKRASIAN_DIAGNOSIS", node);
+        state2.addPepsisPotency("EUKRASIAN_PROGNOSIS", node);
+        return;
+      }
       if (state2.hasResourceAvailable("EUKRASIAN_DIAGNOSIS")) {
         state2.addPepsisPotency("EUKRASIAN_DIAGNOSIS", node);
         state2.tryConsumeResource("EUKRASIAN_DIAGNOSIS");
@@ -30163,7 +30595,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     onConfirm: (state2, node) => {
       state2.gainStatus("COLLECTIVE_UNCONSCIOUS");
       state2.gainStatus("COLLECTIVE_UNCONSCIOUS_MIT");
-      if (state2.nativePartyOwned && [90, 100].includes(state2.config.level)) node.setHealTargetCount(state2.resources.get("PARTY_SIZE").availableAmount());
+      if (state2.nativePartyOwned && [80, 90, 100].includes(state2.config.level)) node.setHealTargetCount(state2.resources.get("PARTY_SIZE").availableAmount());
       state2.addHoTPotencies({
         node,
         skillName: "COLLECTIVE_UNCONSCIOUS",
@@ -30173,7 +30605,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       });
     },
     onApplication: (state2, node) => {
-      if (state2.nativePartyOwned && [90, 100].includes(state2.config.level)) state2.applyHoT("WHEEL_OF_FORTUNE", node);
+      if (state2.nativePartyOwned && [80, 90, 100].includes(state2.config.level)) state2.applyHoT("WHEEL_OF_FORTUNE", node);
       else state2.gainStatus("WHEEL_OF_FORTUNE");
     }
   });
@@ -35383,279 +35815,6 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     session.game.nativeRoleResistance = { Duration: 6 };
   }
 
-  // Sources/Combat/cn-sge-traits-20261026.json
-  var cn_sge_traits_20261026_default = {
-    GameVersion: "2026.10.06.0000.0000",
-    Job: "SGE",
-    Traits: [
-      {
-        TraitId: 368,
-        Name: "\u6280\u80FD\u6548\u679C\u63D0\u9AD8",
-        Level: 20,
-        Value: 10,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u9664\u81EA\u52A8\u653B\u51FB\u5916\u7684\u6280\u80FD\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.1\u500D\uFF0C\u6062\u590D\u6280\u80FD\u7684\u6062\u590D\u91CF\u4E5F\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.1\u500D"
-      },
-      {
-        TraitId: 369,
-        Name: "\u6280\u80FD\u6548\u679C\u63D0\u9AD8II",
-        Level: 40,
-        Value: 30,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u9664\u81EA\u52A8\u653B\u51FB\u5916\u7684\u6280\u80FD\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.3\u500D\uFF0C\u6062\u590D\u6280\u80FD\u7684\u6062\u590D\u91CF\u4E5F\u63D0\u9AD8\u81F3\u57FA\u672C\u503C\u76841.3\u500D"
-      },
-      {
-        TraitId: 370,
-        Name: "\u86C7\u80C6",
-        Level: 45,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u5BF9\u81EA\u8EAB\u9644\u52A0<colortype(500)><edgecolortype(501)>\u86C7\u80C6<edgecolortype(0)><colortype(0)>\u72B6\u6001<br><colortype(504)><edgecolortype(505)>\u6700\u5927\u6863\u6570\uFF1A<edgecolortype(0)><colortype(0)>3\u6863<br>\u6BCF\u969420\u79D2\u83B7\u5F97\u4E00\u6863\u86C7\u80C6<br>\u9677\u5165\u65E0\u6CD5\u6218\u6597\u72B6\u6001\u4E0D\u5F71\u54CD\u83B7\u5F97\u86C7\u80C6"
-      },
-      {
-        TraitId: 371,
-        Name: "\u8D24\u5B66\u8A93\u8BCD",
-        Level: 54,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u7684\u5A01\u529B\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>250<br><colortype(504)><edgecolortype(505)>\u53D1\u708E\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>330<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>35"
-      },
-      {
-        TraitId: 372,
-        Name: "\u8D24\u5B66\u8A93\u8BCDII",
-        Level: 64,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u7684\u5A01\u529B\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>300<br><colortype(504)><edgecolortype(505)>\u53D1\u708E\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>400<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u6CE8\u836F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>40"
-      },
-      {
-        TraitId: 373,
-        Name: "\u86C7\u523A",
-        Level: 66,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u5BF9\u81EA\u8EAB\u9644\u52A0<colortype(500)><edgecolortype(501)>\u86C7\u523A<edgecolortype(0)><colortype(0)>\u72B6\u6001<br><colortype(504)><edgecolortype(505)>\u6700\u5927\u6863\u6570\uFF1A<edgecolortype(0)><colortype(0)>3\u6863<br><colortype(504)><edgecolortype(505)>\u53D1\u52A8\u6761\u4EF6\uFF1A<edgecolortype(0)><colortype(0)><colortype(500)><edgecolortype(501)>\u5747\u8861\u8BCA\u65AD<edgecolortype(0)><colortype(0)>\u6216\u5BF9\u81EA\u8EAB\u9644\u52A0\u7684<colortype(500)><edgecolortype(501)>\u5747\u8861\u9884\u540E<edgecolortype(0)><colortype(0)>\u56E0\u5438\u6536\u5230\u8DB3\u591F\u7684\u4F24\u5BB3\u800C\u6D88\u5931\u65F6"
-      },
-      {
-        TraitId: 374,
-        Name: "\u653B\u51FB\u9B54\u6CD5\u7CBE\u901A",
-        Level: 72,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u6CE8\u836F\u53D8\u4E3A\u6CE8\u836FII<br>\u53D1\u708E\u53D8\u4E3A\u53D1\u708EII<br>\u5747\u8861\u6CE8\u836F\u53D8\u4E3A\u5747\u8861\u6CE8\u836FII<br>\u540C\u65F6\uFF0C\u7BAD\u6BD2\u7684\u5A01\u529B\u63D0\u9AD8\u5230300"
-      },
-      {
-        TraitId: 375,
-        Name: "\u575A\u89D2\u6E05\u6C41\u6548\u679C\u63D0\u9AD8",
-        Level: 78,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u575A\u89D2\u6E05\u6C41\u8FFD\u52A0\u6301\u7EED\u6062\u590D\u6548\u679C"
-      },
-      {
-        TraitId: 376,
-        Name: "\u653B\u51FB\u9B54\u6CD5\u7CBE\u901AII",
-        Level: 82,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u6CE8\u836FII\u53D8\u4E3A\u6CE8\u836FIII<br>\u53D1\u708EII\u53D8\u4E3A\u53D1\u708EIII<br>\u5747\u8861\u6CE8\u836FII\u53D8\u4E3A\u5747\u8861\u6CE8\u836FIII<br>\u5931\u8861\u53D8\u4E3A\u5931\u8861II<br>\u7BAD\u6BD2\u53D8\u4E3A\u7BAD\u6BD2II"
-      },
-      {
-        TraitId: 377,
-        Name: "\u6CBB\u7597\u6280\u80FD\u6548\u679C\u63D0\u9AD8",
-        Level: 85,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u4E0E\u9632\u62A4\u7F69\u7684\u6548\u679C\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u8BCA\u65AD\u7684\u6062\u590D\u529B\uFF1A<edgecolortype(0)><colortype(0)>450<br><colortype(504)><edgecolortype(505)>\u5FC3\u5173\u7684\u6062\u590D\u529B\uFF1A<edgecolortype(0)><colortype(0)>170<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u8BCA\u65AD\u7684\u6548\u679C\u91CF\uFF1A<edgecolortype(0)><colortype(0)>\u62B5\u6D88\u76F8\u5F53\u4E8E\u6CBB\u7597\u91CF180%\u7684\u4F24\u5BB3<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u9884\u540E\u7684\u6548\u679C\u91CF\uFF1A<edgecolortype(0)><colortype(0)>\u62B5\u6D88\u76F8\u5F53\u4E8E\u6CBB\u7597\u91CF320%\u7684\u4F24\u5BB3"
-      },
-      {
-        TraitId: 378,
-        Name: "\u6D3B\u5316\u6548\u679C\u63D0\u9AD8",
-        Level: 88,
-        Value: -300,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u6D3B\u5316\u7684\u590D\u5531\u65F6\u95F4\u7F29\u77ED\u523090\u79D2"
-      },
-      {
-        TraitId: 510,
-        Name: "\u81EA\u751F\u7CBE\u901A",
-        Level: 60,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u81EA\u751F\u53D8\u4E3A\u81EA\u751FII"
-      },
-      {
-        TraitId: 636,
-        Name: "\u62EF\u6551\u6548\u679C\u63D0\u9AD8",
-        Level: 94,
-        Value: -300,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u62EF\u6551\u7684\u590D\u5531\u65F6\u95F4\u7F29\u77ED\u523060\u79D2"
-      },
-      {
-        TraitId: 637,
-        Name: "\u5747\u8861\u9884\u540E\u7CBE\u901A",
-        Level: 96,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u5747\u8861\u9884\u540E\u53D8\u4E3A\u5747\u8861\u9884\u540EII"
-      },
-      {
-        TraitId: 638,
-        Name: "\u81EA\u751FII\u6548\u679C\u63D0\u9AD8",
-        Level: 98,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u201C\u4EE4\u76EE\u6807\u6240\u53D7\u7684\u4F53\u529B\u6062\u590D\u6548\u679C\u63D0\u9AD810%\u201D\u7684\u6301\u7EED\u65F6\u95F4\u5EF6\u957F\u523015\u79D2"
-      },
-      {
-        TraitId: 644,
-        Name: "\u5373\u523B\u548F\u5531\u6548\u679C\u63D0\u9AD8",
-        Level: 94,
-        Value: -200,
-        ClassJobCategory: 199,
-        DescriptionMacro: "\u5373\u523B\u548F\u5531\u7684\u590D\u5531\u65F6\u95F4\u7F29\u77ED\u523040\u79D2"
-      },
-      {
-        TraitId: 669,
-        Name: "\u6280\u80FD\u5A01\u529B\u63D0\u9AD8",
-        Level: 94,
-        Value: 0,
-        ClassJobCategory: 181,
-        DescriptionMacro: "\u90E8\u5206\u6280\u80FD\u7684\u5A01\u529B\u63D0\u9AD8<br><br><colortype(504)><edgecolortype(505)>\u6CE8\u836FIII\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>380<br><colortype(504)><edgecolortype(505)>\u5747\u8861\u6CE8\u836FIII\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>90<br><colortype(504)><edgecolortype(505)>\u7BAD\u6BD2II\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>380<br><colortype(504)><edgecolortype(505)>\u9B42\u7075\u98CE\u606F\u7684\u5A01\u529B\uFF1A<edgecolortype(0)><colortype(0)>380"
-      }
-    ]
-  };
-
-  // Tools/JobEngineBuild/headless/shield-reactions.ts
-  var addersting = cn_sge_traits_20261026_default.Traits.find((trait) => trait.TraitId === 373);
-  if (!addersting || cn_sge_traits_20261026_default.GameVersion !== "2026.10.06.0000.0000") throw Error("Missing versioned CN Addersting trait evidence");
-  if (percent_barriers_default.Profile !== "cn-2026.10.06-percent-barriers-v2" || percent_barriers_default.GameVersion !== cn_sge_traits_20261026_default.GameVersion)
-    throw Error("Missing versioned native percent barrier contract");
-  function storage(session) {
-    session.nativeShields ??= /* @__PURE__ */ new Map();
-    session.shieldBreaks ??= /* @__PURE__ */ new Map();
-  }
-  function validId2(value) {
-    return typeof value === "string" && value.length > 0 && value.length <= 128;
-  }
-  function resource(status, session) {
-    return status === 1457 && dsrShakeRule(session, "SHAKE_IT_OFF") ? "SHAKE_IT_OFF" : status === 2607 ? "EUKRASIAN_DIAGNOSIS" : status === 2609 ? "EUKRASIAN_PROGNOSIS" : healer_barriers_v2_default.Rules.find((rule2) => rule2.Status === status)?.Resource ?? percent_barriers_default.Rules.find((rule2) => rule2.Status === status)?.Resource ?? combo_barriers_default.Rules.find((rule2) => rule2.Status === status)?.Resource ?? null;
-  }
-  function owner(session, status) {
-    if (status === 1457 && dsrShakeRule(session, "SHAKE_IT_OFF")) return true;
-    if (combo_barriers_default.Rules.some((rule2) => rule2.JobKey === session.game.job && rule2.Status === status)) return true;
-    return healer_barriers_v2_default.Rules.some((rule2) => rule2.Job === 40 && rule2.Status === status) ? session.game.job === "SGE" : percent_barriers_default.Rules.some((rule2) => rule2.Status === status && rule2.JobKey === session.game.job);
-  }
-  function projectRemaining(session, key) {
-    const game = session.game;
-    const remaining = Math.max(0, ...[...session.nativeShields.values()].filter((shield) => !shield.broken && shield.expires > game.time && resource(shield.statusId, session) === key).map((shield) => shield.expires - game.time));
-    if (remaining <= 0) {
-      game.tryConsumeResource(key, true);
-      return;
-    }
-    const current2 = game.resources.get(key);
-    current2.removeTimer();
-    if (current2.availableAmountIncludingDisabled() === 0) current2.gain(1);
-    game.enqueueResourceDrop(key, remaining);
-  }
-  function registerConfirmedShield(session, request) {
-    storage(session);
-    if (!owner(session, request.statusId) || !resource(request.statusId, session)) return { registered: false, supported: false };
-    if (!validId2(request.instance) || !validId2(request.origin) || !validId2(request.target) || typeof request.self !== "boolean" || !Number.isInteger(request.amount) || request.amount <= 0 || !Number.isFinite(request.duration) || request.duration <= 0 || request.duration > 86400)
-      throw Error("Invalid confirmed native shield registration");
-    const input = session.sequence.get(request.origin)?.receipt;
-    const action = actionData(session.game.job, input?.action)?.id;
-    const healer = healer_barriers_v2_default.Rules.some((rule2) => rule2.Job === 40 && rule2.Status === request.statusId && rule2.Action === action && (rule2.Resource ? request.duration <= rule2.Duration + 1e-3 : rule2.Duration === request.duration));
-    const percent = percent_barriers_default.Rules.some((rule2) => rule2.Status === request.statusId && rule2.Action === action && request.duration <= rule2.MaximumDuration + 1e-3 && session.game.config.level >= rule2.MinimumLevel && (rule2.PartyTarget || request.self));
-    const combo = combo_barriers_default.Rules.some((rule2) => rule2.JobKey === session.game.job && rule2.Status === request.statusId && rule2.Action === action && request.self && session.game.config.level >= rule2.MinimumLevel && session.comboHealingInputs?.has(request.origin) && request.duration === rule2.Duration);
-    if (!input?.accepted || !(healer || percent || combo || dsrShakeShieldRegistration(session, request, action)))
-      throw Error("Native shield registration requires a matching accepted source barrier input");
-    const fingerprint = JSON.stringify([request.origin, request.target, request.statusId, request.self, request.amount, request.duration]);
-    const previous = session.nativeShields.get(request.instance);
-    if (previous) {
-      if (previous.fingerprint !== fingerprint) throw Error("A native shield instance changed its frozen registration");
-      return { registered: true, duplicate: true };
-    }
-    if (session.nativeShields.size >= 8192) throw Error("Native shield instance capacity reached");
-    session.nativeShields.set(request.instance, {
-      fingerprint,
-      target: request.target,
-      statusId: request.statusId,
-      self: request.self,
-      amount: request.amount,
-      expires: session.game.time + request.duration,
-      broken: false
-    });
-    projectRemaining(session, resource(request.statusId, session));
-    return { registered: true };
-  }
-  function confirmedShieldBreak(session, request) {
-    storage(session);
-    if (!validId2(request.receipt) || !validId2(request.execution) || !validId2(request.instance) || !validId2(request.target) || !Number.isInteger(request.absorbed) || request.absorbed <= 0) throw Error("A confirmed positive native shield consumption is required");
-    const fingerprint = JSON.stringify([request.execution, request.instance, request.target, request.statusId, request.absorbed, request.healTargetCount ?? null]);
-    const prior = session.shieldBreaks.get(request.receipt);
-    if (prior) {
-      if (prior.fingerprint !== fingerprint) throw Error("A shield break receipt changed its frozen payload");
-      return { ...prior.result, duplicate: true };
-    }
-    if (session.shieldBreaks.size >= 16384) throw Error("Shield break receipt capacity reached");
-    const shield = session.nativeShields.get(request.instance);
-    const result = { triggered: false, supported: owner(session, request.statusId) && resource(request.statusId, session) !== null };
-    session.shieldBreaks.set(request.receipt, { fingerprint, result });
-    if (!result.supported || !shield || shield.broken || shield.expires <= session.game.time || shield.target !== request.target || shield.statusId !== request.statusId || request.absorbed > shield.amount) return result;
-    shield.broken = true;
-    const key = resource(shield.statusId, session);
-    const percentRule = percent_barriers_default.Rules.find((rule2) => rule2.Status === shield.statusId);
-    if (percentRule?.SelfBreakOnly && !shield.self) {
-      projectRemaining(session, key);
-      return result;
-    }
-    if (session.game.job === "SGE" && (shield.statusId === 2609 && !shield.self || session.game.config.level < addersting.Level)) {
-      projectRemaining(session, key);
-      return result;
-    }
-    const helperKey = percentRule?.BreakCallback ?? (shield.statusId === 2607 ? "EUKRASIAN_DIAGNOSIS_POP" : shield.statusId === 2609 ? "EUKRASIAN_PROGNOSIS_POP" : shield.statusId === 1178 ? "THE_BLACKEST_NIGHT_POP" : shield.statusId === 3686 ? "TEMPERA_COAT_POP" : shield.statusId === 2597 ? "ARCANE_CREST_POP" : null);
-    if (!helperKey) {
-      projectRemaining(session, key);
-      return result;
-    }
-    const helper = getAutoReplacedSkillName(session.game.job, helperKey, session.game.config.level);
-    const callback = getAllSkills(session.game.job).get(helper);
-    if (!callback) throw Error("The pinned source shield callback is missing");
-    result.uncertain = true;
-    try {
-      const applied = shieldBreakHealing(session, shield.statusId, "shield-break:" + request.receipt, request.healTargetCount, () => callback.onConfirm(session.game, null));
-      projectRemaining(session, key);
-      result.triggered = applied;
-      if (applied) result.callback = helper;
-      delete result.uncertain;
-    } catch (error) {
-      session.faulted = true;
-      throw error;
-    }
-    return result;
-  }
-  function retireConfirmedShield(session, request) {
-    storage(session);
-    if (!validId2(request.instance) || !validId2(request.target) || !validId2(request.conversionOrigin)) throw Error("A confirmed shield conversion identity is required");
-    const shield = session.nativeShields.get(request.instance), input = session.sequence.get(request.conversionOrigin)?.receipt;
-    const conversion = percent_barriers_default.Rules.find((rule2) => rule2.Action === actionData(session.game.job, input?.action)?.id && rule2.Conversion?.ConsumedStatus === request.statusId && owner(session, rule2.Status));
-    if (!shield || !input?.accepted || !conversion || shield.target !== request.target || shield.statusId !== request.statusId || !shield.self)
-      throw Error("No matching source shield instance and accepted conversion input exist");
-    if (shield.retiredBy) {
-      if (shield.retiredBy !== request.conversionOrigin) throw Error("A shield conversion changed identity");
-      return { retired: true, duplicate: true };
-    }
-    if (shield.broken) return { retired: false };
-    if (shield.expires <= session.game.time || !session.game.hasResourceAvailable(conversion.Resource) || session.nativeGrants?.get(conversion.Resource + ":self")?.sequence !== request.conversionOrigin)
-      throw Error("The source conversion grant is no longer current");
-    shield.broken = true;
-    shield.retiredBy = request.conversionOrigin;
-    projectRemaining(session, resource(shield.statusId, session));
-    return { retired: true };
-  }
-
   // Sources/Combat/cn-mnk-traits-20261026.json
   var cn_mnk_traits_20261026_default = {
     GameVersion: "2026.10.06.0000.0000",
@@ -36617,7 +36776,30 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       if (bucket) bucket.push(entry);
       else byId.set(id, [entry]);
     }
-    return { all, byId, byKey, native };
+    const tiers = /* @__PURE__ */ new Map();
+    const syncedButtons = /* @__PURE__ */ new Set();
+    if (session.game.config.level === 80 && ownedNumericSession(session)) {
+      const previous = /* @__PURE__ */ new Map();
+      for (const [key, skill] of all) {
+        const next = skill.autoUpgrade?.otherSkill;
+        if (next) previous.set(next, previous.has(next) ? null : key);
+      }
+      for (const [key, skill] of all) {
+        let tier = getAutoReplacedSkillName(job, key, 80);
+        if (job === "AST" && tier === "MALEFIC_III") tier = "MALEFIC_IV";
+        const seen = /* @__PURE__ */ new Set();
+        while ((byKey.get(tier)?.[0][1].unlockLevel ?? 0) > 80 && !seen.has(tier)) {
+          seen.add(tier);
+          const lower = previous.get(tier);
+          if (!lower) break;
+          tier = lower;
+        }
+        if ((byKey.get(tier)?.[0][1].unlockLevel ?? Infinity) > 80) continue;
+        if (tier !== key) tiers.set(key, tier);
+        if (skill.startOnHotbar && skill.unlockLevel <= 80) syncedButtons.add(tier);
+      }
+    }
+    return { all, byId, byKey, native, tiers, syncedButtons };
   }
   var sessions = /* @__PURE__ */ new Map();
   var probes = {
@@ -36675,7 +36857,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     const resources2 = [];
     const debuffs = [];
     const cooldowns = [];
-    const slots = session.edenAutoTiming === edenAutoTiming || session.numericProfile === "cn-2026.10.06-numeric90-v1" ? session.snapshotCatalog ??= snapshotCatalog(session.game) : snapshotCatalog(session.game);
+    const slots = session.edenAutoTiming === edenAutoTiming || session.numericProfile === "cn-2026.10.06-numeric80-v1" || session.numericProfile === "cn-2026.10.06-numeric90-v1" ? session.snapshotCatalog ??= snapshotCatalog(session.game) : snapshotCatalog(session.game);
     const encode = encodeAdvance && session.game.nativePartyOwned === true && slots === session.snapshotCatalog;
     for (const slot of slots.cooldownSlots) {
       const key = slot.key;
@@ -36708,6 +36890,18 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       const r = session.game.resources.get(key);
       const value = r.availableAmountIncludingDisabled(), max = r.maxValue, enabled2 = r.enabled;
       const pending = r.pendingChange, grant = session.nativeGrants?.get(slot.grantKey) ?? null;
+      if (key === "WILDFIRE" && session.game.nativePartyOwned && value > 0 && pending && grant?.actionId === 2878) {
+        const targets2 = r.node?.getDotPotencies("WILDFIRE")[0]?.targetList;
+        if (targets2?.length === 1) debuffs.push({
+          key: "WILDFIRE_TARGET",
+          target: targets2[0],
+          value,
+          remaining: pending.timeTillEvent,
+          ticks: 0,
+          statusId: 861,
+          grant
+        });
+      }
       const idle = encode && pending == null && grant === null;
       const prior = idle && slot.idle;
       if (prior && prior.value === value && prior.max === max && prior.enabled === enabled2) {
@@ -36913,7 +37107,9 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       session2.ownedHitRecovery = request.ownedHitRecovery === true;
       session2.resolveConditionalHealing = (p) => controller.resolveHealingPotency(p);
       session2.game.nativePartyOwned = request.ownedParty === true;
-      session2.game.ownedTankStance = request.ownedTankStance === true && [90, 100].includes(session2.game.config.level);
+      initializeQueen(session2.game);
+      session2.game.nativeAddersgallClock = request.job === "SGE" && ownedNumericSession(session2);
+      session2.game.ownedTankStance = request.ownedTankStance === true && [80, 90, 100].includes(session2.game.config.level);
       if (request.autoAttackSeconds != null) {
         if (!Number.isFinite(request.autoAttackSeconds) || request.autoAttackSeconds < 1 || request.autoAttackSeconds > 10) throw new Error("Invalid native weapon delay");
         session2.game.nativeWeaponDelay = request.autoAttackSeconds;
@@ -36991,6 +37187,10 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
     if (request.op === "breakLayer") return { ...breakLayer(session, request), state: state(session) };
     if (request.op === "retireLayer") return { ...retireLayer(session, request), state: state(session) };
     if (request.op === "registerConfirmedShield") return { ...registerConfirmedShield(session, request), state: state(session) };
+    if (request.op === "confirmPepsis") {
+      confirmPepsis(session, request);
+      return { state: state(session) };
+    }
     if (request.op === "confirmedShieldBreak") return { ...confirmedShieldBreak(session, request), state: state(session) };
     if (request.op === "retireConfirmedShield") return { ...retireConfirmedShield(session, request), state: state(session) };
     if (request.op === "confirmGroundEffect") return { ...confirmGroundEffect(session, request), state: state(session) };
@@ -37054,14 +37254,29 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
         }
       }
       const ninja = session.game;
-      const advancingTenChiJin = ninja.job === "NIN" && (session.encounterTargetProfile || ninja.nativePartyOwned && session.numericProfile && [90, 100].includes(ninja.config.level)) && ninja.hasResourceAvailable("TEN_CHI_JIN");
+      const advancingTenChiJin = ninja.job === "NIN" && (session.encounterTargetProfile || ninja.nativePartyOwned && session.numericProfile && [80, 90, 100].includes(ninja.config.level)) && ninja.hasResourceAvailable("TEN_CHI_JIN");
       const cancelFlame = request.cancelFlamethrower === true && session.game.job === "MCH";
       if (cancelFlame) session.game.cancelChanneledSkills();
+      const hold = request.holdJobTimers === true && ownedNumericSession(session) && ninja.config.level === 80;
+      if (hold) {
+        const seen = /* @__PURE__ */ new Set();
+        for (const { key } of session.snapshotCatalog.resourceSlots) {
+          if (key === "MANA" || !(key in STATUSES || key in GAUGES)) continue;
+          const timer2 = ninja.resources.get(key).pendingChange;
+          if (timer2 && !timer2.canceled && timer2.timeTillEvent > 0 && !seen.has(timer2)) {
+            timer2.timeTillEvent += request.seconds;
+            seen.add(timer2);
+          }
+        }
+        ninja.nativeHoldJobTimers = true;
+      }
       try {
         session.game.tick(request.seconds);
       } catch (error) {
         session.faulted = true;
         throw error;
+      } finally {
+        if (hold) ninja.nativeHoldJobTimers = false;
       }
       if (cancelFlame) session.game.cancelChanneledSkills();
       if (advancingTenChiJin && !ninja.hasResourceAvailable("TEN_CHI_JIN") && !ninja.hasResourceAvailable("MUDRA")) {
@@ -37208,7 +37423,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       const supportedPriority = request.queryProfile === "cn-2026.10.06-dsr-policy-action-rows90-v1" && session.game.config.level === 90 || request.queryProfile === "cn-2026.10.06-brd-action-rows100-v1" && session.bardProfile === bardRotation100 || request.queryProfile === "fru-ranged-policy-action-rows100-v1" && session.edenAutoTiming === edenAutoTiming && (session.game.job === "BRD" || session.game.job === "MCH") || request.queryProfile === "fru-enrage-priority-action-rows100-v1" && session.edenAutoTiming === edenAutoTiming;
       if (priorityQuery && (!supportedPriority || request.actionId !== void 0 || request.actionKey !== void 0 || !Array.isArray(request.priorityKeys) || request.priorityKeys.length < 1 || request.priorityKeys.length > 64 || request.priorityKeys.some((key) => typeof key !== "string" || key.length < 1 || key.length > 128 || key.trim().length === 0 || /[\u0000-\u001f\u007f-\u009f]/.test(key)) || new Set(request.priorityKeys).size !== request.priorityKeys.length))
         throw new Error("Invalid selected priority action query");
-      const index = session.edenAutoTiming === edenAutoTiming || session.game.config.level === 90 ? session.edenSkills ??= indexEdenSkills(session) : void 0;
+      const index = session.edenAutoTiming === edenAutoTiming || session.game.config.level === 90 || session.numericProfile === "cn-2026.10.06-numeric80-v1" ? session.edenSkills ??= indexEdenSkills(session) : void 0;
       const skills = index?.all ?? sessionSkills(session.game.job, session);
       const owned = ownedNumericSession(session);
       const button = owned && request.actionId !== void 0 ? manualButton(session.game.job, request.actionId) : void 0;
@@ -37257,11 +37472,11 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
             name: data?.name ?? key,
             input: groundInputAlias(session.game.job, key),
             effect: groundEffectAlias(session.game.job, key),
-            levelAction: getAutoReplacedSkillName(session.game.job, key, session.game.config.level),
+            levelAction: index?.tiers.get(key) ?? getAutoReplacedSkillName(session.game.job, key, session.game.config.level),
             pet: pet2,
             aura: !!aura,
             layered: !!layered,
-            aoe: session.game.nativePartyOwned && [90, 100].includes(session.game.config.level) && (session.game.job === "WHM" && key === "ASSIZE" || session.game.job === "AST" && key === "COLLECTIVE_UNCONSCIOUS") || session.game.nativeMnkEarth && key === "EARTHS_REPLY" || !!aura || !!multi || skill.aoeHeal === true || layered?.PartyArea === true || session.ownedHealingPayloads && payload?.Target === "party-area",
+            aoe: session.game.nativePartyOwned && [80, 90, 100].includes(session.game.config.level) && (session.game.job === "WHM" && key === "ASSIZE" || session.game.job === "AST" && key === "COLLECTIVE_UNCONSCIOUS") || session.game.nativeMnkEarth && key === "EARTHS_REPLY" || !!aura || !!multi || skill.aoeHeal === true || layered?.PartyArea === true || session.ownedHealingPayloads && payload?.Target === "party-area",
             fixedHeal: multi?.Potency ?? payload?.DirectPotency,
             death: !!deathRule(session, key),
             vital: !!vitalRule(session, key),
@@ -37306,20 +37521,24 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
           overTime: meta.overTime,
           hitRecovery: meta.recovery,
           explicitHitRecovery: meta.explicitRecovery,
-          availability: { ...session.game.getSkillAvailabilityStatus(key), ...request.captureRecast && (session.dsrLeyLinesProfile || session.ordinaryRecastProfile || session.actionTimingProfile) && (skill.kind === "spell" || skill.kind === "weaponskill") ? { capturedRecastTime: skill.recastTimeFn(session.game) } : {} }
+          availability: {
+            ...session.game.getSkillAvailabilityStatus(key),
+            ...key === "WILDFIRE" && session.hyperchargeLock && session.hyperchargeLock === session.game.resources.get("NOT_ANIMATION_LOCKED").pendingChange ? { wildfireAfterHypercharge: true } : {},
+            ...request.captureRecast && (session.dsrLeyLinesProfile || session.ordinaryRecastProfile || session.actionTimingProfile) && (skill.kind === "spell" || skill.kind === "weaponskill") ? { capturedRecastTime: skill.recastTimeFn(session.game) } : {}
+          }
         };
       }) };
     }
     if (request.op === "resolveAction") {
       if (!admitsSkill(session, request.action) || !jobHasSkill(session.game.job, request.action)) throw new Error("Unknown action for this job");
-      const levelAction = getAutoReplacedSkillName(session.game.job, request.action, session.game.config.level);
+      const levelAction = session.game.config.level === 80 && ownedNumericSession(session) ? (session.edenSkills ??= indexEdenSkills(session)).tiers.get(request.action) ?? request.action : getAutoReplacedSkillName(session.game.job, request.action, session.game.config.level);
       return { action: getConditionalReplacement(levelAction, session.game) };
     }
     if (request.op === "press") {
       if (typeof request.sequence !== "string" || !request.sequence || request.sequence.length > 128) throw new Error("Invalid sequence");
       const healTargetCount = request.healTargetCount ?? 1;
       if (!Number.isInteger(healTargetCount) || healTargetCount < 1 || healTargetCount > 8) throw new Error("Invalid healing target count");
-      const fingerprint = JSON.stringify([request.action, request.targets ?? [1], healTargetCount, request.groundInstance ?? null, request.layeredRecipients ?? null, request.friendlyLink ?? null, request.healingPayload ?? null, request.petCommand ?? null, request.multiCenter ?? null, request.aura ?? null, request.sourceHealingMagic ?? [], request.sourceHealingMagicWindowed === true, request.fieldTargets ?? null, request.receivedTargets ?? null, request.vitalTarget ?? null, request.ownedActorToken ?? null, request.dsrColor === true, ...session.painterProfile ? [request.painterCast === true] : [], ...session.dsrLeyLinesProfile ? [request.dsrLeyLines ?? null] : []]);
+      const fingerprint = JSON.stringify([request.action, request.targets ?? [1], healTargetCount, request.groundInstance ?? null, request.layeredRecipients ?? null, request.friendlyLink ?? null, request.healingPayload ?? null, request.petCommand ?? null, request.multiCenter ?? null, request.aura ?? null, request.sourceHealingMagic ?? [], request.sourceHealingMagicWindowed === true, request.fieldTargets ?? null, request.receivedTargets ?? null, request.pepsis ?? null, request.vitalTarget ?? null, request.ownedActorToken ?? null, request.dsrColor === true, ...session.painterProfile ? [request.painterCast === true] : [], ...session.dsrLeyLinesProfile ? [request.dsrLeyLines ?? null] : []]);
       if (session.sequence.has(request.sequence)) {
         const retained = session.sequence.get(request.sequence);
         if (retained.fingerprint !== fingerprint) throw new Error("Sequence has another frozen action or target list");
@@ -37370,6 +37589,7 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
       prepareDeathProtection(session, node);
       prepareReceivedHealing(node, request);
       prepareVital(session, node, request);
+      preparePepsis(session, node, request);
       session.nodes.set(request.sequence, node);
       node.setHealTargetCount(healTargetCount);
       prepareFieldInput(session, node, request);
@@ -37384,11 +37604,13 @@ var window={location:{hostname:"localhost"},alert:function(x){throw new Error(St
         session.faulted = true;
         throw error;
       }
+      if (session.game.nativePartyOwned && action === "HYPERCHARGE")
+        session.hyperchargeLock = session.game.resources.get("NOT_ANIMATION_LOCKED").pendingChange;
       if (availability.instantCast) node.nativeConfirmed = true;
-      if (session.game.nativePartyOwned && [90, 100].includes(session.game.config.level) && session.game.skillsList.get(action).cdName === "cd_GCD")
+      if (session.game.nativePartyOwned && [80, 90, 100].includes(session.game.config.level) && session.game.skillsList.get(action).cdName === "cd_GCD")
         session.castingGcd = availability.instantCast ? void 0 : node;
       session.sequence.set(request.sequence, { fingerprint, receipt });
-      if (session.game.config.level === 90 || session.game.config.level === 100) {
+      if (session.numericProfile === "cn-2026.10.06-numeric80-v1" || session.game.config.level === 90 || session.game.config.level === 100) {
         if (action === "LIVING_SHADOW") session.summonExpiresAt = session.game.time + 22;
         else if (action === "AUTOMATON_QUEEN") session.summonExpiresAt = session.game.time + 12;
         else if (action === "QUEEN_OVERDRIVE") session.summonExpiresAt = 0;

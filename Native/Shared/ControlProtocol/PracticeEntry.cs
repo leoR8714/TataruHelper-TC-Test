@@ -68,8 +68,36 @@ namespace Moniqi.Control.Protocol
             new("FruP4CrystallizeTimeScenario", "P4 時間結晶", group: MechanicGroup)
         };
 
+        private static readonly PracticeEntry[] Top =
+        {
+            new("TopRun.P1.ProgramLoop", "P1 循環程序 · 單練", "P1"),
+            new("TopRun.P1.StackChasesFire", "P1 從頭 · 分攤追火", "P1.Stack"),
+            new("TopRun.P1.FireChasesStack", "P1 從頭 · 火追分攤", "P1.Fire"),
+            new("TopRun.P1.Pantokrator.StackChasesFire", "P1 全能之主 · 分攤追火", "P1.Pantokrator.Stack"),
+            new("TopRun.P1.Pantokrator.FireChasesStack", "P1 全能之主 · 火追分攤", "P1.Pantokrator.Fire"),
+            new("TopRun.P2.Firewall", "P2 雙體 · 防禦程序至二運", "P2"),
+            new("TopRun.P3.Intermission", "P3 轉場 · 狙擊式波動炮", "P3.Intermission"),
+            new("TopRun.P3.HelloWorld", "P3 你好，世界", "P3.HelloWorld"),
+            new("TopRun.P3.Monitors", "P3 探測式波動炮 · 固定小電視", "P3.Monitors"),
+            new("TopRun.P4.WaveCannons", "P4 八方向波動炮", "P4"),
+            new("TopRun.P5.Dynamis", "P5 德爾塔至盲信", "P5"),
+            new("TopRun.P5.Delta", "P5 一運 · 德爾塔單練", "P5.Delta"),
+            new("TopRun.P5.Sigma", "P5 二運 · 西格瑪單練", "P5.Sigma"),
+            new("TopRun.P5.Omega", "P5 三運 · 歐米茄單練", "P5.Omega"),
+            new("TopRun.P6.AlphaOmega", "P6 宇宙記憶至最終狂暴", "P6")
+        };
+
+        private static readonly PracticeEntry[] Tea =
+        {
+            new("Tea.P1.LivingLiquid", "P1 有生命活水 · 階段入口", "P1"),
+            new("Tea.P2.BjCc", "P2 殘暴正義號 / 巡航驅逐者 · 階段入口", "P2"),
+            new("Tea.P3.AlexanderPrime.NA", "P3 至尊亞歷山大 · NAUR", "P3.NA"),
+            new("Tea.P3.AlexanderPrime.CN", "P3 至尊亞歷山大 · CN 魚子醬", "P3.CN"),
+            new("Tea.P4.PerfectAlexander", "P4 完美亞歷山大 · 階段入口", "P4")
+        };
+
         private static PracticeEntry[]? Catalog(string duty)
-            => duty == "dragonsong" ? Dragonsong : duty == "fru" ? Eden : null;
+            => duty == "dragonsong" ? Dragonsong : duty == "fru" ? Eden : duty == "top" ? Top : duty == "tea" ? Tea : null;
 
         private static PracticeEntry[]? Mechanics(string duty)
             => duty == "dragonsong" ? DragonsongMechanics : duty == "fru" ? EdenMechanics : null;

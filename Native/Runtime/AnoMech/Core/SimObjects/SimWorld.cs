@@ -39,6 +39,7 @@ public sealed class SimWorld : ISimObject, IDisposable
     public bool IsActive => true;
     public EventScheduler Events { get; }
     internal MechanicTeaching Teaching { get; }
+    internal DutyVictory? Victory { get; set; }
     internal RaidbossLog Raidboss { get; }
     // The zone's origin for as long as an InstanceSession holds it; outlives the runs inside it.
     public Vector3 ScenarioOrigin { get; set; }
@@ -54,6 +55,7 @@ public sealed class SimWorld : ISimObject, IDisposable
     public void Reseed(int seed)
     {
         Raidboss.Clear();
+        Victory = null;
         Teaching.BeginRun();
         UnconfirmedHits = 0;
         Rng = new Rng(seed);
@@ -116,10 +118,44 @@ public sealed class SimWorld : ISimObject, IDisposable
     }
 
     
+    // The selected entry owns these lives until its ordinary spawn requests adopt them.
+    private readonly Dictionary<uint, SimEnemy> staged = [];
+    internal bool HasStagedEnemy(uint id) => staged.ContainsKey(id);
+    internal SimEnemy? StagedEnemy(uint id) => staged.GetValueOrDefault(id);
+    internal void StageEnemy(EnemySpawnConfig config)
+    {
+        var enemy = SpawnEnemy(config with { Engaged = false, Visibility = SpawnVisibility.Visible })
+            ?? throw new InvalidOperationException($"Could not place opening actor {config.BNpcBaseId}.");
+        enemy.PrepareOpening();
+        staged.Add(config.BNpcBaseId, enemy);
+    }
+
+    internal void ClearStagedEnemies()
+    {
+        foreach (var enemy in staged.Values) enemy.Despawn();
+        staged.Clear();
+    }
+
     public SimEnemy? SpawnEnemy(EnemySpawnConfig config)
     {
         if (config.MaxHealth == null && Numbers?.MaxHealth(config.BNpcBaseId) is { } health)
             config = config with { MaxHealth = health, InitialHealth = health };
+        if (staged.TryGetValue(config.BNpcBaseId, out var opening) &&
+            config.PetOwnership == null && opening.SpawnConfig.IsHostile == config.IsHostile &&
+            opening.SpawnConfig.NameId == config.NameId && opening.SpawnConfig.Level == config.Level &&
+            opening.SpawnConfig.ModelCharaId == config.ModelCharaId && opening.SpawnConfig.LayoutId == config.LayoutId)
+        {
+            staged.Remove(config.BNpcBaseId);
+            if (opening.IsActive && !opening.PacketSpawnFailed && !opening.Dead &&
+                opening.SpawnConfig.MaxHealth == config.MaxHealth &&
+                (opening.SpawnConfig.InitialHealth ?? config.MaxHealth) == (config.InitialHealth ?? config.MaxHealth))
+            {
+                opening.HealthFloor = Numbers?.HealthFloor(config.BNpcBaseId) ?? 0;
+                opening.AdoptOpening(config);
+                return opening;
+            }
+            opening.Despawn();
+        }
         var enemy = SimEnemy.Spawn(config, this);
         if (enemy == null) return null;
         enemy.HealthFloor = Numbers?.HealthFloor(config.BNpcBaseId) ?? 0;
@@ -141,9 +177,10 @@ public sealed class SimWorld : ISimObject, IDisposable
     // many party members stand within `radius` of the EObj (counts past the
     // array length clamp to the last entry). Bound to the current Party so AI
     // and scenario movement drive the visual.
-    public SimTower? SpawnTower(EventObjectSpawnConfig config, ushort[] states, uint stateUnk, float radius)
+    public SimTower? SpawnTower(EventObjectSpawnConfig config, ushort[] states, uint stateUnk, float radius,
+        Func<SimCharacter, bool>? eligible = null)
     {
-        var tower = SimTower.Spawn(config, Coordinates, Events, states, stateUnk, radius, Party);
+        var tower = SimTower.Spawn(config, Coordinates, Events, states, stateUnk, radius, Party, eligible);
         if (tower != null) children.Add(tower);
         return tower;
     }
@@ -268,6 +305,7 @@ public sealed class SimWorld : ISimObject, IDisposable
     public DamageEventContext DamageContext => SimEvents.DamageContext;
     public void SetDamageContext(string phase, string? meterPhase = null) 
     {
+        Victory = null;
         Teaching.Clear();
         SimEvents.SetDamageContext(phase, meterPhase);
     }
@@ -306,6 +344,8 @@ public sealed class SimWorld : ISimObject, IDisposable
 
     internal void EndRun(bool interactive)
     {
+        Victory = null;
+        staged.Clear();
         Raidboss.Clear();
         Teaching.Clear();
         SimEvents.Clear();

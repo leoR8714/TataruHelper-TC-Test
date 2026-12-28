@@ -11,7 +11,7 @@ public sealed partial class OwnedWorldCombatTransport
         if (!ShieldReady(out _) || !TryBind(recipient, out var target)) return null;
         var total = exactShields.Snapshot(ShieldActor(target!)).Aggregate(0u, (sum, entry) => checked(sum + entry.RemainingHp));
         if (!TryPrepareShield(target!, total, amount, null, "", out var plan, out var reason,
-                reconcileDisplay: UsesLevel90Rules || UsesLevel100Rules) || plan == null)
+                reconcileDisplay: JobSync.IsSynchronized()) || plan == null)
         {
             var statuses = string.Join(",", recipient.ActiveStatuses.Where(s => IsShieldStatus(s.StatusId)).Select(s => s.StatusId));
             var ledger = string.Join(",", exactShields.Snapshot(ShieldActor(target!)).Select(s => $"{s.Key.StatusId}={s.RemainingHp}"));

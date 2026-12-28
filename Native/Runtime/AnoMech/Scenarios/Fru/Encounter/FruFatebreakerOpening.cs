@@ -185,7 +185,7 @@ internal sealed class FruFatebreakerOpening : IDisposable
             for (int octant = 0; octant < armed.Length; octant++)
             {
                 var inward = new Placement(FruMirrorLayout.Position(octant), 0).Face(Vector3.Zero);
-                // Status 1621 (Concealed / 潜伏, param 0x1) natively hides distant clones in the mist until approached.
+                // Status 1621 (Concealed / 潛伏, param 0x1) natively hides distant clones in the mist until approached.
                 var image = actors.Spawn(new(17820, NameId: ImageName, Level: 100,
                     EnemyList: EnemyListMode.Never, Placement: inward,
                     Statuses: [new SpawnStatus(1621, 0x1)],

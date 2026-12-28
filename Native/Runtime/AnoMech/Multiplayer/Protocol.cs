@@ -173,6 +173,13 @@ public sealed record LobbyStateMessage(
     [JsonIgnore] internal bool LocalPreview { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool LiveSeatAi { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public Dictionary<Guid, Guid>? SeatAiRevisions { get; init; }
+    // Zero is a deliberate setting. Older hosts omit both fields.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? AiDamageBonusPercent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? AiHealingBonusPercent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int AiHealingPriority { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AiAutoStop { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Invincible { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<Guid>? ProtectedPlayers { get; init; }
 }
 
 // The host's event clock when the message left. A peer starts its run from it instead of from
@@ -186,6 +193,8 @@ public sealed record ClaimRoleMessage(Guid PeerId, PartyRole Role) : MpMessage, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public Guid Pull { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public Guid SeatAiRequest { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool? SeatAi { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? PersonalProtection { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RoomLimitBreakChange? LimitBreak { get; init; }
     // The relay already authenticates this reliable seat envelope. A reply never changes the claim.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public Guid ResurrectionId { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool? AcceptResurrection { get; init; }
@@ -243,10 +252,14 @@ public sealed record SeatNavigation(float? X, float? Y, float? Z, float Speed, f
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeatFacing? FacingWindow { get; init; }
 }
 
+public readonly record struct RoomLimitBreakChange(int? Units, bool? Locked, bool? Reserve);
+public readonly record struct RoomLimitBreakState(byte Bars, ushort Units, bool Locked, bool Reserve);
+
 public sealed record RolesSnapshotMessage(List<RoleState> Roles, Guid Pull = default) : MpMessage, IHostOnlyMessage, IUnsequencedMessage
 {
     public long Frame { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DragonsongRoomPlan? Dragonsong { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RoomLimitBreakState? LimitBreak { get; init; }
 }
 
 // One per Game.PartyMemberKilled; the recipient kills whatever holds that role locally.

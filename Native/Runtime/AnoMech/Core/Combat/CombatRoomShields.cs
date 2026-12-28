@@ -92,7 +92,16 @@ public sealed partial class OwnedWorldCombatTransport
         // An acknowledgement can consume the local layer, never recreate an
         // expired one or replace a newer press that is still in flight.
         if (localSource) return false;
-        var other = exactShields.Snapshot(key.Target).Where(row => row.Key != key).Sum(row => (long)row.RemainingHp);
+        var current = exactShields.Snapshot(key.Target);
+        CombatShieldKey[] replaced = [];
+        if (JobSync.IsSynchronized() && CombatHealerShieldPolicy.Managed(layer.Status))
+        {
+            if (Get(source).Proxy.ClassJob != (layer.Status is 297 or 1918 ? 28 : 40)) return false;
+            if (!CombatHealerShieldPolicy.Allows(layer.Status, layer.RemainingHp, current)) return false;
+            replaced = current.Where(row => CombatHealerShieldPolicy.Replaces(layer.Status, row.Key.StatusId))
+                .Select(row => row.Key).ToArray();
+        }
+        var other = current.Where(row => row.Key != key && !replaced.Contains(row.Key)).Sum(row => (long)row.RemainingHp);
         if (other + layer.RemainingHp > uint.MaxValue || old == null && actor.FindStatus(layer.Status, Get(source).Actor.GameObjectId) != null)
             return false;
         var evidence = layer.Rule switch
@@ -103,8 +112,9 @@ public sealed partial class OwnedWorldCombatTransport
             RoomShieldRule.Combo when layer.Status == 1898 => CombatHealerBarrierRules.ComboProfile,
             _ => "Room owner confirmed absolute barrier"
         };
-        if (!exactShields.Register(key, layer.RemainingHp, world.Events.Elapsed, layer.ExpiresAt,
-                CombatShieldReplacement.ReplaceSameKey, evidence)) return false;
+        if (!exactShields.RegisterBatch([new(key, layer.RemainingHp, layer.ExpiresAt,
+                CombatShieldReplacement.ReplaceSameKey, evidence)], world.Events.Elapsed, replaced)) return false;
+        if (tracked != null) RetireReplacedShields(tracked, replaced, [key]);
         var status = actor.AddStatus(layer.Status, (float)duration, layer.Stacks, overrideStacks: true,
             sourceObject: Get(source).Actor.GameObjectId);
         if (status == null || status.Hidden || status.Slot < 0)

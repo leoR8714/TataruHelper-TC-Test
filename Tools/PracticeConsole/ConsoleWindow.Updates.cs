@@ -196,23 +196,23 @@ namespace Moniqi.Desktop
         {
             var desktopVersion = typeof(ConsoleWindow).Assembly.GetName().Version.ToString();
             var offered = inspection?.Offer != null;
-            NewsVersions.Text = "控制台 v" + UpdateInspection.Display(desktopVersion) + "    ·    " + ChannelName(SelectedChannel) + "外掛 " +
+            NewsVersions.Text = "控制臺 v" + UpdateInspection.Display(desktopVersion) + "    ·    " + ChannelName(SelectedChannel) + "外掛 " +
                 (installedPluginVersion == null ? "未安裝" : "v" + UpdateInspection.Display(installedPluginVersion));
             NewsTitle.Text = news != null ? "塔塔露幫手 v" + UpdateInspection.Display(news.Version)
                 : CheckingNews ? "正在檢查版本…" : newsError != null ? "暫時無法檢查更新"
                 : inspection?.NeedsSetup == true ? "檢查練習環境" : "暫無新版本";
             NewsDetail.Text = inspection?.ManualDownload != null ? inspection.Status
                 : newsError != null ? (news == null ? newsError : "GitHub 已發布新版本。" + newsError) : offered
-                ? (inspection.Console && inspection.Plugin ? "控制台和外掛都可以更新。" :
-                    inspection.Console ? "有新版控制台可用。" : "有新版練習外掛可用。")
+                ? (inspection.Console && inspection.Plugin ? "控制臺和外掛都可以更新。" :
+                    inspection.Console ? "有新版控制臺可用。" : "有新版練習外掛可用。")
                 : inspection?.NeedsSetup == true ? inspection.Status
                 : news != null ? "GitHub 已發布新版本，當前遊戲版本的安裝包尚未同步。稍後會自動再檢查。"
                 : CheckingNews ? "正在核對適配當前遊戲版本的安裝包。"
-                : "保持控制台打開，有新版本時會在這裡提醒你。";
+                : "保持控制臺打開，有新版本時會在這裡提醒你。";
             // Installed notes are display-only. They must never create an offer, a badge or a reminder.
             var notesVersion = news?.Version ?? desktopVersion;
             var notes = news == null ? bundledNotes : news.Notes;
-            NewsNotesTitle.Text = (news == null ? "當前控制台 " : "") + "v" + UpdateInspection.Display(notesVersion) + " 更新筆記";
+            NewsNotesTitle.Text = (news == null ? "當前控制臺 " : "") + "v" + UpdateInspection.Display(notesVersion) + " 更新筆記";
             NewsNotes.Text = string.IsNullOrWhiteSpace(notes) ? "" :
                 string.Join("\n", notes.Split('\n').Select(line => "•  " + line));
             NewsNotesTitle.Visibility = NewsNotes.Visibility = string.IsNullOrWhiteSpace(notes) ? Visibility.Collapsed : Visibility.Visible;
@@ -262,8 +262,8 @@ namespace Moniqi.Desktop
             SnoozeNewsButton.Visibility = news == null ? Visibility.Collapsed : Visibility.Visible;
             SnoozeNewsButton.IsEnabled = !CheckingNews;
             NewsHint.Text = installing ? "正在處理練習元件" : manual ? "從 GitHub 下載完整包" : !canInstall ? "" : InPractice ? "退出練習和房間後可更新"
-                : inspection.Console && inspection.Plugin ? "控制台將重啟，請另行重啟練習客戶端"
-                : inspection.Console ? "更新後將重啟控制台" : "更新後請重啟練習客戶端";
+                : inspection.Console && inspection.Plugin ? "控制臺將重啟，請另行重啟練習客戶端"
+                : inspection.Console ? "更新後將重啟控制臺" : "更新後請重啟練習客戶端";
         }
 
         private async void NewsActionClicked(object sender, RoutedEventArgs e)

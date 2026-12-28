@@ -13,6 +13,12 @@ public sealed partial class CombatJobModelBridge
     }
     private readonly Dictionary<string,PetCommandInput> petCommandInputs=[];
     public string? PetCommandReason{get;private set;}
+    internal bool HasReadyCommandPet(CombatJobModelAction action)
+    {
+        if (action.PetCommandEffectActionId == 0) return true;
+        var choices = CombatPetCommandRules.Embedded.Rules.Where(r => r.Job == job && r.InputKey == action.Key && profile.Level >= r.MinimumLevel);
+        return ConfirmedSummons().Any(s => choices.Any(r => s.Rule.Resource == r.PetResource && s.Rule.PetRow == r.PetRow));
+    }
     private object? PreparePetCommand(CombatJobModelAction action,string sequence,bool healing,IReadOnlyList<CombatActorToken> targets,IReadOnlyList<CombatActorToken>? friends)
     {
         var choices=CombatPetCommandRules.Embedded.Rules.Where(r=>r.Job==job&&r.InputKey==action.Key&&profile.Level>=r.MinimumLevel).ToArray();if(choices.Length==0)return null;
@@ -25,6 +31,19 @@ public sealed partial class CombatJobModelBridge
         var input=new PetCommandInput(rule,Guid.NewGuid().ToString("N"),summon.Sequence,summon.Revision,summon.Remaining is{} remaining?summon.SourceClock+remaining:null,recipients);petCommandInputs.Add(sequence,input);
         return new{profile=rule.ContractProfile,instance=input.Instance,petSequence=input.PetSequence,petRevision=input.PetRevision};
     }
+    internal CombatHitResult? ScholarFairyHealing(CombatHealingRolls rolls)
+    {
+        if (job != "SCH" || profile.Level is not (80 or 90 or 100) ||
+            hitSettlement is not { } stats ||
+            stats.ProfileId != (profile.Level == 80 ? CombatHitSettlement.Level80 : profile.Level == 90 ? CombatHitSettlement.Level90 : CombatHitSettlement.Level100))
+            return null;
+        var input = new CombatHitInput(stats.ProfileId, 1, "direct", 180, 0, 180, [new("SchPet", .9m)],
+            1, 0, 0, false, false, true, false, false, false, false, 0, 0, 0, stats.Attributes);
+        var healing = profile.Level == 80 ? CombatHealingSettlement.Level80 :
+            profile.Level == 90 ? CombatHealingSettlement.Level90 : CombatHealingSettlement.Level100;
+        return CombatHealingSettlement.Direct(healing, profile, input, rolls);
+    }
+
     private PetCommandInput? PetCommandIdentity(JsonElement potency)
     {
         if(!potency.TryGetProperty("petCommand",out var payload)||payload.ValueKind!=JsonValueKind.Object)return null;

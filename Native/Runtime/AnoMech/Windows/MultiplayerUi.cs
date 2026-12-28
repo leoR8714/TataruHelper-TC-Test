@@ -440,7 +440,7 @@ internal sealed class MultiplayerUi
             return $"The fight can't produce these settings together:\n{string.Join("\n", conflicts)}";
         if (mp.Session.ClaimedBy.Values.Any(mp.IsVersionMismatched))
             return "A player is on a different plugin build -- everyone needs to match.";
-        if (mp.MyClaimedRole == null) return "請先在控制台鎖定自己的位置。";
+        if (mp.MyClaimedRole == null) return "請先在控制臺鎖定自己的位置。";
         // A connected person without a seat would be left behind at Start.
         var seated = mp.Session.ClaimedBy.Values.ToHashSet();
         if (mp.Session.Names.Keys.FirstOrDefault(id => !seated.Contains(id)) is var unseated && unseated != Guid.Empty)

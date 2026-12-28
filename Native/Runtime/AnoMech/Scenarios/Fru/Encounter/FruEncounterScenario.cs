@@ -292,8 +292,9 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
             {
                 defeatedPandora = null;
                 RetireStage();
-                if (!Plugin.Config.SuppressBgm) world.PlayBgm(18); // InstanceContent 30143.WinBGM
-                world.Announce(CombatPhase == EdenPhase.Clear ? "光暗未來絕境戰通關！" : "階段練習完成。");
+                world.Map.SetEffectSnapshot(FruZone.Instance.DutyInitData.MapEffectSnapshot.ToArray(), zoneIn: false);
+                world.Map.SetWeather(1, 0.8f);
+                DutyVictory.Present(world, FruZone.Instance.TerritoryId, CombatPhase != EdenPhase.Clear);
             }
             return;
         }

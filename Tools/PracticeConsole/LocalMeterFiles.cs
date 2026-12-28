@@ -30,6 +30,14 @@ namespace Moniqi.Desktop
             page = simple ? "miniparse.html" : folder + (key == Xephero ? "xephero-cactbot.html" : "dps.html");
         }
         private bool Exists(string file) => File.Exists(Path.Combine(root, file));
+        internal static LocalMeterFiles Find(string key, string installation)
+        {
+            if (string.IsNullOrWhiteSpace(installation)) return null;
+            var files = new LocalMeterFiles(Path.Combine(installation, "Plugins"), key);
+            if (files.faceroll) return files.Exists("faceroll_parse.js") && files.Exists("faceroll_parse.css") && files.Exists("faceroll_config.ini") ? files : null;
+            return files.Exists(files.page) && (files.simple ? files.Exists("common.min.js") :
+                files.Exists(files.folder + files.script + ".bundle.js") && files.Exists(files.folder + files.script + ".css")) ? files : null;
+        }
         internal static LocalMeterFiles Find(string key)
         {
             LocalMeterFiles Check(string installation)

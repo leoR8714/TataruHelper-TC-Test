@@ -189,6 +189,7 @@ public sealed partial class DragonsongFight(string phase, Dictionary<uint, (uint
 
     internal bool SourceOwnsActions { get; set; }
     internal AnoMech.Core.Game.ActionActorSnapshot? RescueRecipient { get; set; }
+    internal P45Rescue.DragonsongP45RescueScenario? ActiveRescue { get; set; }
     internal AnoMech.Core.Combat.CombatEncounterRecoveryGrant? RescueRecovery { get; set; }
 
     internal float? TrinityTankImpactAt { get; set; }
@@ -241,6 +242,7 @@ public sealed partial class DragonsongFight(string phase, Dictionary<uint, (uint
         pullAt = null;
         PhaseGeneration++;
         RescueRecipient = null;
+        ActiveRescue = null;
         RescueRecovery = null;
         ClearKnockbackObservation();
         HeelMightHolder = null;

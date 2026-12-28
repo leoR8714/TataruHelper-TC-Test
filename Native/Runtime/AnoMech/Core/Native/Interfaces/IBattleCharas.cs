@@ -30,4 +30,6 @@ public interface IBattleCharas
 
     void ReleaseSlot(int slot);
 
+    PartyAppearance? ReadPartyAppearance() => null;
+
 }

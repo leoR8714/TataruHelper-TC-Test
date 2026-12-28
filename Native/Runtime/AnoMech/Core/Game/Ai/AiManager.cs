@@ -165,16 +165,20 @@ public sealed class AiManager
         return slack >= 0f ? (false, slack) : (true, 0f);
     }
 
-    public void Automarker(float time, Func<Dictionary<PartyRole, Sign>> mapping, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+    public void Automarker(float time, Func<Dictionary<PartyRole, Sign>> mapping, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0, object? owner = null)
     {
         world.Events.Add(time, () =>
         {
-            world.Party.ClearMarks();
+            if (owner == null) world.Party.ClearMarks();
+            else world.Party.ClearOwnedMarks(owner);
             var marks = mapping();
             AnoMech.Core.DiagnosticLog.Info($"[AiManager] Automarker@{time:F1}: [{string.Join(", ", marks.Select(kv => $"{kv.Key}={kv.Value}"))}].");
             foreach (var (role, sign) in marks)
                 if (world.Party.Get(role) is { } member && member.IsAlive())
-                    world.Party.Mark(sign, member);
+                {
+                    if (owner == null) world.Party.Mark(sign, member);
+                    else world.Party.TryMarkUnassigned(sign, member, owner);
+                }
         }, file, line);
     }
 

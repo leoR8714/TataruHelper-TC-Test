@@ -28,6 +28,7 @@ public interface IScenario : IWorldEventListener
     // Core replication works for any scenario; this also needs the debug-bot AI replay plumbing
     // (IMultiplayerReplayable).
     bool SupportsMultiplayer => false;
+    bool HoldCombatClock => false;
 
     // Selectable strats. Run's selectedAi indexes this (null = solo); region buttons derive
     // from each strat's IScenarioAi.Group.
@@ -35,6 +36,8 @@ public interface IScenario : IWorldEventListener
 
     // How far into the phase's track the real fight is when this scenario starts.
     float BgmSecondsAtStart => 0f;
+
+    IReadOnlyList<EnemySpawnConfig> OpeningEnemies(SimWorld world) => [];
 
     bool AcceptEntranceEnemy(SimEnemy enemy) => false;
 

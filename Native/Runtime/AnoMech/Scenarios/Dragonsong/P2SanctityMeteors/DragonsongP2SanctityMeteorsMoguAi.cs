@@ -19,6 +19,8 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
     public string Name => "國服 · 莫古力";
     public string Group => "CN";
 
+    private const float SwapAt = PreyAt + .8f;
+    private const float CloseForStormAt = StormAt - 3.5f;
     private readonly Dictionary<SimCharacter, (long Life, Vector3 Destination)> orders = [];
     private readonly Dictionary<PartyRole, int> quadrant = [];
     private readonly HashSet<PartyRole> prey = [];
@@ -33,7 +35,9 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
     private bool stormsDone;
     private bool firstTowersDone;
     private bool finalTowersDone;
+    private float startedAt;
     private float zonesEnd;
+    private float pushAt;
     private float firstTowerCastEnd;
 
     public void FinishFinalTowers() => finalTowersDone = true;
@@ -44,10 +48,20 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
     {
         if (active) End();
         this.world = world;
+        startedAt = world.Events.Elapsed;
+        if (world.SimEvents.Listener is DragonsongP2SanctityMeteorsScenario or DragonsongRun { Opening: DragonsongP2SanctityMeteorsScenario })
+            world.Events.Add(0f, () =>
+            {
+                foreach (var (role, member) in world.Party.FilledSlots())
+                    if (member is not SimNetworkPuppet && CanDrive(member)) member.SetPosition(LineupSpot(role));
+            });
+        world.Teaching.Explain(0f, PreyAt + .1f, "聖杖 · 隕石預站位", "白球結束後，兩人一組在四個正點並排等點名。",
+            role => $"去 {"ABCD"[HomePoint(role)]} 點，與搭檔並排。", role => LineupSpot(role));
         world.Teaching.Explain(PreyAt + .1f, StormAt - PreyAt, "聖杖 · 隕石分組", "對點不換。相鄰時，B、D 中有隕石的一組與 A、C 中沒有隕石的一組互換。", TowerInstruction);
         world.Teaching.Explain(StormAt + .1f, FirstTowersAt - StormAt, "聖杖 · 第一輪塔", "隕石優先，其次 DPS，最後坦奶。外塔按面向場外的中、左、右選。", TowerInstruction);
         world.Teaching.Explain(FirstTowersAt + .1f, LastTowersAt - FirstTowersAt - .1f, "聖杖 · 擊退與第二輪塔", "按換位後的分組踩塔。外圈看讀條開防擊退，內圈對準目標塔。", TowerInstruction);
         zonesEnd = world.Events.Elapsed + VoidzonesEndAt;
+        pushAt = float.PositiveInfinity;
         context = world.DamageContext;
         active = true;
         stormsDone = firstTowersDone = finalTowersDone = false;
@@ -72,14 +86,20 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
         foreach (var member in orders.Keys.ToArray())
             if (!CanDrive(member) || orders[member].Life != member.LifeRevision) Retire(member);
         ObservePrey();
+        var elapsed = world.Events.Elapsed - startedAt;
+        if (elapsed < SwapAt)
+        {
+            foreach (var (role, member) in world.Party.FilledSlots())
+                if (CanDrive(member)) Move(member, LineupSpot(role), PreyAt - elapsed);
+            return;
+        }
         if (prey.Count != 2) return;
         var enemies = world.Children.OfType<SimEnemy>().Where(e => e.IsActive && e.IsAlive()).ToArray();
         var first = enemies.Where(e => Casting(e, ActionId.ConvictionMeteorAoe)).ToArray();
-        // The native cast bar can disappear a frame before ActionResolved. Keep the eight observed
-        // assignments so the resolution still starts both comet routes on that frame.
         if (!firstTowersDone && first.Length == 8 && firstTowers.Count != 8)
         {
             firstTowers = AssignFirstTowers(quadrant, prey, first.Select(e => Flat(e.Position)).ToArray());
+            if (firstTowers.Count == 8) BalancePairedOuterTowers();
             firstTowerCastEnd = world.Events.Elapsed + first.Min(Remaining);
         }
         if (!firstTowersDone && first.Length != 8 && (world.Events.Elapsed < firstTowerCastEnd - .35f || world.Events.Elapsed > firstTowerCastEnd + .35f))
@@ -97,6 +117,11 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
             {
                 desired = DragonsongP2UltimateEndMoguAi.GatherAtA;
                 budget = 4f;
+            }
+            else if (!stormsDone && elapsed < CloseForStormAt)
+            {
+                desired = LineupSpot(role, quadrant[role]);
+                budget = CloseForStormAt - elapsed;
             }
             else if (!stormsDone)
             {
@@ -118,16 +143,16 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
                 var expected = LastTower(role);
                 desired = final.MinBy(e => Vector3.DistanceSquared(e.Position, expected))!.Position;
                 budget = final.Min(Remaining) - .3f;
-                if (world.Events.Elapsed < zonesEnd)
+                if (firstTowers[role].Length() < 12f)
                 {
-                    // Inner soakers line up the push from the safe centre. Outer soakers stay on the rim.
-                    if (firstTowers[role].Length() < 12f) desired = Bearing(Angle(expected), 2f);
-                    else
-                    {
-                        var bearing = Angle(member.Position);
-                        var arc = Signed(Angle(expected), bearing);
-                        desired = Bearing(bearing + Math.Clamp(arc, -15f, 15f), 20.3f);
-                    }
+                    if (world.Events.Elapsed <= pushAt) desired = Bearing(Angle(expected), 2f);
+                    else if (member.IsForcedMoving) continue;
+                }
+                else if (world.Events.Elapsed < zonesEnd)
+                {
+                    var bearing = Angle(member.Position);
+                    var arc = Signed(Angle(expected), bearing);
+                    desired = Bearing(bearing + Math.Clamp(arc, -15f, 15f), 20.3f);
                 }
             }
             if (member is SimPlayer && desired is { } point) world.Teaching.Point(role, point);
@@ -137,7 +162,6 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
         }
     }
 
-    // Only the sharing partner can take a lead. Keep the ice bait fixed, and remain inside the Stake donut.
     internal static Vector3 StormShare(int bearing, bool canLead, Vector3 tower) =>
         Bearing(bearing, canLead && Vector3.DistanceSquared(tower, Bearing(bearing, 20)) < .01f ? 14.3f : 11.5f);
 
@@ -147,7 +171,8 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
         var visible = Enum.GetValues<PartyRole>().Where(role => world.Party.Get(role)?.FindStatus(StatusId.Prey) is { Hidden: false }).ToArray();
         if (visible.Length != 2 || IsSupport(visible[0]) != IsSupport(visible[1]))
         {
-            foreach (var member in orders.Keys.ToArray()) Retire(member);
+            if (prey.Count != 0)
+                foreach (var member in orders.Keys.ToArray()) Retire(member);
             prey.Clear(); quadrant.Clear(); firstTowers.Clear();
             return;
         }
@@ -166,6 +191,13 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
         PartyRole.OffTank or PartyRole.MeleeDpsB => 2,
         _ => 3
     };
+
+    internal static Vector3 LineupSpot(PartyRole role, int? point = null)
+    {
+        var q = point ?? HomePoint(role);
+        var across = q % 2 == 0 ? Vector3.UnitX : Vector3.UnitZ;
+        return Bearing(q * 90f, 9.5f) + across * (IsSupport(role) ? 1.25f : -1.25f);
+    }
 
     internal static IReadOnlyDictionary<PartyRole, int> MeteorGroups(IReadOnlyCollection<PartyRole> marked)
     {
@@ -195,7 +227,7 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
         }
         if (prey.Contains(role)) return $"貼邊順時針放七顆隕石，讀條時開防擊退，去對面 {"ABCD"[(point + 2) % 4]} 點正塔。";
         var destination = TakesDiagonal(role) ? $"{point + 1} 號斜塔" : $"{"ABCD"[point]} 點正塔";
-        return firstTowers[role].Length() < 12 ? $"場中對準{destination}，讓擊退送你進塔。" : $"開防擊退，沿外圈去{destination}。";
+        return firstTowers[role].Length() < 12 ? $"場中對準{destination}，冰火圈消失後原地等，讓擊退送你進塔。" : $"開防擊退，沿外圈去{destination}。";
     }
 
     internal static Dictionary<PartyRole, Vector3> AssignFirstTowers(IReadOnlyDictionary<PartyRole, int> groups,
@@ -232,12 +264,32 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
         return assigned;
     }
 
+    private void BalancePairedOuterTowers()
+    {
+        var a = prey.First();
+        var b = prey.Last();
+        if (Delta(Angle(firstTowers[a]), Angle(firstTowers[b])) > 121f) return;
+        foreach (var runner in prey)
+        {
+            var partner = quadrant.Single(p => p.Key != runner && p.Value == quadrant[runner]).Key;
+            var opposite = runner == a ? b : a;
+            if (firstTowers[partner].Length() < 12f ||
+                Delta(Angle(firstTowers[partner]), Angle(firstTowers[opposite])) < 179f ||
+                world.Party.Get(runner) is not { } carrier || !CanDrive(carrier) ||
+                world.Party.Get(partner) is not { } buddy || !CanDrive(buddy)) continue;
+            (firstTowers[runner], firstTowers[partner]) = (firstTowers[partner], firstTowers[runner]);
+            return;
+        }
+    }
+
     public void Observe(ActionResolved resolved)
     {
         if (!active || world.DamageContext != context || resolved.Caster is not SimEnemy actor) return;
         if (resolved.ExecutionId is { } execution && !resolutions.Add(execution)) return;
         var action = resolved.Action.ActionId;
-        if (actor.BNpcBaseId == BNpcBaseId.Helper && action == ActionId.HiemalStormAoe) stormsDone = true;
+        if (actor.BNpcBaseId == BNpcBaseId.SerGrinnaux && action == ActionId.FaithUnmoving)
+            pushAt = world.Events.Elapsed + resolved.Action.Timing.DamageDelay;
+        else if (actor.BNpcBaseId == BNpcBaseId.Helper && action == ActionId.HiemalStormAoe) stormsDone = true;
         else if (actor.BNpcBaseId == BNpcBaseId.Helper && action == ActionId.ConvictionMeteorAoe && firstTowers.Count == 8)
         {
             firstTowersDone = true;
@@ -281,7 +333,8 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
     {
         var other = orbitStart.FirstOrDefault(p => p.Key != role);
         var step = Math.Clamp((Clockwise(other.Value - start) - 20f) / (CometDrops - 1), 15f, 22.5f);
-        return Bearing(start + index * step, 20);
+        var lead = Signed(start, quadrant[role] * 90f) < -1f ? 20f : 0f;
+        return Bearing(start + lead + index * step, 20);
     }
 
     private bool TakesDiagonal(PartyRole role) => !prey.Contains(role) &&
@@ -295,7 +348,6 @@ public sealed class DragonsongP2SanctityMeteorsMoguAi : IDragonsongMeteorsAi
     {
         var distance = Vector3.Distance(Flat(member.Position), at);
         if (distance < .15f || member.MoveDestination is { } previous && Vector3.Distance(previous, at) < .1f) return;
-        // The local steering must clear the seven-yalm ice zone before the tower bar expires.
         var escapingIce = stormsDone && !firstTowersDone && member is SimPlayer &&
             DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP1Support: true };
         var sprint = escapingIce || budget < distance / AiManager.RunSpeed;

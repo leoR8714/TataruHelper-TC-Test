@@ -32,6 +32,41 @@ namespace Moniqi.Desktop
         private string lastScope, installedEndpoint;
         internal bool PreviewActive => DateTime.UtcNow < previewUntil;
         internal event Action<string> Status;
+        internal event Action<PanelFrame> Display;
+        internal string Installation { set => mini.Installation = value; }
+        internal bool DesktopOnly { get; set; }
+        internal bool KeepPreviewVisible { get; set; }
+
+        internal static bool InPull(RuntimeSnapshot snapshot) =>
+            snapshot?.state is "running" or "paused" && !snapshot.dutyComplete && snapshot.damageMeter?.finished != true;
+
+        internal sealed class Clock
+        {
+            public float seconds;
+            public bool paused;
+            public string phase;
+            public PracticeCue[] items;
+        }
+
+        internal sealed class PanelFrame
+        {
+            internal Clock Timeline;
+            internal Dictionary<string, object> Meter;
+            internal bool Preview, ActTimeline, ActMeter, LocalMeter;
+        }
+
+        internal static Clock Timeline(RuntimeSnapshot snapshot, bool preview)
+        {
+            if (preview) return new Clock { phase = "時間軸預覽", seconds = 10, items = new[] {
+                new PracticeCue { from = 9, until = 12, title = "分散站位" }, new PracticeCue { from = 15, until = 19, title = "集合分攤" } } };
+            var sheet = snapshot.cues;
+            var stage = snapshot.damageMeter?.phase;
+            var phase = PracticeEntry.ForStage(snapshot.dutyId, stage)?.Label ??
+                snapshot.duties?.FirstOrDefault(d => d?.id == snapshot.dutyId)?.phases?.FirstOrDefault(p => p?.id == snapshot.phaseId)?.name;
+            return new Clock { seconds = sheet?.seconds ?? snapshot.elapsed, paused = snapshot.state == "paused", phase = phase ?? stage ?? "練習",
+                items = sheet?.items ?? (snapshot.teaching == null ? Array.Empty<PracticeCue>() : new[] {
+                    new PracticeCue { from = snapshot.elapsed, until = snapshot.elapsed, title = snapshot.teaching.title, instruction = snapshot.teaching.instruction } }) };
+        }
 
         internal void TriggerPreview(TimeSpan duration)
         {
@@ -42,7 +77,19 @@ namespace Moniqi.Desktop
             probeScope = null;
         }
 
+        internal void CheckPanels() => TriggerPreview(TimeSpan.FromSeconds(25));
         internal void StopPreview() => previewUntil = default;
+
+        internal void SwitchProvider()
+        {
+            mini.Publish(null);
+            pending = null;
+            sampling = previous = null;
+            lastScope = installedEndpoint = probeScope = null;
+            active = reload = false;
+            next = retryInstall = default;
+            StopPreview();
+        }
 
         internal static object[] Party(RuntimeSnapshot snapshot) => BuildParty(snapshot, null);
 
@@ -348,11 +395,19 @@ namespace Moniqi.Desktop
 
         internal async void Observe(RuntimeSnapshot snapshot, string endpoint, bool timeline, bool dps, bool voice, string style = null, string pageId = null, LastRunSnapshot fallbackRun = null)
         {
-            if (sending) { pending = () => Observe(snapshot, endpoint, timeline, dps, voice, style, pageId, fallbackRun); return; }
             bool livePull = (snapshot?.state == "running" || snapshot?.state == "paused") && (timeline || dps || voice);
-            bool previewDps = !livePull && dps && DateTime.UtcNow < previewUntil;
+            bool previewDps = !livePull && (dps || DesktopOnly && timeline) && DateTime.UtcNow < previewUntil;
             bool live = livePull || previewDps;
             var preset = PracticeOverlayFiles.BroadcastStyle(style);
+            bool requestedTimeline = timeline, requestedMeter = dps;
+            var clock = timeline && live ? Timeline(snapshot, previewDps) : null;
+            var meter = dps && live ? OverlayMeter(snapshot, previewDps, fallbackRun, preset) : null;
+            bool local = DesktopOnly;
+            Display?.Invoke(new PanelFrame {
+                Timeline = clock, Meter = meter, Preview = previewDps,
+                ActTimeline = !local && requestedTimeline, ActMeter = !local && requestedMeter, LocalMeter = local });
+            if (sending) { pending = () => Observe(snapshot, endpoint, requestedTimeline, requestedMeter, voice, style, pageId, fallbackRun); return; }
+            if (local) { dps = timeline = false; live = livePull && voice; }
             string scope = livePull
                 ? string.Join("/", snapshot.runtimeId, snapshot.generation, snapshot.dutyId, snapshot.phaseId, snapshot.cues?.runId, snapshot.raidboss?.run, snapshot.state, timeline, dps, voice, endpoint, preset ?? pageId)
                 : previewDps
@@ -377,11 +432,11 @@ namespace Moniqi.Desktop
                     warning = "raidboss 安裝失敗 · " + ex.GetBaseException().Message;
                     if (!active && !live) { Status?.Invoke(warning); return; }
                 }
-                object clock = null;
+                object overlayClock = null;
                 if (livePull && timeline)
                 {
                     var sheet = snapshot.cues;
-                    clock = new { seconds = sheet?.seconds ?? snapshot.elapsed, paused = snapshot.state == "paused", phase = snapshot.phaseId,
+                    overlayClock = new { seconds = sheet?.seconds ?? snapshot.elapsed, paused = snapshot.state == "paused", phase = snapshot.phaseId,
                         items = sheet?.items ?? (snapshot.teaching == null ? Array.Empty<PracticeCue>() : new[] { new PracticeCue { from = snapshot.elapsed, until = snapshot.elapsed, title = snapshot.teaching.title, instruction = snapshot.teaching.instruction } }) };
                 }
                 object raidboss = null;
@@ -389,13 +444,13 @@ namespace Moniqi.Desktop
                 {
                     raidboss = RaidbossPayload(snapshot, feed);
                 }
-                var meter = dps && live ? OverlayMeter(snapshot, previewDps, fallbackRun, preset) : null;
+                var overlayMeter = dps && live ? OverlayMeter(snapshot, previewDps, fallbackRun, preset) : null;
                 bool inCombat = previewDps || (snapshot?.state == "running" && snapshot.damageMeter?.finished != true);
-                var miniPort = mini.Publish(meter, preset, inCombat);
+                var miniPort = mini.Publish(overlayMeter, preset, inCombat);
                 var probe = Sample(scope, dps, livePull && timeline, livePull && voice);
                 var msg = new Dictionary<string, object> {
                     ["active"] = live, ["scope"] = scope, ["voice"] = livePull && voice, ["paused"] = livePull && snapshot?.state == "paused",
-                    ["raidboss"] = raidboss, ["timeline"] = clock, ["meter"] = meter, ["miniPort"] = miniPort, ["miniReady"] = mini.Connected
+                    ["raidboss"] = raidboss, ["timeline"] = overlayClock, ["meter"] = overlayMeter, ["miniPort"] = miniPort, ["miniReady"] = mini.Connected
                 };
                 msg["style"] = preset ?? "custom";
                 if (preset == null) msg["page"] = pageId;
@@ -404,7 +459,7 @@ namespace Moniqi.Desktop
                 await OverlayConnection.Call(endpoint, new { call = "broadcast", source = "Moniqi.Practice.v1", rseq = id, msg }, id, CancellationToken.None, probe);
                 active = live; lastScope = scope; next = DateTime.UtcNow.AddMilliseconds(livePull && voice ? 150 : 350);
                 bool events = raidboss != null && snapshot.raidboss.last > 0 && snapshot.raidboss.lines?.Length > 0;
-                var status = live ? PageStatus(dps, livePull && timeline, livePull && voice, events, preset, meter != null, previewDps) : "樣式已就緒（待命時回退常規顯示）";
+                var status = live ? PageStatus(dps, livePull && timeline, livePull && voice, events, preset, overlayMeter != null, previewDps) : "樣式已就緒（待命時回退常規顯示）";
                 if (reload && (timeline || voice) && sampling?.HasRaidboss != true && previous == null)
                     status = "指令碼已更新，請重新載入 raidboss · " + status;
                 Status?.Invoke(warning == null ? status : warning + " · " + status);

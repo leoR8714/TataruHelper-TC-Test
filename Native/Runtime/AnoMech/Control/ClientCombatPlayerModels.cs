@@ -85,7 +85,7 @@ public sealed partial class ClientCombatRuntime
 
     private void InitializePlayerModel()
     {
-        if(playerModel!=null||!(PracticeOverrideActive||DefaultSelectedTraining100||RoomCombatPeer)||game.Player is not{Proxy:{} proxy} player||transport==null||
+        if(playerModel!=null||!(PracticeOverrideActive||DefaultSelectedTraining100||RoomCombatPeer||LocalEncounter90!=null)||game.Player is not{Proxy:{} proxy} player||transport==null||
             !TryPlayerNumericContext(player,out var numeric,out _,out var job,out _)||numeric==null||
             CombatJobCatalog.Find(job) is not{} identity||!NpcCombatPresets.TryGet(job,out var preset)||preset==null||!transport.TryBind(player,out var token))return;
         var mnk100=PracticeJobOverride.Current?.ConfirmedMnk100;
@@ -110,9 +110,11 @@ public sealed partial class ClientCombatRuntime
                 (_, action, reason) => Core.DiagnosticLog.Warn($"[PlayerCombat] Lv100/i735 action {action}: {reason}"), Retain)
                 { RecoveryOrigin = game.World.Events.Elapsed };
         playerModelActor=player;playerModelJob=job;playerSourceActions.Clear();playerSourceInputs.Clear();declinedHostileInputs.Clear();playerModelFailure=null;
-        playerModelClock=CombatPlayerModelClock.Select(job,numeric.Level,actual!=null,mnk100!=null,game.World.Events.Elapsed);
+        playerModelClock = LocalEncounter90 != null && PlayerEquipment90() is { } clockGear
+            ? CombatPlayerModelClock.ForEquipment(clockGear, job, numeric.Level, game.World.Events.Elapsed)
+            : CombatPlayerModelClock.Select(job,numeric.Level,actual!=null,mnk100!=null,game.World.Events.Elapsed);
         SubscribePartyResourceModel(playerModel);
-        RegisterPlayerActions(playerModel.Actions(), selectedDsr90);
+        RegisterPlayerActions(playerModel.Actions(), selectedDsr90 || LocalEncounter90 != null);
         SynchronizePlayerModel();
     }
     internal CombatJobModelBridge CreatePlayerModel(CombatActorToken token, CombatJobIdentity identity,
@@ -122,6 +124,16 @@ public sealed partial class ClientCombatRuntime
         var modelEngine = liveJobEngine ??= Plugin.PracticeEngines?.Take() ?? new();
         liveJobData ??= CombatJobNativeData.LoadEmbedded();
         var id = "player-" + token.InstanceId.ToString("N");
+        if (LocalEncounter90 != null && PlayerEquipment90() is { } encounterGear)
+        {
+            var synced = encounterGear.Sync.IsLevel80()
+                ? CombatSyncedJob.Equipped80(encounterGear, preset.Action.Formula)
+                : CombatSyncedJob.Equipped90(encounterGear, preset.Action.Formula);
+            if (synced.Job != identity || synced.Numeric != numeric)
+                throw new InvalidOperationException("Selected job or equipment changed before model creation.");
+            return synced.Create(modelEngine.Dispatch, transport!, ModelActionMetadata, Retain, id, token, liveJobData ?? CombatJobNativeData.LoadEmbedded(),
+                true, channel => CombatStream("player", channel), () => modelEngine.SessionRevision(id));
+        }
         if (DefaultSelectedTraining100)
         {
             var synced = CombatSyncedJob.Preset100(identity, player: true);
@@ -169,7 +181,7 @@ public sealed partial class ClientCombatRuntime
 
     internal void RegisterPlayerActions(IEnumerable<CombatJobModelAction> actions, bool selectedDsr90)
     {
-        var selected = selectedDsr90 || DefaultSelectedTraining100;
+        var selected = selectedDsr90 || DefaultSelectedTraining100 || LocalEncounter90 != null;
         foreach (var action in actions)
         {
             if (!SourceOwnsPlayerAction(action, selected)) continue;
@@ -216,7 +228,8 @@ public sealed partial class ClientCombatRuntime
             if(PracticeJobOverride.Current is{OwnsActualDsr:true,ConfirmedActualDsr:null})throw new InvalidOperationException("Actual DSR attributes changed before input.");
             if(action.SourceSequence==0)throw new InvalidOperationException("Source-owned input requires the native request sequence.");
             var level = playerModel.Snapshot.GetProperty("level").GetInt32();
-            var shared = level is 90 or 100 && (SelectedTrainingRun || DragonsongFight || RoomCombatPeer);
+            var shared = (level is 90 or 100 && (SelectedTrainingRun || DragonsongFight || RoomCombatPeer)) ||
+                LocalEncounter90 != null && level is 80 or 90;
             var fight = AnoMech.Scenarios.Dragonsong.DragonsongFight.Of(game.World);
             PreparedPlayerInput prepared;
             if (shared)
@@ -321,6 +334,7 @@ public sealed partial class ClientCombatRuntime
                 if (playerModelJob is 19 or 21 or 32 or 37)
                     AnoMech.Scenarios.Dragonsong.DragonsongFight.Of(game.World)?.RecordPlayerTankRecast(player, input.ResolvedAction, game.World.Events.Elapsed);
                 if (game.ActiveScenario is DsrScenario scenario) scenario.ObserveSuccessfulAction(player, input.Recipient, input.ResolvedAction);
+                ConfirmEncounterAbility(player, input.Recipient, playerModel, input.Sequence, input.ResolvedAction);
             }
             return result?PlayerActionResponseDisposition.Owned:PlayerActionResponseDisposition.Uncertain;
         }

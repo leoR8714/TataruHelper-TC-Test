@@ -45,6 +45,10 @@ internal sealed class LimitBreakHandler : IUserActionHandler
     internal static uint FallbackDamage(SimCharacter user, uint actionId)
     {
         uint baseThree = user.Proxy?.Level >= 100 ? 1_090_000u : MeleeThreeDamage;
+        return DamageAtMeleeReference(actionId, baseThree);
+    }
+    internal static uint DamageAtMeleeReference(uint actionId, uint baseThree)
+    {
         if (IsMeleeThree(actionId)) return baseThree;
         return actionId switch
         {

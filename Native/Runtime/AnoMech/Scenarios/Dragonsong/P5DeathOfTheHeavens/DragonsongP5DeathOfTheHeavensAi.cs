@@ -30,14 +30,15 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IDragonsongDeathAi
             : new(guerriqueSide * 8f, 0, MathF.CopySign(19.4f, spread.Z));
 
     private DragonsongP5DeathOfTheHeavensState state = null!;
-    private Vector3[] salvation = [];
+    private readonly Vector3?[] salvation = new Vector3?[4];
+    private static readonly float[] PoolBearings = [-90f, -141.3f, 141.3f, 90f];
     private PartyRole? leftCircle;
     private float meteorDecision;
 
     public void Run(DragonsongP5DeathOfTheHeavensState stateParam, SimWorld world)
     {
         state = stateParam;
-        salvation = [];
+        Array.Clear(salvation);
         leftCircle = null;
         meteorDecision = 0;
         shot = null;
@@ -63,14 +64,20 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IDragonsongDeathAi
         world.Teaching.Explain(When(GuerriqueRevealAt), DoomAt - GuerriqueRevealAt, "二運 · 橫排",
             "面對錘騎士，從左到右排成一行。", _ => "按 MT、ST、H1、H2、D1、D2、D3、D4 排隊。", role => Line(role, 0));
         world.Teaching.Explain(When(DoomAt), SpreadAt - DoomAt, "二運 · 分兩排", "死宣向前，無死宣向後。",
-            role => $"你是{Rank(role)}。{(Doom(role) ? "向前" : "後退")}一步，記住本排次序。");
+            role => $"你是{Rank(role)}。{(Doom(role) ? "向前" : "後退")}一步，記住本排次序。",
+            role => Line(role, Doom(role) ? 3.5f : -3.5f));
         world.Teaching.Explain(When(SpreadAt), LightningStormAt - SpreadAt, "二運 · 橫排散開",
             "面向錘騎士，兩排分別從左向右數。", role => $"{Rank(role)}，去{(Side(role) < 0 ? "左" : "右")}" +
                 (End(role) ? Doom(role) ? "側內點。" : "側外點放白圈。" : Doom(role) ? "前方場邊。" : "後方場邊放白圈。"), role => Spread(role));
-        world.Teaching.Explain(When(LightningStormAt), IconsAt - LightningStormAt, "二運 · 月環與旋風",
+        var regroupAt = HeavyImpactRingAt[3] + .05f;
+        world.Teaching.Explain(When(LightningStormAt), regroupAt - LightningStormAt, "二運 · 月環與旋風",
             "避開腳下旋風，跟在月環後面回場。", role => Doom(role) ? "穿進錘騎士腳下的安全區，再回場等圖形。" : "先橫移躲旋風，等月環過去，從後方空隙回場。");
+        world.Teaching.Explain(When(regroupAt), IconsAt - regroupAt, "二運 · 回場誘導", "仍以錘騎士為正前。",
+            role => Doom(role) && End(role) ? $"{Rank(role)}，在{(Side(role) < 0 ? "左" : "右")}側拉遠誘導圓圈。"
+                : Doom(role) ? "靠中間偏後，給兩側留出距離。" : "回到前排，等聖鎖圖形。", role => Regroup(role));
         world.Teaching.Explain(When(IconsAt), GazeAt - IconsAt, "二運 · 聖鎖與雙凝視",
-            "按圖形拉斷鎖鏈，背對眼睛和托爾丹。", role => Doom(role) ? "對準白圈，背對雙凝視，等擊退淨化死宣。" : "讓出白圈，背對雙凝視，等擊退拉斷鎖鏈。",
+            "面向錘騎士定方向，站好後背對雙凝視。", role => $"{ChainHint(role)}，" +
+                (Doom(role) ? "對準白圈，等擊退淨化死宣。" : "讓出白圈，等擊退拉斷鎖鏈。"),
             role => KnockbackSpot(role));
         if (Keep(0f)) ai.Move(When(0f), () => ByRole(role => Bearing((int)role * 45f, 3f) + new Vector3(0, 0, 3)));
         ai.Move(When(GuerriqueRevealAt), () => ByRole(role => Line(role, 0)), jitter: 0, precise: true);
@@ -87,7 +94,7 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IDragonsongDeathAi
             !Doom(role) && End(role) ? Relative(Side(role) * 14.5f, 4f) : null), sprint: true);
         ai.Move(When(HeavyImpactRingAt[2] + .05f), () => ByRole(role =>
             !Doom(role) ? Relative(Side(role) * 8f, End(role) ? 4f : -8f) : null), jitter: 0, sprint: true, precise: true);
-        ai.Move(When(HeavyImpactRingAt[3] + .05f), () => ByRole(role => Regroup(role)), jitter: 0, sprint: true, precise: true);
+        ai.Move(When(regroupAt), () => ByRole(role => Regroup(role)), jitter: 0, sprint: true, precise: true);
         ai.Move(When(IconsAt + 0.2f), () => ByRole(role => KnockbackSpot(role)), jitter: 0, precise: true);
         world.Events.Add(When(GazeAt - 0.4f), () => FaceAwayFromGazes(world));
         ai.Move(When(HeavensflameAt + 1.7f), () => ByRole(role =>
@@ -308,7 +315,16 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IDragonsongDeathAi
 
     public void ObserveSalvation(Vector3[] positions)
     {
-        salvation = positions.OrderByDescending(p => (BearingOf(p) - state.GuerriqueBearing + 720f) % 360f).ToArray();
+        Array.Clear(salvation);
+        foreach (var p in positions)
+        {
+            var angle = BearingOf(p) - state.GuerriqueBearing;
+            var slot = Array.FindIndex(PoolBearings, b => MathF.Abs(MathF.IEEERemainder(angle - b, 360)) < 25f);
+            if (slot < 0) continue;
+            var expected = Bearing(state.GuerriqueBearing + PoolBearings[slot], 20f);
+            if (salvation[slot] is not { } old || Vector3.DistanceSquared(p, expected) < Vector3.DistanceSquared(old, expected))
+                salvation[slot] = p;
+        }
     }
 
     public void ObserveCircles(SimWorld world)
@@ -321,20 +337,30 @@ public sealed class DragonsongP5DeathOfTheHeavensAi : IDragonsongDeathAi
 
     private static float BearingOf(Vector3 p) => MathF.Atan2(p.X, -p.Z) * 180f / MathF.PI;
 
+    private bool FrontCross(PartyRole role) => state.Shapes.Where(p => p.Value == PlaystationShape.Cross).Min(p => p.Key) == role;
+
+    private string ChainHint(PartyRole role) => state.Shapes[role] switch
+    {
+        PlaystationShape.Circle => leftCircle == role ? "圓圈去左" : "圓圈去右",
+        PlaystationShape.Cross => FrontCross(role) ? "叉去正前" : "叉去正後",
+        PlaystationShape.Triangle => state.Dooms.Contains(role) ? "三角去右後" : "三角去左前",
+        _ => state.Dooms.Contains(role) ? "方塊去左後" : "方塊去右前"
+    };
+
     private Vector3 KnockbackSpot(PartyRole role)
     {
-        if (salvation.Length != 4) return Bearing((int)role * 45f, Spoke);
         var shape = state.Shapes[role];
         var axis = state.GuerriqueBearing;
         if (shape == PlaystationShape.Cross)
-            return Bearing(axis + (state.Shapes.Where(p => p.Value == shape).Min(p => p.Key) == role ? 0 : 180), Spoke);
+            return Bearing(axis + (FrontCross(role) ? 0 : 180), Spoke);
         var index = shape switch
         {
             PlaystationShape.Circle => leftCircle == role ? 0 : 3,
             PlaystationShape.Triangle => 2,
             _ => 1,
         };
-        var pool = salvation[index];
+        if (salvation[index] is not { } pool)
+            return Bearing(axis + PoolBearings[index] + (state.Dooms.Contains(role) ? 0 : 180), Spoke);
         return state.Dooms.Contains(role) ? Bearing(BearingOf(pool), Math.Clamp(pool.Length() - 16f, .5f, 4.5f))
             : Bearing(BearingOf(pool) + 180f, Spoke);
     }

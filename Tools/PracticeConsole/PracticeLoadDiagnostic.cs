@@ -9,9 +9,9 @@ namespace Moniqi.Desktop
     {
         internal static string Explain(string reason)
         {
-            const string legacy = "当前卫月的 Dalamud.dll 与塔塔露帮手验证的文件不匹配";
+            const string legacy = "當前衛月的 Dalamud.dll 与塔塔露幫手驗證的文件不匹配";
             if (reason == null || !reason.Contains(legacy)) return reason;
-            return "檢測到舊版塔塔露幫手的報錯。請在控制台選擇實際使用的藍月或橙月，檢查更新並重啟遊戲。手動安裝時請僅啟用對應的幫手倉庫，重新安裝外掛。";
+            return "檢測到舊版塔塔露幫手的報錯。請在控制臺選擇實際使用的藍月或橙月，檢查更新並重啟遊戲。手動安裝時請僅啟用對應的幫手倉庫，重新安裝外掛。";
         }
 
         // The profile's timestamped history is independent of the process and control handshakes.
@@ -48,16 +48,16 @@ namespace Moniqi.Desktop
                     "yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out var at))
                 {
                     bool loadFailed = line.EndsWith("[LocalPlugin] Error while loading tataruhelper", StringComparison.Ordinal) ||
-                        line.EndsWith("[LocalPlugin] 加载 tataruhelper 时出错", StringComparison.Ordinal);
+                        line.EndsWith("[LocalPlugin] 加載 tataruhelper 時出錯", StringComparison.Ordinal);
                     inException = loadFailed;
                     if (line.EndsWith("[INF] Initializing a session..", StringComparison.Ordinal) ||
                         line.EndsWith("[LocalPlugin] Finished loading tataruhelper", StringComparison.Ordinal) ||
-                        line.EndsWith("[LocalPlugin] 加载插件 tataruhelper 完成", StringComparison.Ordinal) ||
-                        line.EndsWith("[LocalPlugin] 正在卸载 tataruhelper", StringComparison.Ordinal) ||
+                        line.EndsWith("[LocalPlugin] 加載插件 tataruhelper 完成", StringComparison.Ordinal) ||
+                        line.EndsWith("[LocalPlugin] 正在卸載 tataruhelper", StringComparison.Ordinal) ||
                         line.EndsWith("[LocalPlugin] Unloading tataruhelper", StringComparison.Ordinal))
                         failure = detail = detailTime = null;
                     else if (line.EndsWith("[LocalPlugin] Loading tataruhelper.dll", StringComparison.Ordinal) ||
-                        line.EndsWith("[LocalPlugin] 正在加载 tataruhelper.dll", StringComparison.Ordinal))
+                        line.EndsWith("[LocalPlugin] 正在加載 tataruhelper.dll", StringComparison.Ordinal))
                         failure = null;
                     else if (loadFailed || line.Contains("[tataruhelper] [Plugin] Load failed during construction"))
                         failure = at.ToString("MM-dd HH:mm:ss", CultureInfo.InvariantCulture);

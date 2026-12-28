@@ -6,6 +6,7 @@ using AnoMech.Core.Game;
 using AnoMech.Core.EnemyActions;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.Dragonsong.P7DragonKing;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P6Dragons.DragonsongP6State;
 using Actions = AnoMech.Scenarios.Dragonsong.DragonsongActions;
@@ -281,10 +282,28 @@ public sealed class DragonsongP6TouchdownScenario : DragonsongP6ScenarioBase
         // TUUF puts MT on the west half and ST on the east half, whichever dragon dives that half.
         // The current strat keeps MT on Nidhogg and ST on Hraesvelgr.
         var tuuf = selectedStrategy is DragonsongP6TuufAi;
+        var mogu = selectedStrategy is DragonsongP6MoguAi;
         Func<SimEnemy?> west = () => state.FinalNidhoggSide > 0 ? hraesvelgr : nidhogg;
         Func<SimEnemy?> east = () => state.FinalNidhoggSide > 0 ? nidhogg : hraesvelgr;
-        DragonsongFight.Plan(world, CauterizeBothCastAt + 1.8f - Clock, PartyRole.MainTank, DragonsongFight.Move.Invulnerability, tuuf ? west : () => nidhogg);
-        DragonsongFight.Plan(world, CauterizeBothCastAt + 1.8f - Clock, PartyRole.OffTank, DragonsongFight.Move.Invulnerability, tuuf ? east : () => hraesvelgr);
+        foreach (var role in new[] { PartyRole.MainTank, PartyRole.OffTank })
+        {
+            Func<SimEnemy?> dragon = tuuf
+                ? role == PartyRole.MainTank ? west : east
+                : role == PartyRole.MainTank ? () => nidhogg : () => hraesvelgr;
+            var cast = CauterizeBothCastAt + 1.8f - Clock;
+            if (!mogu || !DragonsongP7MoguAi.SaveDiveInvulnerability(world, role))
+            {
+                DragonsongFight.Plan(world, cast, role, DragonsongFight.Move.Invulnerability, dragon);
+                continue;
+            }
+            DragonsongFight.Plan(world, cast - 2.3f, role, DragonsongFight.Move.Bulwark, dragon, patience: 4f);
+            DragonsongFight.Plan(world, cast - 2.3f, role, DragonsongFight.Move.ThrillOfBattle, dragon, patience: 4f);
+            DragonsongFight.Plan(world, cast - 1.3f, role, DragonsongFight.Move.SecondaryDefense, dragon, patience: 2.5f);
+            DragonsongFight.Plan(world, cast + .5f, role, DragonsongFight.Move.Short, dragon, patience: 2.1f);
+            DragonsongFight.Plan(world, cast - 1.5f, PartyRole.RegenHealer, DragonsongFight.Move.TankShield, dragon, role, patience: 3.5f);
+            DragonsongFight.Plan(world, cast - .7f, PartyRole.ShieldHealer, DragonsongFight.Move.TankCooldown, dragon, role, patience: 3f);
+            DragonsongFight.Plan(world, cast, PartyRole.RegenHealer, DragonsongFight.Move.TankCooldown, dragon, role, patience: 2.6f);
+        }
         // Both land (27968's show/mon_sp001 starts them unseen; Nidhogg's from the stage cue), moved
         // there just before: Hraesvelgr south facing north, Nidhogg in the middle facing south.
         At(TouchdownAt - 0.1f, () =>

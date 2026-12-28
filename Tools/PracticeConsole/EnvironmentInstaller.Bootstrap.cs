@@ -288,7 +288,7 @@ namespace Moniqi.Desktop
                     // The Windows distribution is flat. Never unpack a user profile, a
                     // transaction marker, or a second file over a staged rollback copy.
                     if (consoleBundle && (entry.FullName != entry.Name || !IsConsoleFile(entry.Name)))
-                        throw new InvalidDataException("控制台發布包包含非預期檔案。");
+                        throw new InvalidDataException("控制臺發布包包含非預期檔案。");
                     if (string.IsNullOrEmpty(entry.Name) && (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\")))
                         continue;
                     var normalized = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
@@ -585,8 +585,8 @@ namespace Moniqi.Desktop
             using var gate = new FileStream(Child(targetDirectory, ".moniqi-update.lock"), FileMode.CreateNew,
                 FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
             if (installComponents != null && AssemblyName.GetAssemblyName(CurrentConsoleExecutablePath()).Version != running)
-                throw new IOException("另一個控制台已經更新了程式，請重新打開幫手。");
-            progress?.Report("正在下載新版塔塔露幫手控制台…");
+                throw new IOException("另一個控制臺已經更新了程式，請重新打開幫手。");
+            progress?.Report("正在下載新版塔塔露幫手控制臺…");
             string zipPath = null;
             if (!string.IsNullOrWhiteSpace(localFeedRoot))
             {
@@ -599,8 +599,8 @@ namespace Moniqi.Desktop
                 var primary = !string.IsNullOrWhiteSpace(selected.consoleZipUrl) ? selected.consoleZipUrl : selected.FeedConsoleZipUrl;
                 var fallback = !string.IsNullOrWhiteSpace(selected.consoleZipUrl) ? selected.FeedConsoleZipUrl : null;
                 if (string.IsNullOrWhiteSpace(primary))
-                    throw new IOException("更新清單未提供控制台發布包下載地址。");
-                zipPath = await Fetch("幫手控制台", primary, selected.consoleZipHash, progress, fallback).ConfigureAwait(false);
+                    throw new IOException("更新清單未提供控制臺發布包下載地址。");
+                zipPath = await Fetch("幫手控制臺", primary, selected.consoleZipHash, progress, fallback).ConfigureAwait(false);
             }
 
             // Stage on the destination volume for atomic per-file replacement, even when
@@ -614,22 +614,22 @@ namespace Moniqi.Desktop
                 using (File.OpenRead(zipPath))
                 {
                     if (!Matches(zipPath, selected.consoleZipHash))
-                        throw new InvalidDataException("控制台發布包校驗失敗。");
+                        throw new InvalidDataException("控制臺發布包校驗失敗。");
                     ExtractZipSafely(zipPath, stageRoot, overwrite: false, consoleBundle: true);
                 }
                 var stagedExe = Path.Combine(stageRoot, "MoniqiConsole.exe");
                 if (!Matches(stagedExe, selected.consoleHash) ||
                     AssemblyName.GetAssemblyName(stagedExe).Version.ToString() != selected.version)
-                    throw new InvalidDataException("新版控制台主程式校驗失敗。");
+                    throw new InvalidDataException("新版控制臺主程式校驗失敗。");
                 if (!Matches(Path.Combine(stageRoot, selected.ArchiveName), selected.pluginHash) ||
                     (selected.soilPlugin != null && !Matches(Path.Combine(stageRoot, "tataruhelper-soil.zip"), selected.soilPlugin.pluginHash)))
-                    throw new InvalidDataException("控制台發布包與練習外掛清單不匹配。");
+                    throw new InvalidDataException("控制臺發布包與練習外掛清單不匹配。");
 
                 var files = Directory.GetFiles(stageRoot)
                     .OrderBy(path => string.Equals(path, stagedExe, StringComparison.OrdinalIgnoreCase)).ToArray();
                 foreach (var file in files) RequireOrdinaryPath(Child(targetDirectory, Path.GetFileName(file)));
                 if (installComponents != null) await installComponents(stageRoot).ConfigureAwait(false);
-                progress?.Report("正在替換控制台檔案，完成後將自動重啟…");
+                progress?.Report("正在替換控制臺檔案，完成後將自動重啟…");
                 foreach (var file in files)
                 {
                     var name = Path.GetFileName(file);

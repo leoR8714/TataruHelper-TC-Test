@@ -17,6 +17,7 @@ namespace Moniqi.Control.Protocol
         public const string LastRunFeature = "desktopLastRun.v1";
         public const string TeachingFeature = "desktopTeaching.v1";
         public const string FormationFeature = "desktopPartySetup.v1";
+        public const string AiBonusesFeature = "desktopAiBonuses.v1";
         public const string CasterMobileCastFeature = "desktopCasterMobileCast.v1";
         public const string PracticeOptionsFeature = "desktopPracticeOptions.v1";
         public const string RoomAliasFeature = "desktopRoomAlias.v1";
@@ -57,6 +58,10 @@ namespace Moniqi.Control.Protocol
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public int? dancePartnerSeat;
+#if NET5_0_OR_GREATER
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+#endif
+        public AiBonusSettings aiBonuses;
         public string runtimeId = "";
         public long expectedGeneration;
         public string action = "";
@@ -195,11 +200,19 @@ namespace Moniqi.Control.Protocol
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public int? dancePartnerSeat;
+#if NET5_0_OR_GREATER
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+#endif
+        public AiBonusSettings aiBonuses;
         public bool invincible;
         public string playerAlias = "";
         public bool jobOutfit;
         public string outfitStatus = "";
         public DamageMeterSnapshot damageMeter;
+#if NET5_0_OR_GREATER
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+#endif
+        public PracticeActPage actHits;
 #if NET5_0_OR_GREATER
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
 #endif
@@ -244,6 +257,30 @@ namespace Moniqi.Control.Protocol
         public CombatSnapshot combat = new CombatSnapshot();
         public LimitBreakSnapshot limitBreak;
         public NpcPresetInfo[] npcPresets = new NpcPresetInfo[0];
+    }
+
+    [Serializable] public sealed class AiBonusSettings
+    {
+        public const int DefaultDamage = 2;
+        public const int DefaultHealing = 15;
+        public const int Maximum = 100;
+        public int damagePercent = -1;
+        public int healingPercent = -1;
+        public int healingPriority;
+        public bool autoStop;
+        public bool muteVoices;
+        public int model;
+        public string npc;
+        public const int MaxPriority = 4;
+        public const int MaxModel = 2;
+        public const int NpcLookup = 3;
+        public static bool IsNpc(int id) => id >= 1000000 && id < 2000000;
+        public static bool InRange(int value) => value >= 0 && value <= Maximum;
+        public bool IsValid() => InRange(damagePercent) && InRange(healingPercent) &&
+            healingPriority >= 0 && healingPriority <= MaxPriority &&
+            (model >= 0 && model <= MaxModel || IsNpc(model) ||
+                model == NpcLookup && !string.IsNullOrWhiteSpace(npc) && npc.Length <= 64);
+        public AiBonusSettings Copy() => (AiBonusSettings)MemberwiseClone();
     }
 
     [Serializable] public sealed class PracticeOptionsSnapshot
@@ -476,8 +513,9 @@ namespace Moniqi.Control.Protocol
         public string run;
         public uint zone;
         public int last;
+        public int scene;
         public string[] lines = new string[0];
-        public RaidbossEvents Copy() => new RaidbossEvents { run = run, zone = zone, last = last, lines = (string[])lines.Clone() };
+        public RaidbossEvents Copy() => new RaidbossEvents { run = run, zone = zone, last = last, scene = scene, lines = (string[])lines.Clone() };
     }
 
     [Serializable] public sealed class PracticeCueSheet

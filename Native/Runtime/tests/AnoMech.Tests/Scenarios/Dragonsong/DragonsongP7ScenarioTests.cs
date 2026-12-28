@@ -1,5 +1,6 @@
 using System.Numerics;
 using AnoMech.Core.EnemyActions;
+using AnoMech.Core.Game;
 using AnoMech.Scenarios.Dragonsong;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
@@ -31,6 +32,23 @@ public class DragonsongP7ScenarioTests
     [TestCase(true, true, PartyRole.OffTank)]
     public void FinalTowerSupportFollowsAvailableInvulnerability(bool main, bool off, PartyRole expected) =>
         Assert.That(DragonsongP7Scenario.FinalTowerSupportTarget(main, off), Is.EqualTo(expected));
+
+    [Test]
+    public void MoguTowersKeep332OnTheFirstTrainAndUse116AfterwardsUnlessPinned()
+    {
+        var fake = FakeGame.Install();
+        var game = new Game { GodMode = true };
+        DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
+        DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        DalamudServices.Install(nameof(Plugin.Game), game);
+        game.ZoneIn(DragonsongZone.DragonKing.Zone, SessionMode.Local);
+        game.StartScenario(new(new DragonsongP7Scenario(), new LocalPartyProvider { RoleOverride = PartyRole.MainTank }, 0, 0, 2026));
+        fake.Frame(.01f, game.Tick);
+        Assert.That(DragonsongP7MoguAi.SoloRear(game.World, 0), Is.Null);
+        Assert.That(DragonsongP7MoguAi.SoloRear(game.World, 1), Is.EqualTo(PartyRole.OffTank));
+        Assert.That(DragonsongP7MoguAi.SoloRear(game.World, 2), Is.EqualTo(PartyRole.MainTank));
+        game.Dispose();
+    }
 
     private static void Fixed(DragonsongP7StateOverrides o)
     {

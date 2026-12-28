@@ -17,6 +17,7 @@ public sealed record EnemyAction(uint ActionId)
     internal Action<SimWorld, SimCharacter, SimCharacter, SimStatus>? OnImpactStatusConfirmed { get; init; }
     internal ushort PlayerSourceSequence { get; init; }
     internal Func<bool>? CanRelease { get; init; }
+    internal Func<SimEnemy, bool>? CanReceiveDelayedHit { get; init; }
     internal bool AllowCasterWalk { get; init; }
     internal Action? OnCastMoved { get; init; }
     internal AnoMech.Core.Game.ActionActorSnapshot? AlliedStatusRecipient { get; init; }
@@ -24,7 +25,19 @@ public sealed record EnemyAction(uint ActionId)
     internal EnemyAction FromDamageOwner(SimEnemy? owner) => owner == null ? this
         : this with { DamageOwner = AnoMech.Core.Game.ActionActorSnapshot.Capture(owner) };
     public CastSpec Cast { get; init; } = new();
-    public AreaSpec Area { get; init; } = new();
+    public AreaSpec Area
+    {
+        get => area;
+        init
+        {
+            area = value;
+            if (value.CircleGrowth is { } growth) circleOmens[ActionId] = growth;
+        }
+    }
+    private readonly AreaSpec area = new();
+    private static readonly Dictionary<uint, (float Radius, int Steps)> circleOmens = [];
+    internal static (float Radius, int Steps)? LookupCircleOmen(uint actionId) =>
+        circleOmens.TryGetValue(actionId, out var growth) ? growth : null;
     public IReadOnlyList<IEnemyActionEffect> Effects { get; init; } = [];
     public TimingSpec Timing { get; init; } = new();
     internal bool KeepPracticeKnockback { get; init; }
@@ -97,6 +110,9 @@ public sealed record AreaSpec
     // The reach that lands where the sheet's EffectRange differs (DSR's Dimensional Collapse grows
     // from 3y to 9y before it goes off).
     public float? Range { get; init; }
+    public int CircleOmenSteps { get; init; }
+    internal (float Radius, int Steps)? CircleGrowth =>
+        CircleOmenSteps > 0 && Range is { } radius ? (radius, CircleOmenSteps) : null;
 
     // Spares the one character on caster's spot.
     public bool ExcludeCaster { get; init; }

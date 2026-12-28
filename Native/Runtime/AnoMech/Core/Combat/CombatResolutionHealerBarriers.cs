@@ -72,6 +72,10 @@ public sealed partial class OwnedWorldCombatTransport:ICombatHealerBarrierTransp
         if (UsesLevel100Rules && amount != null && CombatHealerBarrierRules.CanStackHealerBarriers(
             CombatHealerBarrierRules.AdloStacking100, amount, ShieldActor(source), exactShields.Snapshot(ShieldActor(target))))
             stackingProfile = CombatHealerBarrierRules.AdloStacking100;
+        if (stackingProfile == null && JobSync.IsSynchronized() && amount != null &&
+            CombatHealerBarrierRules.CanStackHealerBarriers(CombatHealerShieldPolicy.Profile, amount,
+                ShieldActor(source), exactShields.Snapshot(ShieldActor(target))))
+            stackingProfile = CombatHealerShieldPolicy.Profile;
         if(amount==null||amount.Barriers.Aggregate(0UL,(sum,b)=>sum+b.Amount)>uint.MaxValue||
             amount.Barriers.Count>0&&exactShields.Snapshot(ShieldActor(target)).Count>0&&
             !CombatHealerBarrierRules.CanStackHealerBarriers(stackingProfile,amount,ShieldActor(source),exactShields.Snapshot(ShieldActor(target))))
@@ -109,7 +113,7 @@ public sealed partial class OwnedWorldCombatTransport:ICombatHealerBarrierTransp
         if(!TryRead(plan.Source,out var from,out _)||from is not{Alive:true}||Get(plan.Source).Proxy.ClassJob!=plan.Amount.Job||
             !TryRead(plan.Target,out var to,out _)||to is not{Alive:true})return Stop("The healer or recipient is no longer current.");
         shieldOwners.TryGetValue(plan.Target,out var tracked);
-        if(!Census(plan.Target,tracked,out reason))return Stop(reason);
+        if(!Census(plan.Target,tracked,out reason, reconcileDisplay: JobSync.IsSynchronized()))return Stop(reason);
         if(healing.HealthAfter!=to.Health)return Stop("Healing receipt no longer matches native recipient HP.");
         var result=plan.Service.CommitAfterHealing(plan.Effect,healing,world.Events.Elapsed);
         if(result.State=="rejected")return Stop(result.Reason);
@@ -119,6 +123,9 @@ public sealed partial class OwnedWorldCombatTransport:ICombatHealerBarrierTransp
             {
                 var actor=Get(plan.Target).Actor;
                 if(!shieldOwners.TryGetValue(plan.Target,out var statuses))shieldOwners.Add(plan.Target,statuses=new());
+                if (plan.Effect.Replaced.Count != 0)
+                    RetireReplacedShields(statuses, plan.Effect.Replaced, result.Barriers.Select(g =>
+                        new CombatShieldKey(ShieldActor(plan.Target), plan.Source.InstanceId, g.Status)).ToArray());
                 if(plan.Effect.StackingProfile==CombatHealerBarrierRules.DsrPetStacking90)dsrPetStackTargets.Add(plan.Target);
                 actor.SetExactShieldDisplay(this,()=>exactShields.Snapshot(ShieldActor(plan.Target)).Aggregate(0u,(sum,s)=>checked(sum+s.RemainingHp)));
                 foreach(var grant in result.Barriers)
@@ -139,5 +146,17 @@ public sealed partial class OwnedWorldCombatTransport:ICombatHealerBarrierTransp
         }
         if(result.State=="uncertain")exactShields.MarkUncertain(plan.Effect.Execution,plan.Effect.Census);
         nativeBarrierResults.Add(plan,result);return result;
+    }
+
+    private static void RetireReplacedShields(List<ExactShield> tracked, IReadOnlyList<CombatShieldKey> replaced,
+        IReadOnlyList<CombatShieldKey> incoming)
+    {
+        if (replaced.Count == 0) return;
+        foreach (var old in tracked.Where(s => replaced.Contains(s.Key)).ToArray())
+        {
+            tracked.Remove(old);
+            if (!incoming.Contains(old.Key) && old.Status.IsActive && old.Status.Revision == old.StatusRevision)
+                old.Status.Despawn();
+        }
     }
 }

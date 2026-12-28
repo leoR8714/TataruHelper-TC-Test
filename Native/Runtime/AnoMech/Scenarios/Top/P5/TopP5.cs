@@ -1,0 +1,421 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using AnoMech.Core.Game;
+using AnoMech.Core.Game.Ai;
+using AnoMech.Core.EnemyActions;
+using AnoMech.Core.Game.Party;
+using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.Top.P5Delta;
+using AnoMech.Scenarios.Top.P5Omega;
+using AnoMech.Scenarios.Top.P5Sigma;
+using AnoMech.Scenarios.Top.P6;
+using static AnoMech.Scenarios.Top.TopConstants;
+
+namespace AnoMech.Scenarios.Top.P5;
+
+// Time zero is the first damage window, estimated from the first HP update.
+// Each fragment keeps its own relative clock and shares this one enemy.
+internal sealed class TopP5(SimWorld world, SimEnemy boss, bool numerical, bool moveParty, Action<TopP6Transition>? onPassed = null,
+    TopP5Practice? practice = null, TopP5Strategy strategy = TopP5Strategy.Standard)
+{
+    internal const uint Health = 13_707_136;
+    internal const uint Provoke = 7533;
+    internal const float Transition = 14.43f;
+    internal const float DeltaAt = 19.26f - 2;
+    internal const float SigmaAt = 101.18f - 3.75f;
+    internal const float OmegaAt = 190.88f - 1.15f;
+    internal const float BlindFaithAt = 274.26f;
+    internal const float CheckAt = BlindFaithAt + 10;
+    internal const float BlindFaithExit = 2.5f;
+    internal bool BelowBlindFaithThreshold => 5UL * boss.Health < boss.MaxHealth;
+    private static readonly float[] Departures = [DeltaAt + TopP5DeltaScenario.UntargetableAt,
+        SigmaAt + TopP5SigmaScenario.UntargetableAt, OmegaAt + TopP5OmegaScenario.UntargetableAt, CheckAt];
+    private float start;
+    private float segmentStart;
+    internal float Elapsed => world.Events.Elapsed - start;
+    internal float SegmentElapsed => world.Events.Elapsed - segmentStart;
+    internal float? TargetReturnsIn
+    {
+        get
+        {
+            if (!numerical || boss.Targetable || !boss.IsAlive() || Passed.HasValue || PracticeComplete) return null;
+            var duration = Active switch
+            {
+                TopP5DeltaScenario => TopP5DeltaScenario.TargetableAgainAt,
+                TopP5SigmaScenario => TopP5SigmaScenario.TargetableAgainAt,
+                TopP5OmegaScenario => TopP5OmegaScenario.TargetableAgainAt,
+                _ => 0
+            };
+            var remaining = segmentStart + duration - world.Events.Elapsed;
+            return remaining > 0 ? remaining : null;
+        }
+    }
+
+    internal float UntargetableDurationAfterWindow()
+    {
+        if (practice != null) return 0;
+        var elapsed = Elapsed;
+        if (elapsed < Departures[0]) return TopP5DeltaScenario.TargetableAgainAt - TopP5DeltaScenario.UntargetableAt;
+        if (elapsed < Departures[1]) return TopP5SigmaScenario.TargetableAgainAt - TopP5SigmaScenario.UntargetableAt;
+        if (elapsed < Departures[2]) return TopP5OmegaScenario.TargetableAgainAt - TopP5OmegaScenario.UntargetableAt;
+        return 0;
+    }
+
+    internal float Remaining()
+    {
+        var elapsed = world.Events.Elapsed - start;
+        if (practice != null)
+            return MathF.Max(0, (elapsed < practice.Departure ? practice.Departure : practice.Duration) - elapsed);
+        foreach (var departure in Departures)
+            if (elapsed < departure) return departure - elapsed;
+        return 0;
+    }
+    internal static readonly float[] RayTimes = [2.73f, 84.59f, 174.07f, 257.48f];
+    private const float SecondRayAfter = 8.18f;
+    private readonly HashSet<uint> provokes = [];
+    private SimCharacter? holder;
+    private SimCharacter? initialTank;
+    private int rayIndex;
+    internal SimCharacter? FirstRayTarget => initialTank ?? Holder;
+    internal bool FinalRaysComplete => practice == null && rayIndex == RayTimes.Length - 1 && initialTank == null;
+    private SimEnemy? helper, formerBoss, partner;
+    private TopP6Transition? transition;
+    private EventScheduler.Scope? segment;
+    internal IScenario? Active { get; private set; }
+    internal AiManager? Movement => Active switch
+    {
+        TopP5DeltaScenario delta => delta.Movement,
+        TopP5SigmaScenario sigma => sigma.Movement,
+        TopP5OmegaScenario omega => omega.Movement,
+        _ => null
+    };
+    internal bool? Passed { get; private set; }
+    internal bool PracticeComplete { get; private set; }
+    internal bool HoldsFacing(SimCharacter member, float releaseIn) =>
+        Active is TopP5DeltaScenario { LastState: { } state } &&
+        SegmentElapsed + releaseIn >= TopP5DeltaAi.FaceAt &&
+        world.Party.Get(state.PlayerMonitorRole) == member && world.Party.IsBotDriven(member) &&
+        member.HasStatus(state.PlayerMonitorSide.MonitorDebuffId);
+
+    internal SimCharacter? Holder => holder != null && holder.IsAlive() ? holder :
+        PartyEnmity.Ordered(world, null).FirstOrDefault().member;
+
+    internal static SimEnemy? Spawn(SimWorld world, bool numerical, bool transition, TopP5Practice? practice = null) =>
+        world.SpawnEnemy(OpeningConfig(numerical, transition, practice));
+
+    internal static EnemySpawnConfig OpeningConfig(bool numerical, bool transition, TopP5Practice? practice) =>
+        new(BNpcBaseId.OmegaMDynamis, BNpcNameId.OmegaMDynamis, Level,
+            InitialModeAttributeFlags: practice == null || practice == TopP5Practice.Delta ? (byte)0x10 : (byte)0x32,
+            LayoutId: BNpcLayoutId.OmegaMDynamis,
+            Visibility: transition ? SpawnVisibility.HiddenUntilShown : SpawnVisibility.Visible,
+            EnemyList: transition ? EnemyListMode.OnlyWhenVisible : EnemyListMode.Always,
+            Placement: transition ? new(new(-3, 0, 0), 0) : new(Vector3.Zero, MathF.PI),
+            MaxHealth: numerical ? Health : null, InitialHealth: numerical ? practice?.InitialHealth : null);
+
+    internal void Schedule(SimEnemy? previous)
+    {
+        if (numerical) boss.HealthFloor = 1;
+        formerBoss = previous;
+        if (previous == null) { Open(); return; }
+        // The version clock is relative to targetability, including when
+        // the previous phase consumed several minutes of the world clock.
+        start = world.Events.Elapsed + Transition;
+        // 2.5 seconds of the Blue Screen exit have already played.
+        partner = world.SpawnEnemy(new(BNpcBaseId.OmegaFDynamis, BNpcNameId.OmegaFDynamis, Level,
+            EnemyList: EnemyListMode.Never, LayoutId: BNpcLayoutId.OmegaFDynamis,
+            Visibility: SpawnVisibility.HiddenUntilShown,
+            InitialModeAttributeFlags: 0x10, Placement: new(new(3, 0, 0), 0)));
+        if (partner == null) { world.Fail("無法生成歐米茄女性形態。", freeze: true); return; }
+        if (moveParty) TopP5Ai.PrepareOpening(world);
+        world.Events.Add(4.51f, () =>
+        {
+            world.Map.DirectorUpdate(0x8000001E, 0x2AC);
+            world.Map.SetPhaseWeather(TopZone.P5.Weather, false);
+        });
+        world.Events.Add(4.65f, () =>
+        {
+            Reveal(boss, ActionId.DynamisAppearanceM);
+            if (partner is { } female) Reveal(female, ActionId.DynamisAppearanceF);
+        });
+        static void Reveal(SimEnemy actor, uint id) => actor.WhenSpawned(() =>
+            actor.Cast(new EnemyAction(id) { Cast = new() { ListSelf = true } }, actor));
+        world.Events.Add(7.28f, () => { previous.Despawn(); formerBoss = null; });
+        world.Events.Add(12.45f, () => { partner?.Despawn(); partner = null; });
+        world.Events.Add(14.03f, () => { if (!Plugin.Config.SuppressBgm) world.PlayPhaseBgm(BgmId.TopP5); });
+        world.Events.Add(Transition, Open);
+    }
+
+    private void Open()
+    {
+        start = world.Events.Elapsed;
+        boss.SetPosition(new Placement(Vector3.Zero, MathF.PI));
+        boss.SetEnemyListMode(EnemyListMode.Always);
+        boss.SetTargetable(true);
+        holder = world.Party.Get(PartyRole.MainTank);
+        boss.WhenSpawned(() =>
+        {
+            if (practice == TopP5Practice.Omega)
+            {
+                boss.AddStatusParam(StatusId.OmegaF, 492);
+                boss.SetModelState(0x0B);
+            }
+            else boss.AddStatus(StatusId.OmegaM);
+            boss.SetTarget(Holder, follow: false);
+        });
+        if (practice != null)
+        {
+            OpenPractice(practice);
+            return;
+        }
+        helper = TopRun.SpawnHelper(world);
+        if (helper == null) { world.Fail("盲信判定對象生成失敗。", freeze: true); return; }
+        if (moveParty) new TopP5Ai().Run(this, world);
+        TopAutoAttacks.Schedule(world, () => boss, ActionId.Unknown7c01, 13.90f, 16.94f, 95.82f, 98.86f);
+        TopAutoAttacks.Schedule(world, () => boss, ActionId.Unknown7c02, 171.96f, 185.25f, 188.29f, 269.79f, 272.83f);
+        for (var i = 0; i < RayTimes.Length; ++i)
+        {
+            var at = RayTimes[i];
+            var index = i;
+            world.Events.Add(at, () => FirstRay(index));
+            world.Events.Add(at + SecondRayAfter, SecondRay);
+        }
+        world.Events.Add(18.05f, () => Center(ActionId.Teleport7b42));
+        world.Events.Add(DeltaAt, BeginDelta);
+        world.Events.Add(DeltaAt + TopP5Practice.Delta.Duration, EndSegment);
+        world.Events.Add(SigmaAt, BeginSigma);
+        world.Events.Add(SigmaAt + TopP5Practice.Sigma.Duration, EndSegment);
+        world.Events.Add(189.49f, () => Center(ActionId.Teleport7b43));
+        world.Events.Add(OmegaAt, BeginOmega);
+        world.Events.Add(OmegaAt + TopP5Practice.Omega.Duration, EndSegment);
+        world.Events.Add(273.05f, () =>
+        {
+            Center(ActionId.Teleport7b43, onPassed == null ? MathF.PI : 0);
+            if (onPassed != null) transition = new TopP6Transition(world);
+        });
+        world.Events.Add(BlindFaithAt, () =>
+        {
+            if (onPassed == null) boss.Cast(ActionId.BlindFaith);
+            else boss.Cast(TopActions.BlindFaithCast, boss);
+        });
+        world.Events.Add(CheckAt, ResolveBlindFaith);
+    }
+
+    private void OpenPractice(TopP5Practice selected)
+    {
+        if (selected == TopP5Practice.Delta) BeginDelta();
+        else
+        {
+            var sigma = selected == TopP5Practice.Sigma;
+            var higher = RoleList.Random(world.Rng, world.Party, sigma ? 6 : 4);
+            foreach (var (role, member) in world.Party.FilledSlots())
+            {
+                var stacks = (sigma ? 0 : 1) + (higher.Contains(role) ? 1 : 0);
+                if (stacks > 0) member.AddStatus(StatusId.QuickeningDynamis, stacks: stacks);
+            }
+            if (sigma)
+            {
+                TopAutoAttacks.Schedule(world, () => boss, ActionId.Unknown7c01, 1.43f);
+                BeginSigma();
+            }
+            else BeginOmega();
+        }
+        world.Events.Add(selected.Duration, () =>
+        {
+            EndSegment();
+            boss.SetTargetable(false);
+            if (TopDynamis.Read(world.Party, selected.LastTransfer) == null)
+            {
+                world.Fail($"{selected.Name}結束時潛能量分配不正確。", freeze: true);
+                return;
+            }
+            PracticeComplete = true;
+        });
+    }
+
+    private void BeginDelta()
+    {
+        var delta = new TopP5DeltaScenario();
+        Begin(delta, () => delta.Continue(world, boss, moveParty, strategy));
+    }
+
+    private void BeginSigma()
+    {
+        if (TopDynamis.Read(world.Party, 1) is not { } singles)
+        {
+            world.Fail("一傳後應有六人各獲得一層潛能量。", freeze: true);
+            return;
+        }
+        var sigma = new TopP5SigmaScenario();
+        Begin(sigma, () => sigma.Continue(world, boss, moveParty, singles, strategy));
+    }
+
+    private void BeginOmega()
+    {
+        if (TopDynamis.Read(world.Party, 2) is not { } doubles)
+        {
+            world.Fail("二傳後應有四人一層、四人兩層潛能量。", freeze: true);
+            return;
+        }
+        var omega = new TopP5OmegaScenario();
+        Begin(omega, () => omega.Continue(world, boss, moveParty, doubles, Holder, strategy));
+    }
+
+    private void Center(uint action, float facing = MathF.PI)
+    {
+        boss.Follow();
+        boss.Cast(action, Vector3.Zero);
+        world.Events.Add(.75f, () => boss.SetPosition(new Placement(Vector3.Zero, facing)));
+    }
+
+    private void FirstRay(int index)
+    {
+        rayIndex = index;
+        initialTank = Holder;
+        if (initialTank == null) { world.Fail("太陽射線沒有可用目標。"); return; }
+        boss.SetTarget(initialTank, follow: false);
+        boss.Cast(boss.HasStatus(StatusId.OmegaF) ? TopActions.DynamisRayF : TopActions.DynamisRayM, initialTank);
+    }
+
+    private void SecondRay()
+    {
+        initialTank = null;
+        if (Holder is not { } target) { world.Fail("太陽射線第二擊沒有可用目標。"); return; }
+        boss.Cast(boss.HasStatus(StatusId.OmegaF) ? TopActions.DynamisRaySecondF : TopActions.DynamisRaySecondM, target);
+    }
+
+    internal bool NeedsSwap(SimCharacter source)
+    {
+        if (numerical && practice == null && moveParty && boss.Targetable && Elapsed >= 0 &&
+            Elapsed < RayTimes[0] && world.Numbers?.ConfirmsIncomingDamage == true &&
+            TopP5Ai.TakeOpeningRay(world.Party, Holder, source)) return true;
+        if (initialTank == null || Holder != initialTank || TopP5Ai.OtherTank(world.Party, initialTank) != source ||
+            !source.IsAlive() || !boss.Targetable) return false;
+        if (world.Numbers?.ConfirmsIncomingDamage != true) return true;
+        var sinceCast = Elapsed - RayTimes[rayIndex];
+        if (IncomingDamage.SelfProtectionLasts(initialTank, SecondRayAfter - sinceCast)) return false;
+        return rayIndex % 2 != 0 || !world.Party.IsBotDriven(initialTank) || sinceCast >= 3.75f;
+    }
+
+    internal void ConfirmProvoke(SimCharacter source, uint global)
+    {
+        if (!numerical || global == 0 || !boss.Targetable || !boss.IsActive || !source.IsAlive() ||
+            source is not ISimPartyMember seat || !seat.Role.IsTank() || world.Party.Get(seat.Role) != source ||
+            !provokes.Add(global)) return;
+        SetHolder(source);
+    }
+
+    internal void PracticeSwap()
+    {
+        if (!numerical && initialTank != null && TopP5Ai.OtherTank(world.Party, initialTank) is { } tank &&
+            world.Party.IsBotDriven(tank) && NeedsSwap(tank)) SetHolder(tank);
+    }
+
+    private void SetHolder(SimCharacter source)
+    {
+        holder = source;
+        boss.SetTarget(source, follow: false);
+    }
+
+    private void Begin(IScenario next, Action start)
+    {
+        Active = next;
+        segmentStart = world.Events.Elapsed;
+        segment = world.Events.CreateScope();
+        segment.Run(() =>
+        {
+            start();
+            ExplainSegment(next);
+        });
+    }
+
+    private void ExplainSegment(IScenario next)
+    {
+        void Call(float at, string title, Func<PartyRole, string> instruction) =>
+            world.Teaching.Explain(at, 3, title, "按本輪點名處理", instruction);
+        static string Transfer(PartyRole role, RoleList targets, int first, string other) =>
+            role == targets.List[first] ? "你是近傳，去近傳位" :
+            role == targets.List[first + 1] ? "你是遠傳，去遠傳位" : other;
+        switch (next)
+        {
+            case TopP5DeltaScenario { LastState: { } delta }:
+                Call(10.5f, "一運 · 連線", role => delta.TetherOrder.Take(4).Contains(role)
+                    ? "藍線，看眼睛分組" : "紅綠線，看眼睛分組");
+                Call(19.2f, "一運 · 火箭飛拳", _ => "看拳頭颜色，調整站位");
+                Call(30.7f, "一運 · 小電視", role => role == delta.PlayerMonitorRole
+                    ? "你帶小電視，注意朝向" : "躲拳頭，準備引導手臂");
+                Call(43.8f, "一運 · 一傳", role => role == delta.TetherOrder[delta.NearWorldTetherIndex]
+                    ? "一傳，你是近傳" : role == delta.TetherOrder[delta.FarWorldTetherIndex]
+                    ? "一傳，你是遠傳" : "一傳，準備接毒");
+                break;
+            case TopP5SigmaScenario { LastState: { } sigma }:
+                Call(14, "二運 · 協作程序", _ => "找男人，看圖形排隊");
+                Call(22.2f, "二運 · 波動炮", role => sigma.WaveCannonTargets.List.Contains(role)
+                    ? "你有炮，注意連線距離" : "你沒炮，注意連線距離");
+                Call(36, "二運 · 擊退", _ => "對準塔，準備擊退");
+                Call(TopP5SigmaAi.LaserLaneAt, "二運 · 尾巴", _ => "看尾巴轉向，跟進安全區");
+                Call(62, "二運 · 二傳", role => Transfer(role, sigma.HelloWorldTargets, 0, "二傳，按標記站位"));
+                break;
+            case TopP5OmegaScenario { LastState: { } omega }:
+                Call(16, "三運 · 雙體", _ => "看男女武器，找第一安全區");
+                Call(24.7f, "三運 · 換位", _ => "看下一組，第一輪後換位");
+                Call(32, "三運 · 三傳", role => Transfer(role, omega.HelloWorldTargets, 0, "三傳，注意小電視"));
+                Call(47, "三運 · 四傳", role => Transfer(role, omega.HelloWorldTargets, 2, "四傳，注意接線"));
+                break;
+        }
+    }
+
+    internal void Forward(Action<IWorldEventListener> send)
+    {
+        if (Active is { } current) segment?.Run(() => send(current));
+    }
+
+    private void EndSegment()
+    {
+        segment?.Dispose();
+        segment = null;
+        Active?.OnRunEnd(world);
+        Active = null;
+    }
+
+    private void ResolveBlindFaith()
+    {
+        Passed = !numerical || BelowBlindFaithThreshold;
+        boss.SetTargetable(false);
+        world.Events.Add(BlindFaithExit, () => { helper?.Despawn(); helper = null; });
+        if (Passed.Value && onPassed != null && transition is { } scene)
+        {
+            scene.Start(boss);
+            // The helper's 1.2 s cast releases 1.25 s after 31623.
+            world.Events.Add(.05f, () =>
+                helper?.Cast(TopActions.BlindFaithTransition with { OnNativeRelease = scene.OnBlindFaith }));
+            world.Events.Add(BlindFaithExit, () =>
+            {
+                transition = null;
+                onPassed(scene);
+            });
+            return;
+        }
+        helper?.Cast(Passed.Value ? TopActions.BlindFaith : TopActions.BlindFaithWipe);
+        CancelTransition();
+    }
+
+    private void CancelTransition()
+    {
+        transition?.Retire();
+        transition?.Boss?.Despawn();
+        transition = null;
+    }
+
+    internal void Retire()
+    {
+        EndSegment();
+        CancelTransition();
+        if (practice != null)
+            foreach (var member in world.Party.AllMembers()) member.RemoveStatus(StatusId.QuickeningDynamis);
+        formerBoss?.Despawn();
+        partner?.Despawn();
+        helper?.Despawn();
+    }
+}

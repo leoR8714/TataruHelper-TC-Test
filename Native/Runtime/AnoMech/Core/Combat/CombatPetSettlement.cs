@@ -12,21 +12,22 @@ public sealed record CombatPetOwnerStats(uint Job, int OwnerBase, int BaseAndGea
 
 public static class CombatPetSettlement
 {
+    public const string Level80="cn-2026.10.06-pet80-v1";
     public const string Level90="cn-2026.10.06-pet90-v1";
     public const string Level100="cn-2026.10.06-pet100-v1";
     public const string Revision="cn-queen-shadow-damage-reference-v1";
     private static readonly Dictionary<string,(uint Job,uint Action)> actions=new()
     {
-        ["ARM_PUNCH"]=(31,16504),["PILE_BUNKER"]=(31,16503),["CROWNED_COLLIDER"]=(31,25787),
-        ["ABYSSAL_DRAIN_PET"]=(32,17904),["SHADOWBRINGER_PET"]=(32,25881),["EDGE_OF_SHADOW_PET"]=(32,17908),
+        ["ROLLER_DASH"]=(31,17206),["ARM_PUNCH"]=(31,16504),["PILE_BUNKER"]=(31,16503),["CROWNED_COLLIDER"]=(31,25787),
+        ["ABYSSAL_DRAIN_PET"]=(32,17904),["FLOOD_OF_SHADOW_PET"]=(32,17907),["SHADOWBRINGER_PET"]=(32,25881),["EDGE_OF_SHADOW_PET"]=(32,17908),
         ["BLOODSPILLER_PET"]=(32,17909),["CARVE_AND_SPIT_PET"]=(32,17915),["DISESTEEM_PET"]=(32,36933),
     };
 
     public static void ValidateProfile(string id,string numericId,CombatNumericProfile p,uint job)
     {
-        if(id is CombatSmnPetSettlement.Level90 or CombatSmnPetSettlement.Level100)
+        if(id is CombatSmnPetSettlement.Level80 or CombatSmnPetSettlement.Level90 or CombatSmnPetSettlement.Level100)
         {CombatSmnPetSettlement.ValidateProfile(id,numericId,p,job);return;}
-        if(id!=(p.Level==90?Level90:p.Level==100?Level100:"")||job is not(31 or 32))
+        if(id!=(p.Level==80?Level80:p.Level==90?Level90:p.Level==100?Level100:"")||job is not(31 or 32))
             throw new InvalidOperationException("Pet settlement requires a matching independent level/version and reviewed job.");
         CombatHitSettlement.ValidateProfile(numericId,p);
     }
@@ -42,7 +43,7 @@ public static class CombatPetSettlement
     public static CombatHitResult Damage(string id,CombatNumericProfile p,CombatAttributeSnapshot attributes,
         CombatHitInput input,CombatHitRolls rolls,CombatMedicineProfile? medicine=null,int primaryPercent=100)
     {
-        if(id is CombatSmnPetSettlement.Level90 or CombatSmnPetSettlement.Level100)
+        if(id is CombatSmnPetSettlement.Level80 or CombatSmnPetSettlement.Level90 or CombatSmnPetSettlement.Level100)
             return CombatSmnPetSettlement.Damage(id,p,attributes,input,rolls,medicine,primaryPercent);
         ValidateProfile(id,input.Profile,p,attributes.JobId);
         CombatHitSettlement.ValidateAttributes(input.Attributes,p);

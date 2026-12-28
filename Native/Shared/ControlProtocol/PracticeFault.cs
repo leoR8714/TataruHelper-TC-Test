@@ -40,7 +40,7 @@ namespace Moniqi.Control.Protocol
         public static readonly PracticeFault Multiplayer = new("P206", "聯機同步更新失敗", "請確認房主和隊員的版本一致，檢查房間連線狀態。");
         public static readonly PracticeFault Countdown = new("P207", "開場倒計時更新失敗", "先核對遊戲內倒計時。若未開戰，請取消倒計時後重新就位。");
         public static readonly PracticeFault Panel = new("P208", "遊戲內面板操作失敗", "請確認場地和隊伍狀態，等當前操作結束後再選擇。");
-        public static readonly PracticeFault Control = new("P209", "外掛控制服務異常", "請檢視遊戲內面板，核實練習狀態後再連線控制台。");
+        public static readonly PracticeFault Control = new("P209", "外掛控制服務異常", "請檢視遊戲內面板，核實練習狀態後再連線控制臺。");
         public static readonly PracticeFault Observation = new("P210", "無法讀取練習狀態", "操作結果可能未確認。請先核對遊戲內狀態，等連線恢復後再操作。");
         public static readonly PracticeFault CommandTimeout = new("P211", "等待練習操作完成超時", "請檢視遊戲內載入、職業和隊伍狀態，確認結果前不要重複提交。");
         public static readonly PracticeFault Native = new("P212", "遊戲狀態同步失敗", "請暫停操作，確認角色及場地恢復正常。持續異常時退出練習並重啟客戶端。");
@@ -49,8 +49,8 @@ namespace Moniqi.Control.Protocol
         public static readonly PracticeFault PipeLost = new("C102", "與練習外掛的連線已中斷", "確認遊戲仍在執行，等待外掛重新載入完成後重新連線。");
         public static readonly PracticeFault PipeTimeout = new("C103", "等待外掛響應超時", "檢查遊戲是否仍在載入、外掛是否已啟用，稍後重新連線。");
         public static readonly PracticeFault PipeOwner = new("C104", "連線與所選遊戲行程不符", "請重新選擇對應的遊戲行程，並確認沒有其他視窗佔用連線。");
-        public static readonly PracticeFault Protocol = new("C105", "外掛返回的控制資料無效", "請同時更新控制台和對應的外掛，重啟練習客戶端後再連線。");
-        public static readonly PracticeFault PipeAccess = new("C106", "無法存取本機控制連線", "確認控制台與遊戲由同一使用者以相同權限啟動。");
+        public static readonly PracticeFault Protocol = new("C105", "外掛返回的控制資料無效", "請同時更新控制臺和對應的外掛，重啟練習客戶端後再連線。");
+        public static readonly PracticeFault PipeAccess = new("C106", "無法存取本機控制連線", "確認控制臺與遊戲由同一使用者以相同權限啟動。");
         public static readonly PracticeFault Unconfirmed = new("C107", "命令結果尚未確認", "重連後只查詢回執，不會重複執行。請先在遊戲中確認操作結果。");
         public static readonly PracticeFault Stale = new("C108", "練習狀態已變化", "請等待介面重新整理，重新確認場地、職業或隊伍後再操作。");
         public static readonly PracticeFault Rejected = new("C109", "當前狀態不支援該操作", "請確認外掛版本、操作權限與場地狀態，等當前操作結束後再試。");
@@ -60,8 +60,8 @@ namespace Moniqi.Control.Protocol
         public static readonly PracticeFault Opening = new("C113", "練習起點或倒計時未能就緒", "確認職業、陣容和起點。聯機時請等全隊入場並同步，由房主開始倒計時。");
         public static readonly PracticeFault Job = new("C114", "練習職業切換失敗", "請在準備階段核對職業、等級和裝備，等待技能佇列空閒。");
 
-        public static readonly PracticeFault Startup = new("D101", "控制台無法啟動", "請將完整 Windows 包解壓到可寫目錄，並檢查本機快取目錄的讀寫權限。");
-        public static readonly PracticeFault Desktop = new("D102", "控制台執行異常", "請記錄剛才的操作，重新打開控制台並核對遊戲內狀態。");
+        public static readonly PracticeFault Startup = new("D101", "控制臺無法啟動", "請將完整 Windows 包解壓到可寫目錄，並檢查本機快取目錄的讀寫權限。");
+        public static readonly PracticeFault Desktop = new("D102", "控制臺執行異常", "請記錄剛才的操作，重新打開控制臺並核對遊戲內狀態。");
         public static readonly PracticeFault Shortcut = new("D103", "無法建立登入快捷方式", "請選擇可寫的儲存位置，確認舊快捷方式未被佔用。");
         public static readonly PracticeFault Login = new("D104", "練習登入未能啟動", "核對登入入口和繁中遊戲路徑，在對應環境檢查更新後重試。");
         public static readonly PracticeFault LocalLogin = new("D105", "本地練習環境啟動失敗", "核對遊戲路徑和藍月元件，或使用藍月登入、橙月登入。");
@@ -119,7 +119,7 @@ namespace Moniqi.Control.Protocol
             var report = new StringBuilder("塔塔露幫手 · 錯誤報告").AppendLine().AppendLine(Summary);
             if (incident.utcTicks > 0 && incident.utcTicks <= DateTime.MaxValue.Ticks)
                 report.AppendLine("時間  " + new DateTime(incident.utcTicks, DateTimeKind.Utc).ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture));
-            if (Version.TryParse(consoleVersion, out var desktop)) report.AppendLine("控制台  " + desktop);
+            if (Version.TryParse(consoleVersion, out var desktop)) report.AppendLine("控制臺  " + desktop);
             if (Version.TryParse(pluginVersion, out var plugin)) report.AppendLine("外掛  " + plugin);
             if (framework == "blue" || framework == "soil") report.AppendLine("練習環境  " + (framework == "soil" ? "橙月" : "藍月"));
             if (Guid.TryParseExact(pluginBuildId, "D", out var build)) report.AppendLine("外掛構建  " + build.ToString("D"));

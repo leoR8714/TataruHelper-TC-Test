@@ -28,6 +28,8 @@ public sealed class SimStatus : ISimObject
     // In effect for the sim but left out of the status list until Reveal, like a status the server
     // only shows the client with the action's EffectResult.
     internal bool Hidden { get; private set; }
+    internal bool HoldsOtherTimers { get; private set; }
+    internal void HoldingOtherTimers() => HoldsOtherTimers = true;
     internal bool RoomObservation { get; init; }
     // Only the local model's status synchronizer can attest this application.
     internal bool IsPracticeMedicine { get; set; }
@@ -90,7 +92,7 @@ public sealed class SimStatus : ISimObject
 
     public void Tick(float deltaSeconds)
     {
-        if (!IsActive || duration <= 0f) return;
+        if (!IsActive || duration <= 0f || target.TimersHeld && !HoldsOtherTimers) return;
         elapsed += deltaSeconds;
         if (elapsed >= duration) End(StatusLossReason.Expired);
     }

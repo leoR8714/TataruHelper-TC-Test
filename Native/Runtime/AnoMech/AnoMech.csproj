@@ -21,6 +21,8 @@
     <EmbeddedResource Include="../../../Sources/Encounters/Fru/party-100-v1.json" LogicalName="Moniqi.Fru.Party100.v1.json" />
     <EmbeddedResource Include="../../../Sources/Encounters/Fru/party-inputs-100-v1.json.gz" LogicalName="Moniqi.Fru.Inputs100.v1.gz" />
     <EmbeddedResource Include="../../../Sources/Combat/Rules/cn-2026.10.06/equipment-100-i735-v1.json" LogicalName="Moniqi.Combat.Equipment100.v1.json" />
+    <EmbeddedResource Include="../../../Sources/Combat/equipment-80-i475-v1.json" LogicalName="Moniqi.Combat.Equipment80.i475.v1.json" />
+    <EmbeddedResource Include="../../../Sources/Combat/equipment-90-i635-v1.json" LogicalName="Moniqi.Combat.Equipment90.i635.v1.json" />
     <EmbeddedResource Include="../../../Sources/Combat/all-jobs-npc605-profiles-v4.json" LogicalName="Moniqi.Combat.Preset605Equipment.json" />
     <EmbeddedResource Include="../../../Sources/Combat/Rules/cn-2026.10.06/attributes.json" LogicalName="Moniqi.Combat.Attributes.json" />
     <EmbeddedResource Include="../../../Sources/Combat/Rules/cn-2026.10.06/bunshin-timing.json" LogicalName="Moniqi.Combat.Bunshin.json" />
@@ -38,6 +40,9 @@
     <ProjectReference Include="../../BossModAdapter/Moniqi.BossModAdapter.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../AnoMech.Relay/AnoMech.Relay.csproj" />
     <Compile Include="../../Shared/ControlProtocol/ControlContract.cs" Link="Control/Protocol/ControlContract.cs" />
+    <Compile Include="../../Shared/ControlProtocol/PracticeAct.cs" Link="Control/Protocol/PracticeAct.cs" />
+    <Compile Include="../../Shared/GameHall/HallContract.cs" Link="GameHall/HallContract.cs" />
+    <Compile Include="../../Shared/GameHall/HallLan.cs" Link="GameHall/HallLan.cs" />
     <Compile Include="../../Shared/ControlProtocol/PracticeStrategies.cs" Link="Control/Protocol/PracticeStrategies.cs" />
     <Compile Include="../../Shared/ControlProtocol/PracticeFault.cs" Link="Control/Protocol/PracticeFault.cs" />
     <Compile Include="../../Shared/ControlProtocol/RoomIPv6.cs" Link="Control/Protocol/RoomIPv6.cs" />

@@ -170,7 +170,7 @@ public sealed partial class OwnedWorldCombatTransport : ICombatJobStateTransport
             if (hiddenDebuffs?[debuffIndex] == true) continue;
             if(enemies.TryGetValue(resource.GetProperty("target").GetInt32(),out var target))
             {
-                var sequence = (UsesLevel90Rules || UsesLevel100Rules) && resource.TryGetProperty("grant", out var grant) &&
+                var sequence = JobSync.IsSynchronized() && resource.TryGetProperty("grant", out var grant) &&
                     grant.ValueKind == JsonValueKind.Object
                     ? grant.GetProperty("sequence").GetString() : null;
                 Keep(resource.GetProperty("key").GetString()!, target, resource.GetProperty("value").GetDecimal(),

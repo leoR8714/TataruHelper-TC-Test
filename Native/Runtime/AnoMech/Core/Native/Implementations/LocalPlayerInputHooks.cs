@@ -20,8 +20,12 @@ namespace AnoMech.Core.Native.Implementations;
 //
 // Signatures and detour shapes lifted from FFXIV-RaidsRewritten's PlayerMovementOverride.cs /
 // ActionManagerEx.cs (which credit awgil's vnavmesh + bossmod).
-public sealed unsafe class LocalPlayerInputHooks : ILocalPlayerInput, IPlayerGroundActionReadback
+internal sealed unsafe class LocalPlayerInputHooks : ILocalPlayerInput, IPlayerGroundActionReadback, IPracticeHotbar
 {
+    // API 13 ClientStructs has no PrepareSlotForRender / PopulateIntermediateFromSlot / ApparentActionModeParam.
+    bool IPracticeHotbar.Available => false;
+    void IPracticeHotbar.Release(ILocalActionSet run) { }
+
     public bool CanReadNativeCombo => true;
     public event Action<ActionType, uint, ulong>? ActionExecuted;
     private (uint Entity, ushort Sequence, uint Action, Vector3 Position)? groundAction;

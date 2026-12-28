@@ -117,6 +117,14 @@ public sealed class LimitBreakGauge
             AddReferenceUnits(singleTargetHeal ? 600u : 300u);
     }
 
+    // Active gains use the encounter's existing gauge and cast revision.
+    // An observed stream, a manual lock or an unsupported roster takes precedence.
+    internal void CreditEncounterGain(ushort units)
+    {
+        if (!Locked && PassiveGenerationEnabled && restartTickAfterSpend && bars == 3 && unitsPerTick is 110 or 220)
+            AddReferenceUnits(units);
+    }
+
     internal void CreditDragonsongP5Mechanic(bool doomCleanse)
     {
         if (!Locked && PassiveGenerationEnabled && restartTickAfterSpend && bars == 3 && unitsPerTick == 220)
@@ -230,6 +238,29 @@ public sealed class LimitBreakGauge
     }
 
     public void SetBotUsageDisabled(bool disabled) => BotUsageDisabled = disabled;
+
+    internal void ApplyControl(int? targetUnits, bool? locked, bool? reserve)
+    {
+        if (targetUnits.HasValue) SetManualUnits(targetUnits.Value);
+        if (locked.HasValue) SetLocked(locked.Value);
+        if (reserve.HasValue) SetBotUsageDisabled(reserve.Value);
+    }
+
+    internal void FollowHost(byte available, ushort current, bool locked, bool reserve)
+    {
+        if (available is < 1 or > 3 || current > available * UnitsPerBar) return;
+        Locked = locked;
+        BotUsageDisabled = reserve;
+        pendingManualUnits = pendingManualBars = null;
+        PassiveGenerationEnabled = false;
+        GenerationScope = "Room host";
+        if (bars == available && units == current) return;
+        saved ??= Natives.LimitBreak.Read();
+        bars = available;
+        units = current;
+        Revision++;
+        player()?.SetLimitBreakGauge(bars, units, UnitsPerBar);
+    }
 
     internal void Spend()
     {

@@ -62,7 +62,7 @@ public sealed partial class CombatJobModelBridge
         var sourceTime = potency.GetProperty("sourceTime").GetDouble();
         var applicationTime = potency.GetProperty("applicationTime").GetDouble();
         // Compare the normalized numeric time while keeping the original auto receipt for settlement.
-        if (isAuto && (hitSettlement.ProfileId == CombatHitSettlement.Level90 || UsesAutoTiming100 || BardProfile != null) &&
+        if (isAuto && (hitSettlement.ProfileId is CombatHitSettlement.Level80 or CombatHitSettlement.Level90 || UsesAutoTiming100 || BardProfile != null) &&
             potency.GetProperty("skill").GetString() == "ATTACK" &&
             double.IsFinite(sourceTime) && double.IsFinite(applicationTime) &&
             sourceTime > applicationTime && sourceTime - applicationTime <= 1e-6 + (BardProfile == null ? 0 : 2 * (Math.BitIncrement(sourceTime) - sourceTime)))
@@ -75,7 +75,7 @@ public sealed partial class CombatJobModelBridge
             throw new InvalidOperationException("The source numerical snapshot differs from its retained session or event identity.");
         foreach(var input in inputs) ValidateEncounterTargetSnapshot(input,healing);
         // Only owned job contracts classify delayed direct hits. The encounter clock may have no phase yet.
-        if ((selectedJob90 && NumericProfileId == CombatHitSettlement.Level90 ||
+        if ((UsesLevel80JobRules || selectedJob90 && NumericProfileId == CombatHitSettlement.Level90 ||
              JobRotationProfile == CombatJobActionPolicy.Machinist100 && NumericProfileId == CombatHitSettlement.Level100) &&
             !healing && !periodic && !isAuto &&
             potency.TryGetProperty("overTime", out var tag) && tag.ValueKind == JsonValueKind.String)

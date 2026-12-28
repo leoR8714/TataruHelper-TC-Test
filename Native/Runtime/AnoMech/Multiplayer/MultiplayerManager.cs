@@ -71,6 +71,7 @@ public sealed partial class MultiplayerManager : IDisposable
     private RunScenarioParams? peerRunParams;
     // The host's packets that came before our entry completed.
     private readonly List<GamePacket> earlyPackets = new();
+    private readonly Queue<RoomPracticeBatch> earlyPractice = [];
     // An EndMessage that arrived while the entry was queued: acted on once it completes.
     private bool? endAfterPeerEntry;
     // The host's clock from the message that started this run, and when it arrived; applied by
@@ -1029,6 +1030,7 @@ public sealed partial class MultiplayerManager : IDisposable
         Session.Builds.Remove(peerId);
         Session.Jobs.Remove(peerId);
         Session.DebugBots.Remove(peerId);
+        Session.ProtectedPlayers.Remove(peerId);
         peerConnectionIds.Remove(peerId);
         peerLastSeenMs.Remove(peerId);
         peerLastHelloMs.Remove(peerId);
@@ -1097,6 +1099,55 @@ public sealed partial class MultiplayerManager : IDisposable
             Session.DebugBots.Contains(MyPeerId) != debugBotControlled) return;
         helloAcknowledged = true;
         DiagnosticLog.Info("[Multiplayer] Host's lobby state now names us -- Hello acknowledged.");
+    }
+
+    internal bool CanSetRoomAiBonuses => InSession && IsHost && IsConnected && !IsReconnecting && !PreparingRoomMapping;
+    internal bool CanProtectMySeat => InSession && IsConnected && !IsReconnecting && MyClaimedRole != null &&
+        (IsHost || !IsVersionMismatched(Session.HostId));
+    internal bool MySeatProtected => MyClaimedRole is { } role && Session.Protects(role);
+
+    internal bool CanAdjustLimitBreak => CanProtectMySeat && running && Session.Started &&
+        Session.PullId != Guid.Empty && Plugin.Game.ZoneReady &&
+        (IsHost ? Plugin.Game.Mode == SessionMode.Host : PeerInRun && Plugin.Game.Mode == SessionMode.Peer);
+
+    internal void RequestLimitBreak(RoomLimitBreakChange change)
+    {
+        if (!CanAdjustLimitBreak || IsHost || MyClaimedRole is not { } role)
+            throw new InvalidOperationException("請先選擇站位，等待房間同步完成。");
+        _ = Send(new ClaimRoleMessage(MyPeerId, role) { Pull = Session.PullId, LimitBreak = change });
+    }
+
+    internal bool SetMyProtection(bool enabled)
+    {
+        if (!CanProtectMySeat || MyClaimedRole is not { } role) return false;
+        if (IsHost) SetSeatProtection(MyPeerId, role, enabled);
+        else _ = Send(new ClaimRoleMessage(MyPeerId, role) { Pull = Session.PullId, PersonalProtection = enabled });
+        return true;
+    }
+
+    private void SetSeatProtection(Guid peer, PartyRole role, bool enabled)
+    {
+        if (!IsHost || peer == Guid.Empty || Session.RoleOf(peer) != role) return;
+        if (peer == Session.HostId)
+        {
+            Session.Invincible = enabled;
+            if (enabled && Plugin.Game.Mode == SessionMode.Host) Plugin.Game.ApplyPracticeProtection();
+        }
+        else if (enabled)
+        {
+            Session.ProtectedPlayers.Add(peer);
+            if (Plugin.Game.Mode == SessionMode.Host) Plugin.Game.World.Party.Get(role)?.ReleasePracticeControl();
+        }
+        else Session.ProtectedPlayers.Remove(peer);
+        BroadcastLobbyState();
+    }
+
+    internal void SetRoomAiBonuses(AiBonusSettings settings)
+    {
+        if (!CanSetRoomAiBonuses) throw new InvalidOperationException("聯機 AI 增益僅限已連線的房主設定。");
+        Plugin.Config.SaveAiBonuses(settings);
+        Session.AiBonuses = Plugin.Config.ReadAiBonuses();
+        BroadcastLobbyState();
     }
 
     internal void BroadcastLobbyState()

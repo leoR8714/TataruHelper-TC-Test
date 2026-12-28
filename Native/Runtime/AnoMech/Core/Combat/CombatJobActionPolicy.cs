@@ -12,7 +12,7 @@ public static class CombatJobActionPolicy
 {
     // ActionCombo includes routes gated by a job tracker instead of a potency bonus.
     // These are the accepted replacements, never the original hotbar button.
-    internal static bool IsManualCombo(string job, CombatJobModelAction skill) => job switch
+    internal static bool NeedsManualAttackRelease(string job, CombatJobModelAction skill) => job switch
     {
         "PLD" => skill.HasCombo || skill.ActionId is 9 or 7381 or 16459 or 25748 or 25749 or 25750 or 16460 or 36918 or 36919,
         "DRK" => skill.HasCombo || skill.ActionId is 3617 or 3621 or 36928 or 36929 or 36930,
@@ -24,12 +24,15 @@ public static class CombatJobActionPolicy
         "SAM" => skill.HasCombo || skill.ActionId is 7477 or 7483 or 25780 or 36963,
         "RPR" => skill.HasCombo || skill.ActionId is 24373 or 24376,
         "VPR" => skill.ActionId is >= 34606 and <= 34625,
-        "MCH" => skill.HasCombo || skill.ActionId is 2866 or 7411,
+        "MCH" => skill.Kind is "weaponskill" or "ability",
         "DNC" => skill.HasCombo || skill.ActionId is 15989 or 15993,
         "RDM" => skill.ActionId is 7504 or 7512 or 7516 or 7527 or 7528 or 7529 or 7530 or 37002 or 37003
             or 45960 or 45961 or 45962,
         _ => false
     };
+
+    internal static bool IsManualCombo(string job, CombatJobModelAction skill) =>
+        NeedsManualAttackRelease(job, skill);
 
     internal static string? Level100Rotation(string job) => job switch
     {

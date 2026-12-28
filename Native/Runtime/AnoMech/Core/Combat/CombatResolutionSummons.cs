@@ -62,8 +62,11 @@ public sealed partial class OwnedWorldCombatTransport : ICombatSummonTransport
         summon.Level == 100 && summon.Rule is { Job: "DRK", JobId: 32, Resource: "ESTEEM_TRACKER", PetRow: 17,
             ModelCharaId: 2621, BNpcBaseId: 10489, NameId: 8229 } ||
         UsesLevel100Rules && summon.Level == 100 && summon.Rule.JobId == 27 && summon.Rule.PetRow is (10 or 14 or 23 or 30 or 31 or 32 or 46) ||
-        UsesLevel100Rules && summon.Level == 100 && (summon.Rule.JobId, summon.Rule.Resource, summon.Rule.PetRow) == (31u, "QUEEN", 18u) ||
-        UsesLevel100Rules && summon.Level == 100 && summon.Rule.JobId == 28 &&
+        UsesLevel80Rules && summon.Level == 80 &&
+        (summon.Rule.JobId, summon.Rule.Resource, summon.Rule.PetRow) == (27u, "MONIQI_PERSISTENT_CARBUNCLE", 23u) ||
+        (UsesLevel100Rules && summon.Level == 100 || UsesLevel80Rules && summon.Level == 80) &&
+        (summon.Rule.JobId, summon.Rule.Resource, summon.Rule.PetRow) == (31u, "QUEEN", 18u) ||
+        (UsesLevel100Rules && summon.Level == 100 || UsesLevel80Rules && summon.Level == 80) && summon.Rule.JobId == 28 &&
         (summon.Rule.Resource, summon.Rule.PetRow) is ("MONIQI_PERSISTENT_EOS", 6) or ("SERAPH_SUMMON_TIMER", 15);
     private const double SummonNativeReadyDeadline=5;
     public void SynchronizeSummons(CombatActorToken owner,Guid modelLifetime,IReadOnlyList<CombatJobSummonInstance> summons)

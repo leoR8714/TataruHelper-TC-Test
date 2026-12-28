@@ -14,7 +14,7 @@ public sealed partial class ClientCombatRuntime
     {
         if (playerModelClock != null) { AdvanceSelectedPlayerClock(now); return; }
         if (playerModel is not { Faulted: false } model || playerModelFailure != null ||
-            !DragonsongFight && !RoomCombatPeer && !(SelectedTrainingRun &&
+            !DragonsongFight && !RoomCombatPeer && LocalEncounter90 == null && !(SelectedTrainingRun &&
                 (model.Snapshot.GetProperty("level").GetInt32() == 90 || DefaultSelectedTraining100))) return;
         var last = incomingModelWorldTimes.TryGetValue(model, out var advanced) ? advanced : previousModelTime;
         // Reserve elapsed time before callbacks, leaving only the remainder for the next batch.
@@ -76,7 +76,9 @@ public sealed partial class ClientCombatRuntime
         {
             if (PlayerAiEnabled)
             {
-                var selected = Scenarios.Dragonsong.DragonsongPartyCombat.Target(game.World, actor,
+                var selected = LocalEncounter90 is { } encounter
+                    ? EncounterAutoTarget(encounter, actor, Plugin.TargetManager?.Target?.GameObjectId)
+                    : Scenarios.Dragonsong.DragonsongPartyCombat.Target(game.World, actor,
                     CombatJobActionPolicy.RequiresMeleeTarget(playerModel));
                 targetId = selected?.GameObjectId.Id ?? 0;
                 autoEnabled = selected != null && !IsP1Preparing &&

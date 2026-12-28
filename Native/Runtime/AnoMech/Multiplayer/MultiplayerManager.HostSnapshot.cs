@@ -148,7 +148,12 @@ public sealed partial class MultiplayerManager
         lastDragonsongPlan = plan;
         lastRoles = roles;
         lastRolesMs = NowMs;
-        pendingRolesSend = Send(new RolesSnapshotMessage(roles, Session.PullId) { Frame = ++rolesFrame, Dragonsong = plan });
+        var gauge = Plugin.Game.World.Party.LimitBreak;
+        pendingRolesSend = Send(new RolesSnapshotMessage(roles, Session.PullId)
+        {
+            Frame = ++rolesFrame, Dragonsong = plan,
+            LimitBreak = new RoomLimitBreakState(gauge.AvailableBars, gauge.CurrentUnits, gauge.Locked, gauge.BotUsageDisabled)
+        });
     }
 
     private static bool ContinuousPoses(List<RoleState> previous, List<RoleState> current)

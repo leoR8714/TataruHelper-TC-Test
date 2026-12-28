@@ -51,9 +51,7 @@ internal sealed partial class CombatLevel100Effects(
                     report(source, action, "Divine Veil failed its party shield readback.");
                 break;
             case 3585:
-                if (model.HasConfirmedPlannedInput(key) && transport.TryBind(target, out var donor) &&
-                    model.NativeMetadata(action) is { } row && !transport.DeployGalvanize(model.SourceActor, donor!, row.EffectRange))
-                    report(source, action, "Deployment could not confirm Galvanize and its recipients.");
+                if (transport.TryBind(target, out var donor)) model.DeployReleasedGalvanize(key, donor!);
                 break;
         }
     }

@@ -21,9 +21,11 @@ public sealed class TrainingNumericalTests
         var duty = new TrainingControlDuty(game);
         var phases = duty.Describe().phases;
         var originals = new[] { "dummies1", "dummies3", "dummies5", "close1", "movement1" };
-        Assert.That(phases.Where(p => !TrainingControlDuty.RequiresLevel90(p.id)).Select(p => p.id), Is.EqualTo(originals));
+        Assert.That(phases.Where(p => TrainingControlDuty.RequestedLevel(p.id) == 0).Select(p => p.id), Is.EqualTo(originals));
         Assert.That(phases.Where(p => TrainingControlDuty.RequiresLevel90(p.id) && p.available && p.name.Contains("605"))
             .Select(p => p.id), Is.EqualTo(originals.Select(id => "lv90." + id)));
+        Assert.That(phases.Where(p => TrainingControlDuty.RequestedLevel(p.id) == 80 && p.available && p.name.Contains("475"))
+            .Select(p => p.id), Is.EqualTo(originals.Select(id => "lv80." + id)));
         Assert.That(TrainingControlDuty.RequiresLevel90("dummies1"), Is.False);
         Assert.That(TrainingControlDuty.RequiresLevel90(null), Is.False);
         game.ZoneIn(TrainingZone.Instance, SessionMode.Local);

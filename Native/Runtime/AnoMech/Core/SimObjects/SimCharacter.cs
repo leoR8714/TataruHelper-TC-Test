@@ -59,9 +59,13 @@ public abstract class SimCharacter : ISimObject, IPositioned
     public float HitboxRadius => Proxy?.HitboxRadius ?? 0f;
     public uint EntityId => Proxy?.EntityId ?? 0u;
 
+    internal bool TimersHeld { get; private set; }
+
     public virtual void Tick(float deltaSeconds)
     {
+        TimersHeld = statusList.Exists(static s => s.IsActive && s.HoldsOtherTimers);
         statusList.Update(deltaSeconds);
+        if (TimersHeld) statusListChanged = true;
         FlushStatusList();
         ResurrectionOffer?.Tick();
         Casting.Tick(deltaSeconds);
@@ -239,8 +243,11 @@ public abstract class SimCharacter : ISimObject, IPositioned
         CastMovePauseRemaining = stationary;
         return true;
     }
-    internal bool PracticeProtected => (this is ISimPartyMember || this is SimEnemy { SpawnConfig.ProtectWithParty: true })
-        && Plugin.Game?.GodMode == true;
+    internal bool PracticeProtected => Plugin.Game is { } game &&
+        (this is ISimPartyMember member && game.Mode is SessionMode.Host or SessionMode.Peer &&
+         Plugin.Multiplayer is { InSession: true } room
+            ? room.Session.Protects(member.Role)
+            : game.GodMode && (this is ISimPartyMember || this is SimEnemy { SpawnConfig.ProtectWithParty: true }));
     private bool AiNavigationDisabled => this is SimPartyNpc { NavigationEnabled: false };
 
     // An AI order; a mechanic that takes control uses ForceFollow. A null or dead target releases it.
@@ -541,6 +548,14 @@ public abstract class SimCharacter : ISimObject, IPositioned
     internal void RefreshExactShieldDisplay(object owner)
     { if (ReferenceEquals(exactShieldOwner, owner) && Proxy is { Exists: true } proxy) SendStatusList(proxy.Health, proxy.Mana); }
 
+    // Presentation-only actors have no numerical HP owner. A capped enemy must advance by damage.
+    internal void SetHpFraction(float fraction)
+    {
+        if (this is not SimEnemy { SpawnConfig.MaxHealth: null, HealthFloor: 0 } ||
+            Proxy is not { Exists: true, MaxHealth: > 0 } actor || Dead || !float.IsFinite(fraction)) return;
+        SendStatusList(Math.Clamp((uint)(actor.MaxHealth * Math.Clamp(fraction, 0f, 1f)), 1u, actor.MaxHealth), actor.Mana);
+    }
+
     public uint Health => Proxy?.Health ?? 0;
     public uint MaxHealth => Proxy?.MaxHealth ?? 0;
     internal uint BaseMaxHealth => vitalBaselineMaxHealth is > 0 and var baseline ? baseline : MaxHealth;
@@ -655,7 +670,15 @@ public abstract class SimCharacter : ISimObject, IPositioned
         return null;
     }
 
+    public bool ShowsStatus(ushort statusId) => FindStatus(statusId) is { Hidden: false };
     public bool HasStatus(ushort statusId) => FindStatus(statusId) != null;
+
+    internal bool HasStatusFromAnySource(ushort statusId)
+    {
+        foreach (var status in statusList)
+            if (status.IsActive && status.StatusId == statusId) return true;
+        return false;
+    }
 
     public IReadOnlyList<(ushort StatusId, ushort Stacks, float RemainingTime)> ActiveStatusSnapshot =>
         statusList.Where(s => s.IsActive).Select(s => (s.StatusId, s.Stacks, s.RemainingTime)).ToList();

@@ -1,7 +1,9 @@
 using Dalamud.Configuration;
 using System;
+using AnoMech.Core.Combat;
 using AnoMech.Multiplayer;
 using AnoMech.Network;
+using Moniqi.Control.Protocol;
 
 namespace AnoMech;
 
@@ -19,6 +21,7 @@ public class Configuration : IPluginConfiguration
     public bool EnableEventLogging { get; set; } = false;
     public bool SuppressBgm { get; set; } = false;
     public int PracticeCountdownSeconds { get; set; } = Core.Game.PullCountdown.Seconds;
+    public bool TopP5Mlm { get; set; }
     public bool EnableMechanicResultMarks { get; set; } = false;
     public bool AutoCollapseWhileRunning { get; set; } = false;
     // Debug: the strat's AI walks the local character too, from load (the "Bot controls player" box).
@@ -106,6 +109,51 @@ public class Configuration : IPluginConfiguration
     public bool EnableTankMitigation { get; set; } = true;
 
     public bool CasterAiMobileCast { get; set; } = true;
+    public int AiDamageBonusPercent { get; set; } = CombatAiBonusRuntime.DefaultDamagePercent;
+    public int AiHealingBonusPercent { get; set; } = CombatAiBonusRuntime.DefaultHealingPercent;
+    public int AiHealingPriority { get; set; } = CombatAiBonusRuntime.DefaultHealingPriority;
+    public bool AiAutoStop { get; set; } = CombatAiBonusRuntime.DefaultAutoStop;
+    public bool MuteAiVoices { get; set; }
+    public int AiModel { get; set; }
+    public string SavedRoomAlias { get; set; } = "";
+    public string SavedTableAlias { get; set; } = "";
+
+    internal AiBonusSettings ReadAiBonuses() => new()
+    {
+        damagePercent = AiDamageBonusPercent, healingPercent = AiHealingBonusPercent,
+        healingPriority = AiHealingPriority, autoStop = AiAutoStop, model = AiModel, muteVoices = MuteAiVoices
+    };
+
+    private void ApplyAiSettings(AiBonusSettings settings)
+    {
+        AiDamageBonusPercent = settings.damagePercent;
+        AiHealingBonusPercent = settings.healingPercent;
+        AiHealingPriority = settings.healingPriority;
+        AiAutoStop = settings.autoStop;
+        AiModel = settings.model;
+        MuteAiVoices = settings.muteVoices;
+        CombatAiBonusRuntime.Apply(settings.damagePercent, settings.healingPercent, settings.healingPriority, settings.autoStop);
+    }
+
+    internal void SaveAiBonuses(AiBonusSettings settings)
+    {
+        if (settings?.IsValid() != true)
+            throw new InvalidOperationException($"AI 增益範圍為 0% 到 {AiBonusSettings.Maximum}%，治療優先級為 0 至 4 檔。");
+        var previous = ReadAiBonuses();
+        ApplyAiSettings(settings);
+        try { Save(); }
+        catch
+        {
+            ApplyAiSettings(previous);
+            throw;
+        }
+    }
+
+    internal void ApplySavedAiBonuses() => CombatAiBonusRuntime.Apply(
+        AiBonusSettings.InRange(AiDamageBonusPercent) ? AiDamageBonusPercent : CombatAiBonusRuntime.DefaultDamagePercent,
+        AiBonusSettings.InRange(AiHealingBonusPercent) ? AiHealingBonusPercent : CombatAiBonusRuntime.DefaultHealingPercent,
+        AiHealingPriority is >= 0 and <= AiBonusSettings.MaxPriority ? AiHealingPriority : CombatAiBonusRuntime.DefaultHealingPriority,
+        AiAutoStop);
 
     // Dragonsong boss hits take their FFLogs amounts from HP (Scenarios/Dragonsong/DragonsongNumbers).
     // Off until the bots heal: a raidwide without mitigation and healing kills.

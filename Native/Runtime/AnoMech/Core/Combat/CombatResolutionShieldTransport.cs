@@ -16,7 +16,7 @@ public sealed partial class OwnedWorldCombatTransport : ICombatShieldTransport
     private readonly Dictionary<CombatActorToken,List<ExactShield>> shieldOwners=new();
     private long shieldGeneration=long.MinValue;
     private static CombatShieldActor ShieldActor(CombatActorToken token)=>new(token.WorldId,token.Generation,token.InstanceId,token.EntityId);
-    private bool IsShieldStatus(ushort id)=>UsesPartyBarrierOrder100 && id == 1362 || UsesLevel100Rules && id is (3830 or 1218 or 3903) || id is 1898 or 297 or 1918 or 2607 or 2608 or 2609 || CombatHealerBarrierRules.LoadEmbedded().ContainsStatus(id)||CombatHealerBarrierRules.LoadPet().ContainsStatus(id)||CombatLayeredBarrierRules.Embedded.IsShield(id)||CombatPercentBarrierRules.Embedded.ContainsStatus(id)||Mitigation.ByStatusId.TryGetValue(id,out var m)&&m.IsShield;
+    private bool IsShieldStatus(ushort id)=>practiceBarriers.Contains(id) || UsesPartyBarrierOrder100 && id == 1362 || UsesLevel100Rules && id is (3830 or 1218 or 3903) || id is 1898 or 297 or 1918 or 2607 or 2608 or 2609 || CombatHealerBarrierRules.LoadEmbedded().ContainsStatus(id)||CombatHealerBarrierRules.LoadPet().ContainsStatus(id)||CombatLayeredBarrierRules.Embedded.IsShield(id)||CombatPercentBarrierRules.Embedded.ContainsStatus(id)||Mitigation.ByStatusId.TryGetValue(id,out var m)&&m.IsShield;
     private bool ShieldReady(out string reason)
     {
         reason="Owned Framework world required.";if(!Ready)return false;
@@ -390,27 +390,36 @@ public sealed partial class OwnedWorldCombatTransport : ICombatShieldTransport
         return deployed;
     }
 
+    private double GalvanizeExpiry(ExactShield donor) =>
+        Math.Min(donor.Expiry, world.Events.Elapsed + donor.Status.RemainingTime);
+
     internal bool DeployGalvanize(CombatActorToken scholar, CombatActorToken shielded, float radius)
     {
-        if (!(UsesLevel90Rules || UsesLevel100Rules) || !float.IsFinite(radius) || radius <= 0 || !ShieldReady(out _) ||
+        if (!JobSync.IsSynchronized() || !float.IsFinite(radius) || radius <= 0 || !ShieldReady(out _) ||
             !TryRead(scholar, out var source, out _) || source is not { Alive: true, PartyMember: true } ||
+            !TryRead(shielded, out var centre, out _) || centre is not { Alive: true, PartyMember: true, Hostile: false } ||
             Get(scholar).Proxy.ClassJob != 28 || !HasConfirmedShield(scholar, shielded, 297, 0)) return false;
         var donor = shieldOwners[shielded].Single(s => s.Source == scholar && s.Key.StatusId == 297);
         var amount = exactShields.Snapshot(donor.Key.Target).Single(s => s.Key == donor.Key).RemainingHp;
+        var expiry = GalvanizeExpiry(donor);
+        var complete = true;
         foreach (var member in world.Party.ActiveMembers())
         {
-            if (member.Dead || Vector3.Distance(Get(shielded).Actor.Position, member.Position) > radius + member.HitboxRadius) continue;
-            if (!TryBind(member, out var to) || to == null) return false;
+            if (member.Dead) continue;
+            if (!TryBind(member, out var to) || to == null || !TryRead(to, out var recipient, out _) ||
+                recipient is not { Alive: true, PartyMember: true, Hostile: false }) { complete = false; continue; }
+            if (Vector3.Distance(centre.Position, recipient.Position) > radius + recipient.HitboxRadius) continue;
             if (to == shielded) continue;
             var tracked = shieldOwners.GetValueOrDefault(to);
-            if (!Census(to, tracked, out _)) return false;
+            if (!Census(to, tracked, out _, reconcileDisplay: true)) { complete = false; continue; }
+            if (!CombatHealerShieldPolicy.Allows(297, amount, exactShields.Snapshot(ShieldActor(to)))) continue;
             var existing = tracked?.SingleOrDefault(s => s.Key.StatusId == 297);
             if (existing != null && (existing.Source != scholar ||
                 exactShields.Snapshot(existing.Key.Target).Single(s => s.Key == existing.Key).RemainingHp >= amount)) continue;
-            if (!RegisterPartyShield(scholar, [to], 297, amount, donor.Expiry, donor.OriginalBarrierExecution,
-                    "Deployment Tactics from the original Galvanize", replaceGalvanize: existing != null)) return false;
+            if (!RegisterPartyShield(scholar, [to], 297, amount, expiry, donor.OriginalBarrierExecution,
+                    "Deployment Tactics from the original Galvanize", replaceGalvanize: existing != null)) complete = false;
         }
-        return true;
+        return complete;
     }
 
     internal bool DeployDivineVeil100(CombatActorToken paladin, float radius, Guid execution)
@@ -478,6 +487,20 @@ public sealed partial class OwnedWorldCombatTransport : ICombatShieldTransport
             return false;
         }
         return true;
+    }
+
+    internal void TickEncounterBarriers()
+    {
+        if (JobSync is not (CombatJobSync.Level80Item475V1 or CombatJobSync.Level90Item635V1) || shieldOwners.Count == 0 || !Ready) return;
+        var now = world.Events.Elapsed;
+        foreach (var layers in shieldOwners.Values)
+        foreach (var layer in layers)
+        {
+            if (layer.Status.IsActive && layer.Expiry > now && shieldGeneration == generation() &&
+                TryRead(layer.Source, out _, out _) && TryRead(layer.Target, out _, out _)) continue;
+            ShieldReady(out _);
+            return;
+        }
     }
 
     public object[] CaptureExactShields()

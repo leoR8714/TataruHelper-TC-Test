@@ -111,12 +111,12 @@ namespace Moniqi.Desktop
             Version previous = null;
             if (previousConsoleVersion != null && (!Version.TryParse(previousConsoleVersion, out previous) ||
                 previous.Revision < 0 || previous.ToString() != previousConsoleVersion || previous >= numeric))
-                throw new InvalidDataException("發布清單中的上一版控制台版本無效。");
+                throw new InvalidDataException("發布清單中的上一版控制臺版本無效。");
             if (latestSourceConsoleVersion != null && (previous == null || previous < new Version(1, 0, 3, 2) ||
                 !Version.TryParse(latestSourceConsoleVersion, out var latest) || latest.Revision < 0 ||
                 latest.ToString() != latestSourceConsoleVersion || latest < previous || latest >= numeric ||
                 previous.ToString(3) != numeric.ToString(3) || latest.ToString(3) != numeric.ToString(3)))
-                throw new InvalidDataException("發布清單中的控制台補丁升級範圍無效。");
+                throw new InvalidDataException("發布清單中的控制臺補丁升級範圍無效。");
             if (keepaliveReferenceHash != null && !Regex.IsMatch(keepaliveReferenceHash, @"\A[0-9a-fA-F]{64}\z"))
                 throw new InvalidDataException("心跳配置的遊戲校驗值無效。");
             if ((soilRelease == null) != (soilPlugin == null) ||
@@ -142,9 +142,9 @@ namespace Moniqi.Desktop
                 roomBuilds.soil != soilPlugin.files["tataruhelper.dll"] || !IsSoilPackage && roomBuilds.blue != files["tataruhelper.dll"]))
                 throw new InvalidDataException("雙登入聯機版本與外掛檔案不匹配，請重新檢查更新。");
             if (consoleHash != null && !Regex.IsMatch(consoleHash, @"\A[0-9a-fA-F]{64}\z"))
-                throw new InvalidDataException("控制台校驗值無效。");
+                throw new InvalidDataException("控制臺校驗值無效。");
             if (consoleZipHash != null && !Regex.IsMatch(consoleZipHash, @"\A[0-9a-fA-F]{64}\z"))
-                throw new InvalidDataException("控制台發布包校驗值無效。");
+                throw new InvalidDataException("控制臺發布包校驗值無效。");
             Https(Repository);
             if (!string.IsNullOrWhiteSpace(pluginUrl)) Https(pluginUrl);
             if (!string.IsNullOrWhiteSpace(consoleZipUrl)) Https(consoleZipUrl);
@@ -322,7 +322,7 @@ namespace Moniqi.Desktop
                             EnsureLauncherConfig(profile, configuredGame);
                             return Path.GetFullPath(configuredGame);
                         }
-                        throw new IOException("練習啟動器配置的遊戲目錄中找不到客戶端。請恢復該遊戲目錄，或在控制台中重新選擇 ffxiv_dx11.exe。");
+                        throw new IOException("練習啟動器配置的遊戲目錄中找不到客戶端。請恢復該遊戲目錄，或在控制臺中重新選擇 ffxiv_dx11.exe。");
                     }
                 }
                 catch (ArgumentException) { }
@@ -413,7 +413,7 @@ namespace Moniqi.Desktop
             var prepared = InstalledRelease();
             if (prepared == null || prepared.revision != selected.revision || !string.Equals(prepared.pluginHash, selected.pluginHash, StringComparison.OrdinalIgnoreCase) ||
                 !PracticeLoginFilesReady(prepared, soilTarget))
-                throw new IOException("練習元件尚未就緒。請在控制台中重新檢查並更新。");
+                throw new IOException("練習元件尚未就緒。請在控制臺中重新檢查並更新。");
             return IsSoil ? SoilStartInfo(profile, prepared, game) : LoginStartInfo(profile, prepared, game);
         }
 
@@ -470,7 +470,7 @@ namespace Moniqi.Desktop
                 }
                 if (IsLiveConsoleBundle && !DotNetDesktopRuntimeReady(RuntimeProfile, selected)) updates.Add("x64 .NET 10 執行時");
             }
-            if (needsConsole) updates.Add("塔塔露幫手控制台");
+            if (needsConsole) updates.Add("塔塔露幫手控制臺");
             // Publishing can also activate a framework that is already present on disk.
             if (updates.Count == 0 && installed != null && (installed.gameVersion != selected.gameVersion ||
                 (IsSoil ? installed.soilRelease != selected.soilRelease :
@@ -539,7 +539,7 @@ namespace Moniqi.Desktop
                     catch (Exception ex) when ((ex is InvalidDataException || ex is IOException) &&
                         GitHubReleaseNews.IsOfficial(updateSource, release))
                     {
-                        progress.Report("當前幫手無法核對橙月元件，將先更新控制台，重啟後再檢查。");
+                        progress.Report("當前幫手無法核對橙月元件，將先更新控制臺，重啟後再檢查。");
                         return;
                     }
                 }

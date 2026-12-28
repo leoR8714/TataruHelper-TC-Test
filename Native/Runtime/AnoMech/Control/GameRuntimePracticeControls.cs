@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using AnoMech.Core.Game;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Scenarios.Dragonsong;
@@ -16,6 +17,11 @@ public sealed partial class GameRuntimeControlAdapter
     internal bool CanEnableLocalAi => combat?.CanEnablePlayerAi == true;
     internal uint MedicineItem => combat?.QuickMedicineItem ?? 0;
     internal double MedicineCooldown => combat?.QuickMedicineCooldown ?? 0;
+    private (string Id, string Name)[]? panelDuties;
+    internal (string Id, string Name)[] PanelDuties => panelDuties ??= duties.Describe()
+        .Where(d => d.available && d.id is "dragonsong" or "fru" or "top" or "tea" or "training")
+        .OrderBy(d => d.id == "training")
+        .Select(d => (d.id, d.id == "dragonsong" ? "龍詩絕境戰" : d.name)).ToArray();
     internal DutyInfo? SelectedDuty() => duties.Active?.Describe();
     internal string SelectedPhase => duties.Active?.CurrentPhaseId ?? "";
     internal string EntryPreview(string duty) => entryPreview is { } entry && entry.Duty == duty ? entry.Phase : "";

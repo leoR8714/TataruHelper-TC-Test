@@ -37,4 +37,15 @@ internal sealed unsafe class GroundVfx : IGroundVfx
         _ = (path, worldPosition, FieldScale(vfxRow));
         return null;
     }
+
+    public ICircleOmen? PlaceCircleOmen(string name, Vector3 worldPosition, float radius)
+    {
+        if (!Plugin.Framework.IsInFrameworkUpdateThread || !float.IsFinite(worldPosition.LengthSquared()) ||
+            !float.IsFinite(radius) || radius <= 0 || string.IsNullOrEmpty(name)) return null;
+        var path = $"vfx/omen/eff/{name}.avfx";
+        if (!Natives.Data.FileExists(path)) return null;
+        // Same API 13 gap as Place: VfxObject has no Create/NotifyTransformChanged/Update path.
+        _ = (path, worldPosition, radius);
+        return null;
+    }
 }

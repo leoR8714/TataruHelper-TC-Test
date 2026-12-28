@@ -51,6 +51,11 @@ internal sealed unsafe class AutoAttackHandler : IUserActionHandler
 
         var player = (BattleChara*)(Plugin.ObjectTable.LocalPlayer?.Address ?? 0);
         if (player == null || player->CastInfo.IsCasting) return;
+        if (game.Opening != null || game.LastRun?.AttackPull != null)
+        {
+            try { game.PullOnAttack((ulong)enemy.GameObjectId); }
+            catch (Exception error) { Core.DiagnosticLog.Warn($"[AutoAttack] Attack pull failed: {error.Message}"); }
+        }
         var job = PlayerJob.Current;
         if (!InReach(player, enemy, ReachOf(job))) return;
 

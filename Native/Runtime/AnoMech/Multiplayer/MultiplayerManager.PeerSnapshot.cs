@@ -220,6 +220,7 @@ public sealed partial class MultiplayerManager
         }
 
         remoteMeter = null;
+        earlyPractice.Clear();
         remoteEnmity.Clear();
         RunEndReason = null;
         DiagnosticLog.Info($"[Multiplayer] Peer entering '{scenario.Name}' as {myRole}.");
@@ -315,6 +316,8 @@ public sealed partial class MultiplayerManager
         pingClock = null;
         DiagnosticLog.Info("[Multiplayer] Peer's run is up -- applying the host's packets and sending SelfPose.");
         lastSelfPose = null;
+        if (Plugin.Game.ActiveScenario is IRoomCombatScenario)
+            while (earlyPractice.TryDequeue(out var batch)) Plugin.Game.World.SimEvents.Meter.Act.ImportRoom(batch);
         peerNatives?.TagSeats(Plugin.Game.World.Party, RemoteSeats());
         TagBotSeats();
         FollowRoomPhase();
@@ -373,6 +376,13 @@ public sealed partial class MultiplayerManager
         }
         if (!Plugin.Game.World.Map.IsInInstance) return;
         foreach (var packet in packets) replay.Apply(packet);
+        if (peerRunStarted && msg.Pull != Guid.Empty && msg.Pull == Session.PullId &&
+            msg.Practice is { Hits.Length: > 0 and <= Moniqi.Control.Protocol.PracticeActPage.PageSize } practice)
+        {
+            if (!peerRunStartPending && Plugin.Game.ActiveScenario is IRoomCombatScenario)
+                Plugin.Game.World.SimEvents.Meter.Act.ImportRoom(practice);
+            else if (peerRunStartPending && earlyPractice.Count < 16) earlyPractice.Enqueue(practice);
+        }
         if (peerRunStarted && !peerRunStartPending && msg.Events is { } events && Plugin.Game.ActiveScenario is IRoomCombatScenario)
             Plugin.Game.World.Raidboss.ImportRoom(events, Session.PullId, replay.EntityOf);
     }
@@ -504,6 +514,8 @@ public sealed partial class MultiplayerManager
         if (!PeerInRun || snap.Pull != Guid.Empty && snap.Pull != Session.PullId ||
             snap.Frame > 0 && snap.Frame <= receivedRolesFrame) return;
         if (snap.Frame > 0) receivedRolesFrame = snap.Frame;
+        if (snap.LimitBreak is { } lb)
+            Plugin.Game.World.Party.LimitBreak.FollowHost(lb.Bars, lb.Units, lb.Locked, lb.Reserve);
         if (snap.Dragonsong is { } plan && currentRoomRun is RoomDragonsongCombatRun && PeerCombatRuntime != null &&
             peerRunStarted && snap.Pull != Guid.Empty && snap.Pull == Session.PullId && replay is { } actors)
         {

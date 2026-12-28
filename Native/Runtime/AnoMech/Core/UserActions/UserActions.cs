@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AnoMech.Core.Combat.ActionCombat;
 using AnoMech.Core.Native.Implementations;
 using AnoMech.Core.Native.Implementations.Pointers;
 using AnoMech.Core.Native.Interfaces;
@@ -370,6 +371,18 @@ public sealed unsafe class UserActions : IUserActions
         bool hardCast = bc != null && bc->CastInfo.IsCasting && bc->CastInfo.TotalCastTime > 0.1f
                         && (bc->CastInfo.ActionId == actionId || bc->CastInfo.ActionId == inputAction);
         if (pendingResolve && pendingSourceSequence != seq) ResolvePendingCast(newCast: hardCast);
+        if (Enabled && actionType == ActionType.Action && Plugin.Game is { } game &&
+            (game.Opening != null || game.LastRun?.AttackPull != null) &&
+            ActionSheet.TryRead(adjusted, out var sheet) && sheet.CanTargetHostile &&
+            !(hardCast && game.ActiveScenario != null && AnoMech.Core.Game.PullCountdown.Remaining(game) is > 0 and var left &&
+                bc != null && bc->CastInfo.TotalCastTime >= left))
+        {
+            try
+            {
+                if (game.PullOnAttack(targetId)) actionId = adjusted;
+            }
+            catch (Exception error) { DiagnosticLog.Warn($"[UserActions] Attack pull failed: {error.Message}"); }
+        }
         if (UseKitOwner(Enabled, hardCast, kitServer.Owns(actionType, adjusted), ModelOwnsJob))
         {
             DispatchKit(new PlayerAction(PlayerActionStep.Resolved, actionType, adjusted, targetId, SourceSequence: seq, GroundPosition: groundPosition));

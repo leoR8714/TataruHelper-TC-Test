@@ -19,12 +19,12 @@ namespace Moniqi.Control.Transport
         public static GameConnectionDiagnosis Evaluate(int gameCount, int processId, bool inspected, bool frameworkLoaded)
         {
             if (gameCount == 0) return new GameConnectionDiagnosis { Code = "game-missing", Title = "遊戲尚未啟動",
-                Detail = "請先啟動 FF14；進入遊戲後再連線。控制台不能獨立執行副本。" };
+                Detail = "請先啟動 FF14；進入遊戲後再連線。控制臺不能獨立執行副本。" };
             if (gameCount != 1) return new GameConnectionDiagnosis { Code = "multiple-games", Title = "檢測到多個遊戲客戶端",
                 Detail = "請保留一個需要連線的 FF14 客戶端，再檢查連線，避免連線到其他客戶端。" };
             if (!inspected) return new GameConnectionDiagnosis { Code = "inspection-denied", Title = "無法讀取遊戲載入狀態",
                 ProcessId = processId, CanElevate = true,
-                Detail = "遊戲與控制台可能權限不同。可用管理員權限重新打開控制台再檢查；當前不能斷言衛月未載入。" };
+                Detail = "遊戲與控制臺可能權限不同。可用管理員權限重新打開控制臺再檢查；當前不能斷言衛月未載入。" };
             if (!frameworkLoaded) return new GameConnectionDiagnosis { Code = "framework-missing", Title = "遊戲已啟動，衛月尚未載入",
                 ProcessId = processId, CanLoadFramework = true,
                 Detail = "點選“載入衛月並連線”，使用專案現有載入器檢查版本並載入衛月與模擬器外掛。Windows 可能請求管理員授權。" };
@@ -122,7 +122,7 @@ namespace Moniqi.Control.Transport
             var directory = new DirectoryInfo(Path.GetFullPath(consoleDirectory));
             for (var i = 0; directory != null && i < 6; i++, directory = directory.Parent)
                 if (File.Exists(Path.Combine(directory.FullName, "Native", "start-online-cn.ps1"))) return directory.FullName;
-            throw new FileNotFoundException("找不到專案衛月載入器。請從專案內的“启动模拟器.cmd”啟動控制台。");
+            throw new FileNotFoundException("找不到專案衛月載入器。請從專案內的“啟動模擬器.cmd”啟動控制臺。");
         }
 
         public static Process StartFrameworkLoader(string workspace, int processId)

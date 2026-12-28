@@ -192,7 +192,7 @@ public sealed partial class ClientCombatRuntime
         UpdatePlayerPlannedSupport();
         UpdatePlayerP1Support();
         if (!PlayerAiEnabled || DragonsongPartyCombat.CeaseFire(game.World)) return;
-        if ((!PlayerDragonsong && !BossModTrainingActive) || game.LastRun is not { Ended: false, Paused: false })
+        if ((!PlayerDragonsong && !BossModTrainingActive && LocalEncounter90 == null) || game.LastRun is not { Ended: false, Paused: false })
         { game.Player?.StopMoving(); playerAiLastAccepted = float.NegativeInfinity; return; }
         if (RoomCombatPeer && AwaitingSeatRelease) return;
         if (ModelAiInput)
@@ -208,7 +208,8 @@ public sealed partial class ClientCombatRuntime
         var confirmed = manager != null && previousSequence != manager->LastHandledActionSequence && IsCommittedPlayerRequest(previousSequence);
         if (confirmed) playerSequenceMismatchSince = null;
         else HealLostActionAcknowledgement(now, native, manager);
-        var ready = DragonsongPlayerReady && ConfirmedPracticeProfile is { Level: 90 } &&
+        var ready = (LocalEncounter90 != null ? DragonsongPlayerReady && playerModel?.Snapshot.GetProperty("level").GetInt32() is 80 or 90
+            : DragonsongPlayerReady && ConfirmedPracticeProfile is { Level: 90 }) &&
             playerModelActor is { Dead: false, ActionsLocked: false, Proxy: { Exists: true } } player &&
             native != null && manager != null && native->EntityId == player.EntityId && Natives.UserActions.Enabled &&
             (playerModelJob == 25 && playerModel?.DsrLeyLinesProfile == CombatDsrLeyLinesRules.Profile90
@@ -723,7 +724,9 @@ public sealed partial class ClientCombatRuntime
             CheckpointCarbuncle(opening, playerModelJob, playerModel) is { ActionId: 25798 } carbuncle &&
             !HoldingP3JumpFacing(player, (float)carbuncle.CastSeconds) &&
             SubmitPlayerPartyAbility(carbuncle.ActionId, player, player) is { } petInput) return petInput;
-        var enemy = BossModTrainingActive ? BossModTrainingTarget() : DragonsongPartyCombat.Target(game.World, player, CombatJobActionPolicy.RequiresMeleeTarget(playerModel));
+        var selectedId = LocalEncounter90 != null ? Plugin.TargetManager.Target?.GameObjectId : null;
+        var enemy = LocalEncounter90 is { } encounter ? EncounterAutoTarget(encounter, player, selectedId) :
+            BossModTrainingActive ? BossModTrainingTarget() : DragonsongPartyCombat.Target(game.World, player, CombatJobActionPolicy.RequiresMeleeTarget(playerModel));
         if (enemy == null && !precasting && playerModelJob is 25 or 42 &&
             playerModel.Snapshot.GetProperty("level").GetInt32() == 90 &&
             CombatDragonsong90ActionPolicy.SourceCanAct(playerModel))

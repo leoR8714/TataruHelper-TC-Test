@@ -6,6 +6,7 @@ using AnoMech.Multiplayer;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.Dragonsong;
 using AnoMech.Scenarios.Fru;
+using AnoMech.Scenarios.ActionLab;
 using AnoMech.Scenarios.Fru.Encounter;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
@@ -14,7 +15,7 @@ using Moniqi.Control.Protocol;
 
 namespace AnoMech.Windows;
 
-public sealed class ClientBridgeWindow : Window, IDisposable
+public sealed partial class ClientBridgeWindow : Window, IDisposable
 {
     private static readonly Vector4 Gold = new(.94f, .81f, .52f, 1);
     private static readonly Vector4 Good = new(.52f, .89f, .72f, 1);
@@ -103,7 +104,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         errorNotice = failure;
     }
 
-    private void Send(string action, bool enabled = false, string phase = "", int seed = 0, string strategy = "")
+    private void Send(string action, bool enabled = false, string phase = "", int seed = 0, string strategy = "", string dutyId = "")
     {
         if (pending != null || plugin.Controls is not { } controls) return;
         var game = Plugin.Game;
@@ -112,7 +113,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         var opening = game.Opening;
         var run = game.LastRun;
         var pull = room.Session.PullId;
-        var command = new ControlCommand { action = action, dutyId = duty?.id ?? "", phaseId = phase,
+        var command = new ControlCommand { action = action, dutyId = string.IsNullOrEmpty(dutyId) ? duty?.id ?? "" : dutyId, phaseId = phase,
             seed = seed, enabled = enabled, strategy = string.IsNullOrEmpty(strategy) ? null : strategy };
         if (action == "start" && command.dutyId == "dragonsong")
             command.rerollOnRetry = opening == null || game.RerollOnRetry;
@@ -146,9 +147,27 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         void OnResult(ControlOutcome result)
         {
             if (!result.Succeeded) Notice(result.Message, true, PracticeFault.ForCommand(action));
-            else if (action == "returnToOpening") Notice("已返回所選起點。");
+            else if (command.dutyId == ActionLabDuty.Id && action is "start" or "restart" && game.ActiveScenario is ActionLabScenario lab)
+                IsOpen = lab.HoldCombatClock;
+            else if (action == "leaveRoom") ResetLobby();
+            else if (action is "returnToOpening" or "setInvincible" or "roomSetup") Notice(result.Message);
             else if (action == "start" && game.Opening != null) Notice("隊伍已就位，可以開始倒計時。");
         }
+    }
+
+    private void Send(ControlCommand command)
+    {
+        if (pending != null || plugin.Controls is not { } controls) return;
+        pending = () =>
+        {
+            try { controls.BeginFromPanel(command, result =>
+            {
+                if (!result.Succeeded) Notice(result.Message, true, PracticeFault.ForCommand(command.action));
+                else if (command.action == "leaveRoom") ResetLobby();
+                else if (!string.IsNullOrWhiteSpace(result.Message)) Notice(result.Message);
+            }); }
+            catch (InvalidOperationException error) { Notice(error.Message, true); }
+        };
     }
 
     public override void Draw()
@@ -161,6 +180,14 @@ public sealed class ClientBridgeWindow : Window, IDisposable
             return;
         }
 
+        if (plugin.Cards is { Busy: true } cards)
+        {
+            ImGui.TextColored(Gold, "鬥地主");
+            ImGui.TextWrapped("點選牌桌入座。在桌面遊戲大廳可邀請牌友、發牌和查看計分。");
+            if (Button("ddz-view", PracticeIcon.Duty, "回正視角", Width, "將鏡頭對準牌桌。")) cards.Enqueue("view");
+            if (Button("ddz-leave", PracticeIcon.Leave, "離開牌室", Width, "結束牌局並返回旅館。")) cards.Enqueue("leave");
+            return;
+        }
         var mp = Plugin.Multiplayer;
         var inRoom = mp.InSession;
         var owner = !inRoom || mp.IsHost;
@@ -204,10 +231,13 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         Header(state, statusColor, inRoom ? owner ? "房主" : "隊員" : "單人", active != null && !countingDown ? game.Events.Elapsed : null);
         if (game.Zone == null)
         {
-            ImGui.Separator();
-            ImGui.TextWrapped(inRoom ? "等待房主安排入場" : "請在桌面控制台選擇副本和職業");
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip("輸入 /tataruhelper 可開關練習面板。");
+            DrawLobby(controls, mp, busy);
             DrawNotice();
+            return;
+        }
+        if (!inRoom && game.Zone == ActionLabZone.Instance)
+        {
+            DrawLabPanel(game, busy);
             return;
         }
 
@@ -379,7 +409,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         var width = MathF.Floor((working - MathF.Min(working * .42f, 4.65f * Em)) / count);
         var medicineWidth = working - width * count;
         var medicineTip = ai ? "託管時由 AI 管理爆發藥。" : !active || medicine == 0 ? "等待職業戰鬥模型就緒。" :
-            game.Paused ? "暫停中" : "使用當前職業的練習爆發藥，不消耗背包物品。";
+            game.Paused ? "暫停中" : "使用目前職業的練習爆發藥，不消耗背包物品。";
         if (cooldown.Length > 0) medicineTip = $"爆發藥冷卻  {cooldown}\n" + medicineTip;
         if (Button("potion", PracticeIcon.Medicine, cooldown.Length > 0 ? cooldown : "藥", medicineWidth, medicineTip,
             !active || ai || medicine == 0 || game.Paused || cooldown.Length > 0, item: medicine, timer: cooldown.Length > 0))
@@ -400,7 +430,18 @@ public sealed class ClientBridgeWindow : Window, IDisposable
         var brief = game.World.Teaching.BriefEnabled;
         if (Tool("brief", PracticeIcon.Briefing, "簡", "機制簡述", "提示與自己有關的機制。", brief)) Send("setBriefing", !brief);
         if (room)
-            Tool("room", PracticeIcon.Party, "隊", $"{mp.Session.ClaimedBy.Count} 人聯機", "在桌面控制台調整隊伍。", disabled: true);
+        {
+            if (Tool("god", PracticeIcon.Invincible, "盾", mp.IsHost ? "自己和 AI 無敵" : "個人無敵",
+                mp.IsHost ? "房主開啟時，自己和 AI 一起無敵。" : "只保護自己的站位。",
+                mp.MySeatProtected, !mp.CanProtectMySeat))
+                Send("setInvincible", !mp.MySeatProtected);
+            Tool("room", PracticeIcon.Party, "隊", $"{mp.Session.ClaimedBy.Count} 人聯機", "在桌面控制臺調整隊伍。", disabled: true);
+            var teach = game.World.Teaching.Enabled;
+            if (mp.IsHost && Tool("teach", PracticeIcon.Teaching, "教", "機制教學", "顯示場地標記與教學說明。", teach)) Send("setTeaching", !teach);
+            var reserve = game.World.Party.LimitBreak.BotUsageDisabled;
+            if (mp.CanAdjustLimitBreak && Tool("lb", PracticeIcon.LimitBreak, "LB", "保留 LB", "禁止 AI 自動使用極限技。", reserve))
+                Send("setLimitBreak", !reserve);
+        }
         else
         {
             if (Tool("god", PracticeIcon.Invincible, "盾", "無敵練習", "防止死亡，仍然記錄失誤。", game.GodMode))
@@ -428,7 +469,7 @@ public sealed class ClientBridgeWindow : Window, IDisposable
             confirm = null;
         }
         ImGui.SameLine();
-        if (Button("no", PracticeIcon.Ready, "取消", width, "保留當前練習。")) confirm = null;
+        if (Button("no", PracticeIcon.Ready, "取消", width, "保留目前練習。")) confirm = null;
     }
 
     private void DrawNotice()

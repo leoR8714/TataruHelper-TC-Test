@@ -107,6 +107,22 @@ public sealed class SimEnemy : SimNpc
     // HP no damage takes it below (IDutyNumbers.HealthFloor); 0, it dies when emptied.
     public uint HealthFloor { get; set; }
 
+    // A duty may refill the same hostile actor with a different maximum between
+    // targetable windows. Preserve its identity and verify the native write.
+    internal bool BeginNextHealthBar(uint maximum)
+    {
+        if (!IsActive || Dead || Targetable || !SpawnConfig.IsHostile || HealthFloor == 0 ||
+            Health != HealthFloor || maximum <= HealthFloor || Proxy is not { Exists: true } actor)
+            return false;
+        var entity = actor.EntityId;
+        if (!actor.ConfigurePracticeMaxHealth(maximum) || !ReferenceEquals(Proxy, actor) || !actor.Exists ||
+            actor.EntityId != entity || actor.Health != maximum || actor.MaxHealth != maximum)
+            return false;
+        SpawnConfig = SpawnConfig with { MaxHealth = maximum, InitialHealth = maximum };
+        observedUptime = null;
+        return true;
+    }
+
     private CombatTargetUptime? observedUptime;
     internal double? EstimatedTargetableSeconds(DamageEventContext context, double now)
     {
@@ -136,6 +152,9 @@ public sealed class SimEnemy : SimNpc
     private readonly EventScheduler events;
 
     // The server's own ceiling: bosses turn at most ~145° per ~0.3s movement tick.
+    internal float SecondsToFace(Vector3 to) =>
+        MathF.Abs(MathF.IEEERemainder(this.Placement().Face(to).Rotation - Rotation, MathF.Tau)) / BossTurnSpeed;
+
     private const float BossTurnSpeed = MathF.PI * 8f / 3f;
 
     private readonly SimulatedMotion motion;
@@ -143,6 +162,7 @@ public sealed class SimEnemy : SimNpc
     // SpawnConfig.Targetable is only the spawn-time default.
     private bool desiredTargetable;
     public bool Targetable => desiredTargetable;
+    internal long TargetabilityRevision { get; private set; }
 
     // Diagnostic: EnableDraw/IsVisible don't say whether each equipment/body model slot
     // finished streaming; logged shortly after spawn and again a few seconds later.
@@ -195,6 +215,28 @@ public sealed class SimEnemy : SimNpc
     public uint BNpcBaseId { get; }
 
     public EnemySpawnConfig SpawnConfig { get; internal set; }
+    internal bool IsOpeningTarget { get; private set; }
+
+    internal void PrepareOpening()
+    {
+        IsOpeningTarget = true;
+        HealthFloor = uint.MaxValue;
+    }
+
+    internal void AdoptOpening(EnemySpawnConfig config)
+    {
+        var previous = SpawnConfig;
+        SpawnConfig = config with { Visibility = previous.Visibility, Targetable = previous.Targetable || config.Targetable };
+        SetEnemyListMode(config.EnemyList);
+        SetTargetable(SpawnConfig.Targetable);
+        if (previous.Placement != config.Placement)
+            WhenSpawned(() => SetPosition(config.Placement));
+        if (config.Engaged && !PacketSpawnPending)
+        {
+            ActorControl.SetWeaponDrawn(true);
+            ActorControl.SetInCombat(true);
+        }
+    }
 
     private EnemyCrowdControl? crowdControl;
     private EnemyCrowdControl Control => crowdControl ??= new(this);
@@ -334,6 +376,7 @@ public sealed class SimEnemy : SimNpc
     {
         if (desiredTargetable != targetable)
         {
+            TargetabilityRevision++;
             observedUptime = null;
             if (SimEvents?.Raidboss is { Enabled: true } log) log.Targetable(this, targetable);
         }

@@ -13,7 +13,9 @@ public class SimNpc : SimCharacter
 {
     private IBattleCharaProxy? proxy;
 
-    internal override IBattleCharaProxy? Proxy => proxy;
+    internal override IBattleCharaProxy? Proxy => GuardRoomSlot && packetEntityId != 0 &&
+        proxy?.EntityId != packetEntityId ? null : proxy;
+    internal bool GuardRoomSlot { get; set; }
 
     // Forget the slot without touching what it holds: a packet spawn whose slot ended up with
     // somebody else's actor.
@@ -34,6 +36,8 @@ public class SimNpc : SimCharacter
     protected int PacketSpawnFrames { get; private set; }
     private uint packetEntityId;
     internal uint ExpectedPacketEntityId=>packetEntityId;
+    internal bool LostRoomActor => !PacketSpawnPending &&
+        (proxy is not { Exists: true } || proxy.EntityId != packetEntityId);
     private bool retirePacketOnArrival;
     private Placement packetSpawnPlacement;
 

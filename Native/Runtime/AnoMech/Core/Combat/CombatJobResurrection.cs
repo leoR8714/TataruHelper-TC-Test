@@ -26,7 +26,7 @@ public sealed partial class CombatJobModelBridge
  private string? retainedSourceLifeBlock;
  private long? pendingSourceDeath;
  private bool ManagedSourceLife => transport is OwnedWorldCombatTransport &&
-  (profile.Level,NumericProfileId) is (90,CombatHitSettlement.Level90) or (100,CombatHitSettlement.Level100);
+  (UsesLevel80JobRules || (profile.Level,NumericProfileId) is (90,CombatHitSettlement.Level90) or (100,CombatHitSettlement.Level100));
  public string? SourceDeathStateReason
  {
   get
@@ -46,6 +46,7 @@ public sealed partial class CombatJobModelBridge
  {
   if(pendingSourceDeath==death)return;
   pendingSourceDeath=death;
+  RetireDeployment();
   snapshot=dispatch(new{op="sourceDeath",id,target=source.InstanceId.ToString("N"),revision=death}).GetProperty("state").Clone();
  }
  private void ResumeSourceLife(long death,uint mana,CombatConfirmedResurrection? confirmed)
