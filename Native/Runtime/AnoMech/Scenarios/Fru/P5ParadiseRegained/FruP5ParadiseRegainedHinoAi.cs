@@ -81,23 +81,33 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
         PartyRole.OffTank => state.DarkFirst ? new(-.55f, 0f, 1.2f) : new(7f, 0f, 7f),
         PartyRole.RegenHealer => new(-.65f, 0f, 7f),
         PartyRole.ShieldHealer => new(.65f, 0f, 7f),
-        PartyRole.MeleeDpsA or PartyRole.PhysRangedDps => new(-4f, 0f, 6.8f),
-        _ => new(4f, 0f, 6.8f),
+        PartyRole.MeleeDpsA => new(-4.6f, 0f, 6.2f),
+        PartyRole.MeleeDpsB => new(-3.4f, 0f, 7.3f),
+        PartyRole.PhysRangedDps => new(-5.2f, 0f, 7.1f),
+        _ => new(-3.8f, 0f, 5.6f),
     };
 
     private Vector3 SecondWingSpot(PartyRole role) => role switch
     {
         PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -1f),
         PartyRole.OffTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, 3.5f),
-        PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, -7f),
-        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => UnrotatedTower(SwapLaterTowers() ? 2 : 1),
-        _ => UnrotatedTower(SwapLaterTowers() ? 1 : 2),
+        PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, state.DarkFirst ? -1.8f : -8.3f),
+        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => TowerSoak(SwapLaterTowers() ? 2 : 1),
+        _ => TowerSoak(SwapLaterTowers() ? 1 : 2),
     };
 
     // EastSecond true 對應補丁 _step +1。第二塔是待機安全塔時，交換後兩組。
-    private bool SwapLaterTowers() => (state.EastSecond ? 1 : -1) == (state.DarkFirst ? -1 : 1);
+    private bool SwapLaterTowers() => (state.EastSecond ? 1 : -1) != (state.DarkFirst ? -1 : 1);
 
     // 未交換時 D1 D2 去第二塔、D3 D4 去第三塔；交換時對調。回傳未旋轉座標，呼叫端再旋轉。
+    // Cleave safe pockets sit on the inner edge of each later tower.
+    private Vector3 TowerSoak(int tower)
+    {
+        var towerAt = UnrotatedTower(tower);
+        if (towerAt.Z > 3f) return new(0f, 0f, 6.2f);
+        return towerAt.X < 0f ? new(-5.2f, 0f, -4.7f) : new(5.2f, 0f, -4.7f);
+    }
+
     private Vector3 UnrotatedTower(int tower)
     {
         var rotated = state.TowerPosition(tower);

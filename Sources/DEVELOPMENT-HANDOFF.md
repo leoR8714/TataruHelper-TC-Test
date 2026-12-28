@@ -8,6 +8,28 @@
 
 ---
 
+## Traditional Chinese 1.0.6.3 FRU Hino stands, Machinist combo and queen dash (2026-12-28 HKT)
+
+**Hino.** Dedicated Hino AI for Diamond Dust, Light Rampant, Apocalypse, Fulgent Blade and Paradise Regained was retuned after SunnyDay failures. Diamond Dust stone spread now arrives at 21.55, before House of Light. Light Rampant keeps curse-safe tower sides, leaves towers toward the Powerful Light group, and uses the CN hammer bait side. Apocalypse uses the CN-like crowd spread and stack keyed by the Hino group, with the main tank baiting the offset spoke before Darkest Dance. Fulgent Blade uses the CN pocket offsets. Paradise Regained keeps DPS out of the first wing buster and soaks later towers on the cleave-safe inner edge. Relativity and both dedicated P4 Hino strats were already passing and were not retuned in this candidate.
+
+**Open.** P1, Mirror Mirror, Ice and the full encounter were not in the catalog SunnyDay set. The last P4 1:7 Akh Morn tank death was not reproduced by the dedicated P4 sim and remains unverified in the encounter path. Live in-game Hino, Machinist combo and queen revival were not rechecked. `Tools/encounter-validation/test-encounter-core.ps1` was not run.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1063-publish\single-path-candidate`. Plugin DLL SHA-256 `3EC7980D5C9792EB426C08BE35D8890FF564D1AFB263D218D815032CC1486580`. Plugin zip SHA-256 `892BCDC7DA0FD81EA9D41BFB40A7CA2016FFDF1D57EF7D81C5BF1461E7D2F880`. File version `1.0.6.3`. Console stays `1.0.6.2`. Hino `ScenarioCatalogTests.SunnyDay` filter `Name~日野` with `SunnySeeds=40`: executed 8, passed 8, failed 0, skipped 0. TRX SHA-256 `0C3A2D03D61B32AC526B52DAE111E3D006720BC7BF67592E892188A5B02E1712`. Hino test DLL SHA-256 `C55E9E34F6FAED20D208E37C2A882C6364BB56A2A1E7C44731FCCD92B4550265`. Selected combat filter `FullyQualifiedName~CombatTimedSummonBridgeTests|FullyQualifiedName~CombatPetNumericBridgeTests|FullyQualifiedName~CombatPetSettlementTests|FullyQualifiedName~TrainingPlayerCombatTests`: executed 148, passed 147, failed 0, skipped 1. The skip is `DragoonComboUsesOneLevel100ModelWithoutRaidAI` because `MONIQI_INSTALLED_CN_SQPACK` is unset. TRX SHA-256 `6BB0DE92829ED16B9D48AA4B07903C1E12038C2A4C918A0594A14ED4A3EBD16E`. Combat test DLL SHA-256 `2A20E3A401A58380CAADC97CAE8507492DBC911BDF52229CAAD4E523DF77254A`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `7CBCB360C11B2D1C326B99C982C679B948CFDF504749B45E262A330A446060AA`. ControlBridge test DLL SHA-256 `18C1EDB7945970B56933D250797F6B2BCB333190110DF740D1D3BE5E4D931F6F`. The earlier queen-only candidate `E9AA511BC2F0E5595F65B65A69939FC478EA1B491A3E162DE3A57FE234B17F57` is superseded. The running game and installed plugin were left untouched.
+
+## Traditional Chinese 1.0.6.3 Machinist revival after queen dash (2026-12-28 HKT)
+
+**Cause.** Live FRU stay on plugin `1.0.6.2` (`C2C7C3867F92E121`) killed the Machinist at 19:35:27. Raise confirmed at 19:35:33, then the owned combat context faulted: `ROLLER_DASH / 17206` had no native presentation metadata. The 1.0.6 queen sequence emits that helper first. The original shell export omits action `17206`, and the queen helper table listed only Arm Punch and the two finishers.
+
+**Fix.** `CombatJobNativeData.Action` supplies Roller Dash metadata (`17206`, range 30, physical). The queen helper table includes `ROLLER_DASH`. Queen settlement uses minimum potency 240. Confirmed Queen Overdrive discards an undelivered dash or punch. Plugin remains the unpublished `1.0.6.3` candidate. Live revival was not rechecked in game.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1063\single-path-candidate`. Plugin DLL SHA-256 `E9AA511BC2F0E5595F65B65A69939FC478EA1B491A3E162DE3A57FE234B17F57`. File version `1.0.6.3`. Selected `AnoMech.Tests` filter `FullyQualifiedName~CombatTimedSummonBridgeTests|FullyQualifiedName~CombatPetNumericBridgeTests|FullyQualifiedName~CombatPetSettlementTests|FullyQualifiedName~TrainingPlayerCombatTests`: executed 148, passed 147, failed 0, skipped 1. The skip is `DragoonComboUsesOneLevel100ModelWithoutRaidAI` because `MONIQI_INSTALLED_CN_SQPACK` is unset. TRX SHA-256 `8577940CED757B4DC493B045C4DC8703D38B0A3B2AA499E55DC86D739DEF971E`. Test DLL SHA-256 `9A3B013768C154A3ED3A010ADABFE770754A9BF604E4E035C0AEE8685A8D22DD`. The API 13 test build excluded files that still reference API 15 members. `ControlBridgeTests` and `Tools/encounter-validation/test-encounter-core.ps1` were not run on this candidate. The running game and installed plugin were left untouched.
+
+## Traditional Chinese 1.0.6.3 Machinist combo marker rollback (2026-12-28 HKT)
+
+**Combo.** The 1.0.6 port rewrote local Heated Split Shot and Heated Slug Shot combo markers from `7411`/`7412` to `2866`/`2868`. That rewrite is removed. Local combo markers again keep the executed action id, matching the pre-port TC client path. `ComboHighlightHook` remains. Plugin is `1.0.6.3`. Console stays `1.0.6.2`. Live Machinist combo was not rechecked in game on this candidate.
+
+**Build.** The earlier combo-only candidate hash `71491DF6B322CD9BE8455C008EA1B423344AF89BCE5F961E0AADD891A4EADB7F` is superseded by the queen-dash candidate above.
+
 ## Traditional Chinese 1.0.6.2 Dragonsong strategy label (2026-12-28 HKT)
 
 **Label.** The Dragonsong practice strategy formerly shown as `目前打法（莫古力／子言）` is now `莫古力/子言`. Saved legacy values still normalize to that route. Plugin and console remain `1.0.6.2`.

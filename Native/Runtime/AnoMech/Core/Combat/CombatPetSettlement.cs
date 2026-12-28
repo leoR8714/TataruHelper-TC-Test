@@ -72,7 +72,7 @@ public static class CombatPetSettlement
             input.Factors.Any(f=>f.Source=="PET"||f.Source=="DARKSIDE")||input.ForceCritical||input.ForceDirect||
             !input.CanCritical||!input.CanDirect)
             throw new InvalidOperationException("Unsupported pet component, source factor or attribute inheritance.");
-        var minimum=pet.ActionId switch{16504=>120m,16503=>340m,25787=>390m,_=>0};
+        var minimum=pet.ActionId switch{17206=>240m,16504=>120m,16503=>340m,25787=>390m,_=>0};
         if(owner.Job==31)
         {
             var battery=(input.BasePotency/minimum-1)*50;

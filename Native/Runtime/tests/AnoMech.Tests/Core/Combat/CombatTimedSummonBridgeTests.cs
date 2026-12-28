@@ -115,8 +115,8 @@ public sealed partial class CombatTimedSummonBridgeTests
         var pet=model.Summons.Single();Assert.That(pet.ModelCharaId,Is.EqualTo(2618));
         caster.SetPosition(new Vector3(100,0,0));Advance(22);
         Assert.That(model.Faulted,Is.False,model.Failure);Assert.That(model.Resource("BATTERY_GAUGE"),Is.Zero);
-        Assert.That(results.Count(r=>r.ActionId==16504&&r.State=="applied"),Is.EqualTo(5));
-        Assert.That(results.Count(r=>r.ActionId==16503&&r.State=="applied"),Is.EqualTo(1));Assert.That(results.Count(r=>r.ActionId==25787&&r.State=="applied"),Is.EqualTo(1));
+        Assert.That(results.Where(r=>r.State=="applied").Select(r=>r.ActionId),
+            Is.EqualTo(new uint[]{17206,16504,16504,16504,16503,25787}));
         Assert.That(results.Where(r=>r.State=="applied").All(r=>r.NativeEmitterEntityId==pet.Pawn!.EntityId&&r.TargetEntityId==secondTarget!.EntityId),Is.True);
         Assert.That(model.Summons,Is.Empty);
     }
@@ -142,11 +142,11 @@ public sealed partial class CombatTimedSummonBridgeTests
         Create("MCH",31);
         foreach(var key in new[]{"AIR_ANCHOR","CHAIN_SAW","HEATED_SPLIT_SHOT","HEATED_SLUG_SHOT","HEATED_CLEAN_SHOT"}){Press(key,key);Advance(3);}
         fake.BattleCharas.PacketSpawnFrames=(4,4);Press("AUTOMATON_QUEEN","late-queen",true);model!.Advance(6);
-        Assert.That(results.Count(r=>r.ActionId==16504),Is.Zero);Assert.That(model.PendingSummonEvents,Is.EqualTo(1));
+        Assert.That(results.Count(r=>r.ActionId==17206),Is.Zero);Assert.That(model.PendingSummonEvents,Is.EqualTo(1));
         Assert.That(fake.BattleCharas.ActionEffects.Count(e=>e.Effect.ActionId==16501),Is.EqualTo(1));
         for(var frame=0;frame<5;frame++)fake.Frame(.016f,game.World.Tick);model.Advance(.01);
-        Assert.That(results.Count(r=>r.ActionId==16504&&r.State=="applied"),Is.EqualTo(1));
-        model.Advance(.01);Assert.That(results.Count(r=>r.ActionId==16504&&r.State=="applied"),Is.EqualTo(1));
+        Assert.That(results.Count(r=>r.ActionId==17206&&r.State=="applied"),Is.EqualTo(1));
+        model.Advance(.01);Assert.That(results.Count(r=>r.ActionId==17206&&r.State=="applied"),Is.EqualTo(1));
         Assert.That(fake.BattleCharas.ActionEffects.Count(e=>e.Effect.ActionId==16501),Is.EqualTo(1));
     }
     [Test]public void ActualPlayerSourceSequenceIsAcknowledgedOnceAndNeverCopiedOntoPetHelpers()

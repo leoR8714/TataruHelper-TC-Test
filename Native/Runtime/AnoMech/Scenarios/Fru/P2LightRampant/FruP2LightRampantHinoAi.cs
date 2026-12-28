@@ -134,18 +134,93 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         return 0;
     }
 
-    private Vector3? TowerSpot(PartyRole role) => MacroTower(role) switch
+    private Vector3? TowerSpot(PartyRole role)
+    {
+        int tower = SafeTower(role);
+        return tower == 0 ? null : tower switch
+        {
+            1 => Tower(0),
+            2 => Tower(4),
+            3 => Tower(2),
+            4 => Tower(5),
+            5 => Tower(1),
+            _ => Tower(3),
+        };
+    }
+
+    private int SafeTower(PartyRole role)
+    {
+        if (state.BaitsHammer(role)) return 0;
+        var chained = state.Chained.ToArray();
+        var preferred = chained.Select(MacroTower).ToArray();
+        var best = preferred;
+        var bestScore = -1;
+        foreach (var candidate in TowerOrders())
+        {
+            if (!CurseSafe(candidate) || !SideSafe(candidate)) continue;
+            int score = 0;
+            for (int i = 0; i < 6; i++)
+                if (candidate[i] == preferred[i]) score++;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+        int slot = Array.IndexOf(chained, role);
+        return slot < 0 ? 0 : best[slot];
+    }
+
+    // Chain neighbours stack on opposite sides. Keep each side on its own towers so the leave path stays short.
+    private static bool SideSafe(int[] towers)
+    {
+        for (int i = 0; i < 6; i++)
+            if ((i % 2 == 0) != (towers[i] <= 3)) return false;
+        return true;
+    }
+
+    private static bool CurseSafe(int[] towers)
+    {
+        for (int i = 0; i < 6; i++)
+            if (Vector3.Distance(TowerOf(towers[i]), TowerOf(towers[(i + 1) % 6])) < 25f) return false;
+        return towers.Distinct().Count() == 6;
+    }
+
+    private static Vector3 TowerOf(int macro) => macro switch
     {
         1 => Tower(0),
         2 => Tower(4),
         3 => Tower(2),
         4 => Tower(5),
         5 => Tower(1),
-        6 => Tower(3),
-        _ => null,
+        _ => Tower(3),
     };
 
-    private bool NorthSide(PartyRole role) => state.BaitsHammer(role) ? HammerNorth(role) : MacroTower(role) <= 3;
+    private static IEnumerable<int[]> TowerOrders()
+    {
+        var order = new[] { 1, 2, 3, 4, 5, 6 };
+        foreach (var perm in Permute(order, 0))
+            yield return perm;
+    }
+
+    private static IEnumerable<int[]> Permute(int[] order, int start)
+    {
+        if (start == order.Length)
+        {
+            yield return (int[])order.Clone();
+            yield break;
+        }
+        for (int i = start; i < order.Length; i++)
+        {
+            (order[start], order[i]) = (order[i], order[start]);
+            foreach (var perm in Permute(order, start + 1))
+                yield return perm;
+            (order[start], order[i]) = (order[i], order[start]);
+        }
+    }
+
+    // Powerful Light stacks while the curse is still up. Chain neighbours must stay on opposite sides.
+    private bool NorthSide(PartyRole role) => state.NorthGroup(role);
 
     private bool HammerNorth(PartyRole role)
     {
@@ -154,7 +229,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         return baits.Length > 0 && baits[0] == role;
     }
 
-    private bool WaitsOutside(PartyRole role) => !state.BaitsHammer(role) && MacroTower(role) is 1 or 4;
+    private bool WaitsOutside(PartyRole role) => state.Index(role) is 0 or 5;
 
     private static float HammerSnapshotAt(int wave) => HammerAt(wave) - FruHolyPuddles.SnapshotBeforeHit;
 
@@ -173,7 +248,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         float degrees = dropped == 4 ? 160 : 30 + dropped * 40;
         float angle = degrees * MathF.PI / 180;
         var spot = new Vector3(MathF.Sin(angle), 0, -MathF.Cos(angle)) * (dropped == 4 ? 14.5f : 6.8f);
-        return HammerNorth(role) ? spot : -spot;
+        return state.Index(role) == 6 ? spot : -spot;
     }
 
     private Vector3? GroupSpot(PartyRole role) => new Vector3(6.9f, 0, -17.2f) * (NorthSide(role) ? 1 : -1);
@@ -181,12 +256,8 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
     private Vector3? LeaveTower(PartyRole role)
     {
         if (state.BaitsHammer(role)) return null;
-        return MacroTower(role) switch
-        {
-            1 => new(-9.1f, 0, -16.8f),
-            4 => new(9.1f, 0, 16.8f),
-            _ => GroupSpot(role)
-        };
+        // Side waits only work from the matching CN tower. Go straight to the chain-parity stack.
+        return state.BaitsHammer(role) ? null : GroupSpot(role);
     }
 
     private Vector3? OrbSafeSpot(PartyRole role, bool first)

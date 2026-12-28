@@ -64,17 +64,16 @@ public sealed class FruP5FulgentBladeHinoAi : IScenarioAi<FruP5FulgentBladeState
 
     private Vector3 Dodge(int step, PartyRole role)
     {
-        var outward = state.Pocket.LengthSquared() > 0.01f ? Vector3.Normalize(state.Pocket) : Vector3.UnitZ;
-        var right = new Vector3(-outward.Z, 0f, outward.X);
-        var glow = state.FirstGlowOnRight ? 1f : -1f;
-        // Into the diamond on even steps, then toward the side that glowed first. The last diamond needs no side dodge.
-        var intoDiamond = step % 2 == 0 || step >= 4;
-        var layout = state.Pocket;
+        var offset = step switch
+        {
+            0 or 5 => new Vector3(-1.15f, 0f, -2.77f),
+            1 or 4 => new Vector3(1.15f, 0f, 2.77f),
+            2 => new Vector3(-2.77f, 0f, 1.15f),
+            _ => new Vector3(2.77f, 0f, -1.15f),
+        };
         if (role == PartyRole.MainTank && step < 4)
-            layout -= outward * 2.1f;
-        else if (!intoDiamond)
-            layout += right * (glow * 2.2f);
-        return state.Place(Vector3.Transform(layout, Quaternion.CreateFromAxisAngle(Vector3.UnitY, state.Rotation)));
+            offset.Z -= 0.4f;
+        return state.Place(state.Pocket + Vector3.Transform(offset * FruSimUnitsToYalms, Quaternion.CreateFromAxisAngle(Vector3.UnitY, state.Rotation)));
     }
 
     private Vector3? LightPartyStack(PartyRole role)

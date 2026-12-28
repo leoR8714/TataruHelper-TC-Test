@@ -1215,6 +1215,8 @@ public sealed partial class CombatJobModelBridge : IDisposable
     {
         completedSourceInputs.Remove(sequence);
         if(!confirmedInputs.Add(sequence))return;
+        if (job == "MCH" && inputActions.GetValueOrDefault(sequence) == "QUEEN_OVERDRIVE")
+            CancelPendingQueenAttacks();
         ConfirmGroundPlacement(sequence);
         ConfirmDsrLeyLinesInput(sequence);
         nativeInputConfirmedAt.Add(sequence,applicationTime??snapshot.GetProperty("time").GetDouble());

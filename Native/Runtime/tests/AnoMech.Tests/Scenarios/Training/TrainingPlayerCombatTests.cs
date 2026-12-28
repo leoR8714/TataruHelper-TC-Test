@@ -510,7 +510,7 @@ public sealed class TrainingPlayerCombatTests
                 var queenOffset = runtime.Results.Count;
                 Use("AUTOMATON_QUEEN", true, 440);
                 Resource("BATTERY_GAUGE", 0);
-                PetHits(queenOffset, 16504, 16504, 16504, 16504, 16504, 16503, 25787);
+                PetHits(queenOffset, 17206, 16504, 16504, 16504, 16503, 25787);
                 break;
             case 32:
                 Use("EDGE_OF_SHADOW");

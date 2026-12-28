@@ -279,6 +279,13 @@ public sealed partial class CombatJobModelBridge
         foreach(var pending in pendingSummonEvents.ToArray())
         {if (pendingSummonEvents.Remove(pending)) Deliver(pending.Event);if(Faulted)break;}
     }
+    private void CancelPendingQueenAttacks()
+    {
+        if (pendingSummonEvents.Count == 0 || Summons.SingleOrDefault() is not { Resource: "QUEEN" } queen) return;
+        CancelledTargets += pendingSummonEvents.RemoveAll(p => p.Owner.ModelLifetime == summonLifetime &&
+            p.Owner.Sequence == queen.Sequence && p.Owner.Revision == queen.Revision &&
+            SummonHelperKey(p.Event.GetProperty("args")[0]) is "ROLLER_DASH" or "ARM_PUNCH");
+    }
     private CombatActorToken SummonEmitter(JsonElement potency)
     {
         if(AttachedPetPeriodic(potency))return source;

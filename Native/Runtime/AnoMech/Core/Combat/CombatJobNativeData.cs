@@ -71,7 +71,10 @@ public sealed class CombatJobNativeData
         2263 => 18807,
         _ => null
     };
-    public CombatJobActionMetadata? Action(uint id)=>actions.GetValueOrDefault(id);
+    // Queen helper 17206 is absent from the original shell export.
+    private static readonly CombatJobActionMetadata RollerDash = new(17206, 30, 3, CanTargetSelf: false,
+        CanTargetHostile: true, CastType: 1, HasTargetPermissions: true);
+    public CombatJobActionMetadata? Action(uint id)=>actions.GetValueOrDefault(id) ?? (id == 17206 ? RollerDash : null);
     private CombatJobNativeData(CombatJobNativeData original,bool earth,bool melee)
     {
         ProjectSummonerFavors = original.ProjectSummonerFavors;

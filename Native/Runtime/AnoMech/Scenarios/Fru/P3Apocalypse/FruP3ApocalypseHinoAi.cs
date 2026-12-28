@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AnoMech.Core.Game.Ai;
@@ -45,18 +46,14 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         ai.Move(20.2f, () => ByRole(FirstStack), arrivalTime: WaterAt(1));
         ai.Move(22.85f, () => ByRole(role => Setup(role, spread: true)), arrivalTime: 24.8f);
         ai.Move(28f, () => ByRole(Spread), jitter: 0, precise: true, arrivalTime: WaveAt(0));
-        // Stay spread for Dark Eruption. After each wave, take the next safe pair on this group's markers.
-        ai.Move(WaveAt(0) + .05f, () => ByRole(Spread), jitter: 0, precise: true, arrivalTime: WaveAt(1) - .15f);
-        ai.Move(36.05f, () => ByRole(SecondStack), jitter: 0, precise: true);
-        for (var wave = 3; wave < WaveCount; wave++)
-        {
-            var next = wave;
-            ai.Move(WaveAt(next - 1) + .05f, () => ByRole(SecondStack), jitter: 0, precise: true, arrivalTime: WaveAt(next) - .1f);
-        }
+        ai.Move(WaveAt(1) + .05f, () => ByRole(role => ZRank(role) == 0 ? FruPositioning.Clock(SpreadSpoke(role), 4.2f) : Spread(role)),
+            jitter: 0, precise: true);
+        ai.Move(36.05f, () => ByRole(PostEruption), jitter: 0, precise: true);
+        ai.Move(36.7f, () => ByRole(SecondStack), jitter: 0, precise: true, arrivalTime: WaveAt(3));
         ai.Move(WaterAt(2) + .05f, () => ByRole(role =>
-            role == PartyRole.MainTank ? FruPositioning.Clock(SafeSpokes(role)[0], 17.5f) : SecondStack(role)), jitter: 0, precise: true);
-        ai.Move(45.15f, () => ByRole(DanceStack), jitter: 0f);
-        ai.Move(48.4f, () => ByRole(DanceStack), jitter: 0f);
+            role == PartyRole.MainTank ? FruPositioning.Clock(BaitSpoke(role), 17.5f) : SecondStack(role)), jitter: 0, precise: true);
+        ai.Move(45.15f, () => ByRole(KnockbackStack), jitter: 0f);
+        ai.Move(48.4f, () => ByRole(ReturnStack), jitter: 0f);
     }
 
     private void AssignGroups()
@@ -84,43 +81,18 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
 
     // First safe pair uses only the opening lights. Later waves stay on this group's markers.
     // TH: A1 or D4. DPS: B2 or C3. Never the opposite group's side, and never Idyll A-2 / C-4.
+    // Waves 0 and 1 hit the opening spokes and the next pair. Stay on this group's untouched markers.
     private int[] SafeSpokes(PartyRole role)
     {
-        var pairs = ColourPairs(role);
-        var first = FirstSafePair(role);
-        var upcoming = UpcomingWave();
-        if (!PairExplodes(first, upcoming)) return first;
-        var other = pairs.First(pair => pair[0] != first[0]);
-        return PairExplodes(other, upcoming) ? first : other;
-    }
-
-    private int[][] ColourPairs(PartyRole role) => TankHealer(role)
-        ? [[0, 1], [6, 7]]
-        : [[2, 3], [4, 5]];
-
-    private int[] FirstSafePair(PartyRole role)
-    {
-        var start = state.Spoke(0);
-        var lit = new[] { start, (start + 4) % 8 };
-        return ColourPairs(role).First(pair => pair.All(spoke => !lit.Contains(spoke)));
-    }
-
-    private int UpcomingWave()
-    {
-        var elapsed = world.Events.Elapsed;
-        for (var wave = 0; wave < WaveCount; wave++)
-            if (elapsed < WaveAt(wave)) return wave;
-        return WaveCount - 1;
-    }
-
-    private bool PairExplodes(int[] pair, int wave)
-    {
-        for (var step = Math.Max(0, wave - 2); step <= wave; step++)
+        var hit = new HashSet<int>();
+        for (var step = 0; step <= 1; step++)
         {
-            var spoke = state.Spoke(step);
-            if (pair.Contains(spoke) || pair.Contains((spoke + 4) % 8)) return true;
+            hit.Add(state.Spoke(step));
+            hit.Add((state.Spoke(step) + 4) % 8);
         }
-        return false;
+        var side = TankHealer(role) ? new[] { 0, 1, 6, 7 } : new[] { 2, 3, 4, 5 };
+        var safe = side.Where(spoke => !hit.Contains(spoke)).ToArray();
+        return safe.Length >= 2 ? safe[..2] : side;
     }
 
     // 内側左到外側右：D1 D2 MT ST D3 H1 D4 H2
@@ -148,42 +120,62 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         var members = Enum.GetValues<PartyRole>().Where(other => TankHealer(other) == TankHealer(role)).OrderBy(other => other).ToArray();
         var index = Array.IndexOf(members, role);
         var anchor = TankHealer(role) ? Mid(Marker(7), Marker(0)) : Mid(Marker(3), Marker(4));
-        var gap = spread ? 2.4f : 1.3f;
-        return anchor + new Vector3(index % 2 == 0 ? -gap : gap, 0, index < 2 ? -gap : gap);
+        if (!spread)
+            return anchor + new Vector3(index % 2 == 0 ? -1.3f : 1.3f, 0, index < 2 ? -1.3f : 1.3f);
+        var outward = Vector3.Normalize(anchor);
+        var side = new Vector3(-outward.Z, 0, outward.X);
+        var along = index < 2 ? -3.4f : 3.4f;
+        var across = index % 2 == 0 ? -3.4f : 3.4f;
+        var spot = Vector3.Normalize(anchor) * 9.5f + outward * along + side * across;
+        return spot.Length() > 14f ? Vector3.Normalize(spot) * 14f : spot;
     }
 
     private Vector3 FirstStack(PartyRole role) => TankHealer(role)
         ? Mid(Marker(7), Marker(0))
         : Mid(Marker(3), Marker(4));
 
+    private int SpreadSpoke(PartyRole role) => ZRank(role) == 0
+        ? (CrowdSpoke(role) + (state.Clockwise ? 7 : 1)) % 8 : CrowdSpoke(role);
+
+    private int BaitSpoke(PartyRole role) => (CrowdSpoke(role) + (state.Clockwise ? 7 : 1)) % 8;
+
     private Vector3 Spread(PartyRole role)
     {
-        var spokes = SafeSpokes(role);
-        var centre = Mid(FruPositioning.Clock(spokes[0], 13.2f), FruPositioning.Clock(spokes[1], 13.2f));
-        if (centre.LengthSquared() < 1f) centre = FruPositioning.Clock(spokes[0], 13.2f);
-        var outward = Vector3.Normalize(centre);
-        var facing = -outward;
-        var left = new Vector3(facing.Z, 0, -facing.X);
         var rank = ZRank(role);
-        var inner = rank < 2;
-        var leftSide = rank % 2 == 0;
-        return centre + outward * (inner ? -2.6f : 2.8f) + left * (leftSide ? 2.8f : -2.8f);
+        var spoke = SpreadSpoke(role);
+        if (rank < 2) return FruPositioning.Clock(spoke, 9.7f);
+        return FruPositioning.Clock(spoke, 18.6f) + FruPositioning.Clock(spoke + 2, rank == 2 ? 3.4f : -3.4f);
     }
+
+    private Vector3 PostEruption(PartyRole role)
+        => ZRank(role) < 2 ? SecondStack(role) : FruPositioning.Clock(CrowdSpoke(role), 18.6f);
 
     private Vector3 SecondStack(PartyRole role)
+        => FruPositioning.Clock(role == PartyRole.MainTank ? BaitSpoke(role) : CrowdSpoke(role), 4.2f);
+
+    // Same inward stack spoke the passing crowd strat uses, keyed by the current group.
+    private int CrowdSpoke(PartyRole role)
     {
-        var spokes = SafeSpokes(role);
-        var centre = Mid(FruPositioning.Clock(spokes[0], 4.2f), FruPositioning.Clock(spokes[1], 4.2f));
-        var rank = ZRank(role);
-        return centre + new Vector3(rank % 2 == 0 ? -0.7f : 0.7f, 0, rank < 2 ? -0.7f : 0.7f);
+        var spoke = state.Spoke(-1);
+        return (spoke is 0 or >= 5) == TankHealer(role) ? spoke : (spoke + 4) % 8;
     }
 
-    private Vector3 DanceStack(PartyRole role)
+    private Vector3 KnockbackStack(PartyRole role)
     {
         var boss = Oracle();
         var inward = boss.LengthSquared() > 0.01f ? Vector3.Normalize(-boss) : Vector3.UnitZ;
-        var left = new Vector3(-inward.Z, 0, inward.X);
-        return boss + inward * 2f + left * (TankHealer(role) ? 4f : -4f);
+        var angle = (TankHealer(role) ? 30 : -30) * MathF.PI / 180;
+        var direction = new Vector3(inward.X * MathF.Cos(angle) - inward.Z * MathF.Sin(angle), 0,
+            inward.X * MathF.Sin(angle) + inward.Z * MathF.Cos(angle));
+        return boss + direction * 2f;
+    }
+
+    private Vector3 ReturnStack(PartyRole role)
+    {
+        var boss = Oracle();
+        var inward = boss.LengthSquared() > 0.01f ? Vector3.Normalize(-boss) : Vector3.UnitZ;
+        var right = new Vector3(inward.Z, 0, -inward.X);
+        return boss + inward * 2f + right * (TankHealer(role) ? -4f : 4f);
     }
 
     private Vector3 Oracle()
