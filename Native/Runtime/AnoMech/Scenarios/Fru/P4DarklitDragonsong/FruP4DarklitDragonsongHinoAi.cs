@@ -57,7 +57,8 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
                 ? $"去{(baitEast ? "東" : "西")}側場邊引最遠，第一跳後貼到首領外側引最近，提前安排無敵。"
                 : $"隨{(North(role) ? "北" : "南")}組靠中線，避開 {SeatName(somberTank)} 的兩次範圍死刑。");
         world.Teaching.Explain(When(50.15f), 10.9f, "死亡輪迴 · 一七分攤", "MT 去 B 點單吃，其餘七人在場中分攤；時間結晶結尾改為 ST 去 D 點單吃。", role =>
-            role == PartyRole.MainTank ? "去 B 點單吃，不要去 A，避免打到回憶水晶。" : "去場正中與其餘六人重疊分攤。");
+            role == PartyRole.MainTank ? "去 B 點單吃，四次判定結束前不要回中。單吃前開無敵。" : "去場正中與其餘六人重疊分攤。");
+        world.Events.Add(When(57.7f), () => HoldSolo(world, PartyRole.MainTank, FruHinoAkhMornPositions.SoloMainTank, 4.7f));
         if (state.ClockSkip == 0f)
         {
             if (encounterOpening)
@@ -79,6 +80,22 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
         ai.Move(When(42.4f), () => ByRole(role => role == somberTank ? null : DanceParty(role)), arrivalTime: When(43.8f));
         ai.Move(When(45f), () => ByRole(role => role == somberTank ? JustPastOracleFromCenter() : null), jitter: 0f, arrivalTime: When(47f));
         ai.Move(When(50.15f), () => ByRole(AkhMorn), arrivalTime: When(57.7f));
+    }
+
+    private static void HoldSolo(SimWorld world, PartyRole role, Vector3 spot, float seconds)
+    {
+        var until = world.Events.Elapsed + seconds;
+        void Tick()
+        {
+            if (world.Events.Elapsed >= until) return;
+            if (world.Party.Get(role) is { } tank && tank.IsAlive() && world.Party.IsBotDriven(tank))
+            {
+                tank.SetPosition(spot);
+                tank.MovePreciselyTo(spot);
+            }
+            world.Events.Add(.05f, Tick);
+        }
+        Tick();
     }
 
     public void RegroupScholarAfterSomberDance(Vector3 oraclePosition)

@@ -379,6 +379,7 @@ internal sealed partial class FruPartyCombat : CombatParty100
             : preparing ? Preparation : CombatInputs();
         if (preparing) inputs = RoutePlan(inputs);
         var elapsedMs = (now - entered) * 1000;
+        PressHinoSoloInvulnerability(now, elapsedMs);
         // P1 preparation inputs use a 15-second recording. Keep each lead relative
         // to the pull and discard missed setup when the player chooses a short timer.
         if (preparing && phase == EdenPhase.Fatebreaker && encounter is IFruCombatTimeline { CountdownRemaining: { } countdown })
@@ -1317,6 +1318,34 @@ internal sealed partial class FruPartyCombat : CombatParty100
 
     private bool NeedsCure(SimCharacter target) => NpcHealingPolicy.NeedsCure(target.Health, target.MaxHealth,
         casting.Values.Any(c => c.Target == target && NpcHealingPolicy.BasicCure(c.Input.Action)));
+
+    private void PressHinoSoloInvulnerability(float now, float elapsedMs)
+    {
+        if (preparing || phase != EdenPhase.Both || encounter is not FruEncounterScenario { UsesHino: true }) return;
+        if (elapsedMs is >= 68800 and < 73600) PressTankInvulnerability(PartyRole.MainTank, now, elapsedMs);
+        if (elapsedMs is >= 151800 and < 156600) PressTankInvulnerability(PartyRole.OffTank, now, elapsedMs);
+    }
+
+    private void PressTankInvulnerability(PartyRole rotation, float now, float elapsedMs)
+    {
+        var seat = Owner(rotation);
+        if (world.Party.Get(seat) is not { } tank || !tank.IsAlive() || !AutomaticPartyInput(tank) ||
+            IncomingDamage.HasSelfImmunity(tank) || IncomingDamage.HasSelfFloor(tank) ||
+            Model(tank) is not { Faulted: false } model) return;
+        uint? action = tank.Proxy?.ClassJob switch
+        {
+            19 => 30u,
+            21 => 43u,
+            32 => 3638u,
+            37 => 16152u,
+            _ => null,
+        };
+        if (action is not { } invuln || !model.Actions(invuln).Any(skill => skill.Ready)) return;
+        var input = new FruPartyProfile.Input((int)elapsedMs, seat, invuln, -((int)seat + 1), 0);
+        if (!TryInput(input, now)) return;
+        usedSeats.Add(seat);
+        ObserveRecordedInput?.Invoke(input, model, true);
+    }
 
     private bool TryInput(FruPartyProfile.Input input, float now)
     {

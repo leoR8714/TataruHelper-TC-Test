@@ -384,9 +384,9 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
     {
         if (!hino) return FallBait(half) + new Vector3((helper % 2 == half ? 1 : -1) * 2.5f, 0, 0);
         float side = half == 0 ? -1f : 1f;
-        // 日野奇數線把南北對調：D 側第一補位偏北，B 側第一補位偏南。
-        float north = (helper % 2 == 0) == (half == 0) ? -0.75f : 0.75f;
-        return new(side * 9f, 0, north);
+        // Lightning soakers stand north and south of the active holder so the 120° cones do not overlap.
+        float north = helper % 2 == 0 ? -4.5f : 4.5f;
+        return new(side * 5f, 0, north);
     }
 
     internal void RevealFallLine(SimCharacter[] marks, bool[] fire, int index)
@@ -424,13 +424,22 @@ internal sealed class FruPositioning(SimWorld world, bool hino = false)
                     $"沒連線的先數西列再數東列，各列從北往南。前兩人去北、後兩人去南。你排第 {Helper(role) + 1}，面向場中站{(Helper(role) % 2 == 0 ? "左" : "右")}邊";
                 string Bait(int i) => fire[i] ? "火線集合" : "雷線分開";
                 return hino
-                    ? $"{duty}。去{(half == 0 ? "D" : "B")}側，{Bait(half)}，持線人換內外後{Bait(half + 2)}。"
+                    ? $"{duty}。去{(half == 0 ? "D" : "B")}側，{Bait(half)}。雷線時無線的人分站南北，火線集合。持線人換內外後{Bait(half + 2)}。"
                     : $"{duty}。去{(half == 0 ? "北" : "南")}組，{Bait(half)}，持線人換內外後{Bait(half + 2)}。";
             });
         Move(role =>
         {
             int half = Half(role);
             int active = half + (swapHalf.HasValue ? 2 : 0);
+            if (hino)
+            {
+                float side = half == 0 ? -1f : 1f;
+                if (Mark(role) == active) return new(side * 5f, 0, 0);
+                // Fire stacks just outside the holder so the cone has a facing target.
+                if (fire[active]) return new(side * 7.2f, 0, 0);
+                if (Mark(role) >= 0) return new(side * 8.5f, 0, 0);
+                return FallHelperSpot(Helper(role), half);
+            }
             if (Mark(role) == active) return FallBait(half);
             if (Mark(role) >= 0 || fire[active]) return FallBait(half + 2);
             return FallHelperSpot(Helper(role), half);

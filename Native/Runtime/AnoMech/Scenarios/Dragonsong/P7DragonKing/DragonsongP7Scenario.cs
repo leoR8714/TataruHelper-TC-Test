@@ -27,7 +27,7 @@ public sealed class DragonsongP7Scenario : IScenario
     // Video 2's audio fingerprinted against the track (31 aligned peak pairs over 888-1111s): 907
     // starts 2.1s after P7 0, so the block opens on silence.
     internal bool MechanicCastStart { get; set; }
-    public float BgmSecondsAtStart => MechanicCastStart ? 25.01f : -2.1f;
+    public float BgmSecondsAtStart => MechanicCastStart ? 3.80f : -2.1f;
     public bool SupportsSolo => true;
     public IReadOnlyList<IScenarioAi> AiStrats => [new DragonsongP7MoguAi(), new DragonsongP7TuufAi()];
 
@@ -61,7 +61,8 @@ public sealed class DragonsongP7Scenario : IScenario
     {
         world = worldParam;
         state = new DragonsongP7State(world.Rng, overrides);
-        state.ClockSkip = MechanicCastStart ? state.Cycles[0].AkhMornCastAt : 0f;
+        state.ClockSkip = 0f;
+        state.MechanicExaflareOnly = MechanicCastStart;
         trackedTank = null;
         facingLockedUntil = 0;
         mechanicsHolder = PartyRole.MainTank;
@@ -103,12 +104,13 @@ public sealed class DragonsongP7Scenario : IScenario
         TrackTank();
         // The Dragon-king's other logged casts (Akh Morn's Edge's swings among them).
         stage.Own(BNpcBaseId.DragonKingThordan, () => thordan, ActionId.ExaflaresEdge, ActionId.Trinity, ActionId.AkhMornsEdge, ActionId.GigaflaresEdge, ActionId.MornAfahsEdge)
-            .Play(world, DragonsongChoreography.P7, offset: state.ClockSkip, from: state.ClockSkip, to: MechanicCastStart ? state.Cycles[0].GigaflareCastAt : state.KillAt);
+            .Play(world, DragonsongChoreography.P7, offset: state.ClockSkip, from: state.ClockSkip, to: MechanicCastStart ? state.Cycles[0].AkhMornCastAt : state.KillAt);
         DragonsongFight.Clock(world, state.ClockSkip);
         if (MechanicCastStart)
         {
             Stage(state.Cycles[0], 0, last: true);
-            After(state.Cycles[0].TrinityB[^1] + 2f, () => { });
+            world.Events.Add(3.1f, () => DragonsongZone.Talk(world, thordan, BattleTalkLine.EdgeSorrow, BNpcNameId.DragonKingThordan));
+            After(state.Cycles[0].AkhMornCastAt - .2f, () => { });
             return;
         }
         if (DragonsongFight.Of(world) is { } fight)
@@ -220,6 +222,7 @@ public sealed class DragonsongP7Scenario : IScenario
         Sword(cycle.InOut1At, cycle.Ice[0]);
         After(cycle.TrinityA[0] - 2.5f, () => PlanCycleTrinitySupport(world, () => thordan, cycleIndex));
         TrinityPair(cycle.TrinityA);
+        if (MechanicCastStart) return;
 
         // Towers.
         var soilQueued = false;

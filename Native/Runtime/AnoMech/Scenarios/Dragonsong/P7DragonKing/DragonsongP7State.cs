@@ -128,6 +128,7 @@ public sealed record DragonsongP7Cycle(
 public sealed class DragonsongP7State
 {
     internal float ClockSkip { get; set; }
+    internal bool MechanicExaflareOnly { get; set; }
     public IReadOnlyList<DragonsongP7Cycle> Cycles { get; }
     public float MornAfahAt => Cycles[2].TowerAt[^1] + 12.68f;
     // DSW2States.P7MornAfahsEdge measures the first helper hit 0.7s after the 10s visual cast.

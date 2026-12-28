@@ -114,9 +114,9 @@ public sealed class DragonsongConsoleFlowTests
         UntilCast(BNpcBaseId.NidhoggP6, ActionId.WrothFlames);
         fake.BattleCharas.PreloadedActors.Add(BNpcBaseId.DragonKingThordan);
         Start(DragonsongControlDuty.AkhMornPracticeId);
-        UntilCast(BNpcBaseId.DragonKingThordan, ActionId.AkhMornsEdge, timeout: 12f);
+        UntilCast(BNpcBaseId.DragonKingThordan, ActionId.ExaflaresEdge, timeout: 12f);
         Until(30f);
-        Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.DragonKingThordan && e.CastActionId == ActionId.GigaflaresEdge), Is.False);
+        Assert.That(game.World.Children.OfType<SimEnemy>().Any(e => e.BNpcBaseId == BNpcBaseId.DragonKingThordan && e.CastActionId == ActionId.AkhMornsEdge), Is.False);
     }
 
     private void UntilCast(uint bossId, uint actionId, uint alternate = 0, float timeout = 2f)

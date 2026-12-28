@@ -107,6 +107,7 @@ public sealed class DragonsongP7MoguAi : IDragonsongP7Ai
                 }
                 TrinityPair(world, When(cycle.Step(3) + .05f), [When(cycle.TrinityA[0]), When(cycle.TrinityA[1])], () => cycle.ExaflareFacing, afterFire: true);
             }
+            if (state.MechanicExaflareOnly) break;
             if (skip <= 0f || c == 0)
             {
                 Towers(cycle, world, ai, c, skip);

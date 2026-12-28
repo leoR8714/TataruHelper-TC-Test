@@ -56,6 +56,7 @@ internal sealed partial class FruEncounterScenario : IScenario, IPartyEnmityCont
     private readonly HashSet<Guid> acceptedProvokes = [];
     private readonly HashSet<uint> acceptedProvokePackets = [];
     private int? selectedAi;
+    internal bool UsesHino => selectedAi == 1;
     private bool changing, terminal;
     private float entered;
     private float junctionAt;

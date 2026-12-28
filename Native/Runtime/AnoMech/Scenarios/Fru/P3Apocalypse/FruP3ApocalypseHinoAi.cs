@@ -12,7 +12,7 @@ using static AnoMech.Scenarios.Fru.P3Apocalypse.FruP3ApocalypseState;
 namespace AnoMech.Scenarios.Fru.P3Apocalypse;
 
 // Lilydoll 安置基準. TH stays on the D-1 side, DPS on the B-3 side.
-// Duplicate water swaps the lower priority inside the group. The first safe pair picks the spread.
+// Duplicate water swaps the higher priority inside the group. The first safe pair picks the spread.
 // Boss faces A / north. Idyll markers A-2 and C-4 are not used.
 public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
 {
@@ -29,9 +29,9 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         world = worldParam;
         AssignGroups();
         var ai = new AiManager(world);
-        world.Teaching.Explain(0, WaterAppliedAt, "啟示錄 · 安置基準", "坦奶組與輸出組分開。同組重複才換位，較前的人留下。", role =>
+        world.Teaching.Explain(0, WaterAppliedAt, "啟示錄 · 安置基準", "坦奶組與輸出組分開。同組重複才換位，高優先度的人先換。", role =>
             $"{(TankHealer(role) ? "坦奶組" : "輸出組")}。坦奶看 D、1，輸出看 B、3。");
-        world.Teaching.Explain(WaterAppliedAt, 12f, "啟示錄 · 黑暗之水", "同組同秒數或同無水，排序較後的人換組。", role =>
+        world.Teaching.Explain(WaterAppliedAt, 12f, "啟示錄 · 黑暗之水", "同組同秒數或同無水，MT>ST>H1>H2、D1>D2>D3>D4，高優先度的人換組。", role =>
         {
             var water = state.WaterDuration(role) is > 0 and var duration ? $"第 {duration} 輪水" : "無水";
             return $"{water}。第一次分攤：坦奶組在 4 與 A 之間，輸出組在 2 與 C 之間。";
@@ -69,11 +69,9 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         }
     }
 
-    // 同秒重複時，HTD 較後的人換組：H1、H2、MT、ST、D1 至 D4。
-    private static int Htd(int seat) => seat switch { 2 => 0, 3 => 1, 0 => 2, 1 => 3, _ => seat };
     private int[] Leavers(int start) => Enumerable.Range(0, 4)
         .Where(duration => Enumerable.Range(start, 4).Count(i => state.WaterDurations[i] == duration) == 2)
-        .Select(duration => Enumerable.Range(start, 4).Where(i => state.WaterDurations[i] == duration).OrderByDescending(Htd).First())
+        .Select(duration => Enumerable.Range(start, 4).Where(i => state.WaterDurations[i] == duration).OrderBy(seat => seat).First())
         .Order()
         .ToArray();
 

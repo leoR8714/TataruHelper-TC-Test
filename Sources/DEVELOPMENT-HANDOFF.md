@@ -8,6 +8,16 @@
 
 ---
 
+## Traditional Chinese 1.0.6.4 Hino P1 Fall, P3 swap, P4 solo and Dragonsong Exaflare practice (2026-12-29 HKT)
+
+**Hino.** Apocalypse duplicate water now swaps the higher-priority seat: `MT>ST>H1>H2` and `D1>D2>D3>D4`. Dedicated Apocalypse strat 1, seed 1, placed the shared no-water D1 with the tank/healer group and D4 with the DPS group. P1 Fall lightning soakers stand north and south of the active holder; fire stacks just outside the holder. Encounter P1 seed 1079 finished Fall with no deaths. P4 Hino 1:7 keeps the solo tank on the solo spot and presses the job invulnerability before the four hits. Joint seed 1079 kept the Paladin at full HP through the second Crystallize Akh Morn. Mechanic and phase entries reuse the same Hino AI and `FruPositioning`.
+
+**Dragonsong.** Mechanic practice `P7 百京核爆劍` now starts Exaflare's Edge and ends before Akh Morn's Edge. The focused headless run saw casts `28059` and `28060` and did not see Akh Morn's Edge.
+
+**Open.** Live in-game recheck was not run. P1 seeds 7 and 99 still wipe on Sinsmite/Sinsmoke before Fall. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1064-publish\single-path-candidate`. Plugin DLL SHA-256 `298CF6EE8CE8DA629A62617099B9C15F997162DFBE080C08E3F7810AAD298884`. Plugin zip SHA-256 `F1F4EEA0F8FF61AF3FA4C75F086A9145FA85AA6C42ADA90424A0676AB1C32FF1`. File version `1.0.6.4`. Console stays `1.0.6.2`. Focused headless filter `FullyQualifiedName~FruHinoP4AkhDiag|FullyQualifiedName~FruHinoFollowupTests`: executed 3, passed 3, failed 0, skipped 0. Test DLL SHA-256 `EFBBFC96188CB2920961E391F0D16C090E820C00DA96053E8CF7676F70CD4628`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `048FE6775010672E1E684CB1A3BA7728AEFB2D699E7FAA8AB6AF137B560DC574`. ControlBridge test DLL SHA-256 `0E921A538B81D3AA6C0F6F892C26EFAAE942896225A006614BBEBC645BE535AA`.
+
 ## Traditional Chinese 1.0.6.3 FRU Hino stands, Machinist combo and queen dash (2026-12-28 HKT)
 
 **Hino.** Dedicated Hino AI for Diamond Dust, Light Rampant, Apocalypse, Fulgent Blade and Paradise Regained was retuned after SunnyDay failures. Diamond Dust stone spread now arrives at 21.55, before House of Light. Light Rampant keeps curse-safe tower sides, leaves towers toward the Powerful Light group, and uses the CN hammer bait side. Apocalypse uses the CN-like crowd spread and stack keyed by the Hino group, with the main tank baiting the offset spoke before Darkest Dance. Fulgent Blade uses the CN pocket offsets. Paradise Regained keeps DPS out of the first wing buster and soaks later towers on the cleave-safe inner edge. Relativity and both dedicated P4 Hino strats were already passing and were not retuned in this candidate.
