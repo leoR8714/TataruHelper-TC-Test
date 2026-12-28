@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/pluginmaste
 
 1. 進入旅館房間。
 2. 用桌面控制台或 `/tataruhelper` 選擇副本與開場。
-3. 絕龍詩可以使用莫古力或 TUUF。
+3. 絕龍詩可以使用莫古力/子言或 TUUF。
 4. 絕伊甸可以使用國服野隊或日野。
 5. 結束後返回旅館。
 
