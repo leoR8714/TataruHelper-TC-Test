@@ -379,7 +379,7 @@ internal sealed partial class FruPartyCombat : CombatParty100
             : preparing ? Preparation : CombatInputs();
         if (preparing) inputs = RoutePlan(inputs);
         var elapsedMs = (now - entered) * 1000;
-        PressHinoSoloInvulnerability(now, elapsedMs);
+        PressHinoSoloMitigation(now, elapsedMs);
         // P1 preparation inputs use a 15-second recording. Keep each lead relative
         // to the pull and discard missed setup when the player chooses a short timer.
         if (preparing && phase == EdenPhase.Fatebreaker && encounter is IFruCombatTimeline { CountdownRemaining: { } countdown })
@@ -477,6 +477,7 @@ internal sealed partial class FruPartyCombat : CombatParty100
             if (encounter.LocalSeatOnly && entered + input.TimeMs / 1000f <= skipInputsThrough) continue;
             if (world.Party.Get(input.Seat) is { } alternate && UsesAlternateRotation(alternate) &&
                 !AcceptsEquippedRecording(input, alternate.Proxy!.ClassJob)) continue;
+            if (HoldHinoSoloMitigation(input, elapsedMs)) continue;
             // Re-evaluate the closing Presence after each heal instead of expiring a held input in the queue.
             if (input.Action == 136 && Rotation(input.Seat) == PartyRole.RegenHealer &&
                 (phase == EdenPhase.Pandora || phase == EdenPhase.Both && input.TimeMs >= JointPresenceMs)) continue;
@@ -1327,33 +1328,62 @@ internal sealed partial class FruPartyCombat : CombatParty100
     private bool NeedsCure(SimCharacter target) => NpcHealingPolicy.NeedsCure(target.Health, target.MaxHealth,
         casting.Values.Any(c => c.Target == target && NpcHealingPolicy.BasicCure(c.Input.Action)));
 
-    private void PressHinoSoloInvulnerability(float now, float elapsedMs)
+    private void PressHinoSoloMitigation(float now, float elapsedMs)
     {
         if (preparing || phase != EdenPhase.Both || encounter is not FruEncounterScenario { UsesHino: true }) return;
-        if (elapsedMs is >= 68800 and < 73600) PressTankInvulnerability(PartyRole.MainTank, now, elapsedMs);
-        if (elapsedMs is >= 151800 and < 156600) PressTankInvulnerability(PartyRole.OffTank, now, elapsedMs);
+        if (elapsedMs is >= 64000 and < 70600) PressSoloMitigations(PartyRole.MainTank, now, elapsedMs, longOnly: elapsedMs < 68000, boss: EdenActor.JointUsurper);
+        if (elapsedMs is >= 134400 and < 135400) PressSoloMitigations(PartyRole.OffTank, now, elapsedMs, longOnly: false, boss: EdenActor.JointOracle, wingOnly: true);
+        if (elapsedMs is >= 135900 and < 136360) PressSoloMitigations(PartyRole.OffTank, now, elapsedMs, longOnly: true, boss: EdenActor.JointOracle, rampartOnly: true);
+        if (elapsedMs is >= 150900 and < 153560) PressSoloMitigations(PartyRole.OffTank, now, elapsedMs, longOnly: false, boss: EdenActor.JointOracle);
     }
 
-    private void PressTankInvulnerability(PartyRole rotation, float now, float elapsedMs)
+    private bool HoldHinoSoloMitigation(FruPartyProfile.Input input, float elapsedMs)
+    {
+        if (preparing || phase != EdenPhase.Both || encounter is not FruEncounterScenario { UsesHino: true }) return false;
+        var solo = elapsedMs is >= 52000 and < 70600 ? PartyRole.MainTank
+            : elapsedMs is >= 120000 and < 153560 ? PartyRole.OffTank
+            : (PartyRole?)null;
+        if (solo is not { } rotation || Rotation(input.Seat) != rotation) return false;
+        var job = world.Party.Get(Owner(rotation))?.Proxy?.ClassJob ?? 0;
+        return SoloMitigation(job, input.Action);
+    }
+
+    private void PressSoloMitigations(PartyRole rotation, float now, float elapsedMs, bool longOnly, EdenActor boss, bool rampartOnly = false, bool wingOnly = false)
     {
         var seat = Owner(rotation);
-        if (world.Party.Get(seat) is not { } tank || !tank.IsAlive() || !AutomaticPartyInput(tank) ||
-            IncomingDamage.HasSelfImmunity(tank) || IncomingDamage.HasSelfFloor(tank) ||
+        if (usedSeats.Contains(seat) || world.Party.Get(seat) is not { } tank || !tank.IsAlive() || !AutomaticPartyInput(tank) ||
             Model(tank) is not { Faulted: false } model) return;
-        uint? action = tank.Proxy?.ClassJob switch
+        foreach (var action in SoloMitigations(tank.Proxy?.ClassJob ?? 0))
         {
-            19 => 30u,
-            21 => 43u,
-            32 => 3638u,
-            37 => 16152u,
-            _ => null,
-        };
-        if (action is not { } invuln || !model.Actions(invuln).Any(skill => skill.Ready)) return;
-        var input = new FruPartyProfile.Input((int)elapsedMs, seat, invuln, -((int)seat + 1), 0);
-        if (!TryInput(input, now)) return;
-        usedSeats.Add(seat);
-        ObserveRecordedInput?.Invoke(input, model, true);
+            if (rampartOnly && action != 7531) continue;
+            if (wingOnly && action is not (3540 or 7388 or 16471 or 16160)) continue;
+            if (longOnly && !LongSoloMitigation(action)) continue;
+            if (!model.Actions(action).Any(skill => skill.Ready)) continue;
+            var target = action == 7535 ? (int)boss : -((int)seat + 1);
+            var input = new FruPartyProfile.Input((int)elapsedMs, seat, action, target, 0);
+            if (!TryInput(input, now)) continue;
+            usedSeats.Add(seat);
+            ObserveRecordedInput?.Invoke(input, model, true);
+            return;
+        }
     }
+
+    private static bool SoloMitigation(byte job, uint action) => SoloMitigations(job).Contains(action) || action switch
+    {
+        17 or 44 or 3636 or 16148 or 3542 => true,
+        _ => false,
+    };
+
+    private static bool LongSoloMitigation(uint action) => action is 7531 or 36920 or 36923 or 36927 or 36935 or 16140 or 3540 or 7388 or 16471 or 16160;
+
+    private static uint[] SoloMitigations(byte job) => job switch
+    {
+        19 => [7531, 36920, 22, 25746, 7535, 3540],
+        21 => [7531, 36923, 40, 25751, 7535, 7388],
+        32 => [7531, 36927, 3634, 7393, 25754, 7535, 16471],
+        37 => [7531, 36935, 16140, 25758, 7535, 16160],
+        _ => [],
+    };
 
     private void CoverFatebreakerIncoming(float now, float elapsedMs, float fromMs, float untilMs, uint healBelow, uint shieldBelow)
     {

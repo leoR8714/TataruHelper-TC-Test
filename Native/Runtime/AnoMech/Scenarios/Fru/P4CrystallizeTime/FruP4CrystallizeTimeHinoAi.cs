@@ -38,7 +38,7 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 
     protected override string AkhMornTeachingForRole(PartyRole role, bool resistFirst) =>
         role == PartyRole.OffTank
-            ? "ST 去 D 點單吃，四次判定結束前不要回中。單吃前開無敵。"
+            ? "ST 去 D 點單吃，四次判定結束前不要回中。單吃前把留下的減傷全開。"
             : "去場正中與其餘六人重疊分攤。";
 
     private static void HoldSolo(SimWorld world, PartyRole role, System.Numerics.Vector3 spot, float seconds)

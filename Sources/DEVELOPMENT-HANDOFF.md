@@ -8,6 +8,12 @@
 
 ---
 
+## Traditional Chinese 1.0.6.7 P4 solo mitigation (2026-12-29 HKT)
+
+**P4.** Hino joint 1:7 no longer presses tank invulnerability. The solo tank holds personal mitigation, uses Divine Veil and a late Rampart for Hallowed Wings, then spends the remaining kit before the four Akh Morn hits. Somber Dance still uses invulnerability. CN P4 is unchanged. Headless seeds 7 and 1079 kept both solo tanks alive through the four hits with no immunity. Seed 99 still loses healers earlier when GodMode stays off; with GodMode only between the two solos, the Paladin survived the second solo without invulnerability. Live client confirmation is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1067-publish\single-path-candidate`. Plugin DLL SHA-256 `3B6EE4124A2D3E1324F1A5C79E0B60799B0921FFEF106B8BD4E4DCB58C935862`. File version `1.0.6.7`. Console stays `1.0.6.2`. Diagnostic filter `FullyQualifiedName~FruHinoP4AkhDiag`: executed 3, passed 3, failed 0, skipped 0. Diagnostic test DLL SHA-256 `3DE6A81A769ABBF5054A62E92E59FBA10090C4594B948496FBA458BDB49E654F`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `5DCBDE54BDC92BB20A7885F7C012FAE1A5DB7B3B10C644270416774BA646C0B7`. ControlBridge test DLL SHA-256 `F3DE1FDE7A90E524A36915FABB4489C94D79D52A031132E1F317BF2D13749F14`. Publish identities are recorded after the public plugin upload.
+
 ## Traditional Chinese 1.0.6.6 P1 halo return and bind stacks (2026-12-29 HKT)
 
 **P1.** After the halo snapshot, both Hino groups leave the edge gaps and stack on the centre lanes, north and south of the boss. The same-group tether swap is unchanged. Image Cyclonic and the bind stacks now receive extra healing and shields, and a Fall of Faith lightning bait with a low HP ceiling is covered before the cones. Headless seeds 7, 99 and 1079 reached the bind stacks at `X=0`, `Z=±5.4` and stayed alive through Fall. Live client confirmation is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
