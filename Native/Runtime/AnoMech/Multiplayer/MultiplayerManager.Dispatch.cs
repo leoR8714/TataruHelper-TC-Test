@@ -269,7 +269,12 @@ public sealed partial class MultiplayerManager
                 }
                 DiagnosticLog.Info($"[Multiplayer] Hello from {hello.PeerId} ({Session.NameOf(hello.PeerId)}), build {build.Version} ({build.ShortChecksum}), mismatch={IsVersionMismatched(hello.PeerId)}, debug bot={Session.DebugBots.Contains(id)}.");
                 // Before the lobby state, which a fresh join takes as its first message.
-                if (stream != null) Transmit(stream.Hello(hello.PeerId, hello.StreamEpoch, hello.StreamReceived));
+                if (stream != null)
+                {
+                    var helloReply = stream.Hello(hello.PeerId, hello.StreamEpoch, hello.StreamReceived);
+                    if (relay is LanRoomConnection lan) _ = lan.SendAsync(helloReply);
+                    else Transmit(helloReply);
+                }
                 BroadcastLobbyState();
                 lastRoles = null;
                 break;
@@ -321,7 +326,7 @@ public sealed partial class MultiplayerManager
                 if (stream?.Pong(pong.PeerId, pong.StreamEpoch, pong.StreamSent, pong.StreamReceived) is { } askPeer) Transmit(askPeer);
                 break;
             case StreamGapMessage gap when IsHost:
-                if (stream != null) Transmit(stream.Resend(gap.PeerId, gap.From));
+                ResendToPeer(gap.PeerId, gap.From);
                 break;
             case StreamGapMessage gap when gap.PeerId == MyPeerId:
                 if (stream != null) Transmit(stream.Resend(senderPeerId, gap.From));
@@ -341,6 +346,12 @@ public sealed partial class MultiplayerManager
                 break;
             case SeatChoicesMessage choices when IsHost:
                 ReceiveChoices(choices);
+                break;
+            case PeerEmotesMessage emotes when IsHost && !isFromHost:
+                if (Session.RoleOf(emotes.PeerId) is { } reported) ReceiveRoomEmotes(emotes.Pull, reported, emotes.Frame);
+                break;
+            case SeatEmotesMessage seatEmotes when !IsHost && isFromHost:
+                ReceiveRoomEmotes(seatEmotes.Pull, seatEmotes.Role, seatEmotes.Frame);
                 break;
             case SignRequestMessage sign when IsHost && !isFromHost:
                 ReceiveSign(sign);

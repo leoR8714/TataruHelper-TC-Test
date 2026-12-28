@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
+using AnoMech.Multiplayer;
 using AnoMech.Scenarios;
 using Dalamud.Game.Text;
 using Moniqi.Control.Protocol;
@@ -194,30 +195,39 @@ public sealed partial class Game : IDisposable
     // doppels are standing by the time the run talks to them. p.Seed must be set, and passed to
     // the StartScenario that follows: the run reseeds to the stream the party was seated from, and
     // its bots keep their ring spots.
-    public void PrepareRun(RunScenarioParams p, Action<string?>? resolved = null, Func<bool>? current = null)
+    public void PrepareRun(RunScenarioParams p, Action<string?>? resolved = null, Func<bool>? current = null,
+        bool hostSuppliesOpening = false)
         => DeferredForStay(() =>
         {
             if (current?.Invoke() == false) return "the original room pull ended";
             if (instance is null || instance.Zone != p.Scenario.Phase.Zone) return $"not in {p.Scenario.Phase.Zone.Name}";
             if (!ZoneReady) return $"{instance.Zone.Name} is still loading";
-            PrepareRunNow(p, manual: ManualPulls && Mode is SessionMode.Host or SessionMode.Peer);
+            PrepareRunNow(p, manual: ManualPulls && Mode is SessionMode.Host or SessionMode.Peer,
+                hostSuppliesOpening: hostSuppliesOpening && Mode == SessionMode.Peer);
             return null;
         }, resolved);
 
-    private void PrepareRunNow(RunScenarioParams p, bool manual = false)
+    private void PrepareRunNow(RunScenarioParams p, bool manual = false, bool hostSuppliesOpening = false)
     {
         var player = Natives.BattleCharas.LocalPlayer;
         if (!player.Exists) throw new InvalidOperationException("No local player for party preparation.");
         if (!manual) instance?.ApplyPhase(p.Scenario.Phase);
         World.Reseed(p.Seed!.Value);
-        World.SeatParty(p.Party.Roster(player.ClassJob));
+        var roster = p.Party.Roster(player.ClassJob);
+        if (Mode is SessionMode.Host or SessionMode.Peer && Plugin.Multiplayer is { IsLan: true } room)
+        {
+            World.Party.Apply(roster, World, roomEntrance: manual ? instance!.PlayerSpawnLocal : null);
+            World.Party.PrepareRoomSeats(room.Session.PullId);
+        }
+        else World.SeatParty(roster);
         if (!manual) return;
         World.ClearStagedEnemies();
         instance!.PrepareOpening(p.Scenario.PreparationPhase);
-        foreach (var config in p.Scenario.OpeningEnemies(World))
+        foreach (var config in hostSuppliesOpening ? [] : p.Scenario.OpeningEnemies(World))
         {
             if (instance.EntranceEnemy?.BNpcBaseId == config.BNpcBaseId) continue;
-            World.StageEnemy(config);
+            if (Mode == SessionMode.Peer) Multiplayer.PeerNatives.StageOpening(World, config);
+            else World.StageEnemy(config);
         }
         World.Waymarks.Prepare(p.Scenario.PreparationPhase, p.SelectedWaymark);
         Opening = new(p) { Ready = Mode == SessionMode.Local };

@@ -60,19 +60,20 @@ public sealed partial class MultiplayerManager
 
     private void SendSelfPose()
     {
-        if (liveSeatAi && !OwnAiConfirmed || DelegatedSeat(MyPeerId) && !PeerOwnsLocalCombat && manualSteering <= 0) return;
+        var preparing = !peerRunStarted && Plugin.Game.Opening is { } opening && ReferenceEquals(opening.Parameters, peerRunParams);
+        if (liveSeatAi && !OwnAiConfirmed || DelegatedSeat(MyPeerId) && !PeerOwnsLocalCombat && manualSteering <= 0 &&
+            !(IsLan && preparing && !waitingForLanScene)) return;
         if (pendingSelfPoseSend is not (null or { IsCompleted: true })) return;
         var player = Plugin.Game.World.Party.Player;
         if (player == null) return;
         var combat = currentRoomRun is IRoomCombatScenario && peerRunStarted;
-        var preparing = !peerRunStarted && Plugin.Game.Opening is { } opening && ReferenceEquals(opening.Parameters, peerRunParams);
         var pose = new SelfPoseMessage(MyPeerId, player.Position.X, player.Position.Y, player.Position.Z, player.Rotation,
-            ownVelocity.X, ownVelocity.Z, Natives.PlayerInput.IsJumping, combat || liveSeatAi || preparing ? Session.PullId : default,
+            ownVelocity.X, ownVelocity.Z, Natives.PlayerInput.IsJumping, IsLan || combat || liveSeatAi || preparing ? Session.PullId : default,
             combat ? (peerNatives?.LocalOwnsCombat == true ? 0u : LocalSwingTarget(player)) : 0)
         {
             Preparing = preparing,
             SteeringManually = manualSteering > 0, SeatRevision = ownSeatRevision,
-            Life = localSeatReserved || preparing ? player.LifeRevision : 0,
+            Life = IsLan || localSeatReserved || preparing ? player.LifeRevision : 0,
         };
         if (pose == lastSelfPose && NowMs - lastSelfPoseMs < PoseRefreshMs) return;
         lastSelfPose = pose;
@@ -278,8 +279,16 @@ public sealed partial class MultiplayerManager
         DiagnosticLog.Info("[Multiplayer] Peer is in the zone with the party seated -- telling the host.");
         foreach (var packet in earlyPackets) replay?.Apply(packet);
         earlyPackets.Clear();
+        if (IsLan)
+        {
+            waitingForLanScene = true;
+            ConfirmLanEntry();
+            return;
+        }
         _ = Send(new EnteredMessage(MyPeerId, Session.PullId));
     }
+
+    private bool waitingForLanScene;
 
     // Idempotent: a fresh start delivers both LobbyState(Started) and StartMessage. A peer that
     // wasn't there for the Enter waits for the next run: the run so far reached it as packets
@@ -375,7 +384,9 @@ public sealed partial class MultiplayerManager
             return;
         }
         if (!Plugin.Game.World.Map.IsInInstance) return;
-        foreach (var packet in packets) replay.Apply(packet);
+        var age = IsLan && msg.HostTime > 0 ? Math.Max(0f, Plugin.Game.World.Events.Elapsed - msg.HostTime) : 0f;
+        foreach (var packet in packets) replay.Apply(packet, age);
+        ConfirmLanEntry();
         if (peerRunStarted && msg.Pull != Guid.Empty && msg.Pull == Session.PullId &&
             msg.Practice is { Hits.Length: > 0 and <= Moniqi.Control.Protocol.PracticeActPage.PageSize } practice)
         {

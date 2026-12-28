@@ -25,6 +25,8 @@ namespace Moniqi.Control.Protocol
         public const string RoomPortMappingFeature = "desktopRoomPortMapping.v1";
         public const string RoomIPv6Feature = "desktopRoomIPv6.v1";
         public const string RoomRelayFeature = "desktopRoomRelay.v1";
+        public const string RoomLanFeature = "desktopRoomLan.v1";
+        public const string RoomKeyFeature = "desktopRoomLan.v2";
         public const string DesktopRoomsFeature = "desktopRooms.v1";
         public const string DiagnosticsFeature = "desktopDiagnostics.v1";
         public const string LimitBreakControlFeature = "desktopLimitBreak.v1";
@@ -304,6 +306,10 @@ namespace Moniqi.Control.Protocol
     {
         // A transport selection, never a user-supplied relay URL.
         public const string BuiltInRelay = "relay";
+        public const string LanPrefix = "lan/";
+        public const string LanKeyPrefix = "MQL2-";
+        public const string LanInvitePrefix = "MQL1-";
+        public const int LanInviteLength = 116;
         public string address, invite, scenario;
         public int port;
 #if NET5_0_OR_GREATER

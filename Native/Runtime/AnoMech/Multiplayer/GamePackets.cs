@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using AnoMech.Core.Combat;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
@@ -38,6 +39,12 @@ internal static class PacketActor
     }
 
     public static bool IsSpawned(uint actor) => actor > Self;
+
+    internal static bool OwnsPet(SimEnemy actor) =>
+        actor.SpawnConfig.PetOwnership is { } binding &&
+        actor.Proxy is ICombatPetReadback read && read.ReadPetIdentity() is { SubKind: 2 } identity &&
+        identity.OwnerEntityId == binding.OwnerEntityId && identity.EntityId == actor.ExpectedPacketEntityId &&
+        identity.ModelCharaId == actor.SpawnConfig.ModelCharaId;
 }
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "k")]
@@ -48,6 +55,7 @@ internal static class PacketActor
 [JsonDerivedType(typeof(SpawnObjPacket), "obj")]
 [JsonDerivedType(typeof(DespawnPacket), "despawn")]
 [JsonDerivedType(typeof(SetPosPacket), "setPos")]
+[JsonDerivedType(typeof(ModelScalePacket), "modelScale")]
 [JsonDerivedType(typeof(MovePacket), "move")]
 [JsonDerivedType(typeof(NpcKnockbackPacket), "npcKnockback")]
 [JsonDerivedType(typeof(CastPacket), "cast")]
@@ -67,6 +75,7 @@ internal static class PacketActor
 [JsonDerivedType(typeof(HatersPacket), "haters")]
 [JsonDerivedType(typeof(WeatherPacket), "weather")]
 [JsonDerivedType(typeof(AfflictionsPacket), "afflictions")]
+[JsonDerivedType(typeof(RoomScenePacket), "scene")]
 public abstract record GamePacket
 {
     // The seat whose own client showed this already, its player's own action: that client skips it.
@@ -84,7 +93,10 @@ public sealed record SpawnNpcPacket(
     float X, float Y, float Z, float Rotation, byte ModelState, byte ModelScale, NpcAppearance? Appearance, List<SpawnStatus>? Statuses,
     uint PetOwner = 0, uint PetRow = 0, uint? MaxHealth = null, uint? InitialHealth = null,
     bool ProtectWithParty = false, byte? BattalionOverride = null)
-    : GamePacket;
+    : GamePacket
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long Generation { get; init; }
+}
 
 // Row zero retires exactly one confirmed placement.
 public sealed record ShadowChargesPacket(uint Owner, int Charges) : GamePacket;
@@ -93,11 +105,31 @@ public sealed record GroundFieldPacket(uint Id, uint Row, float X = 0, float Y =
 public sealed record SpawnObjPacket(
     uint Actor, uint EObjId, sbyte ObjectIndex, byte TargetableStatus, bool Hidden, uint EntityId, uint LayoutId, uint EventId,
     uint Owner, uint GimmickId, float Radius, ushort FateId, byte EventState, uint Arg2, ushort TimelineState,
-    float X, float Y, float Z, float Rotation) : GamePacket;
+    float X, float Y, float Z, float Rotation) : GamePacket
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long Generation { get; init; }
+}
+
+public sealed record RoomScenePacket(long Revision, bool Opening, RoomActorFrame[] Actors, RoomSeatFrame[] Seats) : GamePacket
+{
+    public ushort[]? Arena { get; init; }
+    public GroundFieldPacket[]? Fields { get; init; }
+}
+public sealed record RoomActorFrame(SpawnNpcPacket? Npc, SpawnObjPacket? Object, ControlPacket[] Controls,
+    ModelScalePacket? Scale, StatusListPacket? Status, uint HealthFloor)
+{
+    public bool HostDrawn { get; init; }
+    public bool Stationary { get; init; }
+}
+public sealed record RoomSeatFrame(long Life, StatusListPacket Status)
+{
+    public SetPosPacket? RestingBot { get; init; }
+}
 
 public sealed record DespawnPacket(uint Actor) : GamePacket;
 
 public sealed record SetPosPacket(uint Actor, float X, float Y, float Z, float Rotation) : GamePacket;
+public sealed record ModelScalePacket(uint Actor, float Scale) : GamePacket;
 
 public sealed record MovePacket(uint Actor, float X, float Y, float Z, float Rotation, ActorMoveFlags Flags, float Speed) : GamePacket;
 
@@ -127,6 +159,8 @@ public sealed record ControlTargetPacket(uint Actor, uint Category, uint Target,
 public sealed record StatusListPacket(uint Actor, List<StatusSlotPacket> Slots, uint Health, uint MaxHealth, uint Mana, byte Shield) : GamePacket
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RoomVitalChange? Vital { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long SeatLife { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public byte TimerHoldSlot { get; init; }
 }
 
 public sealed record RoomVitalChange(System.Guid Mutation, System.Guid Lease, uint Source, long SourceLife, long TargetLife,

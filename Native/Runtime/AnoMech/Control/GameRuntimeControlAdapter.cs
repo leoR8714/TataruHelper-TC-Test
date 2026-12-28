@@ -236,6 +236,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             {
                 if (mp.CreateRoom(options?.address, options?.port ?? 0, options?.portMapping) is { } error) throw new InvalidOperationException(error);
             }
+            else if (LanInvite.TryParse(options?.invite, out var lan)) mp.JoinLan(lan!);
             else if (RoomInvite.TryRelayCode(options?.invite, out var code)) mp.JoinRelayRoom(code);
             else if (RoomInvite.TryParse(options?.invite ?? "", out var invite)) mp.JoinRoom(invite!);
             else throw new InvalidOperationException(PracticeFault.Invite.Message);
@@ -940,6 +941,8 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             capabilities.Add(ControlContract.RoomPortMappingFeature);
             capabilities.Add(ControlContract.RoomIPv6Feature);
             capabilities.Add(ControlContract.RoomRelayFeature);
+            capabilities.Add(ControlContract.RoomLanFeature);
+            capabilities.Add(ControlContract.RoomKeyFeature);
             if (mp.InSession)
             {
                 capabilities.Add("command.leaveRoom");

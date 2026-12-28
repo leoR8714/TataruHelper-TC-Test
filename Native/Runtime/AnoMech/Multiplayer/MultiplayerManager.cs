@@ -35,7 +35,15 @@ public sealed partial class MultiplayerManager : IDisposable
 
     // The relay link, the clock and the seed source: the game's own, or a test's.
     internal Func<string, IRelayConnection>? RelayFactory { get; init; }
-    private IRelayConnection CreateRelay() => RelayFactory?.Invoke(peerSecret) ??
+    private System.Net.IPEndPoint? lanEndpoint;
+    private LanInvite? lanTicket;
+    // Two game clients can share one configuration file. Each client owns a
+    // distinct seat, stable across transport reconnects and lobby rejoins.
+    private string? lanClientSecret;
+    internal bool IsLan => lanEndpoint != null;
+    private IRelayConnection CreateRelay() => lanEndpoint is { } endpoint
+        ? new LanRoomConnection(endpoint, peerSecret, lanTicket, stream?.Epoch ?? 0)
+        : RelayFactory?.Invoke(peerSecret) ??
         (directRoomGuest || Embedded.IsRunning ? RelayClient.ForRoom(peerSecret) : new RelayClient(peerSecret)
         {
             ConnectTimeout = projectRelayRoom ? TimeSpan.FromSeconds(6) : null
@@ -281,7 +289,7 @@ public sealed partial class MultiplayerManager : IDisposable
     }
 
     private ProjectRoomDuty? ChoiceDuty(IScenario scenario) => roomChoices.FirstOrDefault(kv => ReferenceEquals(kv.Value, scenario)).Key;
-    internal bool CanHost(IScenario scenario) => ChoiceDuty(scenario) != null || !projectRelayRoom && !Embedded.IsRunning && scenario.SupportsMultiplayer;
+    internal bool CanHost(IScenario scenario) => ChoiceDuty(scenario) != null || !IsLan && !projectRelayRoom && !Embedded.IsRunning && scenario.SupportsMultiplayer;
     private int WireIndex(IScenario scenario) => ChoiceDuty(scenario)?.WireId ?? Plugin.Game.Catalog.Scenarios.ToList().IndexOf(scenario);
     private IScenario? currentRoomRun;
     private int currentRoomWireId = -1;
@@ -298,7 +306,7 @@ public sealed partial class MultiplayerManager : IDisposable
             if (Session.Started && currentRoomWireId == duty.WireId && currentRoomRun != null) return currentRoomRun;
             return RoomChoice(duty);
         }
-        if (Session.ScenarioIndex < 0 || directRoomGuest || projectRelayRoom || Embedded.IsRunning) return null; // Invite rooms only resolve project duties.
+        if (Session.ScenarioIndex < 0 || IsLan || directRoomGuest || projectRelayRoom || Embedded.IsRunning) return null; // Invite rooms only resolve project duties.
         if (NetGuard.InRange(Session.ScenarioIndex, scenarios.Count)) return scenarios[Session.ScenarioIndex];
         if (warnedBadScenarioIndex == Session.ScenarioIndex) return null;
         warnedBadScenarioIndex = Session.ScenarioIndex;
@@ -364,13 +372,13 @@ public sealed partial class MultiplayerManager : IDisposable
         projectRelayRoom = projectRoom;
         relayHostStartedMs = NowMs;
         ConnectionError = null;
-        peerSecret = RelayWire.RelayCredential(Plugin.Config.EnsurePeerSecret(), relayUrl);
+        peerSecret = IsLan ? RelayWire.NewSecret() : RelayWire.RelayCredential(Plugin.Config.EnsurePeerSecret(), relayUrl);
         MyPeerId = RelayWire.PeerId(peerSecret);
         IsHost = true;
         RelayUrl = relayUrl;
-        relayAccessToken = Embedded.IsRunning || projectRoom ? null : Plugin.Config.TokenForRelay(relayUrl);
+        relayAccessToken = IsLan || Embedded.IsRunning || projectRoom ? null : Plugin.Config.TokenForRelay(relayUrl);
         localCombatClients.Clear();
-        Session = new MultiplayerSession { HostId = MyPeerId, ScenarioIndex = Embedded.IsRunning || projectRoom ? ProjectRoomDuty.All[0].WireId : -1 };
+        Session = new MultiplayerSession { HostId = MyPeerId, ScenarioIndex = IsLan || Embedded.IsRunning || projectRoom ? ProjectRoomDuty.All[0].WireId : -1 };
         OpenStream(host: true);
         Session.Names[MyPeerId] = DisplayName;
         Session.Jobs[MyPeerId] = LocalClassJob;
@@ -445,25 +453,31 @@ public sealed partial class MultiplayerManager : IDisposable
 
     internal void JoinRoom(RoomInvite invite) => JoinSessionCore(invite.RelayUrl, invite.Code, redirected: false, directRoom: true);
 
+    internal void JoinLan(LanInvite invite) =>
+        JoinSessionCore($"lan://{invite.Endpoint}", invite.Id, redirected: false, directRoom: true, lan: invite);
+
     internal void JoinRelayRoom(string code)
     {
         if (!RoomInvite.TryRelayCode(code, out var normalized)) throw new InvalidOperationException(PracticeFault.Invite.Message);
         JoinSessionCore(DefaultRelay.Url, normalized, redirected: false, projectRoom: true);
     }
 
-    private void JoinSessionCore(string relayUrl, string code, bool redirected, bool directRoom = false, bool projectRoom = false)
+    private void JoinSessionCore(string relayUrl, string code, bool redirected, bool directRoom = false, bool projectRoom = false, LanInvite? lan = null)
     {
         var normalized = code.Trim().ToUpperInvariant();
         // Rejoining the session we are already on must not announce a leave first: that message
         // races our own Hello, and a host that reads it second drops us straight back out.
-        var rejoining = SessionCode == normalized && RelayUrl != null
-                        && Configuration.OriginOf(RelayUrl) == Configuration.OriginOf(relayUrl);
+        var rejoining = SessionCode == normalized && RelayUrl != null &&
+            (lan != null ? RelayUrl == relayUrl : !IsLan && Configuration.OriginOf(RelayUrl) == Configuration.OriginOf(relayUrl));
         LeaveSessionInternal(notifyOthers: !rejoining);
+        lanTicket = lan;
+        lanEndpoint = lan?.Endpoint;
         joinRedirected = redirected;
         directRoomGuest = directRoom;
         projectRelayRoom = projectRoom;
         ConnectionError = null;
-        peerSecret = RelayWire.RelayCredential(Plugin.Config.EnsurePeerSecret(), relayUrl);
+        peerSecret = lan != null ? lan.GuestCredential(lanClientSecret ??= RelayWire.NewSecret()) :
+            RelayWire.RelayCredential(Plugin.Config.EnsurePeerSecret(), relayUrl);
         MyPeerId = RelayWire.PeerId(peerSecret);
         IsHost = false;
         RelayUrl = relayUrl;
@@ -510,6 +524,7 @@ public sealed partial class MultiplayerManager : IDisposable
 
     private string JoinTimedOutReason()
     {
+        if (IsLan) return PracticeFault.Join4.WithDetail("未連上房主。請確認全隊已接入同一區域網、UU 房間或 Radmin 網路，向房主重新複製小隊密鑰，並檢查防火牆是否允許遊戲聯網。");
         if (projectRelayRoom) return joinReachedRelay
             ? PracticeFault.HostSilent.WithDetail("房主沒有應答，請確認房間仍然開放，再用最新邀請碼加入。")
             : PracticeFault.Relay.Message;
@@ -551,7 +566,8 @@ public sealed partial class MultiplayerManager : IDisposable
                 "session full" => "房間已滿，請等待空位。",
                 "banned from room" => "房主已禁止本次加入，請聯絡房主確認。",
                 "session not found" => "房間不存在或已關閉，請向房主索取新邀請碼。",
-                _ => "無法加入該房間，請向房主確認最新的六位邀請碼。"
+                "pull in progress" => "此輪練習已開始，請等房主重新開房後再加入。",
+                _ => "無法加入該房間，請向房主確認最新的小隊密鑰或邀請碼。"
             })
             : PracticeFault.Relay.Message;
         LobbyChanged?.Invoke();
@@ -587,6 +603,10 @@ public sealed partial class MultiplayerManager : IDisposable
         joinRedirected = false;
         directRoomGuest = false;
         projectRelayRoom = false;
+        lanEndpoint = null;
+        lanTicket = null;
+        waitingForLanScene = false;
+        ResetRoomEmotes();
         SettleHostBeforeExit();
         if (IsHost) Plugin.Game.PartyMemberKilled -= OnPartyMemberKilledHost;
 
@@ -704,7 +724,7 @@ public sealed partial class MultiplayerManager : IDisposable
         DiagnosticLog.Info("[Multiplayer] Connection lost, beginning reconnect loop.");
         reconnecting = true;
         ReconnectAttempt = 0;
-        reconnectDueMs = NowMs + (long)ReconnectBackoff[0].TotalMilliseconds;
+        reconnectDueMs = NowMs + (IsLan ? 150 : (long)ReconnectBackoff[0].TotalMilliseconds);
     }
 
     // On Time rather than a timer task, so a test's virtual clock paces it too.
@@ -751,7 +771,7 @@ public sealed partial class MultiplayerManager : IDisposable
             DiagnosticLog.Warn("[Multiplayer] Relay rejected reconnection.");
             var wasHost = IsHost;
             var wasJoining = !IsHost && !everHeardFromHost;
-            if (directRoomGuest || Embedded.IsRunning) { EndFailedRoomConnection(rejected); return; }
+            if (IsLan || directRoomGuest || Embedded.IsRunning) { EndFailedRoomConnection(rejected); return; }
             if (running && Plugin.Game.World.Map.IsInInstance) Plugin.Game.Leave();
             LeaveSessionInternal(notifyOthers: false);
             SessionEndReason = rejected.Message == "banned from room"
@@ -774,7 +794,8 @@ public sealed partial class MultiplayerManager : IDisposable
         {
             client.Dispose();
             ReconnectAttempt++;
-            reconnectDueMs = NowMs + (long)ReconnectBackoff[Math.Min(ReconnectAttempt, ReconnectBackoff.Length - 1)].TotalMilliseconds;
+            reconnectDueMs = NowMs + (IsLan ? Math.Min(1000, 250 * ReconnectAttempt) :
+                (long)ReconnectBackoff[Math.Min(ReconnectAttempt, ReconnectBackoff.Length - 1)].TotalMilliseconds);
             return;
         }
         relay = client;
@@ -1401,6 +1422,7 @@ public sealed partial class MultiplayerManager : IDisposable
         Session.PullId = Guid.NewGuid();
         ResetLiveSeatAi();
         Session.Started = true;
+        if (relay is LanRoomConnection lan) lan.LimitToPull(stream!.PingFields().Received);
         ReserveLocalSeats(scenario);
         // Only fallback seats require a host-side manual input adapter.
         liveSeatAi = SupportsSeatAi(scenario) && (AssistedDragonsongInput != null ||
@@ -1450,6 +1472,7 @@ public sealed partial class MultiplayerManager : IDisposable
         enterTimer = 0f;
         hostStageSetFor = null;
         recorder ??= PacketRecorder.Install();
+        if (IsLan) recorder.BeginLanPull();
         _ = Send(new EnterMessage(Session.PullId));
         var zone = scenario.Phase.Zone;
         if (Plugin.Game.Zone == zone && Plugin.Game.Mode == SessionMode.Host)
@@ -1476,6 +1499,12 @@ public sealed partial class MultiplayerManager : IDisposable
         recorder?.TagSeats(Plugin.Game.World.Party, Session.ClaimedBy);
         TagBotSeats();
         if (Plugin.Game.World.Waymarks.Edited) recorder?.RecordWaymarks(Plugin.Game.World.Waymarks.Current);
+        if (IsLan && recorder != null)
+        {
+            recorder.Recording = true;
+            recorder.RecordOpening(Plugin.Game.World);
+            PublishLanScene(opening: true);
+        }
         hostStageSetFor = 0f;
     }
 
@@ -1505,6 +1534,7 @@ public sealed partial class MultiplayerManager : IDisposable
         _ = Send(LobbyMessage());
         _ = Send(new StartMessage(HostRunClock(), Session.PullId));
         FlushPackets(force: true);
+        if (IsLan) PublishLanScene(opening: false);
     }
 
     // Starting from zero would leave this run behind the host's by the host's load time plus the
@@ -1682,7 +1712,7 @@ public sealed partial class MultiplayerManager : IDisposable
         bool Current() => running && Session.PullId == pull &&
             ReferenceEquals(IsHost ? hostRunParams : peerRunParams, parameters);
         if (!Current()) return;
-        void Seat() => Plugin.Game.PrepareRun(parameters, refusal => { if (Current()) ready(refusal); }, Current);
+        void Seat() => Plugin.Game.PrepareRun(parameters, refusal => { if (Current()) ready(refusal); }, Current, hostSuppliesOpening: IsLan && !IsHost);
         if (parameters.Scenario is Scenarios.Fru.Encounter.FruEncounterScenario)
         {
             void FinishEden()

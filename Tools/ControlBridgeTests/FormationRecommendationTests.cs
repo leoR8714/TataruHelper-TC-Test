@@ -31,8 +31,8 @@ public class FormationRecommendationTests
         Assert.That(jobs, Is.EqualTo(new[] { 32, 19, 24, 28, 30, 22, 31, 25 }));
         Assert.That(seats.Select(s => s.job), Is.EqualTo(new[] { 32, 19, 24, 28, 41, 22, 38, 35 }));
         var dsr = FormationRecommendation.ForDuty("dragonsong")!;
-        Assert.That(eden.Label, Is.EqualTo("推荐"));
-        Assert.That(dsr.Label, Is.EqualTo("推荐"));
+        Assert.That(eden.Label, Is.EqualTo("推薦"));
+        Assert.That(dsr.Label, Is.EqualTo("推薦"));
         Assert.That(dsr.TryFill(Dragonsong(), out var other, out exact), Is.True);
         Assert.That(exact, Is.True);
         Assert.That(other, Is.EqualTo(new[] { 21, 19, 24, 28, 22, 34, 23, 25 }));

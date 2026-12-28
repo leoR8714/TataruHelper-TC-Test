@@ -31,13 +31,23 @@ public sealed partial class MultiplayerManager
         }
     }
     internal bool PreparingRoomMapping => roomLease is { EverMapped: false };
-    internal string? FullInvite => IsHost && projectRelayRoom ? SessionCode :
+    internal string? FullInvite => IsLan ? SessionCode != null ? HostedLanInvite?.Encode() : null :
+        IsHost && projectRelayRoom ? SessionCode :
         IsHost && Embedded.IsRunning && !missingIPv6 && SessionCode is { } code && advertisedRoom is { } endpoint
         ? new RoomInvite(endpoint.Address, (ushort)endpoint.Port, code).ToString() : null;
 
     internal string? CreateRoom(string? address, int port, RoomPortMapping? mapping = null)
     {
         if (InSession) return "請先離開當前房間。";
+        if (address?.StartsWith(RoomOptions.LanPrefix, StringComparison.Ordinal) == true)
+        {
+            var selected = address[RoomOptions.LanPrefix.Length..];
+            if (mapping != null || port is < 0 or > 65535) return "區域網房間埠無效。";
+            if (!RoomLan.TryHost(selected, out var localIp)) return RoomGuide.InvalidAddress;
+            if ((port == 0 || port == retiringLocalPort) && retiringLease is { IsCompleted: false }) return "上一個房間正在關閉埠對映，請稍後重試。";
+            HostLan(new(localIp, port));
+            return null;
+        }
         if (address == RoomOptions.BuiltInRelay)
         {
             if (port != 0 || mapping != null) return "普通房間不需要設定埠或對映。";
@@ -87,6 +97,15 @@ public sealed partial class MultiplayerManager
             mappingDetail = $"正在向本機閘道器申請 UPnP 對映 · TCP {mapping.publicPort} → {local}…";
         }
         return null;
+    }
+
+    internal LanInvite? HostedLanInvite => IsHost && relay is LanRoomConnection { IsConnected: true } lan ? lan.Invite : null;
+
+    internal void HostLan(IPEndPoint local)
+    {
+        LeaveSession();
+        lanEndpoint = local;
+        HostSessionCore($"lan://{local}");
     }
 
     private void TickRoomMapping()

@@ -1,6 +1,7 @@
 using System;
 using AnoMech.Core.Game;
 using AnoMech.Core.Game.Motion;
+using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
 using FFXIVClientStructs.FFXIV.Client.Game;
 
@@ -38,6 +39,23 @@ public class SimNpc : SimCharacter
     internal uint ExpectedPacketEntityId=>packetEntityId;
     internal bool LostRoomActor => !PacketSpawnPending &&
         (proxy is not { Exists: true } || proxy.EntityId != packetEntityId);
+
+    internal PartyMemberPreset? RoomOutfit { get; init; }
+    private bool restoringRoomSeat;
+
+    // Keep the same seat object, motion owner, life and combat target bindings.
+    // Never despawn the replacement that may now occupy the old native slot.
+    internal void RebindRoomActor(IBattleCharaProxy replacement, uint id, Placement placement, bool restoring)
+    {
+        if (this is not ISimPartyMember || PacketSpawnPending)
+            throw new InvalidOperationException("Only a missing room seat may bind a replacement.");
+        if (proxy == null || proxy.Slot != replacement.Slot || packetEntityId != id) proxy = replacement;
+        restoringRoomSeat = restoring;
+        PacketSpawnFailed = false;
+        PacketSpawnFrames = 0;
+        BeginPacketSpawn(id, placement);
+        AllowReplaySpawnFrames(180);
+    }
     private bool retirePacketOnArrival;
     private Placement packetSpawnPlacement;
 
@@ -94,6 +112,13 @@ public class SimNpc : SimCharacter
         if(retirePacketOnArrival){Despawn();return;}
         if (Position != packetSpawnPlacement.Position || Rotation != packetSpawnPlacement.Rotation) Motion.ResendTransform();
         OnPacketSpawned(chara);
+        if (restoringRoomSeat)
+        {
+            restoringRoomSeat = false;
+            var (statuses, shield) = CaptureStatusList(chara.MaxHealth);
+            chara.ReceiveStatusList(statuses, chara.Health, chara.Mana, shield);
+            if (!Dead) ActorControl.SetInCombat(true);
+        }
     }
 
     private protected SimNpc(IBattleCharaProxy proxy, Coordinates coordinates, Func<SimCharacter, CharacterMotion> createMotion)
@@ -125,6 +150,11 @@ public class SimNpc : SimCharacter
     public override void Tick(float deltaSeconds)
     {
         base.Tick(deltaSeconds);
+        PollRoomSpawn();
+    }
+
+    internal void PollRoomSpawn()
+    {
         PacketSpawnFrames++;
         ProbePacketSpawn();
     }

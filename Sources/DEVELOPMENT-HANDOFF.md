@@ -8,6 +8,18 @@
 
 ---
 
+## Traditional Chinese 1.0.6.0 candidate (2026-12-28 HKT)
+
+**Release identity.** TC plugin and console are `1.0.6.0`. Previous TC numbering `1.0.20.0` is retired. Later small updates bump only the last digit. Client binding stays TC `2026.11.05.0000.0000`, Dalamud API 13, heartbeat opcode 316. Public `pluginmaster.json` remains a JSON array with `DalamudApiLevel` 13. The packaged zip `tataruhelper.json` remains API 15. Rollback checkpoint before LAN rooms: `2831b6612b9ecf78970249ae506d2a38f227470b`.
+
+**Scope.** Ported selected upstream 1.0.6 work: combat/AI items A1–A7, local TOP P1–P6, TEA P3 CN/NA, Lv.80 i475 training, console items C12–C17, DSR Mogu stands, speed-control and extra clear-movie removal, and GameHall Dou Dizhu LAN. Practice rooms now use LAN/UU/Radmin host IPv4 and `MQL2-` party keys. Umad and CN Blue/Orange login or custom Dalamud paths were not ported. DutyRegistry registers `dragonsong`, `fru`, `training`, `top`, `tea`.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1060\single-path-candidate`. Plugin DLL SHA-256 `4F53BBEBF32C411FBE0F4E295EF53ADFAFFBFC1BB04E0149AD8486D97E8AEC6B`. Zip SHA-256 `14DF6092F4D8EA0826CDA78E49D936A82061DD357CE108439A0F03D0399BAC01`. Console EXE SHA-256 `6DCDAE56CF79FBC673088B93CDD045F18026EDE881D2D47DA551B86B353C0A3C`. Console zip SHA-256 `5787C6A75A60B736E9B8B20CAB07530579BE7D585179551CE6D0EBA7551F5A18`.
+
+**Bridge check.** Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `B5F19BBF155291FC97CA3EA71E6D9594097C2D5E28698D0FBF9F5744CDAB75D9`. Test DLL SHA-256 `65C3D23595C704F467CC3A28DC575B30424120FF83758E998DAE8C8EEDD27723`. `Tools/encounter-validation/test-encounter-core.ps1` was not run on this candidate. Headless LAN, UU, Radmin, field rendering and live ACT speech remain unverified. API 13 still returns null from `GroundVfx.Place` / `PlaceCircleOmen`, so the P2 stepped omen visual may stay invisible while the 9y damage radius remains.
+
+**Upgrade constraint.** Dalamud compares AssemblyVersion. Clients still on `1.0.20.0` will not auto-update to `1.0.6.0`. The running game was left untouched.
+
 ## 1. Local CN field review and frozen builds (2026-12-22 JST)
 
 ### Tataru Helper 1.0.4.0 (2026-12-22 JST)

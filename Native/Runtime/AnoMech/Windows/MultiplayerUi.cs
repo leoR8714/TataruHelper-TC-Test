@@ -21,9 +21,9 @@ internal sealed class MultiplayerUi
     internal static readonly Vector4 BadColor = new(1f, 0.4f, 0.4f, 1f);
     internal static readonly Vector4 MutedColor = new(0.6f, 0.6f, 0.6f, 1f);
     private static readonly Vector4 CodeColor = new(1f, 0.85f, 0.3f, 1f);
-    private string? advertisedAddress;
-    private int hostPort;
+    private string virtualIp = "";
     private string inviteText = "";
+    private bool showRoomGuide;
     private const string LockedWhileRunning = "Locked while the fight is running -- changes apply to the next start.";
 
     private readonly Plugin plugin;
@@ -37,7 +37,6 @@ internal sealed class MultiplayerUi
     {
         this.plugin = plugin;
         mp = Plugin.Multiplayer;
-        hostPort = Plugin.Config.EmbeddedRelayPort;
     }
 
     // ---- Setup screen ---------------------------------------------------------------------
@@ -55,29 +54,31 @@ internal sealed class MultiplayerUi
             ImGui.TextWrapped("請先回到旅館，再建立或加入房間。");
             return;
         }
-        advertisedAddress ??= mp.SuggestedAddress;
-        ImGui.InputText("房主 IPv4 / IPv6", ref advertisedAddress, 64);
-        ImGui.InputInt("房主埠", ref hostPort);
-        ImGui.TextWrapped("可填區域網或虛擬區域網地址。異地可填已對映同一埠的公網 IPv4，或雙方都有 IPv6 時填本機公網 IPv6。請在路由器和電腦放行該 TCP 埠。自動對映請使用桌面幫手。");
+        ImGui.InputTextWithHint("##roomHostIp", "房主虛擬 IP（UU 或 Radmin）", ref virtualIp, 32);
+        ImGui.TextWrapped("從 UU 的「複製 IP 地址」或 Radmin 視窗複製。同機雙開可填 127.0.0.1。");
+        ImGui.BeginDisabled(virtualIp.Trim().Length == 0);
         if (ImGui.Button("建立房間"))
         {
             mp.SetRoomAlias(null);
-            embeddedError = mp.CreateRoom(advertisedAddress, hostPort);
+            embeddedError = mp.CreateRoom(Moniqi.Control.Protocol.RoomOptions.LanPrefix + virtualIp.Trim(), 0);
         }
+        ImGui.EndDisabled();
         ImGui.Separator();
-        ImGui.InputTextWithHint("##roomInvite", "貼上完整邀請碼", ref inviteText, 64);
+        ImGui.InputTextWithHint("##roomInvite", "貼上小隊密鑰", ref inviteText, 256, ImGuiInputTextFlags.Password);
         ImGui.SameLine();
         if (ImGui.Button("加入房間"))
         {
-            if (RoomInvite.TryParse(inviteText, out var invite))
+            if (LanInvite.TryParse(inviteText, out var invite))
             {
                 mp.SetRoomAlias(null);
                 embeddedError = null;
-                mp.JoinRoom(invite!);
+                mp.JoinLan(invite!);
+                inviteText = "";
             }
-            else embeddedError = "邀請碼格式不正確，請向房主複製完整邀請碼。";
+            else embeddedError = Moniqi.Control.Protocol.RoomGuide.KeyHint;
         }
         if ((embeddedError ?? mp.ConnectionError ?? mp.SessionEndReason) is { } message) ImGui.TextColored(BadColor, message);
+        ClientBridgeWindow.DrawRoomGuide(ref showRoomGuide);
         if (roomsOnly || !ImGui.CollapsingHeader("其他中繼伺服器")) return;
         var serverProblem = DrawServer();
         var canConnect = serverProblem == null;
@@ -246,7 +247,7 @@ internal sealed class MultiplayerUi
         var joining = !mp.IsHost && !mp.EverHeardFromHost;
         if (mp.IsHostConnecting || joining)
         {
-            ImGui.TextUnformatted(mp.IsHostConnecting ? "正在建立房間…" : $"正在加入 {mp.SessionCode} · {JoinProgress()}");
+            ImGui.TextUnformatted(mp.IsHostConnecting ? "正在建立房間…" : "正在加入房間…");
             ImGui.SameLine();
             if (StripButton("取消")) LeaveSession();
             return;
@@ -256,21 +257,21 @@ internal sealed class MultiplayerUi
         {
             ImGui.TextUnformatted("房主");
             ImGui.SameLine();
-            ImGui.TextColored(CodeColor, mp.SessionCode);
+            ImGui.TextColored(CodeColor, mp.IsLan ? "區域網房間" : mp.SessionCode);
             ImGui.SameLine();
-            if (StripButton(mp.Embedded.IsRunning ? "複製邀請碼" : "Copy"))
+            if (StripButton(mp.IsLan || mp.Embedded.IsRunning ? "複製小隊密鑰" : "Copy"))
             {
                 var invite = mp.FullInvite ?? mp.SessionCode;
                 ImGui.SetClipboardText(invite);
             }
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip(mp.Embedded.IsRunning ? "隊友貼上完整邀請碼即可加入房間。" : Plugin.Config.UseCustomRelay
+                ImGui.SetTooltip(mp.IsLan ? "隊友貼上小隊密鑰即可加入房間。" : mp.Embedded.IsRunning ? "隊友貼上完整邀請碼即可加入房間。" : Plugin.Config.UseCustomRelay
                     ? "Copy the session code. Others join with it and your server's address."
                     : "Copy the session code. Anyone on the default server can join with it.");
         }
         else
         {
-            ImGui.TextUnformatted($"房間 {mp.SessionCode} · 房主 {mp.Session.NameOf(mp.Session.HostId)}");
+            ImGui.TextUnformatted(mp.IsLan ? $"區域網房間 · 房主 {mp.Session.NameOf(mp.Session.HostId)}" : $"房間 {mp.SessionCode} · 房主 {mp.Session.NameOf(mp.Session.HostId)}");
         }
 
         ImGui.SameLine();

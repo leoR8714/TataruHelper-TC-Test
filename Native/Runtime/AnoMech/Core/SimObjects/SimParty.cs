@@ -237,7 +237,7 @@ public sealed partial class SimParty : ISimObject
 
     public SimPlayer? Player => Get(PlayerRole) as SimPlayer;
 
-    private void SetSlot(PartyRole role, ISimPartyMember slot)
+    internal void SetSlot(PartyRole role, ISimPartyMember slot)
     {
         slot.Role = role;
         slots[(int)role] = (SimCharacter)slot;
@@ -249,7 +249,7 @@ public sealed partial class SimParty : ISimObject
     private SimPlayer? player;
 
     // A kept bot goes back to its spawn-ring spot; puppets stay where their owners stand.
-    internal void Apply(IReadOnlyList<PartySlot?> roster, SimWorld world)
+    internal void Apply(IReadOnlyList<PartySlot?> roster, SimWorld world, bool adopting = false, Vector3? roomEntrance = null)
     {
         this.world = world;
         var ring = world.Stream("party-spawn");
@@ -258,9 +258,14 @@ public sealed partial class SimParty : ISimObject
             var role = (PartyRole)i;
             var slot = roster[i];
             var placement = PartyCreator.RingPlacement(role, slot, ring);
+            var enteringPlayer = roomEntrance.HasValue && slot is (BotSlot or PuppetSlot) && !PartyCreator.IsBot(slot);
+            if (enteringPlayer && roomEntrance is { } spawn)
+                placement = new(spawn, MathF.Atan2(-spawn.X, -spawn.Z));
+            entryPlacements[i] = placement;
             if (Equals(slot, seated[i]) && slots[i] is { IsActive: true } kept)
             {
-                if (slot is BotSlot) kept.SetPosition(placement);
+                if (enteringPlayer || slot is BotSlot bot && !(adopting && bot.PreserveAppearance && kept is SimNpc { GuardRoomSlot: true }))
+                    kept.SetPosition(placement);
                 continue;
             }
             // The player only changes seats.
@@ -418,12 +423,13 @@ public sealed partial class SimParty : ISimObject
         for (int i = 0; i < slots.Length; i++)
         {
             if (slots[i] is null) continue;
+            if (RecoverableSeat(i) && slots[i] is SimNpc { LostRoomActor: true }) continue;
             slots[i]!.Tick(deltaSeconds);
             if (actionHandlers.TryGetValue(slots[i]!, out var active)) active.CheckCastMovement();
             // Reap a slot only if its member is fully gone (handle released).
             // A KO'd doppel keeps IsActive == true, so this is a safety net,
             // not the normal-path death behaviour.
-            if (!slots[i]!.IsActive)
+            if (!slots[i]!.IsActive && !RecoverableSeat(i))
             {
                 slots[i]!.Despawn();
                 slots[i] = null;

@@ -43,6 +43,14 @@ public sealed partial class MultiplayerManager
         foreach (var message in messages) Transmit(message);
     }
 
+    private void ResendToPeer(Guid peer, long from)
+    {
+        if (stream == null || from <= 0) return;
+        foreach (var message in stream.Resend(peer, from))
+            if (relay is LanRoomConnection lan) _ = lan.SendFrameAsync(new(message), peer);
+            else Transmit(message);
+    }
+
     private void NoteOutbound() => lastOutboundMs = NowMs;
 
     private void SendRoomKeepaliveIfSilent()

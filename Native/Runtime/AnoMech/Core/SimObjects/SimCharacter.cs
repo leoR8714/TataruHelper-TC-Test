@@ -60,6 +60,8 @@ public abstract class SimCharacter : ISimObject, IPositioned
     public uint EntityId => Proxy?.EntityId ?? 0u;
 
     internal bool TimersHeld { get; private set; }
+    internal byte? TimerHoldSlot => statusList.Find(static s => s.IsActive && s.HoldsOtherTimers &&
+        !s.Hidden && s.Slot >= 0 && s.RemainingTime > 0) is { } hold ? (byte)hold.Slot : null;
 
     public virtual void Tick(float deltaSeconds)
     {
@@ -501,19 +503,27 @@ public abstract class SimCharacter : ISimObject, IPositioned
     {
         statusListChanged = false;
         if (Proxy is not { } chara) return;
-        var slots = new StatusSlot[StatusSlots];
-        foreach (var status in statusList)
-            if (status.IsActive && status.Slot >= 0 && !status.Hidden)
-                slots[status.Slot] = new StatusSlot(status.StatusId, status.Stacks, status.RemainingTime, (status.ShownSource ?? status.SourceObject).ObjectId);
-        var shield = exactShieldAmount != null
-            ? ExactShieldDisplayPercent(exactShieldAmount(), vital?.Maximum ?? chara.MaxHealth)
-            : (byte)Math.Clamp(Mitigation.ShieldFraction(statusList.Where(s => s.IsActive).Select(s => s.StatusId)) * 100f, 0f, 100f);
+        var (slots, shield) = CaptureStatusList(vital?.Maximum ?? chara.MaxHealth);
         if(vital!=null)
         {
             if(chara is not ICombatVitalState writer)throw new InvalidOperationException("Typed native vital transport unavailable.");
             if(!writer.TryWriteVitalState(vital,slots,mana,shield,out var reason))throw new InvalidOperationException("Vital native write failed: "+reason);
         }
         else chara.ReceiveStatusList(slots, health, mana, shield);
+    }
+
+    // A room checkpoint reads the same visible slots without flushing pending
+    // gains, writing the native, or consuming a maximum-HP transition.
+    internal (StatusSlot[] Slots, byte Shield) CaptureStatusList(uint maximum)
+    {
+        var slots = new StatusSlot[StatusSlots];
+        foreach (var status in statusList)
+            if (status.IsActive && status.Slot >= 0 && !status.Hidden)
+                slots[status.Slot] = new StatusSlot(status.StatusId, status.Stacks, status.RemainingTime, (status.ShownSource ?? status.SourceObject).ObjectId);
+        var shield = exactShieldAmount != null
+            ? ExactShieldDisplayPercent(exactShieldAmount(), maximum)
+            : (byte)Math.Clamp(Mitigation.ShieldFraction(statusList.Where(s => s.IsActive).Select(s => s.StatusId)) * 100f, 0f, 100f);
+        return (slots, shield);
     }
 
     private object? vitalOwner;private Action? retireVitals;private uint? vitalBaselineMaxHealth;
@@ -736,6 +746,17 @@ public abstract class SimCharacter : ISimObject, IPositioned
 
     public bool Dead { get; private set; }
     internal long LifeRevision { get; private set; }
+    private Guid lastRoomPull;
+
+    // Room actions are keyed by (pull, seat, life). The two clients may reuse
+    // different native actors between pulls, e.g. after a local AI outfit change.
+    internal void BeginRoomPull(Guid pull)
+    {
+        if (pull == Guid.Empty || pull == lastRoomPull || Dead || this is not ISimPartyMember) return;
+        lastRoomPull = pull;
+        LifeRevision = 0;
+        DeclinedAutoRaiseLife = null;
+    }
     internal IReadOnlyList<ushort> LastDeathStatuses { get; private set; } = [];
 
     // Retail's death, all on one tick: 0x50 first for a death no action dealt (wall, falling off).

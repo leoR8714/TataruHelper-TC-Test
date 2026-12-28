@@ -29,6 +29,8 @@ namespace AnoMech.Multiplayer;
 [JsonDerivedType(typeof(StartCheckResponseMessage), "startCheckResponse")]
 [JsonDerivedType(typeof(StartAbortMessage), "startAbort")]
 [JsonDerivedType(typeof(SelfPoseMessage), "pose")]
+[JsonDerivedType(typeof(PeerEmotesMessage), "peerEmotes")]
+[JsonDerivedType(typeof(SeatEmotesMessage), "seatEmotes")]
 [JsonDerivedType(typeof(GamePacketsMessage), "packets")]
 [JsonDerivedType(typeof(RolesSnapshotMessage), "rolesSnapshot")]
 [JsonDerivedType(typeof(RoleKilledMessage), "killed")]
@@ -130,6 +132,12 @@ internal interface IPeerMessage
     Guid PeerId { get; }
 }
 
+// Ordered on the live LAN socket, separate from coalesced movement. A reconnect
+// refreshes held poses without replaying old gestures from the combat journal.
+internal readonly record struct EmoteFrame(long Life, long Revision, RoomEmotes Emotes, PartyRole? Target = null, long TargetLife = 0);
+internal sealed record PeerEmotesMessage(Guid PeerId, Guid Pull, EmoteFrame Frame) : MpMessage, IPeerMessage, IUnsequencedMessage;
+internal sealed record SeatEmotesMessage(Guid Pull, PartyRole Role, EmoteFrame Frame) : MpMessage, IHostOnlyMessage, IUnsequencedMessage;
+
 // One generic Dispatch case per interface instead of one per scenario (see IMultiplayerReplayable).
 internal interface IScenarioReplayStateMessage : IHostOnlyMessage;
 internal interface IScenarioMidRunUpdateMessage : IHostOnlyMessage;
@@ -229,7 +237,11 @@ public sealed record StartAbortMessage(Guid PeerId, string Reason, Guid Pull = d
 // between poses and know when they stopped. Jumping: their own client has them in a jump.
 public sealed record SelfPoseMessage(Guid PeerId, float X, float Y, float Z, float Rotation, float VX, float VZ, bool Jumping, Guid Pull = default, uint AutoTarget = 0) : MpMessage, IPeerMessage, IUnsequencedMessage
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long MotionGroup { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long AppliedMove { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long SampleMs { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Preparing { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Acting { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool SteeringManually { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public Guid SeatRevision { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long Frame { get; init; }
@@ -239,6 +251,8 @@ public sealed record SelfPoseMessage(Guid PeerId, float X, float Y, float Z, flo
 // The players' seats, the host's own included, where the host has them.
 public sealed record RoleState(PartyRole Role, float X, float Y, float Z, float Rotation, float VX, float VZ, bool Jumping)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long Teleport { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long Life { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public Guid SeatRevision { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SeatNavigation? Navigation { get; init; }
 }
@@ -257,6 +271,8 @@ public readonly record struct RoomLimitBreakState(byte Bars, ushort Units, bool 
 
 public sealed record RolesSnapshotMessage(List<RoleState> Roles, Guid Pull = default) : MpMessage, IHostOnlyMessage, IUnsequencedMessage
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long MotionGroup { get; init; }
+    public long SampleMs { get; init; }
     public long Frame { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DragonsongRoomPlan? Dragonsong { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RoomLimitBreakState? LimitBreak { get; init; }
@@ -479,8 +495,11 @@ public sealed record ActedMessage(Guid PeerId, PlayerActionStep Step, ActionType
     public RoomResurrectionCast? Resurrection { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RoomVitalCast? Vital { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RoomPreparationCue? Preparation { get; init; }
 }
 
+public sealed record RoomPreparationCue(long Revision, long SourceLife, long TargetLife);
 public sealed record RoomResurrectionCast(Guid Execution, long CasterLife, long Death);
 public sealed record RoomVitalCast(Guid Execution, long CasterLife, long TargetLife, double Remaining);
 
@@ -539,6 +558,7 @@ public sealed record PeerStatusResultEntry(uint Target, uint Source, ushort Stat
 
 public sealed record PeerStatusResultMessage(Guid PeerId, Guid Pull, List<PeerStatusResultEntry> Changes) : MpMessage, IPeerMessage
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long PreparationRevision { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public long ShieldRevision { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<RoomShieldLayer>? ShieldChanges { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RoomSeatViews? Views { get; init; }

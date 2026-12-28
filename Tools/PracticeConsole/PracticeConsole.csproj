@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework><UseWPF>true</UseWPF><OutputType>WinExe</OutputType>
-    <Version>1.0.4.0</Version><AssemblyName>MoniqiConsole</AssemblyName><RootNamespace>Moniqi.Desktop</RootNamespace>
-    <PreviousConsoleVersion>1.0.3.2</PreviousConsoleVersion>
-    <ConsolePatchBaseline>1.0.4.0</ConsolePatchBaseline>
+    <Version>1.0.6.0</Version><AssemblyName>MoniqiConsole</AssemblyName><RootNamespace>Moniqi.Desktop</RootNamespace>
+    <PreviousConsoleVersion>1.0.4.0</PreviousConsoleVersion>
+    <ConsolePatchBaseline>1.0.6.0</ConsolePatchBaseline>
     <Product>塔塔露幫手</Product><AssemblyTitle>塔塔露幫手</AssemblyTitle>
     <Description>塔塔露幫手 · 最終幻想14國服絕境戰本地模擬與實戰練習控制臺</Description>
     <ApplicationIcon>TataruHelper.ico</ApplicationIcon>
@@ -37,6 +37,7 @@
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeStrategies.cs" Link="PracticeStrategies.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeFault.cs" Link="PracticeFault.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/RoomIPv6.cs" Link="RoomIPv6.cs"/>
+    <Compile Include="../../Native/Shared/ControlProtocol/RoomLan.cs" Link="RoomLan.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/DragonsongTargeting.cs" Link="DragonsongTargeting.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/FormationRecommendation.cs" Link="FormationRecommendation.cs"/>
     <Compile Include="../../Native/Shared/ControlProtocol/PracticeEntry.cs" Link="PracticeEntry.cs"/>

@@ -136,6 +136,14 @@ public sealed class SimWorld : ISimObject, IDisposable
         staged.Clear();
     }
 
+    // A replay packet can precede StartMessage. Only the host's native actor
+    // may back the replay mirror, even if the preview has identical stats.
+    internal void RetireOpeningPreview(EnemySpawnConfig config)
+    {
+        if (config.IsHostile && config.PetOwnership == null &&
+            staged.Remove(config.BNpcBaseId, out var preview)) preview.Despawn();
+    }
+
     public SimEnemy? SpawnEnemy(EnemySpawnConfig config)
     {
         if (config.MaxHealth == null && Numbers?.MaxHealth(config.BNpcBaseId) is { } health)

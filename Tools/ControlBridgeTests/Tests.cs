@@ -557,7 +557,7 @@ public class ControlBridgeTests
         const string secret = @"C:\Users\sample\private.log MQ6-SECRET 192.0.2.2 user=secret";
         var incident = PracticeFault.Observation.Stamp(new InvalidOperationException(secret));
         var report = PracticeFault.Observation.Report(incident, "1.0.3.0", secret, secret, secret);
-        Assert.That(report, Does.Contain(PracticeFault.Observation.Code).And.Contain("1.0.3.0").And.Contain("HRESULT").And.Contain("处理建议"));
+        Assert.That(report, Does.Contain(PracticeFault.Observation.Code).And.Contain("1.0.3.0").And.Contain("HRESULT").And.Contain("處理建議"));
         Assert.That(report, Does.Not.Contain("sample").And.Not.Contain("SECRET").And.Not.Contain("192.0.2.2").And.Not.Contain("user="));
         Assert.That(PracticeFault.Prefix("[MQ-Z999] " + secret), Is.Null);
         Assert.That(PracticeFault.Prefix(secret + PracticeFault.Observation.Message), Is.Null);

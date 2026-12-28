@@ -146,6 +146,15 @@ namespace Moniqi.Control.Transport
                 if (command == null || !view.Can(command.action) || (command.action == "setPracticeJob" && !view.CanPracticeJob(command.playerJob,command.playerLevel)) || (command.action == "setNpc" && (command.npc == null || !view.CanNpc(command.npc.operation)))) return null;
                 if (command.roomOptions?.portMapping != null && (command.action != "createRoom" ||
                     !view.Snapshot.capabilities.Contains(ControlContract.RoomPortMappingFeature))) return null;
+                var lanHost = command.action == "createRoom" && command.roomOptions?.address?.StartsWith(RoomOptions.LanPrefix, StringComparison.Ordinal) == true;
+                var keyGuest = command.action == "joinRoom" && command.roomOptions?.invite?.TrimStart().StartsWith(RoomOptions.LanKeyPrefix, StringComparison.OrdinalIgnoreCase) == true;
+                var legacyGuest = command.action == "joinRoom" && command.roomOptions?.invite?.TrimStart().StartsWith(RoomOptions.LanInvitePrefix, StringComparison.OrdinalIgnoreCase) == true;
+                if (lanHost || keyGuest || legacyGuest)
+                {
+                    var required = keyGuest || lanHost && command.roomOptions.port == 0 ? ControlContract.RoomKeyFeature : ControlContract.RoomLanFeature;
+                    if (command.roomOptions.portMapping != null || !lanHost && command.roomOptions.port != 0 ||
+                        !view.Snapshot.capabilities.Contains(required)) return null;
+                }
                 var relayHost = command.action == "createRoom" && command.roomOptions?.address == RoomOptions.BuiltInRelay;
                 var relayGuest = command.action == "joinRoom" && command.roomOptions?.invite?.Trim().Length == 6;
                 if ((relayHost || relayGuest) && (command.roomOptions.portMapping != null || command.roomOptions.port != 0 ||

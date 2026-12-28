@@ -17,11 +17,12 @@ namespace AnoMech.Multiplayer;
 // on its own. Installed over Natives for the multiplayer stay; every call reaches the real client
 // first. Recording starts with the first run: the zone-in each client makes for itself (zone,
 // spawn wall, first phase, party seating) is not the host's to send.
-internal sealed class PacketRecorder
+internal sealed partial class PacketRecorder
 {
     private const uint NoTarget = 0xE0000000;
 
     private readonly IBattleCharas realCharas;
+    internal IRoomEmotes? RoomEmotes => realCharas as IRoomEmotes;
     private readonly IEventObjects realObjects;
     private readonly IMapEffects realMap;
     private readonly IInstanceContentDirector realDirector;
@@ -185,7 +186,9 @@ internal sealed class PacketRecorder
 
     private void Add(GamePacket packet)
     {
-        if (Recording) pending.Add(shownBy is { } seat ? packet with { ShownBy = seat } : packet);
+        if (!Recording) return;
+        if (shownBy is { } seat) packet = packet with { ShownBy = seat };
+        pending.Add(scene == null ? packet : scene.Track(packet));
     }
 
     // What `show` sends is the seat's own action, which its client showed already: tagged so that
@@ -359,12 +362,25 @@ internal sealed class PacketRecorder
     private IBattleCharaProxy? SpawnNpc(EnemySpawnConfig config, Placement placement, out uint entityId)
     {
         if (realCharas.SpawnBattleNpcFromPacket(config, placement, out entityId) is not { } chara) return null;
-        if (Recording)
+        RecordSpawn(config, placement, entityId);
+        return new RecordingBattleChara(chara, this, entityId, shareScale: config.IsHostile);
+    }
+
+    internal void RecordOpening(SimWorld world)
+    {
+        foreach (var enemy in world.Children.OfType<SimEnemy>())
+            if (enemy.IsActive && (enemy.IsOpeningTarget && world.HasStagedEnemy(enemy.BNpcBaseId) ||
+                enemy.SpawnConfig.PetOwnership is { } pet && pet.OwnerEntityId == world.Party.Player?.EntityId))
+                RecordSpawn(enemy.SpawnConfig, world.Coordinates.ToGlobal(enemy.SpawnConfig.Placement), enemy.ExpectedPacketEntityId);
+    }
+
+    private void RecordSpawn(EnemySpawnConfig config, Placement placement, uint entityId)
+    {
+        if (Recording && spawned.Add(entityId))
         {
             SimAssets.WarnIfUnknown(SimAssetKind.BNpcBase, config.BNpcBaseId, "NPC spawn");
             SimAssets.WarnIfUnknown(SimAssetKind.ModelChara, config.ModelCharaId, "NPC spawn model");
             SimAssets.WarnIfUnknown(SimAssetKind.Layout, config.LayoutId, "NPC spawn layout");
-            spawned.Add(entityId);
             Add(new SpawnNpcPacket(entityId, config.BNpcBaseId, config.NameId, config.Level, config.Targetable, config.EnemyList,
                 config.Visibility, config.ModelCharaId, config.InitialModeAttributeFlags, config.DisplayFlags, config.Engaged, config.LayoutId,
                 config.IsHostile, placement.Position.X, placement.Position.Y, placement.Position.Z, placement.Rotation,
@@ -372,7 +388,6 @@ internal sealed class PacketRecorder
                 ActorOf(config.PetOwnership?.OwnerEntityId ?? 0), config.PetOwnership?.PetRowId ?? 0,
                 config.MaxHealth, config.InitialHealth, config.ProtectWithParty, config.BattalionOverride));
         }
-        return new RecordingBattleChara(chara, this, entityId);
     }
 
     private IBattleCharaProxy? SpawnDoppel(PartyMemberPreset preset, byte level, Placement placement, out uint entityId)
@@ -444,7 +459,7 @@ internal sealed class PacketRecorder
 
     // spawnedEntityId: the spawn packet's, for a despawn before the actor arrived; 0 for the local
     // player.
-    private sealed class RecordingBattleChara(IBattleCharaProxy inner, PacketRecorder recorder, uint spawnedEntityId) : IBattleCharaProxy, IRoomEffectOwner, IActorModelScale, ICombatVitalState
+    private sealed class RecordingBattleChara(IBattleCharaProxy inner, PacketRecorder recorder, uint spawnedEntityId, bool shareScale = false) : IBattleCharaProxy, IRoomEffectOwner, IActorModelScale, ICombatVitalState
     {
         public bool TryWriteVitalState(CombatVitalWrite write, IReadOnlyList<StatusSlot> statuses, uint mana, byte shield, out string reason)
         {
@@ -455,7 +470,13 @@ internal sealed class PacketRecorder
         }
 
         public float ModelScale => (inner as IActorModelScale)?.ModelScale ?? 1f;
-        public bool TrySetModelScale(float scale) => (inner as IActorModelScale)?.TrySetModelScale(scale) == true;
+        public bool TrySetModelScale(float scale)
+        {
+            if ((inner as IActorModelScale)?.TrySetModelScale(scale) != true) return false;
+            if (shareScale)
+                recorder.Record(this, Delivery.Movement, (actor, _) => new ModelScalePacket(actor, scale) { RequiresModel = true });
+            return true;
+        }
         public IBattleCharaProxy Inner => inner;
         public bool ConfigurePracticeMaxHealth(uint maximum) => inner.ConfigurePracticeMaxHealth(maximum);
         public bool TrySetEdenPlayerMaxHealth(uint entity, uint expected, uint maximum) => inner.TrySetEdenPlayerMaxHealth(entity, expected, maximum);

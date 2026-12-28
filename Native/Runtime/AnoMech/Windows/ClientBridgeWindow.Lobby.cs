@@ -15,8 +15,9 @@ public sealed partial class ClientBridgeWindow
 {
     private enum LobbyPage { Practice, Hall, Rooms }
     private LobbyPage lobbyPage;
-    private string lobbyDutyId = "", roomAlias = "", roomInvite = "";
+    private string lobbyDutyId = "", roomAlias = "", roomInvite = "", roomAddress = "";
     private bool aliasLoaded;
+    private bool showRoomGuide, validRoomKey;
     private static readonly string[] RoomSeats = ["MT", "ST", "H1", "H2", "D1", "D2", "D3", "D4"];
 
     internal void OpenRooms()
@@ -38,6 +39,9 @@ public sealed partial class ClientBridgeWindow
     {
         lobbyPage = LobbyPage.Practice;
         roomInvite = "";
+        validRoomKey = false;
+        roomAddress = "";
+        showRoomGuide = false;
         aliasLoaded = false;
         if (confirm == "leaveRoom") confirm = null;
     }
@@ -120,7 +124,7 @@ public sealed partial class ClientBridgeWindow
         if (Button("hall", PracticeIcon.Victory, "遊戲大廳", half, "查看可用的小遊戲。"))
             lobbyPage = LobbyPage.Hall;
         ImGui.SameLine();
-        if (Button("rooms", PracticeIcon.Party, "聯機房間", half, "使用 6 位房間碼加入既有中繼房間。"))
+        if (Button("rooms", PracticeIcon.Party, "聯機房間", half, "透過區域網、UU 雲聯機或 Radmin 與隊友直連。"))
             lobbyPage = LobbyPage.Rooms;
     }
 
@@ -139,19 +143,45 @@ public sealed partial class ClientBridgeWindow
         var disabled = !controls.CanManageRooms || !validName;
         var button = Width * .37f;
         var input = Width - button - ImGui.GetStyle().ItemSpacing.X;
-        if (Button("room-create", PracticeIcon.Party, "建立房間", Width, "建立後複製 6 位房間碼，私發給隊員。", disabled, Primary))
-            Send(new ControlCommand { action = "createRoom", playerAlias = alias, roomOptions = new() });
         ImGui.SetNextItemWidth(input);
-        ImGui.InputTextWithHint("##room-invite", "隊員貼上 6 位房間碼", ref roomInvite, 256);
+        ImGui.InputTextWithHint("##room-address", "房主虛擬 IP", ref roomAddress, 64);
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("從 UU 的「複製 IP 地址」或 Radmin 視窗複製。同機雙開請填 127.0.0.1。");
         ImGui.SameLine();
-        var validCode = RoomInvite.TryRelayCode(roomInvite, out _);
-        if (Button("room-join", PracticeIcon.Ready, "加入房間", button, "貼上房主發來的房間碼後加入。",
-            disabled || !validCode, Primary))
+        if (Button("room-create", PracticeIcon.Party, "建立房間", button, "建立後複製小隊密鑰，私發給隊員。", disabled || string.IsNullOrWhiteSpace(roomAddress)))
+            Send(new ControlCommand { action = "createRoom", playerAlias = alias,
+                roomOptions = new() { address = RoomOptions.LanPrefix + roomAddress.Trim() } });
+        ImGui.SetNextItemWidth(input);
+        if (ImGui.InputTextWithHint("##room-invite", "隊員貼上小隊密鑰", ref roomInvite, 256, ImGuiInputTextFlags.Password))
+            validRoomKey = LanInvite.TryParse(roomInvite, out _);
+        ImGui.SameLine();
+        if (Button("room-join", PracticeIcon.Ready, "加入房間", button, "貼上房主發來的小隊密鑰後加入。",
+            disabled || !validRoomKey, Primary))
             Send(new ControlCommand { action = "joinRoom", playerAlias = alias, roomOptions = new() { invite = roomInvite.Trim() } });
         if (!validName) ImGui.TextWrapped("暱稱限 31 個 UTF-8 位元組，可用漢字、字母、數字、空格和間隔符。");
-        else if (!validCode && !string.IsNullOrWhiteSpace(roomInvite)) ImGui.TextWrapped("請貼上房主提供的 6 位房間碼。");
-        else ImGui.TextWrapped("房間經由預設中繼連線。建立後把 6 位房間碼發給隊友。");
+        else if (!validRoomKey && !string.IsNullOrWhiteSpace(roomInvite)) ImGui.TextWrapped(RoomGuide.KeyHint);
+        else ImGui.TextWrapped("同機雙開房主填 127.0.0.1。異地先加入同一 UU 房間或 Radmin 網路。");
         if (GameRuntimeControlAdapter.RoomDetail(mp) is { Length: > 0 } detail) ImGui.TextWrapped(detail);
+        DrawRoomGuide(ref showRoomGuide);
+    }
+
+    internal static void DrawRoomGuide(ref bool expanded)
+    {
+        ImGui.Checkbox("聯機教學", ref expanded);
+        if (!expanded) return;
+        if (ImGui.BeginChild("##room-guide", new(0, ImGui.GetTextLineHeightWithSpacing() * 10), true))
+        {
+            ImGui.TextWrapped(RoomGuide.Local);
+            ImGui.TextWrapped(RoomGuide.DifferentIp);
+            ImGui.TextColored(Gold, "方式一 · 網易 UU 雲聯機");
+            ImGui.TextWrapped(RoomGuide.UuHost);
+            ImGui.TextWrapped(RoomGuide.UuGuest);
+            ImGui.TextWrapped(RoomGuide.UuAddress);
+            ImGui.TextColored(Gold, "方式二 · Radmin");
+            ImGui.TextWrapped(RoomGuide.Radmin);
+            ImGui.TextColored(Gold, "回到模擬器");
+            ImGui.TextWrapped(RoomGuide.Practice);
+        }
+        ImGui.EndChild();
     }
 
     private static bool RoomConnecting(MultiplayerManager mp) =>
@@ -193,10 +223,10 @@ public sealed partial class ClientBridgeWindow
             var half = Half;
             if (connected && mp.IsHost && mp.FullInvite is { Length: > 0 } invite)
             {
-                if (Button("room-copy", PracticeIcon.Party, "複製房間碼", half, "房間碼僅私發給可信隊友。"))
+                if (Button("room-copy", PracticeIcon.Party, "複製小隊密鑰", half, "小隊密鑰僅私發給可信隊友。"))
                 {
                     ImGui.SetClipboardText(invite);
-                    Notice("房間碼已複製。");
+                    Notice("小隊密鑰已複製。");
                 }
                 ImGui.SameLine();
             }

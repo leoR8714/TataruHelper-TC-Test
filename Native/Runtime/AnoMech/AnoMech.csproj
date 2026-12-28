@@ -46,6 +46,7 @@
     <Compile Include="../../Shared/ControlProtocol/PracticeStrategies.cs" Link="Control/Protocol/PracticeStrategies.cs" />
     <Compile Include="../../Shared/ControlProtocol/PracticeFault.cs" Link="Control/Protocol/PracticeFault.cs" />
     <Compile Include="../../Shared/ControlProtocol/RoomIPv6.cs" Link="Control/Protocol/RoomIPv6.cs" />
+    <Compile Include="../../Shared/ControlProtocol/RoomLan.cs" Link="Control/Protocol/RoomLan.cs" />
     <Compile Include="../../Shared/ControlProtocol/DragonsongTargeting.cs" Link="Control/Protocol/DragonsongTargeting.cs" />
     <Compile Include="../../Shared/ControlProtocol/FormationRecommendation.cs" Link="Control/Protocol/FormationRecommendation.cs" />
     <Compile Include="../../Shared/ControlProtocol/PracticeEntry.cs" Link="Control/Protocol/PracticeEntry.cs" />

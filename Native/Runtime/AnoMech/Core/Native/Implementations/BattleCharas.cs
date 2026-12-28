@@ -208,7 +208,9 @@ internal sealed unsafe partial class BattleCharas : IBattleCharas, IRoomEmotes, 
     {
         entityId = 0;
         if (CharacterManager.Instance() == null) return null;
-        var idx = CharacterManagerHelper.FindFreeIndex();
+        var restore = preset.Restore;
+        var idx = restore is { } prior && CharacterManagerHelper.Available(prior.Slot)
+            ? prior.Slot : restore is { RequireSlot: true } ? -1 : CharacterManagerHelper.FindFreeIndex();
         if (idx < 0)
         {
             DiagnosticLog.Warn("[BattleCharas.SpawnDoppel] no free BattleChara slot.");
@@ -226,13 +228,13 @@ internal sealed unsafe partial class BattleCharas : IBattleCharas, IRoomEmotes, 
         common.TargetId = 0xE0000000;
         common.OwnerId = 0xE0000000;
         common.TetherTargetId = 0xE0000000;
-        common.MaxHealthPoints = preset.EncounterMaximumHealth ?? DoppelMaxHealth;
-        common.HealthPoints = common.MaxHealthPoints;
+        common.MaxHealthPoints = restore?.Maximum ?? preset.EncounterMaximumHealth ?? PartyMemberPreset.DefaultMaximumHealth;
+        common.HealthPoints = restore?.Health ?? common.MaxHealthPoints;
         common.DisplayFlags = SpawnPlayerDisplayFlags;
         common.MaxResourcePoints = SpawnResourcePoints;
-        common.ResourcePoints = SpawnResourcePoints;
+        common.ResourcePoints = (ushort)Math.Min(restore?.Mana ?? SpawnResourcePoints, SpawnResourcePoints);
         common.SpawnIndex = (byte)idx;
-        common.CharacterMode = CharacterModes.Normal;
+        common.CharacterMode = restore is { Dead: true } ? CharacterModes.Dead : CharacterModes.Normal;
         common.ObjectKind = ObjectKind.Pc;
         common.SubKind = SpawnPlayerSubKind;
         common.Level = level;

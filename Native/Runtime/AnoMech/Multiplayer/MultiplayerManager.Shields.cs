@@ -141,9 +141,13 @@ public sealed partial class MultiplayerManager
 
     private void ReceivePeerStatuses(PeerStatusResultMessage message)
     {
-        if (!running || !hostScenarioStarted || message.Pull == Guid.Empty || message.Pull != Session.PullId ||
+        if (!running || message.Pull == Guid.Empty || message.Pull != Session.PullId ||
             !OwnerCombat(message.PeerId) || message.Changes is not { Count: <= 128 } ||
             message.ShieldChanges is { Count: > 512 }) return;
+        if (!hostScenarioStarted)
+        {
+            if (!AdmitOpeningChanges(message)) return;
+        }
         // Keep the same classification and order while the ledger is paused.
         // An exact barrier must never fall through to a plain status.
         if (pendingOwnerStatuses.Count == 0 && ActiveRoomTransport() is { } transport) ApplyPeerStatuses(transport, message);

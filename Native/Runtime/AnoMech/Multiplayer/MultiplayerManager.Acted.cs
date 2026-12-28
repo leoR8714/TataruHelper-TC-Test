@@ -116,6 +116,8 @@ public sealed partial class MultiplayerManager
     private void OnActed(PlayerAction action)
     {
         if (!running || action.ActionType != ActionType.Action || MyClaimedRole is not { } seat) return;
+        if (!IsHost && waitingForLanScene) return;
+        if (!IsHost && CanReportPreparation) { ReportOpeningAction(action); return; }
         if (IsHost)
         {
             // The host's manual model emits its own accepted release. Do not predict success before admission.
@@ -194,7 +196,12 @@ public sealed partial class MultiplayerManager
 
     private void OnPeerActed(ActedMessage acted)
     {
-        if (Session.RoleOf(acted.PeerId) is not { } seat || !running || !hostScenarioStarted) return;
+        if (Session.RoleOf(acted.PeerId) is not { } seat || !running) return;
+        if (!hostScenarioStarted)
+        {
+            if (acted.Preparation is { } cue) ShowOpeningAction(seat, acted, cue);
+            return;
+        }
         if (!Enum.IsDefined(acted.Step) || !acted.HasValidGround || acted.ActionType != ActionType.Action ||
             !SimAssets.AllowAction(acted.ActionId, "a player's action")) return;
         var target = PacketActor.IsSeat(acted.Target, out var role) ? Plugin.Game.World.Party.Get(role) :

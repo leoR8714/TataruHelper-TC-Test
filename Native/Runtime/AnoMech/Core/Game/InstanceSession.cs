@@ -18,6 +18,7 @@ public sealed class InstanceSession
 
     private readonly SimWorld world;
     private readonly Vector3 playerSpawnLocal;
+    internal Vector3 PlayerSpawnLocal => playerSpawnLocal;
     private IEventObjectProxy? entranceBarrier;
     private float entranceBarrierOpenIn = -1f;
     private bool phaseApplied;

@@ -74,5 +74,10 @@ public sealed record PartyMemberPreset(
     internal PartyAppearance? Appearance { get; init; }
 
     // Set only by a duty-specific roster when it constructs a local NPC.
+    internal const uint DefaultMaximumHealth = 100_000;
     internal uint? EncounterMaximumHealth { get; init; }
+    // Runtime-only repair of a practice doppel. Never populated by a remote appearance.
+    internal RoomSeatRestore? Restore { get; init; }
 }
+
+internal readonly record struct RoomSeatRestore(int Slot, uint Health, uint Maximum, uint Mana, bool Dead, bool RequireSlot);
