@@ -42,6 +42,20 @@ internal sealed record ProjectRoomDuty(int WireId, string Id, string Title, Func
         // Pure mechanic-only DSR entry
         new(0x10000, "dragonsong.full", "龍詩絕境戰 · P1–P7 純機制練習", () => new RoomDragonsongRun()),
 
+        // Listed mechanic practices. Wire IDs stay independent of the local picker order.
+        new(0x10030, "dragonsong.mech.strength", "龍詩絕境戰 · 機制練習 · P2 雷槍I&II", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.StrengthPracticeId)),
+        new(0x10031, "dragonsong.mech.sanctity", "龍詩絕境戰 · 機制練習 · P2 聖杖I&II", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.SanctityPracticeId)),
+        new(0x10032, "dragonsong.mech.wrath", "龍詩絕境戰 · 機制練習 · P5 風槍", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.WrathPracticeId)),
+        new(0x10033, "dragonsong.mech.death", "龍詩絕境戰 · 機制練習 · P5 死刻", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.DeathPracticeId)),
+        new(0x10034, "dragonsong.mech.p6first", "龍詩絕境戰 · 機制練習 · P6 前半", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.P6FirstHalfPracticeId)),
+        new(0x10035, "dragonsong.mech.p6second", "龍詩絕境戰 · 機制練習 · P6 後半", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.P6SecondHalfPracticeId)),
+        new(0x10036, "dragonsong.mech.akh", "龍詩絕境戰 · 機制練習 · P7 百京核爆劍", () => RoomDragonsongMechanicPractice.Create(DragonsongControlDuty.AkhMornPracticeId)),
+        new(0x10040, "fru.mech.light", "伊甸絕境戰 · 機制練習 · P2 光之失控", RoomFruMechanicPractice.LightRampant),
+        new(0x10041, "fru.mech.relativity", "伊甸絕境戰 · 機制練習 · P3 時間壓縮", RoomFruMechanicPractice.Relativity),
+        new(0x10042, "fru.mech.apocalypse", "伊甸絕境戰 · 機制練習 · P3 啟示", RoomFruMechanicPractice.Apocalypse),
+        new(0x10043, "fru.mech.darklit", "伊甸絕境戰 · 機制練習 · P4 光與暗的龍詩", RoomFruMechanicPractice.Darklit),
+        new(0x10044, "fru.mech.crystallize", "伊甸絕境戰 · 機制練習 · P4 時間結晶", RoomFruMechanicPractice.Crystallize),
+
         // Legacy unlisted UWU room duty retained for unit tests & wire compatibility
         new(0x10002, "uwu.garuda-thermal", "究極神兵 · 迦樓羅覺醒", () => new UwuGarudaThermal(), Listed: false)
     ];
@@ -75,4 +89,16 @@ internal class RoomDragonsongRun : DragonsongRun
 
     protected RoomDragonsongRun(string label, IReadOnlyList<IScenario> sequence, bool fullThordanOpening = false)
         : base(label, sequence, fullThordanOpening) => EnableOpeningCountdown();
+}
+
+internal sealed class RoomDragonsongMechanicPractice : RoomDragonsongRun
+{
+    internal RoomDragonsongMechanicPractice(string label, IReadOnlyList<IScenario> sequence) : base(label, sequence) { }
+    internal override bool IsolatedMechanic => true;
+
+    internal static RoomDragonsongMechanicPractice Create(string practiceId)
+    {
+        var (label, blocks) = DragonsongControlDuty.MechanicBlocks(practiceId);
+        return new(label, blocks);
+    }
 }

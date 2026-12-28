@@ -54,6 +54,7 @@ internal static class PracticeStrategyRuntime
     {
         if (!Alternate("fru")) return 0;
         // Darklit keeps its two current baits at 0 and 1. 日野 is the third strat.
+        if (scenario is AnoMech.Multiplayer.RoomFruMechanicPractice room) scenario = room.Inner;
         if (scenario is AnoMech.Scenarios.Fru.P4DarklitDragonsong.FruP4DarklitDragonsongScenario) return 2;
         return 1;
     }

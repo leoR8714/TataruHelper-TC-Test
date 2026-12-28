@@ -1574,7 +1574,7 @@ namespace Moniqi.Desktop
         {
             var room = current?.room;
             bool battle = room?.state == "running";
-            bool mechanics = room?.selectedScenario == "dragonsong.full";
+            bool mechanics = room?.selectedScenario == "dragonsong.full" || room?.selectedScenario?.Contains(".mech.", StringComparison.Ordinal) == true;
             bool enabled = CanUseRoomAi(view);
             RoomAiActions.Visibility = battle || (room?.state == "lobby" && sync && !string.IsNullOrEmpty(room.selectedScenario))
                 ? Visibility.Visible : Visibility.Collapsed;

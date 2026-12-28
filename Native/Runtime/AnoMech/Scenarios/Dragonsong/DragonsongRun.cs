@@ -39,6 +39,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
     private DragonsongProgression? progression;
     private DragonsongLimitBreak? limitBreak;
     public IScenario Current => blocks[index];
+    internal virtual bool IsolatedMechanic => this is DragonsongMechanicPractice;
     private DragonsongTarget[]? targetPins;
     internal DragonsongTargetPlan? Targets { get; private set; }
 
@@ -215,7 +216,7 @@ public class DragonsongRun : IScenario, IPartyEnmityControl
             fight.PhaseActors = phaseActors;
             var nextPhase = NextPhaseIndex();
             // Mechanic practice completes when this block's events drain. Do not wait for a kill gate.
-            if (this is not DragonsongMechanicPractice)
+            if (!IsolatedMechanic)
             {
             if (progression is null && Current.Phase == DragonsongZone.Thordan && nextPhase < blocks.Count
                 && blocks[nextPhase] is DragonsongP3DiveFromGraceScenario

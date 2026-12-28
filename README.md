@@ -9,7 +9,7 @@
 ## 1. Key capabilities
 
 - **Formation.** Start with `推荐` for eligible AI seats in Dragonsong and Eden. Explicit saved choices, the player job and locked seats take precedence.
-- **Rooms.** The host selects the duty and phase. Use matching plugin and console builds on each machine. Configure personal controls and local ACT on each client.
+- **Rooms.** The host selects the duty, phase start or listed mechanic practice. Use matching plugin and console builds on each machine. Configure personal controls and local ACT on each client. Mechanic rooms stop after the chosen block.
 - **Presentation.** Keep the Eden ice and fusion transitions, final defeat and victory music. [REMOVED] The Eden post-clear movie no longer plays.
 - **Full Continuous & Phase-Select Ultimate Duties (Solo + Multiplayer Co-op with Empty-Seat AI Bots)**:
   - **Dragonsong's Reprise (`dragonsong`, Lv.90 / i605 Sync)**: Continuous `P1 -> P7` (`DragonsongRun`) and individual `P1`–`P7` phase entries with CN Mogu strategy AI, all 21 jobs calibrated to fed + full Grade X materia BiS stats (`~62.1k / ~68.4k / ~98.4k` HP), retail skyward Dragon's Eye `MapEffect`s, P3 tower-impact clone landing & `WarpStart` standing departure, and P6→P7 transformation choreography. Supports multiplayer rooms (`dragonsong.combat90` & `P2–P7`) with automatic AI bot filling for unclaimed seats.

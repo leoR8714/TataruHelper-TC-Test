@@ -8,6 +8,14 @@
 
 ---
 
+## Traditional Chinese 1.0.6.5 room mechanic practice (2026-12-29 HKT)
+
+**Rooms.** Listed duties now include the local Dragonsong and Eden mechanic practices. Host selection syncs the new wire IDs. Dragonsong mechanic rooms reuse the local cast-start blocks and stay on that block. Eden mechanic rooms wrap the dedicated scenarios; Darklit starts at the mechanic cast. Existing full-run and phase-start wire IDs are unchanged. Eden mechanic rooms require the equipped Lv.100 job. Console `1.0.6.2` lists the titles published by the plugin.
+
+**Open.** Live in-game room practice was not run. Published console `1.0.6.2` still uses the previous mechanic hint. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1065-publish\single-path-candidate`. Plugin DLL SHA-256 `17711266732E77292F82EDB0872028184AC373C760074E6AECDA96FB72E8FB5B`. Plugin zip SHA-256 `59A72EA905B1ED3124EADBDD375C19C4F8BE0CCCDF4BF19607BFCE72435351E1`. File version `1.0.6.5`. Console stays `1.0.6.2`. Focused headless filter `FullyQualifiedName~RoomMechanicPracticeTests`: executed 3, passed 3, failed 0, skipped 0. TRX SHA-256 `A42EDC882354C49428D254E19E89FF02C865A9BA1754639F3B8AE051F12B54CD`. Test DLL SHA-256 `47E0F07808BE6F540FD02C28F7EC9FEE599B47B323E1BB970F795DC268773826`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `34616327EA7A5ECB95E4BB479174F45C3B6E3BEF7965DC916B88CE0900903733`. ControlBridge test DLL SHA-256 `A082379D6C912D15CFEC7FC6A47F866196EE51639272B8057ECD318B47133A34`. `Tools/encounter-validation/test-encounter-core.ps1` was not run on this candidate. The running game and installed plugin were left untouched.
+
 ## Traditional Chinese 1.0.6.4 Hino P1 Fall, P3 swap, P4 solo and Dragonsong Exaflare practice (2026-12-29 HKT)
 
 **Hino.** Apocalypse duplicate water now swaps the higher-priority seat: `MT>ST>H1>H2` and `D1>D2>D3>D4`. Dedicated Apocalypse strat 1, seed 1, placed the shared no-water D1 with the tank/healer group and D4 with the DPS group. P1 Fall lightning soakers stand north and south of the active holder; fire stacks just outside the holder. Encounter P1 seed 1079 finished Fall with no deaths. P4 Hino 1:7 keeps the solo tank on the solo spot and presses the job invulnerability before the four hits. Joint seed 1079 kept the Paladin at full HP through the second Crystallize Akh Morn. Mechanic and phase entries reuse the same Hino AI and `FruPositioning`.

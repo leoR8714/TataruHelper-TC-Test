@@ -226,6 +226,8 @@ Direct rooms use unencrypted WebSockets. Share any invitation privately with tru
 
 `desktopRoomSelection.v1` advertises `room.selectedScenario` alongside the translated title. `roomSelect` accepts a listed `roomOptions.scenario` from the host in the lobby. `roomStart` checks the published ID. Entering Eden resets the Dragonsong job choice to the equipped job. A different arena after a reset requires leaving the old arena.
 
+Listed room duties include the same Dragonsong and Eden mechanic practices as local play (`dragonsong.mech.*`, `fru.mech.*`). Those entries start at the chosen mechanic and do not continue into later phases. Existing full-run and phase-start wire IDs stay unchanged. Eden mechanic rooms use the equipped Lv.100 job. Dragonsong mechanic rooms keep the Lv.90 job choice.
+
 `setPlayerAi` changes only the caller's preference. Preserve the lobby acknowledgement and the distinction between an occupied seat and an empty AI seat. Keep movement-only practice and local replay behavior separate.
 
 **2026-12-19 JST.** `HelloMessage.LocalCombat` reserves verified guest seats before the host builds the party. `IsManualRoomRole` describes the player's choice. `RemoteCombatSeat` identifies the combat owner independently. Use `NavigationEnabled` for a host-side mechanic assignment and `AiEnabled` only for a host-driven NPC. The guest consumes encounter facts, chooses actions and steers its own actor. The host reconciles results with the shared timeline, mechanics and boss state. [REMOVED] Starting a second job or transferring gauges when a declared guest changes control. See [room ownership](ROOM-LOCAL-OWNERSHIP.md#current-ownership).

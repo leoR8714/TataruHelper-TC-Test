@@ -177,7 +177,7 @@ public sealed partial class MultiplayerManager : IDisposable
     // carries it: a peer's Hello goes again until a lobby state shows it.
     internal bool LobbyLocked => running || Session.Started || hostChecking || IsStartCheckPending || StartWaitingOn != null || startCheckReplyWaited != null;
     internal bool OwnAiConfirmed => pendingSeatAi == Guid.Empty && Session.DebugBots.Contains(MyPeerId) == debugBotControlled;
-    internal static bool SupportsSeatAi(IScenario? scenario) => scenario is IRoomCombatScenario or RoomDragonsongRun;
+    internal static bool SupportsSeatAi(IScenario? scenario) => scenario is IRoomCombatScenario or RoomDragonsongRun or RoomFruMechanicPractice;
     internal bool DelegatedSeat(Guid owner) => Session.Started && SupportsSeatAi(currentRoomRun) &&
         owner != Session.HostId && Session.DebugBots.Contains(owner);
 
@@ -1011,7 +1011,7 @@ public sealed partial class MultiplayerManager : IDisposable
 
     private void MatchRoomJob()
     {
-        if (!Session.Started && RoomJob != 0 && TryResolveScenario() is IRoomCombatScenario { AllowsJobOverride: false })
+        if (!Session.Started && RoomJob != 0 && TryResolveScenario() is IRoomCombatScenario { AllowsJobOverride: false } or RoomFruMechanicPractice)
         {
             RoomJob = 0;
             AnnounceOwnJobIfChanged();
@@ -1253,6 +1253,14 @@ public sealed partial class MultiplayerManager : IDisposable
             var local = Natives.BattleCharas.LocalPlayer;
             if (local.Level != reqLevel)
                 return $"{ProjectRoomDuty.FromWire(Session.ScenarioIndex)?.Title} 需要當前裝備的 {reqLevel} 級戰鬥職業，當前為 {local.Level} 級。請切換職業後重試。";
+        }
+        else if (resolved is RoomFruMechanicPractice)
+        {
+            if (RoomJob > 0)
+                return "該副本聯機需使用當前已裝備的 100 級職業，請將房間職業切回「當前職業」。";
+            var local = Natives.BattleCharas.LocalPlayer;
+            if (local.Level != 100)
+                return $"{ProjectRoomDuty.FromWire(Session.ScenarioIndex)?.Title} 需要當前裝備的 100 級戰鬥職業，當前為 {local.Level} 級。請切換職業後重試。";
         }
         else if (RoomJob > 0 && resolved is not RoomDragonsongRun)
             return "房間切職目前支援龍詩 90 級練習。其他練習請選擇使用當前職業。";

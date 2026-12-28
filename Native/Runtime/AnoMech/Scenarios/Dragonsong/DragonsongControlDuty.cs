@@ -85,23 +85,23 @@ public sealed class DragonsongControlDuty : IControlDuty
         _ => Scenarios.First(s => Id(s) == phaseId)
     };
 
-    private static IScenario CreateMechanic(string phaseId) => phaseId switch
+    internal static (string Label, IReadOnlyList<IScenario> Blocks) MechanicBlocks(string phaseId) => phaseId switch
     {
-        StrengthPracticeId => new DragonsongMechanicPractice("P2 雷槍I&II",
-            [new DragonsongP2StrengthOfTheWardScenario { MechanicCastStart = true }]),
-        SanctityPracticeId => new DragonsongMechanicPractice("P2 聖杖I&II",
-            [new DragonsongP2SanctityOfTheWardScenario(), new DragonsongP2SanctityMeteorsScenario()]),
-        WrathPracticeId => new DragonsongMechanicPractice("P5 風槍",
-            [new DragonsongP5WrathOfTheHeavensScenario { MechanicCastStart = true }]),
-        DeathPracticeId => new DragonsongMechanicPractice("P5 死刻",
-            [new DragonsongP5DeathOfTheHeavensScenario { MechanicCastStart = true }]),
-        P6FirstHalfPracticeId => new DragonsongMechanicPractice("P6 前半", [P6FirstHalf()]),
-        P6SecondHalfPracticeId => new DragonsongMechanicPractice("P6 後半",
-            [P6SecondHalfWroth(), new DragonsongP6TouchdownScenario()]),
-        AkhMornPracticeId => new DragonsongMechanicPractice("P7 百京核爆劍",
-            [new DragonsongP7Scenario { MechanicCastStart = true }]),
+        StrengthPracticeId => ("P2 雷槍I&II", [new DragonsongP2StrengthOfTheWardScenario { MechanicCastStart = true }]),
+        SanctityPracticeId => ("P2 聖杖I&II", [new DragonsongP2SanctityOfTheWardScenario(), new DragonsongP2SanctityMeteorsScenario()]),
+        WrathPracticeId => ("P5 風槍", [new DragonsongP5WrathOfTheHeavensScenario { MechanicCastStart = true }]),
+        DeathPracticeId => ("P5 死刻", [new DragonsongP5DeathOfTheHeavensScenario { MechanicCastStart = true }]),
+        P6FirstHalfPracticeId => ("P6 前半", [P6FirstHalf()]),
+        P6SecondHalfPracticeId => ("P6 後半", [P6SecondHalfWroth(), new DragonsongP6TouchdownScenario()]),
+        AkhMornPracticeId => ("P7 百京核爆劍", [new DragonsongP7Scenario { MechanicCastStart = true }]),
         _ => throw new InvalidOperationException("Unknown Dragonsong mechanic practice")
     };
+
+    private static IScenario CreateMechanic(string phaseId)
+    {
+        var (label, blocks) = MechanicBlocks(phaseId);
+        return new DragonsongMechanicPractice(label, blocks);
+    }
 
     public bool OwnsCurrentSession => game.Zone == DragonsongZone.Instance;
     // A phase started on its own runs as DragonsongRunFrom; it still reads as the phase that was chosen.
