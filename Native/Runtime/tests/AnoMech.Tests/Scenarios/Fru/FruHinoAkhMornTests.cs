@@ -46,16 +46,20 @@ public sealed class FruHinoAkhMornTests
     {
         var run = ScenarioRun.Execute(typeof(FruP4DarklitDragonsongScenario), 2, 1079, new()
         {
-            StopAt = 62f,
+            StopAt = 66f,
             Probe = p =>
             {
-                if (!p.Crossed(58.2f)) return;
-                var main = p.Member(PartyRole.MainTank)!.Position;
-                Assert.That(main.X, Is.GreaterThan(8f));
-                Assert.That(MathF.Abs(main.Z), Is.LessThan(1.5f));
-                Assert.That(Vector3.Distance(main, new Vector3(0, 0, -16)), Is.GreaterThan(12f));
-                foreach (var role in Enum.GetValues<PartyRole>().Where(role => role != PartyRole.MainTank))
-                    Assert.That(p.Member(role)!.Position.Length(), Is.LessThan(2f), role.ToString());
+                if (p.Crossed(58.2f) && !p.Crossed(61.05f))
+                {
+                    var main = p.Member(PartyRole.MainTank)!.Position;
+                    Assert.That(main.X, Is.GreaterThan(8f));
+                    Assert.That(MathF.Abs(main.Z), Is.LessThan(1.5f));
+                    Assert.That(Vector3.Distance(main, new Vector3(0, 0, -16)), Is.GreaterThan(12f));
+                    foreach (var role in Enum.GetValues<PartyRole>().Where(role => role != PartyRole.MainTank))
+                        Assert.That(p.Member(role)!.Position.Length(), Is.LessThan(2f), role.ToString());
+                }
+                if (!p.Crossed(65.2f)) return;
+                Assert.That(p.Member(PartyRole.MainTank)!.Position.Length(), Is.LessThan(2.5f));
             }
         });
         Assert.That(run.Passed, run.ToString);

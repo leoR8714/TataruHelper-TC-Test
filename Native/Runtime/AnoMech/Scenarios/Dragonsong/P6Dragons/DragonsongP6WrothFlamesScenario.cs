@@ -48,7 +48,8 @@ public sealed class DragonsongP6WrothFlamesScenario : DragonsongP6ScenarioBase
         {
             foreach (var r in state.Spreading) Member(r)?.AddStatus(StatusId.SpreadingFlames, FlamesResolveAt - FlamesAt);
             foreach (var r in state.Entangled) Member(r)?.AddStatus(StatusId.EntangledFlames, FlamesResolveAt - FlamesAt);
-            DragonsongP6MoguAi.MarkFlames(world, state, this);
+            if (selectedStrategy is DragonsongP6TuufAi) DragonsongP6TuufAi.MarkFlames(world, state, this);
+            else DragonsongP6MoguAi.MarkFlames(world, state, this);
         });
         At(FlamesResolveAt + .1f, () => world.Party.ClearOwnedMarks(this));
         // Only a released stack can leave fire. An interrupted opening cast also cancels its repeats.

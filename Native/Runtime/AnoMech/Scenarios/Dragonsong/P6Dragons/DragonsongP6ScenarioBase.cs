@@ -480,6 +480,7 @@ public abstract class DragonsongP6ScenarioBase : IScenario
         {
             Plan(0, war, DragonsongFight.Move.Rampart, 3f);
             Plan(0, pld, DragonsongFight.Move.Rampart, 3f);
+            Plan(.2f, war, DragonsongFight.Move.Major, 3f);
         }
         else
         {

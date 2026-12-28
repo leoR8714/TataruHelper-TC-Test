@@ -299,11 +299,12 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         world.Teaching.Explain(OrbBirthAt[1] - offset, AkhMornAt[0] - OrbBirthAt[1], "十字火 · 起跑點",
             "避開白龍俯衝和二火所在的半場。", _ => "白龍衝中選黑龍側。到安全象限場邊集合，等第一噴再起跑。", _ => stack[0]);
         world.Teaching.Explain(AkhMornAt[0] - offset, AkhMornAt[3] - AkhMornAt[0], "十字火 · 死亡輪迴",
-            "八人一起跑，連續分攤四次。", _ => "先沿場邊向外跑，第三噴等一火炸完再拐彎，第四噴後回場中。");
+            "八人一起跑，連續分攤四次。", _ => "先沿東西方向橫移，再向外拐成 L 字，第三噴等一火炸完再轉，第四噴後回場中。");
         world.Teaching.Explain(Tail1CastAt - offset, FlamesResolveAt - Tail1CastAt, "十字火 · 分散分攤",
             state.Tail1 ? "辣尾，去對側外道。" : "辣翅，留在中間安全帶。",
-            role => state.Spreading.Contains(role) ? "面向回場方向，三火炸完向左分散。" :
-                $"面向回場方向，三火炸完向右與 {SeatNames[(int)All.Single(r => r != role && plan.Flames[r] == plan.Flames[role])]} 分攤。");
+            role => state.Spreading.Contains(role) ? "分散靠近尼德霍格，由左到右依攻擊標記站開。" :
+                state.Entangled.Contains(role) ? $"分攤靠近赫拉斯瓦爾格，與 {SeatNames[(int)All.Single(r => r != role && plan.Flames[r] == plan.Flames[role])]} 重合。" :
+                $"無標記，靠近赫拉斯瓦爾格與 {SeatNames[(int)All.Single(r => r != role && plan.Flames[r] == plan.Flames[role])]} 重合。");
         DragonsongFight.Of(world)?.BindP6SupportPath(world, stack.Take(4).ToArray());
         Move(62f, role => Ring(role, Vector3.Zero, 2f));
         var localRole = world.Party.PlayerRole;
@@ -414,7 +415,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         var safeHalf = state.WrothLane < 0 ? 1 : -1;
         var emptySide = -Math.Sign(state.Orbs[1][0].Z);
         Vector3 Point(float alongDragons, float alongEdge) => new(safeHalf * alongDragons, 0, emptySide * alongEdge);
-        List<Vector3> path = [Point(19.8f, 10.2f), Point(17.25f, 14.25f), Point(12.25f, 19.1f), Point(2.4f, 15f), Vector3.Zero];
+        List<Vector3> path = [Point(19.0f, 11.5f), Point(11.5f, 11.5f), Point(11.5f, 18.6f), Point(2.4f, 15f), Vector3.Zero];
         var departures = AkhMornAt.Select(t => t + .05f).ToList();
         departures[0] = AkhMornAt[0] + FirstStackDepartureDelay;
         departures[2] = MathF.Max(departures[2], firstCross + .05f);
@@ -422,20 +423,49 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         return new(path, departures, FlamesSpots(state, local, emptySide), firstCross, approach);
     }
 
+    internal static void MarkFlames(SimWorld world, DragonsongP6State state, object owner)
+    {
+        var local = DragonsongFight.Of(world) is { SourceOwnsActions: true, SourceOwnsP6Healing: true }
+            ? world.Party.PlayerRole : (PartyRole?)null;
+        var spots = FlamesSpots(state, local, -Math.Sign(state.Orbs[1][0].Z));
+        void Mark(IEnumerable<PartyRole> roles, Sign first)
+        {
+            var index = 0;
+            foreach (var role in roles.OrderBy(r => spots[r].X))
+            {
+                if (world.Party.Get(role) is { } member) world.Party.TryMarkUnassigned(first + index++, member, owner);
+            }
+        }
+        Mark(state.Spreading, Sign.Attack1);
+        var stacks = state.Entangled.OrderBy(r => spots[r].X).ToArray();
+        for (var i = 0; i < stacks.Length; i++)
+        {
+            if (world.Party.Get(stacks[i]) is { } holder) world.Party.TryMarkUnassigned(Sign.Bind1 + i, holder, owner);
+            var partner = All.First(r => state.Unmarked(r) && spots[r] == spots[stacks[i]]);
+            if (world.Party.Get(partner) is { } mate) world.Party.TryMarkUnassigned(Sign.Ignore1 + i, mate, owner);
+        }
+    }
+
     private static Dictionary<PartyRole, Vector3> FlamesSpots(DragonsongP6State state, PartyRole? local, int emptySide)
     {
         var spots = new Dictionary<PartyRole, Vector3>();
-        Vector3 Slot(float right, float stagger) => new(emptySide * right, 0, emptySide * ((state.Tail1 ? -12f : 0) + stagger));
-        var spreads = state.Spreading.Order().ToArray();
-        var entangled = state.Entangled.Order().ToArray();
-        var unmarked = All.Where(state.Unmarked).ToArray();
+        float Lane(float stagger) => emptySide * ((state.Tail1 ? -12f : 0) + stagger);
+        var spreads = state.Spreading.OrderBy(FlameRank).ToArray();
+        var entangled = state.Entangled.OrderBy(FlameRank).ToArray();
+        var unmarked = All.Where(state.Unmarked).OrderBy(FlameRank).ToArray();
         for (var i = 0; i < spreads.Length; i++)
-            spots[spreads[i]] = Slot(-18.6f + i * 6f, i % 2 == 0 ? -1.2f : 1.2f);
+            spots[spreads[i]] = new Vector3(-18.5f + i * 6f, 0, Lane(i % 2 == 0 ? -1.2f : 1.2f));
         for (var i = 0; i < entangled.Length; i++)
-            spots[entangled[i]] = spots[unmarked[i]] = Slot(i == 0 ? 16.5f : 7f, 0);
+            spots[entangled[i]] = spots[unmarked[i]] = new Vector3(i == 0 ? 9f : 16.5f, 0, Lane(0));
         if (local is { } seat) AssignReachableFlameSlot(spots, state.Spreading, seat, Vector3.Zero, state.Tail1);
         return spots;
     }
+
+    private static int FlameRank(PartyRole role) => role switch
+    {
+        PartyRole.MainTank => 0, PartyRole.OffTank => 1, PartyRole.RegenHealer => 2, PartyRole.ShieldHealer => 3,
+        PartyRole.MeleeDpsA => 4, PartyRole.MeleeDpsB => 5, PartyRole.PhysRangedDps => 6, _ => 7,
+    };
 
     // full277-seed2026-b: native steering covered about 3.5y/s on the diagonal even with Sprint.
     // Keep the original assignments if reachable. Otherwise exchange complete slots of the same type.
@@ -539,7 +569,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
     internal static Vector3 Wings2Spot(PartyRole role, bool tail, bool left, bool far, bool selected)
     {
         var z = -(tail ? 15.75f : 2f) * MathF.Sign(DragonsongP6ScenarioBase.WingsZ(left));
-        if (role == PartyRole.MainTank) return new Vector3(far ? -19f : 19f, 0, z);
+        if (role == PartyRole.MainTank) return new Vector3(far ? -12f : 12f, 0, z);
         if (role == PartyRole.OffTank) return new Vector3(0, 0, z);
         // Guide diagrams put the party on the far edge from the tanks, outside the 10y plumes.
         var x = far ? 16.4f : -16.4f;

@@ -8,6 +8,16 @@
 
 ---
 
+## Traditional Chinese 1.0.6.8 P4 return and DSR P6 TUUF flames (2026-12-29 HKT)
+
+**P4.** After the fourth Darklit Akh Morn hit, Hino MT leaves B and returns to the centre stack before Morn Afah. The Crystallize ST does the same after the fourth hit. Headless joint seeds 7 and 1079 kept MT at `X=11` through the last hit and back within 3.5 y of centre before the Afah snapshot.
+
+**P6 TUUF.** Wroth Flames now run an L: east-west along one line, then a turn toward the edge. Before the run, spreads take Attack 1-4, stacks take Bind 1-2, and the unmarked pair take Ignore 1-2. At resolve, left to right from Nidhogg to Hraesvelgr is Attack 1, Attack 2, Attack 3, Attack 4, Bind 1 with Ignore 1, Bind 2 with Ignore 2. Spreads stand on the Nidhogg side and stacks on the Hraesvelgr side. Seeds 7, 2026 and 1079 cleared the block with that lineup.
+
+**Second Hallowed Wings.** TUUF MT now baits at `X=±12` so the healer shield can reach, and the second plume plan presses a major cooldown when Rampart is still down. Numbered P6 runs for seeds 7, 2026 and 1919989423 kept both tanks alive through the second wings. That harness left tank HP at full, so it did not reproduce the live 100405 plume hit. Live client confirmation is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1068-publish\single-path-candidate`. Plugin DLL SHA-256 `B1076E1B40BD3C2026C20D1451812AF9525124C5CA107C962C96CE8EEA11BAA0`. File version `1.0.6.8`. Console stays `1.0.6.2`. Diagnostic filter `FullyQualifiedName~FruHinoAkhMornTests|FullyQualifiedName~P6TuufFixDiag`: executed 11, passed 11, failed 0, skipped 0. Later numbered second-wings filter `FullyQualifiedName~TuufSecondWingsKeepsBothTanksAlive`: executed 3, passed 3, failed 0, skipped 0. Diagnostic test DLL SHA-256 `BE1E756C96830055943B784F935395C78A2B2F75A5ABAED851768D38E72B8B85`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `E387DAF779D2C02544B50FAA029992DEF62E0E427977790B86719EAE825E02DB`. ControlBridge test DLL SHA-256 `789F6D3363EAE39BFCDF790EE610CD9CF673D9261B3521A486683E519F46AE87`. Plugin zip SHA-256 `11A82B61D66E5CF8CA2597CF7974B8F7F6AD7E30AFF00D09ADBEC7C30714E632`. Publish commits are recorded after upload.
+
 ## Traditional Chinese 1.0.6.7 P4 solo mitigation (2026-12-29 HKT)
 
 **P4.** Hino joint 1:7 no longer presses tank invulnerability. The solo tank holds personal mitigation, uses Divine Veil and a late Rampart for Hallowed Wings, then spends the remaining kit before the four Akh Morn hits. Somber Dance still uses invulnerability. CN P4 is unchanged. Headless seeds 7 and 1079 kept both solo tanks alive through the four hits with no immunity. Seed 99 still loses healers earlier when GodMode stays off; with GodMode only between the two solos, the Paladin survived the second solo without invulnerability. Live client confirmation is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.

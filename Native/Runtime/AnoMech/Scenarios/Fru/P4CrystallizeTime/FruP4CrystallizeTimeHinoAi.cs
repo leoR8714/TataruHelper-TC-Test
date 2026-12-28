@@ -22,7 +22,8 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
     public override void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
     {
         base.Run(stateParam, worldParam, encounterReturn: true);
-        worldParam.Events.Add(68.45f, () => HoldSolo(worldParam, PartyRole.OffTank, FruHinoAkhMornPositions.SoloOffTank, 4.95f));
+        worldParam.Events.Add(68.45f, () => HoldSolo(worldParam, PartyRole.OffTank, FruHinoAkhMornPositions.SoloOffTank, 3.7f));
+        worldParam.Events.Add(72.25f, () => ReturnSolo(worldParam));
         worldParam.Events.Add(ResistAt, () => ResistFirstWing(worldParam));
         // Practice wings treat a repeated front hit as lethal. The Y keeps one tank in both fronts,
         // which retail survives with mitigation. Clear the first-wing vuln only when there is no HP model.
@@ -38,8 +39,15 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 
     protected override string AkhMornTeachingForRole(PartyRole role, bool resistFirst) =>
         role == PartyRole.OffTank
-            ? "ST 去 D 點單吃，四次判定結束前不要回中。單吃前把留下的減傷全開。"
+            ? "ST 去 D 點單吃，第四次判定後立刻回場中分攤無盡頓悟。單吃前把留下的減傷全開。"
             : "去場正中與其餘六人重疊分攤。";
+
+    private static void ReturnSolo(SimWorld world)
+    {
+        if (world.Party.Get(PartyRole.OffTank) is not { } tank || !tank.IsAlive()) return;
+        if (world.Teaching.Enabled && tank is SimPlayer) world.Teaching.Point(PartyRole.OffTank, FruHinoAkhMornPositions.CenterStack);
+        if (world.Party.IsBotDriven(tank)) tank.MovePreciselyTo(FruHinoAkhMornPositions.CenterStack);
+    }
 
     private static void HoldSolo(SimWorld world, PartyRole role, System.Numerics.Vector3 spot, float seconds)
     {
