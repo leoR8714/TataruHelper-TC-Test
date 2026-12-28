@@ -248,6 +248,11 @@ public sealed class FruEncounterMechanicsTests
             var stacks = f.Probe.Resolved.Where(e => e.Action.ActionId == 40167).ToArray();
             Assert.That(stacks, Has.Length.EqualTo(2));
             Assert.That(stacks.SelectMany(s => s.Hits).OfType<SimPartyNpc>(), Is.EquivalentTo(bots.Keys));
+            foreach (var npc in bots.Keys)
+            {
+                Assert.That(MathF.Abs(npc.Position.X), Is.LessThan(3f));
+                Assert.That(MathF.Abs(npc.Position.Z), Is.InRange(3.2f, 6.2f));
+            }
         }
         finally { DebugBotControl.Enabled = saved; }
     }

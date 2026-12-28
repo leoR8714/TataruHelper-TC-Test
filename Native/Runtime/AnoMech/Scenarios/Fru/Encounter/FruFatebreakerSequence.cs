@@ -246,11 +246,15 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
                         ? $"你連到{(role == first.Role ? "西南" : "東南")}分身，同組時留守較高的人留下，你去{(north ? "北" : "南")}組"
                         : $"你連到{(role == first.Role ? "西南" : "東南")}分身，按 MT、ST、H1、H2、D1 至 D4 排序，你是第 {(north ? 1 : 2)} 人"
                     : north == role.IsDps() ? "另一組兩人連線，你換組補位" : "你沒連線，留在原組";
-                return $"{why}，去{(north ? "北" : "南")}組。躲開火劍後貼中線偏{(safeSide > 0 ? "東" : "西")}，被擊退到小圈之間四人分攤。";
+                return $"{why}，去{(north ? "北" : "南")}組。躲開火劍後貼中線偏{(safeSide > 0 ? "東" : "西")}，被擊退到小圈之間，光輪判定後回場中四人分攤。";
             });
             void Stack(float x) => movement?.Move(role => new(safeSide * x, 0, North(role) ? -5.4f : 5.4f));
             actors.At(1.95f, () => Stack(6));
             actors.At(6.15f, () => Stack(2));
+            // Knockback lands in the halo gaps. After those circles snapshot, both groups
+            // return to the centre lanes before the four-man stacks.
+            actors.At(10.25f, () => Stack(0));
+            actors.At(11.60f, () => Stack(0));
         }
         for (int i = 0; i < marked.Length; i++)
         {
@@ -380,8 +384,9 @@ internal sealed class FruFatebreakerSequence : IWorldEventListener, IDisposable
     {
         if (disposed) return;
         // Both groups have snapshotted before they leave their lanes to meet the returning boss.
+        // Damage lands one second after that snapshot, so hold the centre stacks until then.
         if (e.Action.ActionId == 40167 && ++boundStacksResolved == 2)
-            movement?.RegroupAfterBound(world.Events.Elapsed + 4f);
+            actors.At(1.05f, () => movement?.RegroupAfterBound(world.Events.Elapsed + 4f));
         if (e.Action.ActionId is 40130 or 40162)
         {
             var origin = e.Origin;

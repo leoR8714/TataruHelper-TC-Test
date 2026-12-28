@@ -440,6 +440,13 @@ internal sealed partial class FruPartyCombat : CombatParty100
                 queuedCyclonicBlessing = true;
             }
         }
+        // Image Cyclonic cones strip the earlier shields, and the outer spread seats sit
+        // outside Concitation. The later bind stacks share about 74k-117k each, which is
+        // above a dancer's maximum HP unless that seat is shielded again.
+        CoverFatebreakerIncoming(now, elapsedMs, 57800, 59050, 95_000, shieldBelow: 95_000);
+        CoverFatebreakerIncoming(now, elapsedMs, 76800, 79250, 100_000, shieldBelow: 120_000);
+        // Lightning cones in Fall of Faith can exceed a dancer's maximum HP after the earlier shield expires.
+        CoverFatebreakerIncoming(now, elapsedMs, 103200, 106800, 110_000, shieldBelow: 130_000);
         if (!preparing && phase == EdenPhase.Usurper && elapsedMs is >= 50500 and < 57500 && !queuedSinboundBlessing &&
             world.Party.Get(Owner(PartyRole.ShieldHealer)) is { Proxy.ClassJob: 28 } sinboundScholar && AutomaticPartyInput(sinboundScholar) &&
             models.TryGetValue(sinboundScholar, out var scholarModel) && !scholarModel.Faulted &&
@@ -1282,7 +1289,8 @@ internal sealed partial class FruPartyCombat : CombatParty100
     internal static bool CanSwiftcastMovingShield(EdenPhase? phase, FruPartyProfile.Input input, float elapsedMs) =>
         input is { Action: 37013, Target: 0 } && elapsedMs - input.TimeMs is >= 0 and <= 1600 &&
         (phase == EdenPhase.Usurper && input.TimeMs is 58657 or 154618 ||
-         phase == EdenPhase.Both && input.TimeMs is 48225 or 146626);
+         phase == EdenPhase.Both && input.TimeMs is 48225 or 146626 ||
+         phase == EdenPhase.Fatebreaker && (input.TimeMs is >= 56000 and <= 59000 || input.TimeMs is >= 76800 and <= 79200));
 
     // The far east bait misses the west healer's Rapture before the second water stack.
     internal static bool NeedsApocalypseWind(EdenPhase? phase, float elapsedMs, uint hp, uint shield, uint maximum) =>
@@ -1345,6 +1353,63 @@ internal sealed partial class FruPartyCombat : CombatParty100
         if (!TryInput(input, now)) return;
         usedSeats.Add(seat);
         ObserveRecordedInput?.Invoke(input, model, true);
+    }
+
+    private void CoverFatebreakerIncoming(float now, float elapsedMs, float fromMs, float untilMs, uint healBelow, uint shieldBelow)
+    {
+        if (preparing || phase != EdenPhase.Fatebreaker || elapsedMs < fromMs || elapsedMs >= untilMs) return;
+        var living = world.Party.ActiveMembers().Where(member => member.IsAlive()).ToArray();
+        var hurt = living.Where(member => member.Health + (ulong)member.ConfirmedShieldHp < healBelow)
+            .OrderBy(member => member.Health + (ulong)member.ConfirmedShieldHp).FirstOrDefault();
+        if (hurt is ISimPartyMember seat &&
+            world.Party.Get(Owner(PartyRole.RegenHealer)) is { Proxy.ClassJob: 24 } whiteMage && AutomaticPartyInput(whiteMage) &&
+            models.TryGetValue(whiteMage, out var whiteModel) && !whiteModel.Faulted)
+        {
+            int target = -((int)seat.Role + 1);
+            uint instant = whiteModel.Actions(140).Any(action => action.Ready) ? 140u :
+                whiteModel.Actions(3570).Any(action => action.Ready) ? 3570u : 0u;
+            if (instant != 0)
+                TryInput(new((int)elapsedMs, Owner(PartyRole.RegenHealer), instant, target, 0), now);
+            uint heal = whiteModel.Actions(16531).Any(action => action.Ready) ? 16531u :
+                whiteModel.Actions(135).Any(action => action.Ready) ? 135u : 0u;
+            if (heal != 0)
+                TryInput(new((int)elapsedMs, Owner(PartyRole.RegenHealer), heal, target, 0), now);
+        }
+        if (world.Party.Get(Owner(PartyRole.ShieldHealer)) is not { Proxy.ClassJob: 28 } scholar || !AutomaticPartyInput(scholar) ||
+            !models.TryGetValue(scholar, out var scholarModel) || scholarModel.Faulted) return;
+        var shieldTarget = hurt ?? living.Where(member => member.Health + (ulong)member.ConfirmedShieldHp < shieldBelow)
+            .OrderBy(member => member.ConfirmedShieldHp > 0).ThenBy(member => member.MaxHealth).ThenBy(member => member.Health).FirstOrDefault();
+        if (shieldTarget is ISimPartyMember hurtSeat)
+        {
+            int target = -((int)hurtSeat.Role + 1);
+            uint instant = scholarModel.Actions(189).Any(action => action.Ready) ? 189u :
+                scholarModel.Actions(7434).Any(action => action.Ready) ? 7434u : 0u;
+            if (instant != 0)
+                TryInput(new((int)elapsedMs, Owner(PartyRole.ShieldHealer), instant, target, 0), now);
+            if (scholarModel.Actions(185).Any(action => action.Ready))
+                TryInput(new((int)elapsedMs, Owner(PartyRole.ShieldHealer), 185, target, 0), now);
+        }
+        var exposed = living.Where(member => member.Health + (ulong)member.ConfirmedShieldHp < shieldBelow)
+            .OrderBy(member => member.ConfirmedShieldHp > 0).ThenBy(member => member.MaxHealth).ThenBy(member => member.Health).FirstOrDefault();
+        if (exposed is ISimPartyMember exposedSeat &&
+            world.Party.Get(Owner(PartyRole.RegenHealer)) is { Proxy.ClassJob: 24 } barrierMage && AutomaticPartyInput(barrierMage) &&
+            models.TryGetValue(barrierMage, out var barrierModel) && !barrierModel.Faulted &&
+            barrierModel.Actions(7432).Any(action => action.Ready))
+            TryInput(new((int)elapsedMs, Owner(PartyRole.RegenHealer), 7432, -((int)exposedSeat.Role + 1), 0), now);
+        else if (exposed is ISimPartyMember veiledSeat &&
+            world.Party.Get(Owner(PartyRole.RegenHealer)) is { Proxy.ClassJob: 24 } veilMage && AutomaticPartyInput(veilMage) &&
+            models.TryGetValue(veilMage, out var veilModel) && !veilModel.Faulted &&
+            veilModel.Actions(25861).Any(action => action.Ready))
+            TryInput(new((int)elapsedMs, Owner(PartyRole.RegenHealer), 25861, -((int)veiledSeat.Role + 1), 0), now);
+        if (exposed != null && scholar.ConfirmedShieldHp > 0 && scholarModel.Actions(3585).Any(action => action.Ready))
+            TryInput(new((int)elapsedMs, Owner(PartyRole.ShieldHealer), 3585, -((int)Owner(PartyRole.ShieldHealer) + 1), 0), now);
+        if (living.Any(member => member.Health + (ulong)member.ConfirmedShieldHp < shieldBelow) &&
+            scholarModel.Actions(37013).Any(action => action.Ready))
+        {
+            if (scholarModel.Actions(7561).Any(action => action.Ready))
+                TryInput(new((int)elapsedMs, Owner(PartyRole.ShieldHealer), 7561, -((int)Owner(PartyRole.ShieldHealer) + 1), 0), now);
+            TryInput(new((int)elapsedMs, Owner(PartyRole.ShieldHealer), 37013, 0, 0), now);
+        }
     }
 
     private bool TryInput(FruPartyProfile.Input input, float now)
