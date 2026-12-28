@@ -8,6 +8,18 @@
 
 ---
 
+## Traditional Chinese 1.0.6.2 Dragonsong strategy label (2026-12-28 HKT)
+
+**Label.** The Dragonsong practice strategy formerly shown as `目前打法（莫古力／子言）` is now `莫古力/子言`. Saved legacy values still normalize to that route. Plugin and console remain `1.0.6.2`.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1062\single-path-candidate`. Plugin DLL SHA-256 `C2C7C3867F92E121E2CB76930C13FB4F423EC45B429B52315C96B0ED34CD076E`. Plugin zip SHA-256 `6AD532C71614FB63813AF0C5ADA6C3434E7FAACF25013F8D6ED31AD6012AB22F`. Console EXE SHA-256 `17D7864DC79CB835CCD1F0C0B9DDD306BD059F88EBE0FFFE02C51155955D2AF8`. Console zip SHA-256 `6C899049FBE84DE63BEC8C1C4A2E927A98CA520D276DD3D9486BABA42AD955C9`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `C113AE211BA6E18DEEA3484E02FC76476578612FC5891FD9388259A671BEE05B`. Test DLL SHA-256 `6E581DD7A827399D88EB76E583BA29F7AA6CFAAB56144DE9654C227F6887CC73`. `Tools/encounter-validation/test-encounter-core.ps1` was not run on this candidate. The running game and installed plugin were left untouched.
+
+## Traditional Chinese 1.0.6.2 dual room entry (2026-12-28 HKT)
+
+**Rooms.** Console and in-game lobby keep LAN `MQL2-` party keys and restore the previous 6-character relay invite plus advanced direct hosting. Plugin and console are `1.0.6.2`. Relay, LAN and direct join paths were already present in the plugin; this change restores the player-facing entry points. A connected console `1.0.6.2` against the running game showed both create entries and the advanced direct form with port `7890`. Live LAN, relay and direct room creation was not field-tested on this candidate.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1062\single-path-candidate`. Plugin DLL SHA-256 `D9560903FB720240D88965FEC8CBE0D08E91D7ED1E958F37EFCDFAE91E101570`. Plugin zip SHA-256 `45EC00AC34F28F074D6285316091E3C0181E8805E0790D9D1AC812ADDF0BF358`. Console EXE SHA-256 `59F15AD633715AA7C49D5D7BEC1C203E421AB4455D49AE4D9C0CB495F9AEC1AB`. Console zip SHA-256 `326A2FDEFACD1FAC0CD89C7532679F167D005071293B6CE1C97DD61308020114`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `A85D667216A08F5EBE6D676C3959991193020D908F58A1890840D3BF7FAAD3CE`. Test DLL SHA-256 `4CBB0F975FFD284E3FD6BC1F8A80ADFE70C3C0172BDE8A91625A75D5C2C6E85B`. `Tools/encounter-validation/test-encounter-core.ps1` was not run on this candidate. The running game and installed plugin were left untouched.
+
 ## Traditional Chinese console 1.0.6.1 hotfix (2026-12-28 HKT)
 
 **Cause.** Console `1.0.6.0` failed at startup with `[MQ-D102]` and HRESULT `0x88982F50` (`WINCODEC_ERR_COMPONENTNOTFOUND`). Checkpoint `2831b66` stored 25 console PNG files after a UTF-8 rewrite; the PNG signature became `EF BF BD 50`. Restored the 23 pre-port icons from `cc4c0e3` and recopied `christmas_stockings.png` and `christmas_wreath.png` from the upstream 1.0.6 tree. `christmas_ornaments.png` was already a valid PNG.

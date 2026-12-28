@@ -1177,11 +1177,11 @@
            <TextBlock TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Gold}" FontWeight="SemiBold" Margin="0,10,0,0" Text="方式二 · Radmin"/>
            <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,2,0,0" Text="全隊安裝並打開 Radmin，點電源按鈕切換到線上。房主在「網路」中建立網路，私發網路名稱和密碼。隊員在「加入網路」中填寫。房主使用主視窗中自己電腦名下方的 IP。"/>
            <TextBlock TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Gold}" FontWeight="SemiBold" Margin="0,10,0,0" Text="回到模擬器"/>
-           <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,2,0,0" Text="全隊進入旅館。房主把自己的 IP 貼到「房主虛擬 IP」，點「建立房間」並私發小隊密鑰。隊員只貼密鑰，點「加入房間」。選好職業和站位後，房主點「全隊入場」。"/>
+           <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,2,0,0" Text="全隊進入旅館。區域網房間由房主填自己的 IP，點「建立區域網房間」並私發小隊密鑰。也可點「建立中繼房間」，把 6 位邀請碼發給隊友。隊員貼上對應的邀請碼或密鑰後加入。選好職業和站位後，房主點「全隊入場」。"/>
           </StackPanel>
          </Expander>
          <StackPanel x:Name="RoomSetup" Margin="0,2,0,4">
-          <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" Text="異地聯機請先加入同一 UU 房間或 Radmin 網路。每台電腦的 IP 可以不同。"/>
+          <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" TextWrapping="Wrap" Text="可選區域網小隊密鑰，或使用先前的 6 位中繼邀請碼。異地區域網請先加入同一 UU 房間或 Radmin 網路。"/>
           <Grid>
           <Grid.ColumnDefinitions>
            <ColumnDefinition Width="*"/>
@@ -1190,10 +1190,10 @@
           </Grid.ColumnDefinitions>
           <Border Style="{StaticResource SubtleCard}" Padding="14,12">
            <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Text="房主虛擬 IP" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Text="區域網 · 房主虛擬 IP" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6"/>
             <StackPanel DockPanel.Dock="Bottom">
              <TextBox x:Name="RoomVirtualIp" MaxLength="64" AutomationProperties.Name="房主虛擬 IP" Margin="0,0,0,10" TextChanged="ClearRoomInputError" ToolTip="請填寫房主自己的虛擬 IP 或區域網 IPv4。同機雙開請填 127.0.0.1。"/>
-             <Button x:Name="CreateRoom" Style="{StaticResource PrimaryButton}" Content="建立房間" Tag="createRoom" Click="RoomCommand" HorizontalAlignment="Left" Margin="0"/>
+             <Button x:Name="CreateRoom" Style="{StaticResource PrimaryButton}" Content="建立區域網房間" Tag="createRoom" Click="RoomCommand" HorizontalAlignment="Left" Margin="0"/>
             </StackPanel>
             <TextBlock x:Name="RoomCreateHint" Style="{StaticResource Caption}" Margin="0,0,0,10" VerticalAlignment="Top"/>
            </DockPanel>
@@ -1201,22 +1201,86 @@
 
           <Border Grid.Column="2" Style="{StaticResource SubtleCard}" Padding="14,12">
            <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Text="隊員 · 小隊密鑰" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6"/>
+            <TextBlock DockPanel.Dock="Top" Text="隊員 · 邀請碼或小隊密鑰" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6"/>
             <StackPanel DockPanel.Dock="Bottom">
-             <PasswordBox x:Name="PeerInvite" MaxLength="256" AutomationProperties.Name="小隊密鑰" Margin="0,0,0,10" PasswordChanged="ClearRoomInputError"/>
+             <TextBox x:Name="PeerInvite" MaxLength="256" AutomationProperties.Name="邀請碼或小隊密鑰" Margin="0,0,0,10" TextChanged="ClearRoomInputError"/>
              <Button x:Name="JoinRoom" Content="加入房間" Tag="joinRoom" Click="RoomCommand" HorizontalAlignment="Left" Margin="0"/>
             </StackPanel>
-            <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Top" Margin="0,0,0,10" Text="只需貼上房主發來的小隊密鑰。UU 房間 ID 只在 UU 裡使用。"/>
+            <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Top" Margin="0,0,0,10" Text="可貼上 6 位邀請碼、完整直連邀請碼，或房主發來的小隊密鑰。"/>
            </DockPanel>
           </Border>
           </Grid>
+          <Border Style="{StaticResource SubtleCard}" Padding="14,12" Margin="0,10,0,0">
+           <StackPanel>
+            <TextBlock Text="先前方式 · 6 位中繼邀請碼" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,6"/>
+            <TextBlock x:Name="RoomRelayHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,10" Text="普通房間的通訊經過內建第三方中繼，邀請碼只私發給可信隊友。"/>
+            <Button x:Name="CreateRelayRoom" Content="建立中繼房間" Tag="createRelayRoom" Click="RoomCommand" HorizontalAlignment="Left" Margin="0"/>
+            <Expander x:Name="RoomAdvanced" Header="進階選項 · 直連建房" Margin="0,14,0,0" IsExpanded="False">
+             <StackPanel Margin="0,10,0,0">
+              <TextBlock Text="聯機方式" Style="{StaticResource FieldLabel}"/>
+              <ComboBox x:Name="RoomNetwork" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="RoomNetworkChanged">
+               <ComboBoxItem>區域網 / 虛擬區域網</ComboBoxItem>
+               <ComboBoxItem x:Name="RoomUpnpMode" Tag="upnp">公網自動對映（UPnP）</ComboBoxItem>
+               <ComboBoxItem x:Name="RoomManualMode" Tag="manual">公網已手動對映</ComboBoxItem>
+               <ComboBoxItem x:Name="RoomIPv6Mode" Tag="ipv6">IPv6 直連（無需對映）</ComboBoxItem>
+              </ComboBox>
+              <StackPanel x:Name="RoomIPv6Fields" Visibility="Collapsed" Margin="0,0,0,10">
+               <TextBlock Text="本機 IPv6 地址" Style="{StaticResource FieldLabel}"/>
+               <ComboBox x:Name="RoomIPv6Address" SelectionChanged="RoomNetworkChanged" ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}}">
+                <ComboBox.ItemTemplate>
+                 <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Margin="0,3"/></DataTemplate>
+                </ComboBox.ItemTemplate>
+               </ComboBox>
+              </StackPanel>
+              <Grid Margin="0,0,0,12">
+               <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.65*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="1*"/>
+               </Grid.ColumnDefinitions>
+               <StackPanel x:Name="RoomIPv4Fields">
+                <TextBlock Text="本機 IPv4 地址" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                <TextBox x:Name="RoomAddress" MaxLength="32" TextChanged="RoomNetworkChanged"/>
+               </StackPanel>
+               <Button x:Name="RefreshRoomIPv6" Content="重新檢測地址" Click="RefreshRoomIPv6Clicked" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0"/>
+               <StackPanel Grid.Column="2">
+                <TextBlock Text="本機 TCP 埠" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                <TextBox x:Name="RoomPort" MaxLength="5" TextChanged="RoomNetworkChanged"/>
+               </StackPanel>
+              </Grid>
+              <Grid x:Name="PublicRoomFields" Visibility="Collapsed" Margin="0,0,0,10">
+               <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.65*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="1*"/>
+               </Grid.ColumnDefinitions>
+               <StackPanel>
+                <TextBlock Text="公網 IPv4 地址" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="RoomWanAddress" MaxLength="15" TextChanged="RoomNetworkChanged"/>
+                <TextBlock x:Name="RoomWanAutomatic" Style="{StaticResource Caption}" Text="建房時從路由器獲取" VerticalAlignment="Center" Margin="1,7,0,0"/>
+               </StackPanel>
+               <StackPanel Grid.Column="2">
+                <TextBlock Text="公網埠" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="RoomWanPort" MaxLength="5" TextChanged="RoomNetworkChanged" ToolTip="留空使用本機 TCP 埠"/>
+               </StackPanel>
+              </Grid>
+              <TextBlock x:Name="RoomNetworkHint" Style="{StaticResource Caption}" Margin="0,0,0,10" LineHeight="18"/>
+              <Button x:Name="CreateDirectRoom" Content="建立直連房間" Tag="createDirectRoom" Click="RoomCommand" HorizontalAlignment="Left" Margin="0"/>
+             </StackPanel>
+            </Expander>
+           </StackPanel>
+          </Border>
           <TextBlock x:Name="RoomInputError" Visibility="Collapsed" Foreground="{DynamicResource DangerInk}" Margin="0,8,0,0" TextWrapping="Wrap"/>
          </StackPanel>
 
-         <DockPanel x:Name="HostInvitation" Margin="0,2,0,0" Visibility="Collapsed">
-          <Button DockPanel.Dock="Left" x:Name="CopyInvite" Style="{StaticResource PrimaryButton}" Content="複製小隊密鑰" Click="CopyRoomInvite" Margin="0,0,12,0"/>
-          <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0" Text="密鑰包含房主地址和加入憑據，請只私發給隊員。房主 IP 變化後請重新建房並分享新密鑰。"/>
-         </DockPanel>
+         <StackPanel x:Name="HostInvitation" Margin="0,10,0,0" Visibility="Collapsed">
+          <TextBlock Text="房間邀請碼" Style="{StaticResource FieldLabel}"/>
+          <DockPanel>
+           <Button DockPanel.Dock="Right" x:Name="CopyInvite" Style="{StaticResource PrimaryButton}" Content="複製邀請碼" Click="CopyRoomInvite" Margin="8,0,0,0"/>
+           <TextBox x:Name="FullInvite" IsReadOnly="True" FontFamily="Consolas, Microsoft YaHei UI"/>
+          </DockPanel>
+          <TextBlock x:Name="RoomInviteHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+         </StackPanel>
 
          <TextBlock x:Name="RoomMemberSummary" Margin="0,10,0,2" FontWeight="SemiBold"/>
          <TextBlock x:Name="RoomMembers" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,6"/>

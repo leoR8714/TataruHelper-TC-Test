@@ -1530,7 +1530,7 @@ namespace Moniqi.Desktop
             Refresh();
         }
 
-        private static bool UsesRoomAlias(string action) => action == "createRoom" || action == "joinRoom" || action == "roomAlias";
+        private static bool UsesRoomAlias(string action) => action == "createRoom" || action == "createRelayRoom" || action == "createDirectRoom" || action == "joinRoom" || action == "roomAlias";
         private bool SupportsRoomAlias => current?.capabilities?.Contains(ControlContract.RoomAliasFeature) == true;
         private static bool OpenLobby(RoomSnapshot room) => room?.state == "lobby" && !room.lobbyLocked;
         private static bool IsRoomSeat(int seat) => seat >= 0 && seat < Seats.Length;
@@ -1707,14 +1707,20 @@ namespace Moniqi.Desktop
             {
                 roomRuntime = runtime;
                 RoomVirtualIp.Clear();
+                RoomAddress.Text = room?.address ?? "";
+                RoomPort.Text = room?.port.ToString(CultureInfo.InvariantCulture) ?? "";
+                RoomAdvanced.IsExpanded = false;
+                RoomNetwork.SelectedIndex = 0;
+                RoomIPv6Address.ItemsSource = null;
+                RoomWanAddress.Clear();
+                RoomWanPort.Clear();
                 PeerInvite.Clear();
                 RoomInputError.Visibility = Visibility.Collapsed;
             }
             var idle = room?.state == "idle";
             if (!idle && RoomSetup.Visibility == Visibility.Visible) PeerInvite.Clear();
             RoomSetup.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
-            RoomMappingStatus.Text = room?.mappingDetail ?? "";
-            RoomMappingStatus.Visibility = RoomMappingStatus.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            RenderRoomNetwork(room, idle);
             var stage = current?.capabilities?.Contains(ControlContract.CountingDown) == true ? "倒計時中" :
                 current?.capabilities?.Contains(ControlContract.WaitingForPull) == true ? "等待開場" : "練習中";
             RoomStatus.Text = room == null ? "等待遊戲連線" : idle ? "聯機房間" :
@@ -1738,7 +1744,11 @@ namespace Moniqi.Desktop
             CreateRoom.IsEnabled = supported && view.Can("createRoom") && SupportsRoomLan;
             RoomCreateHint.Text = !SupportsRoomLan && view.Can("createRoom") ? UpdateRoomsHint :
                 "從 UU 或 Radmin 複製自己的 IP。同機雙開填 127.0.0.1。";
-            JoinRoom.IsEnabled = supported && view.Can("joinRoom") && SupportsRoomLan;
+            CreateRelayRoom.IsEnabled = supported && view.Can("createRoom") && SupportsRoomRelay;
+            RoomRelayHint.Text = !SupportsRoomRelay && view.Can("createRoom") ? RelayRoomsHint :
+                "建立後，把 6 位邀請碼發給隊友。副本和階段由房主選擇。";
+            CreateDirectRoom.IsEnabled = supported && view.Can("createRoom") && (MappingMode != "ipv6" || RoomIPv6Address.SelectedItem != null);
+            JoinRoom.IsEnabled = supported && view.Can("joinRoom");
             ApplyRoomAlias.Visibility = inRoom ? Visibility.Visible : Visibility.Collapsed;
             ApplyRoomAlias.IsEnabled = supported && OpenLobby(room) && view.Can("roomAlias");
             RoomAliasBox.IsEnabled = !inRoom || ApplyRoomAlias.IsEnabled;
@@ -1747,7 +1757,13 @@ namespace Moniqi.Desktop
                 ? "當前外掛不支援匿名聯機，請更新並重新載入外掛後再建立或加入房間。"
                 : inRoom ? "隊友會看到此角色名。開戰前可修改，留空改為隨機名。"
                 : "建立或加入時使用此名，留空隨機生成。隊友可見，請勿填寫真實遊戲 ID。";
-            HostInvitation.Visibility = room?.host == true && !string.IsNullOrEmpty(room.invite) ? Visibility.Visible : Visibility.Collapsed;
+            var invite = room?.invite ?? "";
+            if (FullInvite.Text != invite) FullInvite.Text = invite;
+            CopyInvite.Content = invite.StartsWith(RoomOptions.LanKeyPrefix, StringComparison.OrdinalIgnoreCase) ? "複製小隊密鑰" : "複製邀請碼";
+            RoomInviteHint.Text = invite.Length == 6 ? "請把這 6 位邀請碼私發給可信隊友，重建房間後請使用新碼。" :
+                invite.StartsWith(RoomOptions.LanKeyPrefix, StringComparison.OrdinalIgnoreCase) ? "密鑰包含房主地址和加入憑據，請只私發給隊員。房主 IP 變化後請重新建房並分享新密鑰。" :
+                "邀請碼包含房主的網路地址和埠，房間直連未加密。請只私發給可信隊友。";
+            HostInvitation.Visibility = room?.host == true && invite.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             LeaveRoom.Visibility = inRoom ? Visibility.Visible : Visibility.Collapsed;
             LeaveRoom.Content = room?.state == "joining" || room?.state == "creating" ? "取消" : room?.host == true ? "解散房間" : "離開房間";
             RoomPartyActions.Visibility = inRoom ? Visibility.Visible : Visibility.Collapsed;
@@ -1791,13 +1807,25 @@ namespace Moniqi.Desktop
 
         private bool TrySubmitRoomCommand(string action)
         {
+            var direct = action == "createDirectRoom";
+            var relay = action == "createRelayRoom";
+            if (direct || relay) action = "createRoom";
             var command = new ControlCommand { action = action };
-            if (UsesRoomAlias(action))
+            if (UsesRoomAlias(direct ? "createDirectRoom" : relay ? "createRelayRoom" : action))
             {
                 if (!SupportsRoomAlias) { Notice.Text = "請先更新並重新載入支援聯機角色名的外掛。"; return false; }
                 command.playerAlias = RoomAliasBox.Text.Trim();
             }
-            if (action == "createRoom" && !TryReadLanOptions(out command.roomOptions)) return false;
+            if (direct)
+            {
+                if (!RoomAdvanced.IsExpanded || !TryReadHostOptions(out command.roomOptions)) return false;
+            }
+            else if (relay)
+            {
+                if (!SupportsRoomRelay) return RejectRoomInput(RelayRoomsHint);
+                command.roomOptions = new RoomOptions { address = RoomOptions.BuiltInRelay };
+            }
+            else if (action == "createRoom" && !TryReadLanOptions(out command.roomOptions)) return false;
             if (action == "setPlayerAi") return TrySubmitPlayerAi(true);
             if (action == "roomJob" && int.TryParse(Id(RoomJob), out var job)) command.playerJob = job;
             if (action == "roomSeat")
@@ -1815,15 +1843,22 @@ namespace Moniqi.Desktop
             if (action == "roomStart") command.roomOptions = new RoomOptions { scenario = Id(RoomScenario) };
             if (action == "joinRoom")
             {
-                var invite = PeerInvite.Password.Trim();
-                if (!SupportsRoomLan) return RejectRoomInput(UpdateRoomsHint);
-                if (!RoomLanKey.TryDecode(invite, RoomOptions.LanKeyPrefix, out _, out _, out _) &&
-                    !(invite.Length == RoomOptions.LanInviteLength && invite.StartsWith(RoomOptions.LanInvitePrefix, StringComparison.OrdinalIgnoreCase)))
+                var invite = PeerInvite.Text.Trim();
+                var lanKey = RoomLanKey.TryDecode(invite, RoomOptions.LanKeyPrefix, out _, out _, out _) ||
+                    invite.Length == RoomOptions.LanInviteLength && invite.StartsWith(RoomOptions.LanInvitePrefix, StringComparison.OrdinalIgnoreCase);
+                var relayCode = invite.Length == 6;
+                var directInvite = invite.StartsWith("MQ1-", StringComparison.OrdinalIgnoreCase) ||
+                    invite.StartsWith("MQ6-", StringComparison.OrdinalIgnoreCase);
+                if (!lanKey && !relayCode && !directInvite)
                 {
                     PeerInvite.Focus();
                     PeerInvite.SelectAll();
-                    return RejectRoomInput(RoomGuide.KeyHint);
+                    return RejectRoomInput("請輸入 6 位邀請碼、完整直連邀請碼，或房主發來的小隊密鑰。");
                 }
+                if (lanKey && !SupportsRoomLan) return RejectRoomInput(UpdateRoomsHint);
+                if (relayCode && !SupportsRoomRelay) return RejectRoomInput(RelayRoomsHint);
+                if (invite.StartsWith("MQ6-", StringComparison.OrdinalIgnoreCase) && !SupportsRoomIPv6)
+                    return RejectRoomInput("這是 IPv6 邀請碼，請先更新並重新載入支援 IPv6 直連的練習外掛。");
                 command.roomOptions = new RoomOptions { invite = invite };
             }
             if (!PrepareDragonsongTargets(command)) return false;
@@ -1840,8 +1875,13 @@ namespace Moniqi.Desktop
         {
             var snapshot = client.View.Snapshot;
             if (snapshot?.runtimeId != roomRuntime || snapshot?.room?.host != true || string.IsNullOrEmpty(snapshot.room.invite)) return;
-            try { Clipboard.SetText(snapshot.room.invite); Notice.Text = "已複製小隊密鑰，請私發給隊員。"; }
-            catch (System.Runtime.InteropServices.ExternalException) { Notice.Text = "剪貼簿正忙，請稍後重新點選「複製小隊密鑰」。"; }
+            try
+            {
+                Clipboard.SetText(snapshot.room.invite);
+                Notice.Text = snapshot.room.invite.StartsWith(RoomOptions.LanKeyPrefix, StringComparison.OrdinalIgnoreCase)
+                    ? "已複製小隊密鑰，請私發給隊員。" : "已複製邀請碼，請私發給隊員。";
+            }
+            catch (System.Runtime.InteropServices.ExternalException) { Notice.Text = "剪貼簿正忙，請稍後重新複製。"; }
         }
 
         private static string SeatLabel(RuntimeSnapshot snapshot)

@@ -124,7 +124,7 @@ public sealed partial class ClientBridgeWindow
         if (Button("hall", PracticeIcon.Victory, "遊戲大廳", half, "查看可用的小遊戲。"))
             lobbyPage = LobbyPage.Hall;
         ImGui.SameLine();
-        if (Button("rooms", PracticeIcon.Party, "聯機房間", half, "透過區域網、UU 雲聯機或 Radmin 與隊友直連。"))
+        if (Button("rooms", PracticeIcon.Party, "聯機房間", half, "可用區域網小隊密鑰，或先前的 6 位中繼邀請碼。"))
             lobbyPage = LobbyPage.Rooms;
     }
 
@@ -147,19 +147,22 @@ public sealed partial class ClientBridgeWindow
         ImGui.InputTextWithHint("##room-address", "房主虛擬 IP", ref roomAddress, 64);
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("從 UU 的「複製 IP 地址」或 Radmin 視窗複製。同機雙開請填 127.0.0.1。");
         ImGui.SameLine();
-        if (Button("room-create", PracticeIcon.Party, "建立房間", button, "建立後複製小隊密鑰，私發給隊員。", disabled || string.IsNullOrWhiteSpace(roomAddress)))
+        if (Button("room-create", PracticeIcon.Party, "建立區域網房間", button, "建立後複製小隊密鑰，私發給隊員。", disabled || string.IsNullOrWhiteSpace(roomAddress)))
             Send(new ControlCommand { action = "createRoom", playerAlias = alias,
                 roomOptions = new() { address = RoomOptions.LanPrefix + roomAddress.Trim() } });
+        if (Button("room-create-relay", PracticeIcon.Party, "建立中繼房間", Width, "建立後把 6 位邀請碼發給隊友。通訊經過內建中繼。", disabled))
+            Send(new ControlCommand { action = "createRoom", playerAlias = alias,
+                roomOptions = new() { address = RoomOptions.BuiltInRelay } });
         ImGui.SetNextItemWidth(input);
-        if (ImGui.InputTextWithHint("##room-invite", "隊員貼上小隊密鑰", ref roomInvite, 256, ImGuiInputTextFlags.Password))
-            validRoomKey = LanInvite.TryParse(roomInvite, out _);
+        if (ImGui.InputTextWithHint("##room-invite", "邀請碼或小隊密鑰", ref roomInvite, 256))
+            validRoomKey = CanJoinInvite(roomInvite);
         ImGui.SameLine();
-        if (Button("room-join", PracticeIcon.Ready, "加入房間", button, "貼上房主發來的小隊密鑰後加入。",
+        if (Button("room-join", PracticeIcon.Ready, "加入房間", button, "貼上 6 位邀請碼、直連邀請碼或小隊密鑰後加入。",
             disabled || !validRoomKey, Primary))
             Send(new ControlCommand { action = "joinRoom", playerAlias = alias, roomOptions = new() { invite = roomInvite.Trim() } });
         if (!validName) ImGui.TextWrapped("暱稱限 31 個 UTF-8 位元組，可用漢字、字母、數字、空格和間隔符。");
-        else if (!validRoomKey && !string.IsNullOrWhiteSpace(roomInvite)) ImGui.TextWrapped(RoomGuide.KeyHint);
-        else ImGui.TextWrapped("同機雙開房主填 127.0.0.1。異地先加入同一 UU 房間或 Radmin 網路。");
+        else if (!validRoomKey && !string.IsNullOrWhiteSpace(roomInvite)) ImGui.TextWrapped("請輸入 6 位邀請碼、完整直連邀請碼，或房主發來的小隊密鑰。");
+        else ImGui.TextWrapped("區域網房間同機雙開填 127.0.0.1。也可建立中繼房間，使用先前的 6 位邀請碼。");
         if (GameRuntimeControlAdapter.RoomDetail(mp) is { Length: > 0 } detail) ImGui.TextWrapped(detail);
         DrawRoomGuide(ref showRoomGuide);
     }
@@ -180,6 +183,7 @@ public sealed partial class ClientBridgeWindow
             ImGui.TextWrapped(RoomGuide.Radmin);
             ImGui.TextColored(Gold, "回到模擬器");
             ImGui.TextWrapped(RoomGuide.Practice);
+            ImGui.TextWrapped("直連建房請用桌面控制台的進階選項。");
         }
         ImGui.EndChild();
     }
@@ -223,10 +227,12 @@ public sealed partial class ClientBridgeWindow
             var half = Half;
             if (connected && mp.IsHost && mp.FullInvite is { Length: > 0 } invite)
             {
-                if (Button("room-copy", PracticeIcon.Party, "複製小隊密鑰", half, "小隊密鑰僅私發給可信隊友。"))
+                var lanInvite = invite.StartsWith(Moniqi.Control.Protocol.RoomOptions.LanKeyPrefix, StringComparison.OrdinalIgnoreCase) ||
+                    invite.StartsWith(Moniqi.Control.Protocol.RoomOptions.LanInvitePrefix, StringComparison.OrdinalIgnoreCase);
+                if (Button("room-copy", PracticeIcon.Party, lanInvite ? "複製小隊密鑰" : "複製邀請碼", half, lanInvite ? "小隊密鑰僅私發給可信隊友。" : "邀請碼僅私發給可信隊友。"))
                 {
                     ImGui.SetClipboardText(invite);
-                    Notice("小隊密鑰已複製。");
+                    Notice(lanInvite ? "小隊密鑰已複製。" : "邀請碼已複製。");
                 }
                 ImGui.SameLine();
             }
@@ -322,4 +328,10 @@ public sealed partial class ClientBridgeWindow
     }
 
     private static bool connectedInvincible(MultiplayerManager mp) => mp.InSession && mp.IsConnected && !mp.LobbyLocked;
+
+    private static bool CanJoinInvite(string? value)
+    {
+        var invite = value?.Trim() ?? "";
+        return LanInvite.TryParse(invite, out _) || RoomInvite.TryRelayCode(invite, out _) || RoomInvite.TryParse(invite, out _);
+    }
 }

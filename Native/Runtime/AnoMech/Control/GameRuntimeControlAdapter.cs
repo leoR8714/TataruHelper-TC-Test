@@ -515,6 +515,8 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                     throw new InvalidOperationException("請選擇副本和攻略。");
                 if (Plugin.Multiplayer?.InSession == true && Plugin.Multiplayer.IsHost != true)
                     throw new InvalidOperationException("房間中的攻略由房主選擇。");
+                if (command.dutyId == "dragonsong" && command.strategy == PracticeStrategies.DragonsongCurrentLegacy)
+                    command.strategy = PracticeStrategies.DragonsongCurrent;
                 if (!PracticeStrategies.Choices(command.dutyId).Contains(command.strategy))
                     throw new InvalidOperationException("所選攻略不適用於這個副本。");
                 PracticeStrategyRuntime.Save(command.dutyId, command.strategy);

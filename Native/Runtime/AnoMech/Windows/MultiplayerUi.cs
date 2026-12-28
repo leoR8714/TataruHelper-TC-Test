@@ -57,14 +57,20 @@ internal sealed class MultiplayerUi
         ImGui.InputTextWithHint("##roomHostIp", "房主虛擬 IP（UU 或 Radmin）", ref virtualIp, 32);
         ImGui.TextWrapped("從 UU 的「複製 IP 地址」或 Radmin 視窗複製。同機雙開可填 127.0.0.1。");
         ImGui.BeginDisabled(virtualIp.Trim().Length == 0);
-        if (ImGui.Button("建立房間"))
+        if (ImGui.Button("建立區域網房間"))
         {
             mp.SetRoomAlias(null);
             embeddedError = mp.CreateRoom(Moniqi.Control.Protocol.RoomOptions.LanPrefix + virtualIp.Trim(), 0);
         }
         ImGui.EndDisabled();
+        ImGui.SameLine();
+        if (ImGui.Button("建立中繼房間"))
+        {
+            mp.SetRoomAlias(null);
+            embeddedError = mp.CreateRoom(Moniqi.Control.Protocol.RoomOptions.BuiltInRelay, 0);
+        }
         ImGui.Separator();
-        ImGui.InputTextWithHint("##roomInvite", "貼上小隊密鑰", ref inviteText, 256, ImGuiInputTextFlags.Password);
+        ImGui.InputTextWithHint("##roomInvite", "邀請碼或小隊密鑰", ref inviteText, 256);
         ImGui.SameLine();
         if (ImGui.Button("加入房間"))
         {
@@ -75,7 +81,21 @@ internal sealed class MultiplayerUi
                 mp.JoinLan(invite!);
                 inviteText = "";
             }
-            else embeddedError = Moniqi.Control.Protocol.RoomGuide.KeyHint;
+            else if (RoomInvite.TryRelayCode(inviteText, out var relayCode))
+            {
+                mp.SetRoomAlias(null);
+                embeddedError = null;
+                mp.JoinRelayRoom(relayCode);
+                inviteText = "";
+            }
+            else if (RoomInvite.TryParse(inviteText, out var direct))
+            {
+                mp.SetRoomAlias(null);
+                embeddedError = null;
+                mp.JoinRoom(direct!);
+                inviteText = "";
+            }
+            else embeddedError = "請輸入 6 位邀請碼、完整直連邀請碼，或房主發來的小隊密鑰。";
         }
         if ((embeddedError ?? mp.ConnectionError ?? mp.SessionEndReason) is { } message) ImGui.TextColored(BadColor, message);
         ClientBridgeWindow.DrawRoomGuide(ref showRoomGuide);
