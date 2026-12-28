@@ -8,6 +8,12 @@
 
 ---
 
+## Traditional Chinese console 1.0.6.1 hotfix (2026-12-28 HKT)
+
+**Cause.** Console `1.0.6.0` failed at startup with `[MQ-D102]` and HRESULT `0x88982F50` (`WINCODEC_ERR_COMPONENTNOTFOUND`). Checkpoint `2831b66` stored 25 console PNG files after a UTF-8 rewrite; the PNG signature became `EF BF BD 50`. Restored the 23 pre-port icons from `cc4c0e3` and recopied `christmas_stockings.png` and `christmas_wreath.png` from the upstream 1.0.6 tree. `christmas_ornaments.png` was already a valid PNG.
+
+**Console.** Version `1.0.6.1`. Rebuilt Release EXE SHA-256 `6031EC77D975BCDB4286C32338CE214C5DB1A4D4FE584A387AB0281565E8FBE0`. Zip SHA-256 `466A58200F977E6F714EAA11B7B0B67798A1703B9B7E133288F93657218AA94D`. A local start showed window title `塔塔露幫手 · v1.0.6.1`. Plugin remains `1.0.6.0`.
+
 ## Traditional Chinese 1.0.6.0 candidate (2026-12-28 HKT)
 
 **Release identity.** TC plugin and console are `1.0.6.0`. Previous TC numbering `1.0.20.0` is retired. Later small updates bump only the last digit. Client binding stays TC `2026.11.05.0000.0000`, Dalamud API 13, heartbeat opcode 316. Public `pluginmaster.json` remains a JSON array with `DalamudApiLevel` 13. The packaged zip `tataruhelper.json` remains API 15. Rollback checkpoint before LAN rooms: `2831b6612b9ecf78970249ae506d2a38f227470b`.
