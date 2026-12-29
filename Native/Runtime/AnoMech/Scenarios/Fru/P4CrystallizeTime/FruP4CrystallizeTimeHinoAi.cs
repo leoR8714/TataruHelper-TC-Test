@@ -58,8 +58,8 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
     private Sign? AttackOf(PartyRole role) => state.Debuff(role) switch
     {
         CrystallizeDebuff.BlueDarkness => Sign.Attack1,
-        CrystallizeDebuff.BlueIce => Sign.Attack2,
-        CrystallizeDebuff.BlueWater => Sign.Attack3,
+        CrystallizeDebuff.BlueWater => Sign.Attack2,
+        CrystallizeDebuff.BlueIce => Sign.Attack3,
         CrystallizeDebuff.BlueEruption => Sign.Attack4,
         _ => null,
     };

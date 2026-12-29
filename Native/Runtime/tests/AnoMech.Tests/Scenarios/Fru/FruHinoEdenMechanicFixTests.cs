@@ -202,8 +202,8 @@ public sealed class FruHinoEdenMechanicFixTests
     private static Sign? AttackOf(SimCharacter member)
     {
         if (member.HasStatus(FruConstants.StatusId.UnholyDarknessWaiting)) return Sign.Attack1;
-        if (member.HasStatus(FruConstants.StatusId.DarkBlizzardWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack2;
-        if (member.HasStatus(FruConstants.StatusId.DarkWaterWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack3;
+        if (member.HasStatus(FruConstants.StatusId.DarkWaterWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack2;
+        if (member.HasStatus(FruConstants.StatusId.DarkBlizzardWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack3;
         if (member.HasStatus(FruConstants.StatusId.DarkEruptionWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack4;
         return null;
     }
