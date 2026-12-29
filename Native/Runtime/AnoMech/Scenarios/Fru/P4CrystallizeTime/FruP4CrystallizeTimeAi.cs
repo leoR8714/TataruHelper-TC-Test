@@ -32,7 +32,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
     private FruP4CrystallizeTimeState state = null!;
     private SimWorld world = null!;
     private readonly Dictionary<PartyRole, CrystallizeTimeAssignment> assignments = new();
-    private readonly Dictionary<PartyRole, CrystallizeTimeAssignment> puddleTargets = new();
+    private protected readonly Dictionary<PartyRole, CrystallizeTimeAssignment> puddleTargets = new();
     private readonly HashSet<PartyRole> knockedByAero = [];
     private readonly HashSet<PartyRole> holdingClaw = [];
     private readonly HashSet<PartyRole> holdingFang = [];
@@ -121,7 +121,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
         else world.Events.Add(61.7f, () => MoveEveryBot(AkhMornSpot, arriveBy: 68.9f));
     }
 
-    public void Tick(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, float delta)
+    public virtual void Tick(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, float delta)
     {
         elapsed += delta;
         foreach (var bot in world.Party.ActiveMembers().Where(b => world.Party.IsBotDriven(b) || b is SimPlayer && world.Teaching.Enabled))
@@ -293,7 +293,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
         _ => POST_SOAK_TARGET_SW,
     };
 
-    private void ChasePuddles()
+    private protected virtual void ChasePuddles()
     {
         foreach (var (role, source) in puddleTargets)
             if (world.Party.Get(role) is { } bot && bot.IsAlive()

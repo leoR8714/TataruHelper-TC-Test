@@ -8,6 +8,12 @@
 
 ---
 
+## Traditional Chinese 1.0.6.11 Hino P4 attack marks and diagram soaks (2026-12-30 HKT)
+
+**P4 Crystallize Time, Hino only.** Blue Darkness, Ice, Water and Eruption receive Attack 1-4. Each Attack holder soaks the live puddle assigned to the matching diagram slot: 1 at B, 2 and 3 on the south markers, 4 at D. Assignment minimises total distance to those slots, so an east-to-west order is used only when it matches the diagram. A cleansed blue who would still be inside the next Tidal Light snapshot steps to the nearer safe side, without crossing an open puddle, and then returns to the existing route. Owned Attack marks clear at `CleanseBy + 0.1`. The CN strat still leaves marking and puddle choice to the previous CN assignment. Mechanic practice uses the same Hino AI.
+
+**Build.** Focused filter `FullyQualifiedName~FruHinoEdenMechanicFixTests`: executed 14, passed 14, failed 0, skipped 0. Test DLL SHA-256 `6034914C9B3B1E2D72E754424196C9AAE418B84BBCDC0C165A9D80BD291F9BDA`. TRX SHA-256 `82F677A318E0F00D8E8E4AAD37D0A1EF019E60F13AF3D965AEC565E379B69C94`. Nearby filter `FullyQualifiedName~Paradise|FullyQualifiedName~FruHinoEdenMechanicFixTests|FullyQualifiedName~Relativity|FullyQualifiedName~Crystallize`: executed 77, passed 77, failed 0, skipped 0. TRX SHA-256 `F563B0AAB053B3660A5FD562E7E0F7B4A8A5A25A6838D4D49B908495FC0E2BD5`. The API 13 test build excluded files that still reference API 15 members. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `1ABCEBDD16DF0AB702199ED48F77D16CD2A2025FFA629736F876382048D597F3`. ControlBridge test DLL SHA-256 `A49584BB3834CB30BA73E6B13FBE731A2DE888DCEEB9F68FFD59FDC71A33D5F9`. Live client confirmation of 1.0.6.11 is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
 ## Traditional Chinese 1.0.6.10 FRU P3 hourglasses, Hino P4 marks and P5 opposite bait (2026-12-29 HKT)
 
 **P3 Ultimate Relativity.** After Shell Crusher, both the mechanic practice and the encounter block hide the Delight hourglass scenery, despawn the hourglasses, lasers, helpers and tethers, restore Oracle weather and thaw the floor. Actors no longer remain after the mechanic.
