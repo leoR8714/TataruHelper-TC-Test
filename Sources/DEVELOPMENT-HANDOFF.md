@@ -8,6 +8,14 @@
 
 ---
 
+## Traditional Chinese 1.0.6.9 P6 TUUF Wroth L and head markers (2026-12-29 HKT)
+
+**Live retest of 1.0.6.8.** The installed 1.0.6.8 client at 09:51 HKT ran TUUF Wroth Flames. Death-loop stacks landed at `(-19.0, 11.5)`, `(-14.2, 11.4)`, `(-11.6, 18.6)` and `(-2.3, 14.9)`. The third stack sat on the published `|Z|=18.6` waypoint, and the fourth stack left that line. Spreading and entangled statuses applied at 09:51:47, and the later flame lineup still put spreads on the Nidhogg side and stacks on the Hraesvelgr side. No head marker appeared. The previous headless mark check only read the sim dictionary.
+
+**P6 TUUF.** TUUF now walks `(16, 11) -> (11, 11) -> (11, 16) -> (3.5, 16)`, an east-west line and then a north-south line that stays inside `|Z|=16`. Automatic marks still assign Attack 1-4, Bind 1-2 and Ignore 1-2 when the flame statuses appear. `TryMarkUnassigned` now requires a living local player instead of a seated `SimPlayer`. After the marking packet, the live proxy also writes `MarkingController.Markers`. Owned signs still clear at `FlamesResolveAt + 0.1`. Live client confirmation of 1.0.6.9 is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-1069-publish\single-path-candidate`. Plugin DLL SHA-256 `8DA0E2052750F4B4CC451D4DFC11B50B886E670CD6792CDD832EA18EA7785FED`. File version `1.0.6.9`. Console stays `1.0.6.2`. Focused filter `FullyQualifiedName~WrothFlamesMarksAllEightByStatusAndReleasesOnlyItsOwnSigns|FullyQualifiedName~TuufWrothFlamesRunsAStraightLineThenTurnsWithoutTheWall|FullyQualifiedName~P6TuufLiveDiag`: executed 19, passed 19, failed 0, skipped 0. Test DLL SHA-256 `1FBE8C48862C3EB96128C852FB84E1ACA5385B92D8C9C81858BBD0F734274F95`. TRX SHA-256 `8E5568A926EF53E3498297039FB05C2FC0DBCD5C0259C8863EC8E569529E95B9`. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `A3A291A537E80E0005BBAA760CCBEDBD39055D840DB7261D1B649F2567D5F1C4`. ControlBridge test DLL SHA-256 `9EE1C07C0702C271715AAA801FE57C9D81FE5B9A294F0370F875F2DCC3F40D7C`.
+
 ## Traditional Chinese 1.0.6.8 P4 return and DSR P6 TUUF flames (2026-12-29 HKT)
 
 **P4.** After the fourth Darklit Akh Morn hit, Hino MT leaves B and returns to the centre stack before Morn Afah. The Crystallize ST does the same after the fourth hit. Headless joint seeds 7 and 1079 kept MT at `X=11` through the last hit and back within 3.5 y of centre before the Afah snapshot.

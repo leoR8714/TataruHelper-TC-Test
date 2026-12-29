@@ -9,6 +9,7 @@ using AnoMech.Core.Native.Interfaces;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 using FFXIVClientStructs.FFXIV.Client.Network;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
@@ -373,6 +374,10 @@ internal sealed unsafe partial class BattleCharaProxy : IBattleCharaProxy, IComb
         var obj = Ptr;
         if (obj == null) return;
         PacketDispatcherPointers.HandleActorControlPacket(obj->EntityId, category, arg1, arg2, arg3, arg4, 0, 0, 0, 0, target, false);
+        if (category != 0x1F6 || arg1 >= 17) return;
+        var marks = MarkingController.Instance();
+        if (marks == null) return;
+        marks->Markers[(int)arg1] = target.ObjectId is 0 or NoTarget ? default : target;
     }
 
     // Within this many yalms of the target the approach counts as arrived. UNVERIFIED: retail's value.

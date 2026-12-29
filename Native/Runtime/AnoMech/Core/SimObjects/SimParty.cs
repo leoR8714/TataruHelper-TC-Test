@@ -458,7 +458,7 @@ public sealed partial class SimParty : ISimObject
 
     internal bool TryMarkUnassigned(Sign sign, SimCharacter member, object owner)
     {
-        if (Player == null || !member.IsAlive() || member.Proxy is not { } target ||
+        if (!Natives.BattleCharas.LocalPlayer.Exists || !member.IsAlive() || member.Proxy is not { } target ||
             signs.ContainsKey(sign) || signs.Values.Any(mark => mark.Id == target.GameObjectId.Id)) return false;
         return SetMark(sign, target, false, owner: owner);
     }

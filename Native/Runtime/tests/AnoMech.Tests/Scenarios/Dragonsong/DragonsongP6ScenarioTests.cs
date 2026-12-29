@@ -805,16 +805,20 @@ public class DragonsongP6ScenarioTests
             DragonsongP6MoguAi.MortalVowSpreadSpot(PartyRole.CasterDps)), Is.GreaterThan(5f));
     }
 
-    [TestCase(31, false)]
-    [TestCase(2026, true)]
-    public void WrothFlamesMarksAllEightByStatusAndReleasesOnlyItsOwnSigns(int seed, bool manual)
+    [TestCase(31, false, 0)]
+    [TestCase(2026, true, 0)]
+    [TestCase(7, false, 1)]
+    [TestCase(2026, false, 1)]
+    public void WrothFlamesMarksAllEightByStatusAndReleasesOnlyItsOwnSigns(int seed, bool manual, int strategy)
     {
         const float start = DragonsongP6State.FlamesAt - 62f;
         const float end = DragonsongP6State.FlamesResolveAt - 62f;
         var checks = 0;
-        var run = ScenarioRun.Execute(typeof(DragonsongP6WrothFlamesScenario), 0, seed, new()
+        var run = ScenarioRun.Execute(typeof(DragonsongP6WrothFlamesScenario), strategy, seed, new()
         {
             StopAt = end + .5f, PlayerRole = PartyRole.MeleeDpsB,
+            BeforeScenario = world => world.Numbers = new DragonsongFight("P6", [], [])
+                { SourceOwnsActions = true, SourceOwnsP6Healing = true },
             Probe = p =>
             {
                 var party = p.World.Party;
@@ -849,6 +853,47 @@ public class DragonsongP6ScenarioTests
         });
         Assert.That(run.Passed, Is.True, run.ToString);
         Assert.That(checks, Is.EqualTo(3));
+    }
+
+    [TestCase(1)]
+    [TestCase(7)]
+    [TestCase(11)]
+    [TestCase(2026)]
+    [TestCase(1079)]
+    public void TuufWrothFlamesRunsAStraightLineThenTurnsWithoutTheWall(int seed)
+    {
+        Vector3? first = null, second = null, third = null, fourth = null;
+        var run = ScenarioRun.Execute(typeof(DragonsongP6WrothFlamesScenario), 1, seed, new()
+        {
+            StopAt = DragonsongP6State.FlamesResolveAt - 62f + .4f,
+            PlayerRole = PartyRole.PhysRangedDps,
+            BeforeScenario = world => world.Numbers = new DragonsongFight("P6", [], [])
+                { SourceOwnsActions = true, SourceOwnsP6Healing = true },
+            Probe = p =>
+            {
+                var lead = p.Member(PartyRole.MainTank)!.Position;
+                if (p.Crossed(DragonsongP6State.AkhMornAt[0] - 62f + .05f) && first == null) first = lead;
+                if (p.Crossed(DragonsongP6State.AkhMornAt[1] - 62f + .05f) && second == null) second = lead;
+                if (p.Crossed(DragonsongP6State.AkhMornAt[2] - 62f + .05f) && third == null) third = lead;
+                if (p.Crossed(DragonsongP6State.AkhMornAt[3] - 62f + .05f) && fourth == null) fourth = lead;
+            }
+        });
+        Assert.That(run.Passed, Is.True, run.ToString());
+        Assert.That(first != null && second != null && third != null && fourth != null, Is.True);
+        var a = first!.Value;
+        var b = second!.Value;
+        var c = third!.Value;
+        var d = fourth!.Value;
+        Assert.That(Math.Abs(a.Z - b.Z), Is.LessThan(1.2f));
+        Assert.That(Math.Abs(a.X - b.X), Is.GreaterThan(4f));
+        Assert.That(Math.Abs(b.X - c.X), Is.LessThan(1.2f));
+        Assert.That(Math.Abs(b.Z - c.Z), Is.GreaterThan(4f));
+        Assert.That(Math.Abs(c.Z - d.Z), Is.LessThan(1.2f));
+        Assert.That(Math.Abs(c.X - d.X), Is.GreaterThan(4f));
+        Assert.That(Math.Abs(a.X), Is.LessThan(17.5f));
+        Assert.That(Math.Abs(c.Z), Is.LessThan(17.2f));
+        Assert.That(Math.Abs(d.Z), Is.LessThan(17.2f));
+        Assert.That(run.Deaths, Is.Empty);
     }
 
     // D1 is poisoned and walks off before the first pass: the vow goes off with nobody in it.

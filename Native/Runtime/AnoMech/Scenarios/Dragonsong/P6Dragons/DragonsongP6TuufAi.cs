@@ -297,9 +297,9 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         var plan = PlanAkhMorn(state, local, leadThird);
         var stack = plan.Path;
         world.Teaching.Explain(OrbBirthAt[1] - offset, AkhMornAt[0] - OrbBirthAt[1], "十字火 · 起跑點",
-            "避開白龍俯衝和二火所在的半場。", _ => "白龍衝中選黑龍側。到安全象限場邊集合，等第一噴再起跑。", _ => stack[0]);
+            "避開白龍俯衝和二火所在的半場。", _ => "白龍衝中選黑龍側。到安全象限集合，不要貼牆，等第一噴再起跑。", _ => stack[0]);
         world.Teaching.Explain(AkhMornAt[0] - offset, AkhMornAt[3] - AkhMornAt[0], "十字火 · 死亡輪迴",
-            "八人一起跑，連續分攤四次。", _ => "先沿東西方向橫移，再向外拐成 L 字，第三噴等一火炸完再轉，第四噴後回場中。");
+            "八人一起跑，連續分攤四次。", _ => "先沿東西直線橫移，再轉成南北直線，第四噴後回場中。");
         world.Teaching.Explain(Tail1CastAt - offset, FlamesResolveAt - Tail1CastAt, "十字火 · 分散分攤",
             state.Tail1 ? "辣尾，去對側外道。" : "辣翅，留在中間安全帶。",
             role => state.Spreading.Contains(role) ? "分散靠近尼德霍格，由左到右依攻擊標記站開。" :
@@ -415,7 +415,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         var safeHalf = state.WrothLane < 0 ? 1 : -1;
         var emptySide = -Math.Sign(state.Orbs[1][0].Z);
         Vector3 Point(float alongDragons, float alongEdge) => new(safeHalf * alongDragons, 0, emptySide * alongEdge);
-        List<Vector3> path = [Point(19.0f, 11.5f), Point(11.5f, 11.5f), Point(11.5f, 18.6f), Point(2.4f, 15f), Vector3.Zero];
+        List<Vector3> path = [Point(16.0f, 11.0f), Point(11.0f, 11.0f), Point(11.0f, 16.0f), Point(3.5f, 16.0f), Vector3.Zero];
         var departures = AkhMornAt.Select(t => t + .05f).ToList();
         departures[0] = AkhMornAt[0] + FirstStackDepartureDelay;
         departures[2] = MathF.Max(departures[2], firstCross + .05f);
