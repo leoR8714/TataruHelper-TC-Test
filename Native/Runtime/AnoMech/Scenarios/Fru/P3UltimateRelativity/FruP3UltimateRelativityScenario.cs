@@ -76,6 +76,7 @@ public sealed class FruP3UltimateRelativityScenario : IScenario
         world.Events.Add(FinalAt, ResolveReturnDebuffs);
         world.Events.Add(55.7f, () => oracle?.Cast(ActionId.ShellCrusherCast, animationLock: 0.2f));
         world.Events.Add(59.2f, ShellCrusher);
+        world.Events.Add(60.2f, ClearRelativityStage);
     }
 
     private void StopTime()
@@ -89,12 +90,25 @@ public sealed class FruP3UltimateRelativityScenario : IScenario
         if (oracle is { } boss) FruZone.BattleTalk(world, line, BNpcNameId.Oracle, boss);
     }
 
-    internal void EndEncounterBlock()
+    internal void EndEncounterBlock() => ClearRelativityStage();
+
+    private void ClearRelativityStage()
     {
-        foreach (var glass in hourglasses) glass?.Despawn();
-        foreach (var laser in lasers) laser?.Despawn();
+        if (world is null || state is null) return;
+        SetHourglasses(MapEffect.HourglassHide, _ => true);
+        for (var clock = 0; clock < hourglasses.Length; clock++)
+        {
+            hourglasses[clock]?.Despawn();
+            hourglasses[clock] = null;
+        }
+        for (var clock = 0; clock < lasers.Length; clock++)
+        {
+            lasers[clock]?.Despawn();
+            lasers[clock] = null;
+        }
         foreach (var helper in debuffHelpers) helper?.Despawn();
         foreach (var tether in speedTethers) tether.Despawn();
+        speedTethers.Clear();
         world.Map.SetWeather(WeatherId.Oracle, 0f);
         world.Map.AddEffect(MapEffect.ThawFloor, MapEffect.OracleStage);
     }

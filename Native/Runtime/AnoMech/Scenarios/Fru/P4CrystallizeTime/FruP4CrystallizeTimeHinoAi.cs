@@ -1,11 +1,13 @@
 using System.Linq;
 using AnoMech.Core.Game.Party;
+using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 
 namespace AnoMech.Scenarios.Fru.P4CrystallizeTime;
 
 using AnoMech.Scenarios.Fru;
 using static FruConstants;
+using static FruP4CrystallizeTimeState;
 
 public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 {
@@ -21,7 +23,11 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 
     public override void Run(FruP4CrystallizeTimeState stateParam, SimWorld worldParam, bool encounterReturn)
     {
+        state = stateParam;
+        world = worldParam;
         base.Run(stateParam, worldParam, encounterReturn: true);
+        worldParam.Events.Add(DebuffsAt + .05f, MarkBluePuddles);
+        worldParam.Events.Add(CleanseBy + .1f, ClearBluePuddleMarks);
         worldParam.Events.Add(68.45f, () => HoldSolo(worldParam, PartyRole.OffTank, FruHinoAkhMornPositions.SoloOffTank, 3.7f));
         worldParam.Events.Add(72.25f, () => ReturnSolo(worldParam));
         worldParam.Events.Add(ResistAt, () => ResistFirstWing(worldParam));
@@ -29,6 +35,37 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
         // which retail survives with mitigation. Clear the first-wing vuln only when there is no HP model.
         worldParam.Events.Add(56.9f, () => ClearPracticeWingVulnerability(worldParam));
     }
+
+    private FruP4CrystallizeTimeState state = null!;
+    private SimWorld world = null!;
+
+    private protected override PartyRole CatcherOf(PartyRole soaker, CrystallizeTimeAssignment source)
+    {
+        if (AttackOf(soaker) is not { } sign) return base.CatcherOf(soaker, source);
+        var ranked = state.DragonPuddles.OrderByDescending(pair => pair.Value.X).ThenBy(pair => pair.Value.Z).ToArray();
+        var index = sign - Sign.Attack1;
+        return ranked.Length == 4 && index is >= 0 and < 4 ? ranked[index].Key : base.CatcherOf(soaker, source);
+    }
+
+    private void MarkBluePuddles()
+    {
+        foreach (var role in System.Enum.GetValues<PartyRole>())
+        {
+            if (AttackOf(role) is not { } sign || world.Party.Get(role) is not { } member) continue;
+            world.Party.TryMarkUnassigned(sign, member, state);
+        }
+    }
+
+    private void ClearBluePuddleMarks() => world.Party.ClearOwnedMarks(state);
+
+    private Sign? AttackOf(PartyRole role) => state.Debuff(role) switch
+    {
+        CrystallizeDebuff.BlueDarkness => Sign.Attack1,
+        CrystallizeDebuff.BlueWater => Sign.Attack2,
+        CrystallizeDebuff.BlueIce => Sign.Attack3,
+        CrystallizeDebuff.BlueEruption => Sign.Attack4,
+        _ => null,
+    };
 
     protected override bool ResistFirstKnockback(bool encounterReturn) => true;
 

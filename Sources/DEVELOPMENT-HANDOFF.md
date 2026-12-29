@@ -8,6 +8,16 @@
 
 ---
 
+## Traditional Chinese 1.0.6.10 FRU P3 hourglasses, Hino P4 marks and P5 opposite bait (2026-12-29 HKT)
+
+**P3 Ultimate Relativity.** After Shell Crusher, both the mechanic practice and the encounter block hide the Delight hourglass scenery, despawn the hourglasses, lasers, helpers and tethers, restore Oracle weather and thaw the floor. Actors no longer remain after the mechanic.
+
+**P4 Crystallize Time, Hino only.** Blue Darkness, Water, Ice and Eruption receive Attack 1-4. Blue soakers then take the live puddles from east to west as Attack 1 through 4. Owned marks clear at the return stun. The CN strat still leaves marking to the player. Mechanic practice uses the same Hino AI.
+
+**P5 Paradise Regained, Hino only.** The bait tank stands opposite the first tower at 12. Light-first MT stays farthest there and OT goes toward 4; dark-first OT stays near and biased to 8. Healers and DPS wait on the safe side of the current 120-degree wing cone. On light-first, OT moves in for the second dark nearest bait so MT does not take a second hit while vulnerable. The CN strat is unchanged. Mechanic practice uses the same Hino AI.
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-10610-publish\single-path-candidate`. Plugin DLL SHA-256 `9BC1C1272839F3CB3262B9E9E8341AB5FCAE9501AE07A074E599148C18A73EC1`. File version `1.0.6.10`. Console stays `1.0.6.2`. Focused filter `FullyQualifiedName~FruHinoEdenMechanicFixTests`: executed 11, passed 11, failed 0, skipped 0. Test DLL SHA-256 `FD8913C5ACE219A81F008E49EA67FF2AC5A06FC209B08E3465E8D647469E7479`. TRX SHA-256 `52D56DDEFC8503B2BC7326BF0A2814F362313786EEE5ECDA9C34F111076A93AF`. Nearby filter `FullyQualifiedName~Paradise|FullyQualifiedName~FruHinoEdenMechanicFixTests|FullyQualifiedName~Relativity|FullyQualifiedName~Crystallize`: executed 74, passed 74, failed 0, skipped 0. TRX SHA-256 `8E66BD29FE229C7A5F701A143BFA77E7BB0E2551111DA38D789AFA9CB20BC204`. The API 13 test build excluded files that still reference API 15 members. Unfiltered `ControlBridgeTests`: executed 147, passed 147, failed 0, skipped 0. TRX SHA-256 `2BA8CE43736DB615C438D6A3B550FCEA0D12F2712B31814C5917CCBB90C8965A`. ControlBridge test DLL SHA-256 `6340600CFD0B7ABB670E8795CF0D708B7C25CE46B9486D3F318CAB4263CA9717`. Live client confirmation of 1.0.6.10 is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
 ## Traditional Chinese 1.0.6.9 P6 TUUF Wroth L and head markers (2026-12-29 HKT)
 
 **Live retest of 1.0.6.8.** The installed 1.0.6.8 client at 09:51 HKT ran TUUF Wroth Flames. Death-loop stacks landed at `(-19.0, 11.5)`, `(-14.2, 11.4)`, `(-11.6, 18.6)` and `(-2.3, 14.9)`. The third stack sat on the published `|Z|=18.6` waypoint, and the fourth stack left that line. Spreading and entangled statuses applied at 09:51:47, and the later flame lineup still put spreads on the Nidhogg side and stacks on the Hraesvelgr side. No head marker appeared. The previous headless mark check only read the sim dictionary.

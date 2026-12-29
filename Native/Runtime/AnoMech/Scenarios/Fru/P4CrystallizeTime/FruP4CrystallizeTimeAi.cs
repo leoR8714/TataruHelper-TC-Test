@@ -130,10 +130,13 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
             ReactToClawCaught(bot, role);
             ReactToFangCleansed(bot, role);
         }
-        if (world.Teaching.Enabled && teachingPuddle is { } source && state.DragonPuddles.TryGetValue(RoleOf(source), out var puddle))
+        if (world.Teaching.Enabled && teachingPuddle is { } source
+            && state.DragonPuddles.TryGetValue(CatcherOf(world.Party.PlayerRole, source), out var puddle))
             world.Teaching.Point(world.Party.PlayerRole, puddle);
         ChasePuddles();
     }
+
+    private protected virtual PartyRole CatcherOf(PartyRole soaker, CrystallizeTimeAssignment source) => RoleOf(source);
 
     private void AssignSidesByPriority()
     {
@@ -294,7 +297,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
     {
         foreach (var (role, source) in puddleTargets)
             if (world.Party.Get(role) is { } bot && bot.IsAlive()
-                && state.DragonPuddles.TryGetValue(RoleOf(source), out var puddle))
+                && state.DragonPuddles.TryGetValue(CatcherOf(role, source), out var puddle))
                 bot.MoveTo(puddle, RunSpeed);
     }
 

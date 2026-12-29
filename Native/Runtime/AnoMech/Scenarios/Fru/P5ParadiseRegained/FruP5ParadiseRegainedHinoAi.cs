@@ -39,9 +39,9 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
             "暗翼點最近的人，光翼點最遠的人。", role =>
             $"以{TowerDirection()}的首塔為 6 點。" + (state.DarkFirst ? "暗先點最近，光後點最遠。" : "光先點最遠，暗後點最近。") + (WingSlot(role) switch
             {
-                PartyRole.MainTank => state.DarkFirst ? "左上引第一刀，隨後去 12 點引遠。" : "右上引第一刀，隨後貼 12 點引近。",
-                PartyRole.OffTank => state.DarkFirst ? "左下貼近引線，換坦後在左下引第二刀。" : "右下拉遠引線，換坦後在右下引第二刀。",
-                PartyRole.RegenHealer or PartyRole.ShieldHealer => "首塔結算後去 12 點。",
+                PartyRole.MainTank => "站在首塔對面的 12 點引第一刀，隨後處理第二刀。",
+                PartyRole.OffTank => state.DarkFirst ? "偏向 8 點貼近引第一刀，換坦後引第二刀。" : "去 4 點方向遠離，換坦後貼近引第二刀。",
+                PartyRole.RegenHealer or PartyRole.ShieldHealer => state.DarkFirst ? "雙奶站首塔西側安全邊，結算後去 12 點。" : "雙奶站首塔東側安全邊，結算後去 12 點。",
                 PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "去非待機塔。",
                 _ => "去待機塔。"
             }));
@@ -77,20 +77,20 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
 
     private Vector3 FirstWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MainTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, -3.5f),
-        PartyRole.OffTank => state.DarkFirst ? new(-.55f, 0f, 1.2f) : new(7f, 0f, 7f),
-        PartyRole.RegenHealer => new(-.65f, 0f, 7f),
-        PartyRole.ShieldHealer => new(.65f, 0f, 7f),
-        PartyRole.MeleeDpsA => new(-4.6f, 0f, 6.2f),
-        PartyRole.MeleeDpsB => new(-3.4f, 0f, 7.3f),
-        PartyRole.PhysRangedDps => new(-5.2f, 0f, 7.1f),
-        _ => new(-3.8f, 0f, 5.6f),
+        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -8.5f : -10f),
+        PartyRole.OffTank => state.DarkFirst ? new(-2.2f, 0f, 2.2f) : new(6.2f, 0f, 6.2f),
+        PartyRole.RegenHealer => state.DarkFirst ? new(-.4f, 0f, 6.8f) : new(.8f, 0f, 6.85f),
+        PartyRole.ShieldHealer => state.DarkFirst ? new(-1f, 0f, 6.85f) : new(1.5f, 0f, 6.4f),
+        PartyRole.MeleeDpsA => state.DarkFirst ? new(-7f, 0f, 1.2f) : new(7f, 0f, 1.2f),
+        PartyRole.MeleeDpsB => state.DarkFirst ? new(-6.6f, 0f, 3.4f) : new(5.2f, 0f, 1.6f),
+        PartyRole.PhysRangedDps => state.DarkFirst ? new(-7.4f, 0f, 2.8f) : new(6.8f, 0f, .2f),
+        _ => state.DarkFirst ? new(-7.2f, 0f, 2f) : new(5.6f, 0f, .6f),
     };
 
     private Vector3 SecondWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -1f),
-        PartyRole.OffTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, 3.5f),
+        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -8.5f),
+        PartyRole.OffTank => state.DarkFirst ? new(-6.0622f, 0f, 3.5f) : new(1.91f, 0f, 1.10f),
         PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, state.DarkFirst ? -1.8f : -8.3f),
         PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => TowerSoak(SwapLaterTowers() ? 2 : 1),
         _ => TowerSoak(SwapLaterTowers() ? 1 : 2),
