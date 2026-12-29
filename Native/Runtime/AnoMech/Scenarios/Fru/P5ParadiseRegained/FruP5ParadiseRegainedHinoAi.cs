@@ -32,8 +32,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
             {
                 PartyRole.MainTank or PartyRole.OffTank => "雙坦要單獨引雙翼，暫時靠首塔等讀條。",
                 PartyRole.RegenHealer or PartyRole.ShieldHealer => "雙奶踩首塔。",
-                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "D1 D2 踩非待機塔。",
-                _ => "D3 D4 踩待機塔。"
+                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "D1 D2 在第一次半場刀後再穿進去踩另一座塔。",
+                _ => "D3 D4 踩第一次半場刀時位在安全區的那座塔。"
             }));
         world.Teaching.Explain(8.5f, TowerHitAt(2) - 8.5f, "樂園再生 · 雙翼與踩塔",
             "暗翼點最近的人，光翼點最遠的人。", role =>
@@ -42,8 +42,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
                 PartyRole.MainTank => "站在首塔對面的 12 點引第一刀，隨後處理第二刀。",
                 PartyRole.OffTank => state.DarkFirst ? "偏向 8 點貼近引第一刀，換坦後引第二刀。" : "去 4 點方向遠離，換坦後貼近引第二刀。",
                 PartyRole.RegenHealer or PartyRole.ShieldHealer => state.DarkFirst ? "雙奶站首塔西側安全邊，結算後去 12 點。" : "雙奶站首塔東側安全邊，結算後去 12 點。",
-                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "去非待機塔。",
-                _ => "去待機塔。"
+                PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "第一次半場刀後再穿進去踩另一座塔。",
+                _ => "去第一次半場刀時位在安全區的那座塔。"
             }));
         world.Teaching.Explain(30f + lineShift, EchoAt(3) - 29f, "極化打擊 · 直線與迴響", "兩組各四人，坦、近、遠、奶依次站前排。", role =>
             $"從{(StartsWest(role) ? "西南" : "東南")}組起步。第 {BaitOrder(role) + 1} 輪站前排吃易傷，分攤後換邊。" +
@@ -56,14 +56,14 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
         MoveWithCastWindow(2f, () => ByRole(_ => Vector3.Zero), TowerShowAt(0));
         MoveWithCastWindow(TowerShowAt(0), () => ByRole(role => state.Rotate(role.IsTank() ? new(0, 0, 7) : FirstWingSpot(role))), 8.3f);
         ai.Move(10f, () => ByRole(role => role.IsTank() ? state.Rotate(FirstWingSpot(WingSlot(role))) : null), jitter: 0f, arrivalTime: firstCleaveAt, precise: true);
+        ai.Move(TowerShowAt(SafeLaterTower()), () => ByRole(role => role is PartyRole.PhysRangedDps or PartyRole.CasterDps
+            ? state.Rotate(FirstCleaveTowerSoak(SafeLaterTower())) : null), jitter: 0f, precise: true, arrivalTime: firstCleaveAt);
         ai.Move(SecondWingMoveAt, () => ByRole(role => state.Rotate(SecondWingSpot(WingSlot(role)))), jitter: 0f, precise: true, arrivalTime: TowerHitAt(1));
         MoveWithCastWindow(LineSetupAt(lineShift), () => ByRole(PolarizingPreposition), 30f + lineShift);
         MoveWithCastWindow(30f + lineShift, () => ByRole(role => LineSpot(role, 0, dodged: false)), LinesAimedAt(0) + lineShift, polarizing: true);
         for (var round = 0; round < 4; round++)
         {
             var r = round;
-            // The line snapshots before its damage lands. Leave the resolved line, then wait
-            // for the stationary echo to snapshot before returning to the next stack.
             if (r > 0) MoveWithCastWindow(LinesAt(r) - (encounter ? 1.8f : 1.4f) + lineShift,
                 () => ByRole(role => LineSpot(role, r, dodged: false)), LinesAimedAt(r) + lineShift, polarizing: true);
             MoveWithCastWindow(LinesAt(r) + (encounter ? .68f : 1.2f) + lineShift,
@@ -92,20 +92,28 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
         PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -8.5f),
         PartyRole.OffTank => state.DarkFirst ? new(-6.0622f, 0f, 3.5f) : new(1.91f, 0f, 1.10f),
         PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, state.DarkFirst ? -1.8f : -8.3f),
-        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => TowerSoak(SwapLaterTowers() ? 2 : 1),
-        _ => TowerSoak(SwapLaterTowers() ? 1 : 2),
+        PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => TowerSoak(SafeLaterTower() == 1 ? 2 : 1),
+        _ => TowerSoak(SafeLaterTower()),
     };
 
-    // EastSecond true 對應補丁 _step +1。第二塔是待機安全塔時，交換後兩組。
-    private bool SwapLaterTowers() => (state.EastSecond ? 1 : -1) != (state.DarkFirst ? -1 : 1);
+    private int SafeLaterTower()
+    {
+        var safeWest = state.DarkFirst;
+        var tower1West = !state.EastSecond;
+        return safeWest == tower1West ? 1 : 2;
+    }
 
-    // 未交換時 D1 D2 去第二塔、D3 D4 去第三塔；交換時對調。回傳未旋轉座標，呼叫端再旋轉。
-    // Cleave safe pockets sit on the inner edge of each later tower.
     private Vector3 TowerSoak(int tower)
     {
         var towerAt = UnrotatedTower(tower);
         if (towerAt.Z > 3f) return new(0f, 0f, 6.2f);
         return towerAt.X < 0f ? new(-5.2f, 0f, -4.7f) : new(5.2f, 0f, -4.7f);
+    }
+
+    private Vector3 FirstCleaveTowerSoak(int tower)
+    {
+        var towerAt = UnrotatedTower(tower);
+        return towerAt.X < 0f ? new(-8.19f, 0f, -4.61f) : new(8.19f, 0f, -4.61f);
     }
 
     private Vector3 UnrotatedTower(int tower)
@@ -133,7 +141,6 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
     private static Vector3? LineSpot(PartyRole role, int round, bool dodged)
     {
         var order = BaitOrder(role);
-        // MMW: tanks, melee, ranged, healers. Only the front pair crosses after each hit.
         int resolved = dodged ? round + 1 : round;
         bool crossed = order < resolved;
         var sign = StartsWest(role) != crossed ? -1f : 1f;

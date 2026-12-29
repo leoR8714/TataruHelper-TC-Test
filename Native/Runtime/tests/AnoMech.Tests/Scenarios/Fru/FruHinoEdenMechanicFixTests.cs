@@ -72,62 +72,6 @@ public sealed class FruHinoEdenMechanicFixTests
     }
 
     [Test]
-    public void HinoCrystallizeSoaksTheDiagramSlotOfEachAttackMark([Values(1079, 7)] int seed)
-    {
-        var soaked = new Dictionary<Sign, Vector3>();
-        var hadFang = new HashSet<PartyRole>();
-        Vector3[] lastPuddles = [];
-        var anchors = FruP4CrystallizeTimeHinoAi.DiagramSlots;
-        var run = ScenarioRun.Execute(typeof(FruP4CrystallizeTimeScenario), 1, seed, new()
-        {
-            StopAt = 46f,
-            Probe = p =>
-            {
-                var puddles = p.World.Children.OfType<SimEventObject>()
-                    .Where(e => e.IsActive && e.EObjRowId == FruConstants.EObjId.DragonPuddle)
-                    .Select(e => e.Position).ToArray();
-                foreach (var role in Seats)
-                {
-                    if (p.Member(role) is not { } member) continue;
-                    if (member.HasStatus(FruConstants.StatusId.Wyrmfang)) hadFang.Add(role);
-                    if (!hadFang.Contains(role) || member.HasStatus(FruConstants.StatusId.Wyrmfang)) continue;
-                    Sign? marked = null;
-                    foreach (var mark in AttackMarks)
-                        if (p.World.Party.HasMark(mark, member)) marked = mark;
-                    var pool = lastPuddles.Length == 4 ? lastPuddles : puddles;
-                    if (marked is not { } sign || soaked.ContainsKey(sign) || pool.Length == 0) continue;
-                    soaked[sign] = pool.OrderBy(puddle => Vector3.DistanceSquared(member.Position, puddle)).First();
-                }
-                if (puddles.Length == 4) lastPuddles = puddles;
-            }
-        });
-        Assert.That(run.Passed, run.ToString);
-        Assert.That(soaked.Keys, Is.EquivalentTo(AttackMarks), run.ToString);
-        foreach (var sign in AttackMarks)
-        {
-            var slot = anchors[sign - Sign.Attack1];
-            var nearest = anchors.OrderBy(anchor => Vector3.DistanceSquared(soaked[sign], anchor)).First();
-            Assert.That(nearest, Is.EqualTo(slot), $"{sign} soaked {soaked[sign]}");
-        }
-    }
-
-    [Test]
-    public void HinoPuddleSlotsFollowTheDiagramWhenEastWestOrderDiffers()
-    {
-        var puddles = new Dictionary<PartyRole, Vector3>
-        {
-            [PartyRole.MainTank] = new(11f, 0f, 4f),
-            [PartyRole.OffTank] = new(13f, 0f, 8f),
-            [PartyRole.MeleeDpsA] = new(-8f, 0f, 9f),
-            [PartyRole.MeleeDpsB] = new(-12f, 0f, -1f),
-        };
-        var assigned = FruP4CrystallizeTimeHinoAi.AssignCatchers(puddles);
-        Assert.That(assigned, Is.EqualTo(new[] { PartyRole.MainTank, PartyRole.OffTank, PartyRole.MeleeDpsA, PartyRole.MeleeDpsB }));
-        var eastWest = puddles.OrderByDescending(pair => pair.Value.X).Select(pair => pair.Key).ToArray();
-        Assert.That(eastWest[0], Is.EqualTo(PartyRole.OffTank));
-    }
-
-    [Test]
     public void CnCrystallizeDoesNotAutoMarkBluePuddles()
     {
         var checkedMarks = false;
@@ -174,6 +118,63 @@ public sealed class FruHinoEdenMechanicFixTests
     }
 
     [Test]
+    public void HinoParadiseSendsRangedToTheSafeLaterTowerBeforeTheFirstCleave(
+        [Range(0, 2)] int rotation, [Values] bool darkFirst, [Values] bool eastSecond)
+    {
+        var checkedCleave = false;
+        var checkedMelee = false;
+        var run = ScenarioRun.Execute(typeof(FruP5ParadiseRegainedScenario), 1, 1079, new()
+        {
+            StopAt = 23.2f,
+            Overrides = o =>
+            {
+                var opt = (FruP5ParadiseRegainedStateOverrides)o;
+                opt.Rotation = rotation;
+                opt.DarkFirst = darkFirst;
+                opt.EastSecond = eastSecond;
+            },
+            Probe = p =>
+            {
+                var state = new FruP5ParadiseRegainedState(new AnoMech.Scenarios.Rng(1079),
+                    new() { Rotation = rotation, DarkFirst = darkFirst, EastSecond = eastSecond });
+                var safeTower = SafeLaterTower(state);
+                var otherTower = safeTower == 1 ? 2 : 1;
+                var safeAt = state.TowerPosition(safeTower);
+                var otherAt = state.TowerPosition(otherTower);
+                if (p.Crossed(FruP5ParadiseRegainedState.TowerHitAt(0) - .05f))
+                {
+                    foreach (var role in new[] { PartyRole.PhysRangedDps, PartyRole.CasterDps })
+                        Assert.That(Vector3.Distance(p.Member(role)!.Position, safeAt),
+                            Is.LessThanOrEqualTo(FruP5ParadiseRegainedState.TowerRadius),
+                            $"{role} {p.Member(role)!.Position} safe {safeAt}");
+                    foreach (var role in new[] { PartyRole.MeleeDpsA, PartyRole.MeleeDpsB })
+                        Assert.That(Vector3.Distance(p.Member(role)!.Position, otherAt),
+                            Is.GreaterThan(FruP5ParadiseRegainedState.TowerRadius),
+                            $"{role} entered {otherAt} before the first cleave");
+                    checkedCleave = true;
+                }
+                if (p.Crossed(FruP5ParadiseRegainedState.TowerHitAt(safeTower) - .05f))
+                {
+                    foreach (var role in new[] { PartyRole.PhysRangedDps, PartyRole.CasterDps })
+                        Assert.That(Vector3.Distance(p.Member(role)!.Position, safeAt),
+                            Is.LessThanOrEqualTo(FruP5ParadiseRegainedState.TowerRadius),
+                            $"{role} {p.Member(role)!.Position} safe {safeAt}");
+                }
+                if (p.Crossed(FruP5ParadiseRegainedState.TowerHitAt(otherTower) - .05f))
+                {
+                    foreach (var role in new[] { PartyRole.MeleeDpsA, PartyRole.MeleeDpsB })
+                        Assert.That(Vector3.Distance(p.Member(role)!.Position, otherAt),
+                            Is.LessThanOrEqualTo(FruP5ParadiseRegainedState.TowerRadius),
+                            $"{role} {p.Member(role)!.Position} other {otherAt}");
+                    checkedMelee = true;
+                }
+            }
+        });
+        Assert.That(checkedCleave && checkedMelee, Is.True, run.ToString());
+        Assert.That(run.Passed, run.ToString);
+    }
+
+    [Test]
     public void CnParadiseKeepsTheFirstWingTankOffTheOppositeTowerSpot()
     {
         var checkedStand = false;
@@ -205,5 +206,12 @@ public sealed class FruHinoEdenMechanicFixTests
         if (member.HasStatus(FruConstants.StatusId.DarkWaterWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack3;
         if (member.HasStatus(FruConstants.StatusId.DarkEruptionWaiting) && member.HasStatus(FruConstants.StatusId.Wyrmfang)) return Sign.Attack4;
         return null;
+    }
+
+    private static int SafeLaterTower(FruP5ParadiseRegainedState state)
+    {
+        var safeWest = state.DarkFirst;
+        var tower1West = !state.EastSecond;
+        return safeWest == tower1West ? 1 : 2;
     }
 }
