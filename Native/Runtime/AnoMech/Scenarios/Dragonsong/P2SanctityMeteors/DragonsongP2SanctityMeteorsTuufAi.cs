@@ -307,8 +307,7 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
         return Bearing(start + index * step, 20);
     }
 
-    private bool TakesDiagonal(PartyRole role) => !prey.Contains(role) &&
-        (IsSupport(role) || prey.Any(r => quadrant[r] == quadrant[role]));
+    private bool TakesDiagonal(PartyRole role) => !prey.Any(m => IsSupport(m) == IsSupport(role));
 
     private Vector3 LastTower(PartyRole role) => Bearing(quadrant[role] * 90 +
         (prey.Contains(role) ? 180 : TakesDiagonal(role) ? 45 : 0), OuterTower);

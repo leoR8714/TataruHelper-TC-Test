@@ -32,6 +32,7 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
     private DragonsongP5DeathOfTheHeavensState state = null!;
     private Vector3[] salvation = [];
     private PartyRole? leftCircle;
+    private PlaystationShape? leftInnerShape;
     private float meteorDecision;
 
     public void Run(DragonsongP5DeathOfTheHeavensState stateParam, SimWorld world)
@@ -39,6 +40,7 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
         state = stateParam;
         salvation = [];
         leftCircle = null;
+        leftInnerShape = null;
         meteorDecision = 0;
         shot = null;
         released = false;
@@ -331,6 +333,10 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
             .Select(pair => pair.Key)
             .OrderBy(role => world.Party.Get(role) is { } m ? state.Unorient(m.Position).Z * state.GuerriqueSide : 0)
             .ThenBy(role => role).FirstOrDefault();
+        var leftInner = state.Dooms.Where(role => state.Shapes[role] != PlaystationShape.Circle)
+            .OrderBy(role => world.Party.Get(role) is { } m ? state.Unorient(m.Position).Z * state.GuerriqueSide : 0)
+            .ThenBy(role => role).FirstOrDefault();
+        leftInnerShape = state.Shapes.TryGetValue(leftInner, out var shape) && shape != PlaystationShape.Circle ? shape : null;
     }
 
     private static float BearingOf(Vector3 p) => MathF.Atan2(p.X, -p.Z) * 180f / MathF.PI;
@@ -344,12 +350,11 @@ public sealed class DragonsongP5DeathOfTheHeavensTuufAi : IDragonsongDeathAi
         var axis = state.GuerriqueBearing;
         if (shape == PlaystationShape.Cross)
             return Bearing(axis + (state.Shapes.Where(p => p.Value == shape).Min(p => p.Key) == role ? 0 : 180), Spoke);
-        var index = shape switch
-        {
-            PlaystationShape.Circle => leftCircle == role ? 0 : 3,
-            PlaystationShape.Triangle => 2,
-            _ => 1,
-        };
+        var index = shape == PlaystationShape.Circle
+            ? (leftCircle == role ? 0 : 3)
+            : leftInnerShape.HasValue
+                ? (shape == leftInnerShape.Value ? 1 : 2)
+                : (shape == PlaystationShape.Triangle ? 2 : 1);
         var pool = salvation[index];
         return state.Dooms.Contains(role) ? Bearing(BearingOf(pool), Math.Clamp(pool.Length() - 16f, .5f, 4.5f))
             : Bearing(BearingOf(pool) + 180f, Spoke);

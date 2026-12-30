@@ -175,7 +175,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         world.Teaching.Explain(Breaths1At + .3f - offset, VowApplyAt - Breaths1At - .3f,
             "雙龍 · 首毒", "隨機點名一位 DPS。", _ => "八人分散，避開首毒目標 5 米範圍。");
         world.Teaching.Explain(VowApplyAt - offset, 4f, $"首毒 · {SeatNames[(int)state.VowFirst]}",
-            "首毒 DPS → MT → ST → 兩名近戰。", role => role == state.VowFirst ? "你帶首毒，第一次遠近死刑後到場中傳給 MT。" : "留意持毒者，交接時避開傳毒範圍。");
+            "首毒 DPS → MT → ST → D1/D2 → D3。", role => role == state.VowFirst ? "你帶首毒，第一次遠近死刑後到場中傳給 MT。" : "留意持毒者，交接時避開傳毒範圍。");
         world.Teaching.Explain(Tethers1At - offset, Breaths1At - Tethers1At, "雙龍 · 第一次冰火線",
             "中央 D3/D4，左下 H1/D1，右下 H2/D2。H1、H2、D4 不動；同色時由 D1、D2、D3 換位。",
             role => role.IsTank() ? BreathTankHint(role, state.Glow1) :
@@ -299,7 +299,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         world.Teaching.Explain(OrbBirthAt[1] - offset, AkhMornAt[0] - OrbBirthAt[1], "十字火 · 起跑點",
             "避開白龍俯衝和二火所在的半場。", _ => "白龍衝中選黑龍側。到安全象限集合，不要貼牆，等第一噴再起跑。", _ => stack[0]);
         world.Teaching.Explain(AkhMornAt[0] - offset, AkhMornAt[3] - AkhMornAt[0], "十字火 · 死亡輪迴",
-            "八人一起跑，連續分攤四次。", _ => "先沿東西直線橫移，再轉成南北直線，第四噴後回場中。");
+            "八人一起跑，連續分攤四次。", _ => "從角落沿 L 字直線移動，第四噴後回場中。");
         world.Teaching.Explain(Tail1CastAt - offset, FlamesResolveAt - Tail1CastAt, "十字火 · 分散分攤",
             state.Tail1 ? "辣尾，去對側外道。" : "辣翅，留在中間安全帶。",
             role => state.Spreading.Contains(role) ? "分散靠近尼德霍格，由左到右依攻擊標記站開。" :
@@ -415,7 +415,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         var safeHalf = state.WrothLane < 0 ? 1 : -1;
         var emptySide = -Math.Sign(state.Orbs[1][0].Z);
         Vector3 Point(float alongDragons, float alongEdge) => new(safeHalf * alongDragons, 0, emptySide * alongEdge);
-        List<Vector3> path = [Point(16.0f, 11.0f), Point(11.0f, 11.0f), Point(11.0f, 16.0f), Point(3.5f, 16.0f), Vector3.Zero];
+        List<Vector3> path = [Point(17.5f, 17.5f), Point(17.5f, 11.0f), Point(11.0f, 11.0f), Point(1.5f, 11.0f), Vector3.Zero];
         var departures = AkhMornAt.Select(t => t + .05f).ToList();
         departures[0] = AkhMornAt[0] + FirstStackDepartureDelay;
         departures[2] = MathF.Max(departures[2], firstCross + .05f);
@@ -607,7 +607,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
 
     // The north edge, far from both landings.
     private static readonly Vector3 FinalVowSpot = new(0, 0, -19.5f);
-    private Vector3 TouchdownSpot(PartyRole role) => role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB
+    private Vector3 TouchdownSpot(PartyRole role) => role == state.VowChain[3] || role == state.VowChain[4]
         ? FinalVowSpot : new Vector3(MathF.CopySign(6.8f, LaneSpot(role).X), 0, -19.5f);
 
     private static IAiMove ByRole(Func<PartyRole, Vector3?> at)

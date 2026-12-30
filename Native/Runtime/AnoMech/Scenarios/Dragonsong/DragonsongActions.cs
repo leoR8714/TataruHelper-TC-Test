@@ -37,7 +37,7 @@ public static class DragonsongActions
     // Safe within 6y of Ser Grinnaux.
     public static readonly EnemyAction EmptyDimension = new(ActionId.EmptyDimension)
     {
-        Cast = new() { AnimationLock = 2.1f },
+        Cast = new() { AnimationLock = 2.1f, OmenDelay = 4.2f },
         Area = new() { Size = 6f },
         Effects = [Damage(Lethal)],
     };
@@ -563,7 +563,7 @@ public static class DragonsongActions
     // 62y long, 8y wide, from a drake at whoever was nearest it when the cast began.
     public static readonly EnemyAction Geirskogul = new(ActionId.Geirskogul)
     {
-        Cast = new() { AnimationLock = 1.1f },
+        Cast = new() { AnimationLock = 1.1f, OmenDelay = 3.2f },
         Effects = [Damage(Lethal)],
         DeathExplanation = "caught in Geirskogul",
     };

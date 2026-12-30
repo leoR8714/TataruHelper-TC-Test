@@ -122,7 +122,7 @@ public sealed class DragonsongP4EyesTuufAi : IScenarioAi<DragonsongP4EyesState>
             role =>
             {
                 if (!YellowPopped(role)) return role.IsDps() ? "等本側黃球炸開。" : "坦克和治療一起撞黃球。";
-                if (!role.IsDps()) return IsBlue(role) ? "留在黃球處，等 DPS 來換色。" : "拿到藍線，去藍眼集合。";
+                if (!role.IsDps()) return IsRed(role) ? "留在黃球處，等 DPS 來換色。" : "拿到藍線，去藍眼集合。";
                 if (departed.Contains(role)) return $"去藍眼 {Array.IndexOf(InitialSlots, role) + 1} 號位。";
                 if (IsRed(role)) return "單獨撞自己的藍球。";
                 return "去搭檔的黃球處接紅線。";
@@ -170,6 +170,8 @@ public sealed class DragonsongP4EyesTuufAi : IScenarioAi<DragonsongP4EyesState>
     private static int DiveSlot(Vector3 position) =>
         Enumerable.Range(0, Slots.Length).MinBy(i => Vector3.DistanceSquared(Slots[i], position));
 
+    private static int DivePriority(int slot) => slot == 0 ? 0 : 4 - slot;
+
     private void StartDiveSwap(AiManager ai, int wave, float phaseStart)
     {
         var incoming = wave switch
@@ -178,7 +180,7 @@ public sealed class DragonsongP4EyesTuufAi : IScenarioAi<DragonsongP4EyesState>
             1 => [PartyRole.MainTank, PartyRole.OffTank],
             _ => state.Dived[0].Select(hit => hit.Role).OrderBy(role => role).ToArray(),
         };
-        var hits = state.Dived[wave].OrderBy(hit => DiveSlot(hit.Position)).ToArray();
+        var hits = state.Dived[wave].OrderBy(hit => DivePriority(DiveSlot(hit.Position))).ToArray();
         var slots = hits.Select(hit => DiveSlot(hit.Position)).ToArray();
         if (incoming.Length != 2 || slots.Length != 2 || slots[0] == slots[1]) return;
         var outgoing = hits.Select(hit => hit.Role).ToArray();
@@ -196,7 +198,7 @@ public sealed class DragonsongP4EyesTuufAi : IScenarioAi<DragonsongP4EyesState>
             {
                 var i = Array.IndexOf(incoming, role);
                 if (i >= 0) return IsRed(role) ? $"留在 {slots[i] + 1} 號位。" :
-                    $"從{(i == 0 ? " 1 號位順時針" : " 4 號位逆時針")}數，去 {slots[i] + 1} 號位接紅線。";
+                    $"從北側{(i == 0 ? "逆時針" : "順時針")}數，去 {slots[i] + 1} 號位接紅線。";
                 if (outgoing.Contains(role) && IsRed(role)) return "留在原位等人接紅線，換成藍線後回藍眼。";
                 return IsRed(role) ? "保持外圈位置。" : "在藍眼中心集合。";
             }, Destination);

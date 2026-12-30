@@ -298,12 +298,15 @@ public sealed class DragonsongP5WrathOfTheHeavensScenario : IScenario
     private IEnumerable<SimEnemy> Summoned => new[] { vedrfolnir, darkscale, vidofnir, vellguine, ignasse, paulecrain, grinnaux, charibert }.OfType<SimEnemy>();
 
     // With Wrath of the Heavens the knights and dragons stand around Thordan, each on its own side.
+    // Keep Vedrfolnir and the two Spiral Pierce knights hidden at their edge positions until after
+    // Thordan leaves so their real dive direction is not revealed prematurely before Wrath begins.
     private void Summon()
     {
         paulecrain?.SetVisibleInEnemyList(true);
         foreach (var a in Summoned)
         {
             edges[a] = new Placement(a.Position, a.Rotation);
+            if (a == vedrfolnir || a == vellguine || a == ignasse) continue;
             var flat = DragonsongHelpers.Flat(a.Position);
             var dir = flat.LengthSquared() > 0.01f ? Vector3.Normalize(flat) : Vector3.UnitZ;
             a.SetPosition(new Placement(dir * SummonRadius, MathF.Atan2(-dir.X, -dir.Z)));

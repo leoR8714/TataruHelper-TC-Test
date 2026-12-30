@@ -254,7 +254,8 @@ public class DragonsongP5WrathOfTheHeavensScenarioTests
                 }
                 if (p.Crossed(DragonsongP5WrathOfTheHeavensScenario.MechanicAppearAt + .25f))
                 {
-                    Assert.That(later.Count(e => Shown(e)), Is.GreaterThanOrEqualTo(8));
+                    Assert.That(later.Count(e => Shown(e)), Is.GreaterThanOrEqualTo(5));
+                    Assert.That(later.Where(e => e.BNpcBaseId is BNpcBaseId.Vedrfolnir or BNpcBaseId.SerVellguine or BNpcBaseId.SerIgnasse).Any(Shown), Is.False);
                     appeared = true;
                 }
                 if (p.Time + 1e-3f < firstOmen)

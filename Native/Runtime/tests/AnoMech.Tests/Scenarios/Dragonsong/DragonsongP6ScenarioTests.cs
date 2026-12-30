@@ -884,13 +884,13 @@ public class DragonsongP6ScenarioTests
         var b = second!.Value;
         var c = third!.Value;
         var d = fourth!.Value;
-        Assert.That(Math.Abs(a.Z - b.Z), Is.LessThan(1.2f));
-        Assert.That(Math.Abs(a.X - b.X), Is.GreaterThan(4f));
-        Assert.That(Math.Abs(b.X - c.X), Is.LessThan(1.2f));
-        Assert.That(Math.Abs(b.Z - c.Z), Is.GreaterThan(4f));
+        Assert.That(Math.Abs(a.X - b.X), Is.LessThan(1.2f));
+        Assert.That(Math.Abs(a.Z - b.Z), Is.GreaterThan(4f));
+        Assert.That(Math.Abs(b.Z - c.Z), Is.LessThan(1.2f));
+        Assert.That(Math.Abs(b.X - c.X), Is.GreaterThan(4f));
         Assert.That(Math.Abs(c.Z - d.Z), Is.LessThan(1.2f));
         Assert.That(Math.Abs(c.X - d.X), Is.GreaterThan(4f));
-        Assert.That(Math.Abs(a.X), Is.LessThan(17.5f));
+        Assert.That(Math.Abs(a.X), Is.LessThan(19f));
         Assert.That(Math.Abs(c.Z), Is.LessThan(17.2f));
         Assert.That(Math.Abs(d.Z), Is.LessThan(17.2f));
         Assert.That(run.Deaths, Is.Empty);

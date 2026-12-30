@@ -65,7 +65,10 @@ public sealed class DragonsongP2SanctityOfTheWardTuufAi : IDragonsongSanctityAi
         east[first] = !knightEast;
         east[second] = knightEast;
         if (GroupTwo(first) == GroupTwo(second))
-            east[Partner(first)] = GroupTwo(first) == knightEast;
+        {
+            var swap = GroupTwo(first) ? Partner(first) : Partner(second);
+            east[swap] = GroupTwo(first) == knightEast;
+        }
         return east;
     }
 

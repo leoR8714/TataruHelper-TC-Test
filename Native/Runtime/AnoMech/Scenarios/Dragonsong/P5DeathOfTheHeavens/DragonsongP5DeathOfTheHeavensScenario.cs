@@ -156,7 +156,12 @@ public sealed class DragonsongP5DeathOfTheHeavensScenario : IScenario
         After(32.5f, () => { stage.Reveal(charibert); stage.Reveal(noudenet); stage.Reveal(grinnaux); });
         After(32.7f, () => { foreach (var a in new[] { guerrique, zephirin, vedrfolnir, darkscale }) a?.FadeOut(); });
         After(43.6f, () => { foreach (var a in new[] { vidofnir, charibert, noudenet, grinnaux }) a?.FadeOut(); });
-        After(DeathstormAt, () => darkscale?.Cast(Actions.Deathstorm));
+        After(DeathstormAt, () =>
+        {
+            var origin = darkscale?.Position ?? Bearing(state.DarkscaleBearing, 23f);
+            foreach (var role in state.Dooms)
+                if (Member(role) is { } target) helpers.At(origin)?.Cast(Actions.Deathstorm, target);
+        });
         After(DoomAt, () => { foreach (var role in state.Dooms) Member(role)?.AddStatus(StatusId.Doom, DoomExpiresAt - DoomAt + 1f); });
         After(DoomExpiresAt, () =>
         {

@@ -24,7 +24,7 @@ public sealed class DragonsongP1PureOfHeartMoguAi(Vector3? finalGatheringSpot = 
     private static readonly string[] DropNames = ["人群右側", "人群左側", "沙裡貝爾背後", "沙裡貝爾正面"];
     // Chinese TUUF diagrams: party stacks on the north side of the prison, baits stand south of
     // Charibert, and puddles alternate east, west, east, west. The last tank puddle is west.
-    private static readonly Vector3[] TuufBait = [Charibert + new Vector3(-1.4f, 0, 2.3f), Charibert + new Vector3(1.4f, 0, 2.3f)];
+    private static readonly Vector3[] TuufBait = [Charibert + new Vector3(1.4f, 0, 2.3f), Charibert + new Vector3(-1.4f, 0, 2.3f)];
     private static readonly Vector3[] TuufEast = [Charibert + new Vector3(5.2f, 0, -0.4f), Charibert + new Vector3(6.0f, 0, 0.6f)];
     private static readonly Vector3[] TuufWest = [Charibert + new Vector3(-5.2f, 0, -0.4f), Charibert + new Vector3(-6.0f, 0, 0.6f)];
     private static readonly string[] TuufDropNames = ["沙里貝爾東側", "沙里貝爾西側", "沙里貝爾東側", "沙里貝爾西側"];

@@ -83,8 +83,8 @@ public sealed class DragonsongP7TuufAi : IDragonsongP7Ai
         var opening = state.Cycles[0].StartingFacing;
         if (skip <= 0f)
         {
-            world.Teaching.Explain(0, state.Cycles[0].ExaflareCastAt, "龍王 · 拉麵向", "一仇把龍王拉向 A 或 C，讀條開始後鎖定方向。",
-                role => role == PartyRole.MainTank ? "先到正點拉麵向，等地火起讀再去背後。" : "確認龍王背後的位置，準備躲地火。");
+            world.Teaching.Explain(0, state.Cycles[0].ExaflareCastAt, "龍王 · 拉面向", "一仇把龍王拉向 A 或 C，讀條開始後鎖定方向。",
+                role => role == PartyRole.MainTank ? "先到正點拉面向，等地火起讀再去背後。" : "確認龍王背後的位置，準備躲地火。");
             ai.Move(0f, () => ByRole(role => DragonsongP7Cycle.Relative(opening, 0, role == PartyRole.MainTank ? 7 : -6)), jitter: 0, precise: true);
         }
         for (var c = 0; c < state.Cycles.Count; c++)

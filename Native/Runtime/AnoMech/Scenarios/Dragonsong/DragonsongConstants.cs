@@ -96,9 +96,9 @@ public static class DragonsongConstants
         public const uint AzurePrice = 11315;
         public const uint GildedPrice = 11316;
         public const uint Haurchefant = 1455;
-        public const uint Vedrfolnir = 3984;
+        public const uint Vedrfolnir = 11314;
         public const uint Darkscale = 3983;
-        public const uint Vidofnir = 11314;
+        public const uint Vidofnir = 3984;
         public const uint SpearOfTheFury = 11320;
         public const uint SerNoudenet = 3644;
         public const uint SerHaumeric = 3643;
