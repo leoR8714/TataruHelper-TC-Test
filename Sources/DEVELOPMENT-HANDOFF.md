@@ -8,6 +8,18 @@
 
 ---
 
+## Traditional Chinese 1.0.6.15 DSR TUUF P1–P7 guide alignment & P3/P5 timing visuals (2026-12-31 HKT)
+
+**Scope.**
+- **P1/P4.5 Pure of Heart (TUUF)**: Swapped `TuufBait` east/west spots so `first` (H1/D1/D3/MT) baits east (`+1.4f`) and `second` (H2/D2/D4/ST) baits west (`-1.4f`) per TUUF diagrams.
+- **P2 Sanctity I & II (TUUF)**: `SeverSides` swaps `Partner(second)` when both swords land in Group 1; `TakesDiagonal` uses `!prey.Any(m => IsSupport(m) == IsSupport(role))` so support-prey runs keep support non-prey on cardinal towers and DPS on diagonal towers.
+- **P3/P5 Omen delays**: Added `OmenDelay = 3.2f` on P3 `Geirskogul` (26377) and `OmenDelay = 4.2f` on P5 `EmptyDimension` (25306).
+- **P4 Eyes (TUUF)**: Fixed Mirage Dive swap priority to north-CCW (`NW → SW → SE → NE`) with matching teaching text; fixed inverted `IsRed`/`IsBlue` support teaching text during yellow orb handoff.
+- **P5 Wrath & Death**: Kept Vedrfolnir, Ser Vellguine and Ser Ignasse hidden during Wrath cast until edge reveal; cast `Deathstorm` (27540) at each of the four Doom targets; kept non-circle Dooms on their own side in `KnockbackSpot` instead of hardcoding Triangle/Square sides; fixed swapped `BNpcNameId.Vedrfolnir` (11314) and `Vidofnir` (3984).
+- **P6 Dragons & P7 Dragon-king (TUUF)**: Updated Wroth Flames Akh Morn route to an L-shaped path (`Point(17.5, 17.5) → Point(17.5, 11.0) → Point(11.0, 11.0) → Point(1.5, 11.0) → (0, 0)`); fixed `TouchdownSpot` to use `state.VowChain[3..4]` so D3 stages at `FinalVowSpot` and updated teaching text; fixed P7 teaching typo (`拉面向`).
+
+**Build.** Isolated candidate `D:\MoniqiCache\User\artifacts-tc-10615-publish\single-path-candidate`. Plugin DLL SHA-256 `95874BAC37F95465EE954C821215BB2DFAB3CC81F6A6FE30B594C38735194244`. File version `1.0.6.15`. Console stays `1.0.6.2`. Focused DSR fix/updated tests (`tuuf-fix.trx`, SHA-256 `3D9C13D5057823E40A92F7FC6C9BB9E2974985B2A5ACC569C64EE481404574E4`): passed. TUUF `SunnyDay` (`SunnySeeds=20`, `sunny-tuuf.trx`, SHA-256 `85A026434A5FB61C804095A7F78BABB5CC84CC63D38DAE912BE38B8CE8FC35F2`): all 14 touched DSR TUUF scenarios passed (pre-existing `P1 Knights [TUUF]` untouched). Unfiltered `ControlBridgeTests` (`bridge.trx`, SHA-256 `DD9A51DA2089D77E447154081DB373A8A8A300191F25D4D9B3904128E531DCC5`): passed. The API 13 test build excluded files that still reference API 15 members. Source commit `b099f56` is on `tc-source/main`. Public plugin commit `487340a` publishes `packages/tataruhelper/1.0.6.15.zip`. Plugin zip SHA-256 `27F82ECDB091452A4B51F73CCAA5677E2B353F10360324B5E7AE235F2605E636`. Public `pluginmaster.json` remains a JSON array with Dalamud API 13. `MoniqiConsole.exe` was not published, and nothing was pushed to `florence130`. Live client confirmation of 1.0.6.15 is still open. `Tools/encounter-validation/test-encounter-core.ps1` was not run. The running game and installed plugin were left untouched.
+
 ## Traditional Chinese 1.0.6.14 FRU Hino P2–P5 guide alignment (2026-12-30 HKT)
 
 **Scope (Hino only, CN routes unchanged).**
