@@ -31,7 +31,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         world.Teaching.Explain(3f, 5.75f, "光之失控 · 雙橫排", "沿目標圈站兩排，北排 H1 H2 MT ST，南排 D1 D2 D3 D4。", role =>
             $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {RowColumn(role) + 1} 位。兩名光錘同在北列時 D4 去北列東端，同在南列時 ST 去南列東端。");
         world.Teaching.Explain(8.75f, PowerfulLightAt - 8.75f, "光之失控 · 正六芒星",
-            "塔號北列西到東 1、2、3，南列西到東 6、5、4。塔 2 與 5 互換；調整時再換 4 與 6。", Assignment);
+            "塔號北列西到東 1、2、3，南列西到東 6、5、4。固定 2 與 5、4 與 6 互換（153/426）。", Assignment);
         world.Teaching.Explain(PowerfulLightAt, 30.52f - PowerfulLightAt, "光之失控 · 光球", "分攤結束後，沿場邊躲兩輪光球。", role =>
         {
             var first = state.NorthOrbsFirst ? "正北球先炸，" : "正南球先炸，";
@@ -128,7 +128,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         macro[5] = (int)south[1];
         macro[4] = (int)south[2];
         (macro[2], macro[5]) = (macro[5], macro[2]);
-        if (Adjusted()) (macro[4], macro[6]) = (macro[6], macro[4]);
+        (macro[4], macro[6]) = (macro[6], macro[4]);
         for (int tower = 1; tower <= 6; tower++)
             if (macro[tower] == (int)role) return tower;
         return 0;
@@ -248,7 +248,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         float degrees = dropped == 4 ? 160 : 30 + dropped * 40;
         float angle = degrees * MathF.PI / 180;
         var spot = new Vector3(MathF.Sin(angle), 0, -MathF.Cos(angle)) * (dropped == 4 ? 14.5f : 6.8f);
-        return state.Index(role) == 6 ? spot : -spot;
+        return HammerNorth(role) ? spot : -spot;
     }
 
     private Vector3? GroupSpot(PartyRole role) => new Vector3(6.9f, 0, -17.2f) * (NorthSide(role) ? 1 : -1);

@@ -63,7 +63,7 @@ public sealed class FruP5FulgentBladeState
         get
         {
             var mid = (Seam(0, 0).Position + Seam(0, 1).Position) * 0.5f;
-            var pocket = Place(Vector3.Transform(Pocket, Quaternion.CreateFromAxisAngle(Vector3.UnitY, Rotation)));
+            var pocket = Origin;
             var outward = Vector3.Normalize(pocket);
             var right = new Vector3(-outward.Z, 0f, outward.X);
             return Vector3.Dot(mid - pocket, right) >= 0f;

@@ -39,7 +39,7 @@ public sealed class FruP4DarklitDragonsongHinoAi(bool playerBaitsSomberDance = f
         float When(float at) => MathF.Max(0f, at - state.ClockSkip);
         world.Teaching.Explain(When(14.5f), ChainsAt - 14.5f, "光與暗的龍詩 · 雙橫排", "北排由西向東 H1 H2 MT ST，南排 D1 D2 D3 D4。", role =>
             $"你在{(role.IsDps() ? "南" : "北")}排從西數第 {LineupColumn(role) + 1} 位。");
-        world.Teaching.Explain(When(ChainsAt), 11.2f, "光與暗的龍詩 · 翻花繩", "日服翻繩。方形換右側，右上與右下互換。沙漏換副斜向，右上與左下互換。兩水同側時，無線水與對角換位。", role =>
+        world.Teaching.Explain(When(ChainsAt), 11.2f, "光與暗的龍詩 · 翻花繩", "日服翻繩。方形換右側，右上與右下互換。沙漏換副斜向，右上與左下互換。兩水同側時，無線水與同側南北互換。", role =>
         {
             var index = Index(role);
             var half = North(role) ? "北" : "南";

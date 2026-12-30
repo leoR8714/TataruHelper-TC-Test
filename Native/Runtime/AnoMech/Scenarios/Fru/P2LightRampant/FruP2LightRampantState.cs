@@ -32,24 +32,32 @@ public sealed class FruP2LightRampantState
     public bool Pairs { get; }
     public bool SupportPairs { get; }
 
-    public FruP2LightRampantState(Rng rng, PartyRole playerRole, FruP2LightRampantStateOverrides overrides)
+    private static readonly PartyRole[] HinoNorthOrder =
+        [PartyRole.RegenHealer, PartyRole.ShieldHealer, PartyRole.MainTank, PartyRole.OffTank];
+    private static readonly PartyRole[] HinoSouthOrder =
+        [PartyRole.MeleeDpsA, PartyRole.MeleeDpsB, PartyRole.PhysRangedDps, PartyRole.CasterDps];
+    private static readonly int[] HinoHammerOrder = [3, 4, 1, 2, 5, 6, 7, 8];
+
+    public FruP2LightRampantState(Rng rng, PartyRole playerRole, FruP2LightRampantStateOverrides overrides, bool hinoChains = false)
     {
         var roles = rng.Shuffle(Enum.GetValues<PartyRole>());
         var duties = overrides.Duty.Resolve(playerRole);
         var baits = duties.Where(d => d.Value == LightRampantDuty.Bait).Select(d => d.Role);
         var tethers = duties.Where(d => d.Value == LightRampantDuty.Tether).Select(d => d.Role).ToList();
-        var puddles = baits.Concat(roles.Where(r => !tethers.Contains(r))).Concat(roles).Distinct().Take(2)
-                           .OrderBy(r => r).ToArray();
+        var rawPuddles = baits.Concat(roles.Where(r => !tethers.Contains(r))).Concat(roles).Distinct().Take(2);
+        var puddles = (hinoChains
+            ? rawPuddles.OrderBy(r => HinoHammerOrder[(int)r])
+            : rawPuddles.OrderBy(r => r)).ToArray();
         InitiallySteeped = rng.Shuffle(Enum.GetValues<PartyRole>()).Take(4).ToList();
         WeightSlot = rng.Next(6);
         NorthOrbsFirst = overrides.NorthOrbsFirst ?? rng.NextBool();
         Pairs = overrides.Pairs ?? rng.NextBool();
         SupportPairs = rng.NextBool();
 
-        // CN two-row priority reads the six remaining seats west to east. The rightmost
+        // Two-row priority reads the six remaining seats west to east. The rightmost
         // extra seat crosses, then the southern three occupy the loop in reverse order.
-        var north = Enum.GetValues<PartyRole>().Take(4).Except(puddles).ToList();
-        var south = Enum.GetValues<PartyRole>().Skip(4).Except(puddles).ToList();
+        var north = (hinoChains ? HinoNorthOrder : Enum.GetValues<PartyRole>().Take(4)).Except(puddles).ToList();
+        var south = (hinoChains ? HinoSouthOrder : Enum.GetValues<PartyRole>().Skip(4)).Except(puddles).ToList();
         if (north.Count == 4) { south.Add(north[^1]); north.RemoveAt(3); }
         if (south.Count == 4) { north.Add(south[^1]); south.RemoveAt(3); }
         south.Reverse();

@@ -107,10 +107,17 @@ internal sealed class FruJointSequence : IWorldEventListener, IDisposable
         {
             var positioning = new FruPositioning(world, ai == 1);
             movement = positioning;
-            // MMW Akh Rhai: party at 1/3, tanks at 2/4. Rotate both groups with the opening.
+            // MMW Akh Rhai: party at 1/3, tanks at 2/4 (Hino 4A1 waymarks: party at 4/2, tanks at 1/3). Rotate both groups with the opening.
             float orientation = openingZ < 0 ? 1f : -1f;
-            world.Teaching.Explain(0, DarklitAt + 6.6f, "天光輪迴 · 集合引導", "人群去 1 或 3，雙坦去 2 或 4。", role =>
-                $"琳在 {(openingZ < 0 ? "A" : "C")} 點，{(role.IsTank() ? "雙坦" : "人群")}去 {(openingZ < 0 ? 1 : 3) + (role.IsTank() ? 1 : 0)} 點集合，落圈後回中。");
+            bool hino = ai == 1;
+            world.Teaching.Explain(0, DarklitAt + 6.6f, "天光輪迴 · 集合引導",
+                hino ? "人群去 4 或 2，雙坦去 1 或 3。" : "人群去 1 或 3，雙坦去 2 或 4。", role =>
+                {
+                    int marker = hino
+                        ? (openingZ < 0 ? (role.IsTank() ? 1 : 4) : (role.IsTank() ? 3 : 2))
+                        : (openingZ < 0 ? 1 : 3) + (role.IsTank() ? 1 : 0);
+                    return $"琳在 {(openingZ < 0 ? "A" : "C")} 點，{(role.IsTank() ? "雙坦" : "人群")}去 {marker} 點集合，落圈後回中。";
+                });
             world.Teaching.Explain(DarklitAt + 6.6f, 3.8f, "天光輪迴 · 回中", "離開連續落圈。", _ => "立刻回場中，避開原地的連續傷害。");
             actors.At(0f, () => positioning.Move(role => new((role.IsTank() ? 7.07f : -7.07f) * orientation,
                 0, -7.07f * orientation), arriveBy: world.Events.Elapsed + 19.3f));

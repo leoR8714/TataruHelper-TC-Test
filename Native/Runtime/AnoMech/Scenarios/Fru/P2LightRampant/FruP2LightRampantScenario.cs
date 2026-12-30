@@ -65,7 +65,7 @@ public sealed class FruP2LightRampantScenario : IScenario
     internal void Start(SimWorld worldParam, int? selectedAi, SimEnemy? existingBoss)
     {
         world = worldParam;
-        state = new FruP2LightRampantState(world.Rng, world.Party.PlayerRole, settingsWindow.Overrides);
+        state = new FruP2LightRampantState(world.Rng, world.Party.PlayerRole, settingsWindow.Overrides, hinoChains: selectedAi == 1);
         foreach (var wave in orbs) wave.Clear();
         links.Clear();
         puddles.Clear();

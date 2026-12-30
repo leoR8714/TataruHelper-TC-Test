@@ -159,7 +159,7 @@ public class FruP4CrystallizeTimeAi : IFruCrystallizeAi
         return $"你和 {SeatName(other)} 都是{debuff}。按 H1、H2、MT、ST、D1 至 D4 排序，你{(IsWestOfPair(role) ? "在前，去西側" : "在後，去東側")}。";
     }
 
-    private string DragonInstruction(PartyRole role)
+    protected virtual string DragonInstruction(PartyRole role)
     {
         var slow = state.SlowNorthwest ? "西北" : "東北";
         var opposite = state.SlowNorthwest ? "東南" : "西南";

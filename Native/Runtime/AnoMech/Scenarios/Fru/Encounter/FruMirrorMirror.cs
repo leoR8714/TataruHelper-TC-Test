@@ -188,7 +188,7 @@ internal sealed class FruMirrorMirror : IDisposable
             : BaitSpot(white, white, role, 76, -32, 32);
     }
 
-    // 補丁藍鏡角度：面向場中，順時針為正。MT 75、ST -75、H1 82、H2 -82、D1 25、D2 -25、D3 40、D4 -40，半徑 3.3。
+    // 補丁藍鏡角度：面向場中，逆時針為正。MT 75、ST -75、H1 82、H2 -82、D1 25、D2 -25、D3 40、D4 -40，半徑 3.3。
     private static Vector3 HinoWhiteSpot(FruMirrorLayout mirrors, PartyRole role, Vector3 source)
     {
         var white = FruMirrorLayout.Position(mirrors.Blue);

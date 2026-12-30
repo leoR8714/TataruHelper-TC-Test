@@ -134,11 +134,11 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
         var debuff = state.Debuff(role);
         int clock = debuff switch
         {
-            RelativityDebuff.ShortDps => IsWestOfPair(role, DpsPriority) ? 5 : 3,
+            RelativityDebuff.ShortDps => IsWestOfPair(role, DpsPriority) ? 3 : 5,
             RelativityDebuff.ShortSupport => 0,
-            RelativityDebuff.MediumSupport => 6,
-            RelativityDebuff.MediumDps => 2,
-            RelativityDebuff.LongSupport => IsWestOfPair(role, SupportPriority) ? 7 : 1,
+            RelativityDebuff.MediumSupport => 2,
+            RelativityDebuff.MediumDps => 6,
+            RelativityDebuff.LongSupport => IsWestOfPair(role, SupportPriority) ? 1 : 7,
             _ => 4,
         };
         int wave = Wave(clock);
@@ -169,9 +169,9 @@ public sealed class FruP3UltimateRelativityHinoAi : IScenarioAi<FruP3UltimateRel
     private Vector3? BaitSpot(PartyRole role, int wave)
     {
         if (BaitedLaser(role, wave)) return Bait(role);
-        // Short fires and the tank/healer mid fire record just behind the hourglass.
+        // Short fires and the tank/healer mid fire record just behind the hourglass on wave 0.
         // Long fires and the DPS mid fire record one step off center toward their hourglass.
-        if (state.DarkEruption(role)) return At(role, 8.6f);
+        if (wave == 0 && state.DarkEruption(role)) return At(role, 8.6f);
         return At(role, 2.4f);
     }
 

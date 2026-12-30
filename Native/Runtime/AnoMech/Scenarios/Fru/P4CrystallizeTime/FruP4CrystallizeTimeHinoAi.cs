@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.Native.Interfaces;
@@ -24,6 +25,7 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
     {
         state = stateParam;
         world = worldParam;
+        assignedCatchers.Clear();
         base.Run(stateParam, worldParam, encounterReturn: true);
         worldParam.Events.Add(DebuffsAt + .05f, MarkBluePuddles);
         worldParam.Events.Add(CleanseBy + .1f, ClearBluePuddleMarks);
@@ -35,13 +37,34 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
 
     private FruP4CrystallizeTimeState state = null!;
     private SimWorld world = null!;
+    private readonly Dictionary<Sign, PartyRole> assignedCatchers = new();
 
     private protected override PartyRole CatcherOf(PartyRole soaker, CrystallizeTimeAssignment source)
     {
         if (SoakOrderOf(soaker) is not { } sign) return base.CatcherOf(soaker, source);
-        var ranked = state.DragonPuddles.OrderByDescending(pair => pair.Value.X).ThenBy(pair => pair.Value.Z).ToArray();
-        var index = sign - Sign.Attack1;
-        return ranked.Length == 4 && index is >= 0 and < 4 ? ranked[index].Key : base.CatcherOf(soaker, source);
+        if (assignedCatchers.Count == 0 && state.DragonPuddles.Count == 4)
+        {
+            var ranked = state.DragonPuddles.OrderByDescending(pair => pair.Value.X).ThenBy(pair => pair.Value.Z).ToArray();
+            for (var i = 0; i < 4; i++)
+                assignedCatchers[Sign.Attack1 + i] = ranked[i].Key;
+        }
+        return assignedCatchers.TryGetValue(sign, out var catcher) ? catcher : base.CatcherOf(soaker, source);
+    }
+
+    protected override string DragonInstruction(PartyRole role)
+    {
+        if (SoakOrderOf(role) is not { } sign) return base.DragonInstruction(role);
+        var order = (int)(sign - Sign.Attack1) + 1;
+        var slow = state.SlowNorthwest ? "西北" : "東北";
+        var opposite = state.SlowNorthwest ? "東南" : "西南";
+        var duty = state.Debuff(role) switch
+        {
+            CrystallizeDebuff.BlueEruption => $"藍火去{slow}慢沙漏單獨放地火",
+            CrystallizeDebuff.BlueIce => $"藍冰去{opposite}慢沙漏，分攤水後和隊友貼緊躲月環",
+            CrystallizeDebuff.BlueDarkness => $"藍暗去{opposite}慢沙漏，先分攤水，擊退後再分攤暗",
+            _ => $"藍水去{opposite}慢沙漏，和藍暗、藍冰、同側紅風四人分攤",
+        };
+        return $"{duty}。隨後依頭標 Attack {order} 由東到西踩第 {order} 個白圈消牙。";
     }
 
     private void MarkBluePuddles()
@@ -112,9 +135,10 @@ public sealed class FruP4CrystallizeTimeHinoAi : FruP4CrystallizeTimeAi
     {
         var context = world.DamageContext;
         var token = new object();
+        var until = world.Events.Elapsed + (ResistUntil - ResistAt);
         foreach (var member in world.Party.ActiveMembers().Where(world.Party.IsBotDriven))
             member.RegisterKnockbackImmunity(token, () => world.DamageContext == context && member.IsAlive() &&
-                world.Party.IsBotDriven(member) && world.Events.Elapsed < ResistUntil);
+                world.Party.IsBotDriven(member) && world.Events.Elapsed < until);
     }
 
     private static void ClearPracticeWingVulnerability(SimWorld world)

@@ -39,8 +39,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
             "暗翼點最近的人，光翼點最遠的人。", role =>
             $"以{TowerDirection()}的首塔為 6 點。" + (state.DarkFirst ? "暗先點最近，光後點最遠。" : "光先點最遠，暗後點最近。") + (WingSlot(role) switch
             {
-                PartyRole.MainTank => "站在首塔對面的 12 點引第一刀，隨後處理第二刀。",
-                PartyRole.OffTank => state.DarkFirst ? "偏向 8 點貼近引第一刀，換坦後引第二刀。" : "去 4 點方向遠離，換坦後貼近引第二刀。",
+                PartyRole.MainTank => "站在首塔對面的 12 點引第一刀，隨後" + (state.DarkFirst ? "遠離處理光線。" : "到首領腳下處理暗線。"),
+                PartyRole.OffTank => state.DarkFirst ? "偏向 8 點貼近引第一刀，換坦後引第二刀。" : "去 4 點方向遠離引光線，換坦後引第二刀。",
                 PartyRole.RegenHealer or PartyRole.ShieldHealer => state.DarkFirst ? "雙奶站首塔西側安全邊，結算後去 12 點。" : "雙奶站首塔東側安全邊，結算後去 12 點。",
                 PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => "第一次半場刀後再穿進去踩另一座塔。",
                 _ => "去第一次半場刀時位在安全區的那座塔。"
@@ -77,8 +77,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
 
     private Vector3 FirstWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -8.5f : -10f),
-        PartyRole.OffTank => state.DarkFirst ? new(-2.2f, 0f, 2.2f) : new(6.2f, 0f, 6.2f),
+        PartyRole.MainTank => new(0f, 0f, -8.5f),
+        PartyRole.OffTank => state.DarkFirst ? new(-2.2f, 0f, 2.2f) : new(10.4f, 0f, 6f),
         PartyRole.RegenHealer => state.DarkFirst ? new(-.4f, 0f, 6.8f) : new(.8f, 0f, 6.85f),
         PartyRole.ShieldHealer => state.DarkFirst ? new(-1f, 0f, 6.85f) : new(1.5f, 0f, 6.4f),
         PartyRole.MeleeDpsA => state.DarkFirst ? new(-7f, 0f, 1.2f) : new(7f, 0f, 1.2f),
@@ -89,8 +89,8 @@ public sealed class FruP5ParadiseRegainedHinoAi : IFruParadiseAi
 
     private Vector3 SecondWingSpot(PartyRole role) => role switch
     {
-        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -8.5f),
-        PartyRole.OffTank => state.DarkFirst ? new(-6.0622f, 0f, 3.5f) : new(1.91f, 0f, 1.10f),
+        PartyRole.MainTank => new(0f, 0f, state.DarkFirst ? -10f : -1.5f),
+        PartyRole.OffTank => new(state.DarkFirst ? -6.0622f : 6.0622f, 0f, 3.5f),
         PartyRole.RegenHealer or PartyRole.ShieldHealer => new(0f, 0f, state.DarkFirst ? -1.8f : -8.3f),
         PartyRole.MeleeDpsA or PartyRole.MeleeDpsB => TowerSoak(SafeLaterTower() == 1 ? 2 : 1),
         _ => TowerSoak(SafeLaterTower()),

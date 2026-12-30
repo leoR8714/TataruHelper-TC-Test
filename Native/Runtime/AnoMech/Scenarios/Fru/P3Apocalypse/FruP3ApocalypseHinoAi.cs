@@ -51,7 +51,7 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         ai.Move(36.05f, () => ByRole(PostEruption), jitter: 0, precise: true);
         ai.Move(36.7f, () => ByRole(SecondStack), jitter: 0, precise: true, arrivalTime: WaveAt(3));
         ai.Move(WaterAt(2) + .05f, () => ByRole(role =>
-            role == PartyRole.MainTank ? FruPositioning.Clock(BaitSpoke(role), 17.5f) : SecondStack(role)), jitter: 0, precise: true);
+            role == PartyRole.MainTank ? FruPositioning.Clock(BaitSpoke(role), 17.5f) : Vector3.Zero), jitter: 0, precise: true);
         ai.Move(45.15f, () => ByRole(KnockbackStack), jitter: 0f);
         ai.Move(48.4f, () => ByRole(ReturnStack), jitter: 0f);
     }
@@ -115,7 +115,7 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
 
     private Vector3 Setup(PartyRole role, bool spread = false)
     {
-        var members = Enum.GetValues<PartyRole>().Where(other => TankHealer(other) == TankHealer(role)).OrderBy(other => other).ToArray();
+        var members = Enum.GetValues<PartyRole>().Where(other => TankHealer(other) == TankHealer(role)).OrderBy(ZPriority).ToArray();
         var index = Array.IndexOf(members, role);
         var anchor = TankHealer(role) ? Mid(Marker(7), Marker(0)) : Mid(Marker(3), Marker(4));
         if (!spread)
@@ -123,7 +123,7 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
         var outward = Vector3.Normalize(anchor);
         var side = new Vector3(-outward.Z, 0, outward.X);
         var along = index < 2 ? -3.4f : 3.4f;
-        var across = index % 2 == 0 ? -3.4f : 3.4f;
+        var across = index % 2 == 0 ? 3.4f : -3.4f;
         var spot = Vector3.Normalize(anchor) * 9.5f + outward * along + side * across;
         return spot.Length() > 14f ? Vector3.Normalize(spot) * 14f : spot;
     }
@@ -151,11 +151,11 @@ public sealed class FruP3ApocalypseHinoAi : IScenarioAi<FruP3ApocalypseState>
     private Vector3 SecondStack(PartyRole role)
         => FruPositioning.Clock(role == PartyRole.MainTank ? BaitSpoke(role) : CrowdSpoke(role), 4.2f);
 
-    // Same inward stack spoke the passing crowd strat uses, keyed by the current group.
+    // Lilydoll 安置基準: TH owns red/purple markers D-1 ({6, 7, 0, 1}), DPS owns yellow/blue B-3 ({2, 3, 4, 5}).
     private int CrowdSpoke(PartyRole role)
     {
         var spoke = state.Spoke(-1);
-        return (spoke is 0 or >= 5) == TankHealer(role) ? spoke : (spoke + 4) % 8;
+        return (spoke is <= 1 or >= 6) == TankHealer(role) ? spoke : (spoke + 4) % 8;
     }
 
     private Vector3 KnockbackStack(PartyRole role)
