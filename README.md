@@ -6,7 +6,7 @@
 
 | 項目 | 位置 | 說明 |
 | --- | --- | --- |
-| **Dalamud 插件庫**（目前 `1.0.6.15`） | [`main` 分支](https://github.com/leoR8714/TataruHelper-TC-Test/tree/main) | 僅放 `pluginmaster.json`、`packages/tataruhelper/*.zip`、`LICENSE` 與安裝說明 |
+| **Dalamud 插件庫**（目前 `1.1.0.0`） | [`main` 分支](https://github.com/leoR8714/TataruHelper-TC-Test/tree/main) | 僅放 `pluginmaster.json`、`packages/tataruhelper/*.zip`、`LICENSE` 與安裝說明 |
 | **繁中桌面控制台**（目前 `1.0.6.2`） | [Releases](https://github.com/leoR8714/TataruHelper-TC-Test/releases) | 提供 `TataruHelper-TC-Console-1.0.6.2.zip`（含 `MoniqiConsole.exe` 與 `首次使用.txt`） |
 | **完整原始碼** | [`source` 分支](https://github.com/leoR8714/TataruHelper-TC-Test/tree/source)（本分支） | 插件原始碼、測試、建置腳本、資料規格與變更紀錄 |
 

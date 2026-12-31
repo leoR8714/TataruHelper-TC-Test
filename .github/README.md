@@ -4,7 +4,7 @@
 
 本分支存放 **塔塔露幫手｜繁中版** 的完整原始碼。編譯後的插件包與 Dalamud 自訂插件庫位於 [`main` 分支](https://github.com/leoR8714/TataruHelper-TC-Test/tree/main)，桌面控制台則提供於 [Releases](https://github.com/leoR8714/TataruHelper-TC-Test/releases)。
 
-> 目前插件版本：`1.0.6.15`　·　繁中桌面控制台版本：`1.0.6.2`
+> 目前插件版本：`1.1.0.0`　·　繁中桌面控制台版本：`1.0.6.2`
 
 ## 安裝與使用方式
 
