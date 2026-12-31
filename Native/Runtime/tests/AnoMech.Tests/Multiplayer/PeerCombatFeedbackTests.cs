@@ -83,7 +83,7 @@ public sealed partial class PeerCombatFeedbackTests
         for (int tick = 0; tick < 37; tick++) inputs.Add((29 + tick * .1, 1, c => c.Multiplayer.PeerCombatRuntime!.Tick()));
         var run = MultiplayerRun.Play(duty.Create().GetType(), 0, 2026, new(PartyRole.MainTank, false), [new(tank, false)],
             peerLink: TestRelay.Perfect with { UploadLatency = .035, DownloadLatency = .045, DownloadJitter = .01 },
-            timeout: 42, roomDuty: duty, immortal: true, publishDuty: true, runs: 2, inputs: inputs, configure: c =>
+            timeout: 42, roomDuty: duty, immortal: true, publishDuty: true, protectRoom: true, runs: 2, inputs: inputs, configure: c =>
             {
                 c.Fake.BattleCharas.Player.ClassJob = c.IsHost ? (byte)19 : (byte)37;
                 if (eden) c.Fake.BattleCharas.Player.Level = 100;
@@ -245,6 +245,7 @@ public sealed partial class PeerCombatFeedbackTests
                             p.Slots.Any(s => s.StatusId == rule.LivingStatus));
                     Assert.That(first.Health, Is.EqualTo(first.MaxHealth - first.MaxHealth / 2));
                 }
+                using var exposure = c.ExposeToHit(member);
                 var hit = new ConfirmedEnemyDamage(world, Boss(c), member, member.MaxHealth, DamageKind.Physical);
                 Assert.That(hit.Immune, Is.EqualTo(rule.Mode == "immune"));
                 if (!hit.Immune) Assert.That(hit.DamageAtImpact(member.Health), Is.EqualTo(member.Health - 1));
@@ -271,6 +272,7 @@ public sealed partial class PeerCombatFeedbackTests
                 if (!eden) return;
                 var actor = Member(c);
                 Assert.That(actor.FindStatus(rule.LivingStatus, actor.GameObjectId), Is.Null);
+                using var exposure = c.ExposeToHit(actor);
                 delayed = new(c.Game.World, Boss(c), actor, actor.MaxHealth * 2, DamageKind.Physical,
                     resolveProtectionAtImpact: true);
             }),
@@ -283,38 +285,34 @@ public sealed partial class PeerCombatFeedbackTests
                 var caster = Boss(c);
                 Assert.That(actor.FindStatus(rule.LivingStatus, actor.GameObjectId), Is.Not.Null);
                 var transport = (OwnedWorldCombatTransport)world.PrepareEnemyDamageAbsorption!.Target!;
-                c.Game.GodMode = false;
-                try
+                using var exposure = c.ExposeToHit(actor);
+                if (!recover) actor.ApplyDamage(actor.Health - 1, 40001, source: caster);
+                var before = actor.Health;
+                var damage = delayed ?? new ConfirmedEnemyDamage(world, caster, actor, actor.MaxHealth * 2, DamageKind.Physical);
+                Assert.That(damage.TryPrepare(40001) && damage.TryCommit(execution, 40001), Is.True);
+                var applied = damage.ApplyHealth(before, 40001, execution, caster, out _);
+                damage.ConfirmDeathProtection(790, execution);
+                damage.Confirm(execution);
+                Assert.That(actor.Health, Is.EqualTo(1));
+                Assert.That(applied, Is.EqualTo(before - 1));
+                var hit = new EnemyDamageConfirmation(execution, 40001, 790, 0, world.DamageContext, world.Events.Elapsed,
+                    new(caster, caster.EntityId, caster.GameObjectId.Id), caster.Proxy!, caster.LifeRevision,
+                    new(actor, actor.EntityId, actor.GameObjectId.Id), actor.Proxy!, actor.LifeRevision,
+                    before, actor.Health, actor.MaxHealth, damage.HealthDamage, false, DamageKind.Physical);
+                Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
+                Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
+                if (sameBatch)
                 {
-                    if (!recover) actor.ApplyDamage(actor.Health - 1, 40001, source: caster);
-                    var before = actor.Health;
-                    var damage = delayed ?? new ConfirmedEnemyDamage(world, caster, actor, actor.MaxHealth * 2, DamageKind.Physical);
-                    Assert.That(damage.TryPrepare(40001) && damage.TryCommit(execution, 40001), Is.True);
-                    var applied = damage.ApplyHealth(before, 40001, execution, caster, out _);
-                    damage.ConfirmDeathProtection(790, execution);
-                    damage.Confirm(execution);
-                    Assert.That(actor.Health, Is.EqualTo(1));
-                    Assert.That(applied, Is.EqualTo(before - 1));
-                    var hit = new EnemyDamageConfirmation(execution, 40001, 790, 0, world.DamageContext, world.Events.Elapsed,
-                        new(caster, caster.EntityId, caster.GameObjectId.Id), caster.Proxy!, caster.LifeRevision,
-                        new(actor, actor.EntityId, actor.GameObjectId.Id), actor.Proxy!, actor.LifeRevision,
-                        before, actor.Health, actor.MaxHealth, damage.HealthDamage, false, DamageKind.Physical);
-                    Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
-                    Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
-                    if (sameBatch)
-                    {
-                        // Neither endpoint has ticked between the confirmed hit and the heal.
-                        var healer = world.Party.Get(PartyRole.RegenHealer)!;
-                        Assert.That(transport.TryBind(healer, out var source), Is.True);
-                        Assert.That(transport.TryBind(actor, out var recipient), Is.True);
-                        actor.ApplyHealing(actor.MaxHealth);
-                        transport.ConfirmHealing(new(Guid.NewGuid(), "applied", "Same-frame recovery",
-                            actor.MaxHealth, actor.Health - 1, 1, actor.Health, 791, true,
-                            ActionId: 140, SourceEntityId: healer.EntityId, TargetEntityId: actor.EntityId),
-                            source!, recipient!);
-                    }
+                    // Neither endpoint has ticked between the confirmed hit and the heal.
+                    var healer = world.Party.Get(PartyRole.RegenHealer)!;
+                    Assert.That(transport.TryBind(healer, out var source), Is.True);
+                    Assert.That(transport.TryBind(actor, out var recipient), Is.True);
+                    actor.ApplyHealing(actor.MaxHealth);
+                    transport.ConfirmHealing(new(Guid.NewGuid(), "applied", "Same-frame recovery",
+                        actor.MaxHealth, actor.Health - 1, 1, actor.Health, 791, true,
+                        ActionId: 140, SourceEntityId: healer.EntityId, TargetEntityId: actor.EntityId),
+                        source!, recipient!);
                 }
-                finally { c.Game.GodMode = true; }
             }),
             (25.8, 1, c =>
             {
@@ -357,14 +355,14 @@ public sealed partial class PeerCombatFeedbackTests
         }
         else
         {
-            inputs.Add((34.9, 0, c => c.Game.GodMode = false));
+            inputs.Add((34.7, 1, c => Assert.That(c.Multiplayer.SetMyProtection(false), Is.True)));
             inputs.Add((36.3, 0, c =>
             {
                 Assert.That(Member(c).Dead, Is.True);
                 Assert.That(c.StreamTaken.Select(s => s.Message).OfType<PeerStatusResultMessage>()
                     .SelectMany(s => s.Changes).Count(s => s.ProtectionFailed), Is.EqualTo(1));
-                c.Game.GodMode = true;
             }));
+            inputs.Add((36.4, 1, c => Assert.That(c.Multiplayer.SetMyProtection(true), Is.True)));
         }
         CheckRoom(eden, [(tank, 32), (PartyRole.RegenHealer, 24)], inputs, end: recover ? 30 : 37);
     }
@@ -386,9 +384,8 @@ public sealed partial class PeerCombatFeedbackTests
                 hostId = ally.EntityId;
                 var fight = DragonsongFight.Of(c.Game.World)!;
                 Assert.That(fight.RescueRecovery?.Status.StatusId, Is.EqualTo(expected));
-                c.Game.GodMode = false;
-                try { Assert.That(ally.ApplyDamage(40000, 25368), Is.EqualTo(40000)); }
-                finally { c.Game.GodMode = true; }
+                using var exposure = c.ExposeToHit(ally);
+                Assert.That(ally.ApplyDamage(40000, 25368), Is.EqualTo(40000));
                 before = ally.Health;
             }),
             (18.4, 1, c =>
@@ -435,7 +432,7 @@ public sealed partial class PeerCombatFeedbackTests
         var run = MultiplayerRun.Play(duty.Create().GetType(), 0, 2026, new(PartyRole.MainTank, false),
             tankBot ? [new(PartyRole.RegenHealer, false)] : [new(PartyRole.RegenHealer, false), new(PartyRole.OffTank, false)],
             peerLink: TestRelay.Perfect with { DownloadLatency = .045, DownloadJitter = .01 },
-            roomDuty: duty, publishDuty: true, immortal: true, configure: c =>
+            roomDuty: duty, publishDuty: true, immortal: true, protectRoom: true, configure: c =>
             {
                 c.Config.DragonsongRealDamage = true;
                 c.Fake.BattleCharas.Player.ClassJob = Job(c);
@@ -508,7 +505,7 @@ public sealed partial class PeerCombatFeedbackTests
         byte Job(TestClient c) => c.IsHost ? (byte)19 : guests.Single(g => g.Seat == c.Seat).Job;
         var run = MultiplayerRun.Play(duty.Create().GetType(), 0, 2026,
             new PlayerSeat(PartyRole.MainTank, false), guests.Select(g => new PlayerSeat(g.Seat, false)).ToArray(),
-            roomDuty: duty, immortal: true, publishDuty: true, configure: c =>
+            roomDuty: duty, immortal: true, publishDuty: true, protectRoom: true, configure: c =>
             {
                 c.Fake.BattleCharas.Player.ClassJob = Job(c);
                 c.Fake.BattleCharas.Player.MaxMana = c.Fake.BattleCharas.Player.Mana = 10000;
@@ -601,18 +598,14 @@ public sealed partial class PeerCombatFeedbackTests
                 var target = world.Party.Get(samurai)!;
                 var enemy = Boss(c);
                 var initial = target.Health;
-                c.Game.GodMode = false;
-                try
-                {
-                    Assert.That(target.ApplyDamage(777, 40000, source: enemy, executionId: execution), Is.EqualTo(777));
-                    var hit = new EnemyDamageConfirmation(execution, 40000, 799, 0, world.DamageContext, world.Events.Elapsed,
-                        new(enemy, enemy.EntityId, enemy.GameObjectId.Id), enemy.Proxy!, enemy.LifeRevision,
-                        new(target, target.EntityId, target.GameObjectId.Id), target.Proxy!, target.LifeRevision,
-                        initial, target.Health, target.MaxHealth, 777, false, DamageKind.Physical);
-                    Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
-                    Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
-                }
-                finally { c.Game.GodMode = true; }
+                using var exposure = c.ExposeToHit(target);
+                Assert.That(target.ApplyDamage(777, 40000, source: enemy, executionId: execution), Is.EqualTo(777));
+                var hit = new EnemyDamageConfirmation(execution, 40000, 799, 0, world.DamageContext, world.Events.Elapsed,
+                    new(enemy, enemy.EntityId, enemy.GameObjectId.Id), enemy.Proxy!, enemy.LifeRevision,
+                    new(target, target.EntityId, target.GameObjectId.Id), target.Proxy!, target.LifeRevision,
+                    initial, target.Health, target.MaxHealth, 777, false, DamageKind.Physical);
+                Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
+                Assert.That(transport.ConfirmEncounterDamage(hit), Is.True);
             }),
             (25.6, 1, c =>
             {

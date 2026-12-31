@@ -8,6 +8,16 @@
 
 ---
 
+## Traditional Chinese unreleased 1.1.0.0 port: room protection and peer combat feedback (2026-12-31 HKT)
+
+**Scope.**
+- Investigated `PeerCombatFeedbackTests` failures that still reproduced on Batch C HEAD `0423cc0`. The failures were not unfixed item-9 skill receipts. Samurai, Reaper, Mantra, and tank-protection receipt cases already passed on that HEAD.
+- Room tests treated `Game.GodMode` as seat protection. In a room the getter returns `Session.Invincible`, and the setter only writes the local `godMode` field. Peers therefore stayed unprotected and died to encounter damage, which also produced rescue HP mismatches.
+- Ported the 7225 room-protection test helpers: `RoomProtection.cs`, optional `MultiplayerRun.Play(..., protectRoom: true)`, and `ExposeToHit` for fixture hits.
+- `Game.Kill` now checks only `PracticeProtected`. The previous `|| GodMode` clause blocked death for every party member while host `Invincible` was on, including an unprotected peer whose Walking Dead expired.
+
+**Build.** Working-tree plugin DLL SHA-256 `21B509E9EF8FCF9B0908A48A4E8927185402019755D0F59EF690DF2643997D54`. Test DLL SHA-256 `E3C5DA63DB5336161D5BAACDDD8640FF90EF66E60F9F016629D6376E1D138FC1`. Filter `FullyQualifiedName~PeerCombatFeedbackTests|FullyQualifiedName~PracticeProtectionTests|FullyQualifiedName~PeerSeatPresentationTests|FullyQualifiedName~RequiredPushSurvivesTheRoomAndRespectsPullIdentity` (`peer-feedback-freeze.trx`, SHA-256 `691D611B4D282C9A7BC10D13E290E0CCF142D222B8741A9206740E7B030BE8C6`): executed 40, passed 38, failed 2, skipped 1. The two remaining failures are FRU heading `RequiredPush` cases: a 15y heading push from the start lands near `(15, 0, 15)`, outside arena radius 20, the peer dies, and no `KnockbackMessage` is sent. Radial `RequiredPush(True,True)` passed. Unfiltered `ControlBridgeTests` (`bridge-peer-feedback-fix.trx`, SHA-256 `DB45DF766D0FFFFF7166BE89CACAF79E40F30B99D97F4580FE34A3F15A0CB267`): executed 148, passed 148, failed 0, skipped 0. Console stays `1.0.6.2`. This candidate is not published. Batch D TOP/TEA work is still open.
+
 ## Traditional Chinese 1.0.6.15 DSR TUUF P1–P7 guide alignment & P3/P5 timing visuals (2026-12-31 HKT)
 
 **Scope.**

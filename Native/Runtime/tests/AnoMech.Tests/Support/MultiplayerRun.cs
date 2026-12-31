@@ -72,7 +72,8 @@ internal sealed class MultiplayerRun
     public static MultiplayerRun Play(Type scenarioType, int strat, int seed, PlayerSeat host, IReadOnlyList<PlayerSeat> peers,
         ConnectionProfile? hostLink = null, ConnectionProfile? peerLink = null, double timeout = 600, bool immortal = false, int runs = 1,
         Action<TestRelay>? interrupt = null, IEnumerable<(double At, int Client, Action<TestClient> Input)>? inputs = null,
-        Action<TestClient>? configure = null, ProjectRoomDuty? roomDuty = null, Action<TestClient>? inLobby = null, bool publishDuty = false)
+        Action<TestClient>? configure = null, ProjectRoomDuty? roomDuty = null, Action<TestClient>? inLobby = null, bool publishDuty = false,
+        bool protectRoom = false)
     {
         using var scope = new TestClient.RoomScope();
         var run = new MultiplayerRun(seed, host, peers, hostLink ?? TestRelay.Perfect, peerLink ?? TestRelay.Perfect);
@@ -84,6 +85,11 @@ internal sealed class MultiplayerRun
         try
         {
             run.Lobby(host, peers);
+            if (protectRoom)
+            {
+                run.Host.Do(() => Assert.That(run.Host.Multiplayer.SetMyProtection(true), Is.True));
+                run.ProtectPeers();
+            }
             if (inLobby != null)
             {
                 foreach (var client in run.Peers.Prepend(run.Host)) client.Do(() => inLobby(client));
@@ -138,6 +144,12 @@ internal sealed class MultiplayerRun
             peer.Do(() => peer.Multiplayer.ClaimRole(seat.Role));
         }
         RunUntil(() => Peers.All(p => p.Multiplayer.MyClaimedRole == p.Seat), LobbySeconds, "peers claiming their seats");
+    }
+
+    internal void ProtectPeers()
+    {
+        foreach (var peer in Peers) peer.RequestProtection();
+        RunUntil(() => Peers.All(peer => peer.ProtectionConfirmedBy(Host)), LobbySeconds, "personal protection acknowledged");
     }
 
     // The host's Reset button: every client's run ends, and the stay goes on.

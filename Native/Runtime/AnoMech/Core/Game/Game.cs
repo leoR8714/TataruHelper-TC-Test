@@ -474,7 +474,7 @@ public sealed partial class Game : IDisposable
             run?.OnDeathReported(deathMessage);
         }
 
-        if (target is SimCharacter { PracticeProtected: true } || GodMode)
+        if (target is SimCharacter { PracticeProtected: true })
         {
             // TODO: don't kill player but indicate damage was fatal
             return false;
