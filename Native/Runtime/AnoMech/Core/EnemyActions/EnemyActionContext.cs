@@ -67,10 +67,12 @@ public sealed class EnemyActionContext
     }
 
     // Decided now; the character dies to this action after TimingSpec.DamageDelay. The first kill wins.
-    public void Kill(SimCharacter who, string? explanation = null)
+    public void Kill(SimCharacter who, string? explanation = null, bool piercesTankProtection = false)
     {
         var outcome = Outcome(who);
         if (outcome.Killed) return;
+        outcome.PiercesTankProtection = Action.PiercesTankProtection || piercesTankProtection;
+        if (!outcome.PiercesTankProtection && IncomingDamage.HasSelfProtection(who)) return;
         outcome.Killed = true;
         outcome.Explanation = explanation;
     }
@@ -192,6 +194,7 @@ public sealed class EnemyActionContext
         public DamageKind? HealthDamageKind { get; set; }
         internal ConfirmedEnemyDamage? ConfirmedDamage { get; set; }
         public bool Killed { get; set; }
+        public bool PiercesTankProtection { get; set; }
         public bool Dodged { get; set; }
         public bool VisualHit { get; set; }
         public string? Explanation { get; set; }

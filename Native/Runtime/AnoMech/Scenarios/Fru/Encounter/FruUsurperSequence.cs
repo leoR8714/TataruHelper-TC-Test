@@ -29,7 +29,7 @@ internal sealed class FruUsurperSequence : IWorldEventListener, IDisposable
     private static readonly EnemyAction Ray = new(40211) { Effects = [FruSharedDamage.Eight] };
     private static readonly EnemyAction Auto = new(40176) { Effects = [Damage()], Timing = new() { DamageDelay = .8f } };
     private static readonly EnemyAction Zero = new(40333) { Effects = [Damage()], Timing = new() { DamageDelay = .17f } };
-    private static readonly EnemyAction Enrage = new(40334) { Effects = [Damage(Severity.Lethal)] };
+    private static readonly EnemyAction Enrage = new(40334) { PiercesTankProtection = true, Effects = [Damage(Severity.Lethal)] };
     private readonly FruPositioning? movement;
     private readonly SimWorld world;
     private readonly SimEnemy boss;

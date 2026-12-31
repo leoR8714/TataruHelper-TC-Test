@@ -97,6 +97,7 @@ public static class IncomingDamage
 
     internal static bool IsOutgoingDebuff(ushort id) => id is 860 or 1193 or 1195 or 1203;
 
+    internal static bool HasSelfProtection(SimCharacter target) => HasSelfImmunity(target) || HasSelfFloor(target);
     internal static bool HasSelfImmunity(SimCharacter target) => Invulnerable.Any(id => target.FindStatus(id, target.GameObjectId) != null);
     internal static bool HasSelfFloor(SimCharacter target) => Undying.Any(id => target.FindStatus(id, target.GameObjectId) != null);
     internal static bool SelfProtectionLasts(SimCharacter target, float seconds) =>

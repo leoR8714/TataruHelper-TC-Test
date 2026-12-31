@@ -40,6 +40,7 @@ public sealed record EnemyAction(uint ActionId)
         circleOmens.TryGetValue(actionId, out var growth) ? growth : null;
     public IReadOnlyList<IEnemyActionEffect> Effects { get; init; } = [];
     public TimingSpec Timing { get; init; } = new();
+    internal bool PiercesTankProtection { get; init; }
     internal bool KeepPracticeKnockback { get; init; }
     public bool CaptureActorState { get; init; }
     internal EnemyDamageSourceAuthority? SourceAuthority { get; init; }

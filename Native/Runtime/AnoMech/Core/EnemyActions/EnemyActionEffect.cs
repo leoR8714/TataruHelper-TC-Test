@@ -159,7 +159,21 @@ internal sealed class DamageEffect(VulnSpec vulns, Severity severity, Distributi
             // With a number, HP decides who lives through an ordinary hit; failing the mechanic still kills.
             var number = hitSeverity.Kind != SeverityKind.Harmless ? rankedHit?.Invoke(i, target) ?? numbers : null;
             var spec = hit?.Vulns ?? vulns;
+            var piercing = ctx.Action.PiercesTankProtection || number is { PiercesTankProtection: true };
             var cause = DamageCheck.LethalCause(target, spec, hitSeverity, kind, ctx.Party, checkMitigation: number == null);
+            if (!piercing && cause != null && IncomingDamage.HasSelfProtection(target))
+            {
+                var damage = IncomingDamage.HasSelfImmunity(target) ? 0u : checked(target.Health + target.ConfirmedShieldHp);
+                if (!target.PracticeProtected && ctx.Numbers?.ConfirmsIncomingDamage == true && ctx.World != null)
+                    ctx.TakeConfirmedHealth(ctx.World, target, damage, kind, beforePartyDefense: 0);
+                else
+                {
+                    var applied = damage == 0 || target.Health == 0 ? 0 : target.Health - 1;
+                    ctx.ShowDamage(target, applied, kind);
+                    ctx.TakeHealth(target, applied, kind);
+                }
+                continue;
+            }
             if (!target.PracticeProtected && cause != null && number != null && ctx.Numbers?.ConfirmsIncomingDamage == true && ctx.World != null &&
                 hitSeverity.Kind != SeverityKind.Lethal && spec.TankInvulnerabilityCoversVulnerability && DamageCheck.IsTank(target) &&
                 spec.Vulnerabilities.Any(v => target.HasStatus(v.StatusId)) &&
@@ -173,15 +187,17 @@ internal sealed class DamageEffect(VulnSpec vulns, Severity severity, Distributi
             if (cause == null && number is { } real)
             {
                 var confirmed = ctx.Numbers?.ConfirmsIncomingDamage == true && ctx.World != null;
+                if (piercing) real = real with { PiercesTankProtection = true };
                 var taken = IncomingDamage.Taken(target, real, kind, ctx.DamageRng, out var beforeDefense, ownedDebuffs ?? ctx.Numbers?.EnemyDebuffs(ctx.Caster),
                     (ctx.Numbers?.HpScale(target) ?? 1f) * real.ShareScale(hits.Count), includeShields: !confirmed, numbers: ctx.Numbers, deferHpFloor: ctx.ResolvesProtectionAtImpact);
                 ctx.ShowDamage(target, taken, kind);
-                if (confirmed && !target.PracticeProtected) ctx.TakeConfirmedHealth(ctx.World!, target, taken, kind, beforeDefense);
+                if (confirmed && !target.PracticeProtected) ctx.TakeConfirmedHealth(ctx.World!, target, taken, kind, beforeDefense,
+                    admitTankProtection: !piercing);
                 else ctx.TakeHealth(target, taken, kind);
                 continue;
             }
             ctx.ShowDamage(target, hitSeverity.FlyTextAmount(kills: cause != null), kind);
-            if (cause != null) ctx.Kill(target, Explain(reason, cause));
+            if (cause != null) ctx.Kill(target, Explain(reason, cause), piercing);
         }
     }
 

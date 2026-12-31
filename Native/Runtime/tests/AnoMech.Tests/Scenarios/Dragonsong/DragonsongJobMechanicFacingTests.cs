@@ -85,7 +85,9 @@ public class DragonsongJobMechanicFacingTests
     private static void Gaze(bool death, bool owned, bool manual, bool disabled)
     {
         var at = death ? DragonsongP5DeathOfTheHeavensState.GazeAt : DragonsongP2SanctityOfTheWardState.GazeAt;
-        var target = death ? DragonsongConstants.Bearing(0, DragonsongP5DeathOfTheHeavensState.ThordanRadius) : Vector3.Zero;
+        Vector3 GazeSource(SimWorld world) => death
+            ? DragonsongConstants.Bearing(0, DragonsongP5DeathOfTheHeavensState.ThordanRadius)
+            : world.Children.OfType<SimEnemy>().First(e => e.BNpcBaseId == DragonsongConstants.BNpcBaseId.KingThordan).Position;
         Recorder? recorder = null;
         SimCharacter? player = null, healer = null;
         var run = ScenarioRun.Execute(death ? typeof(DragonsongP5DeathOfTheHeavensScenario) : typeof(DragonsongP2SanctityOfTheWardScenario), 0, 2026, new()
@@ -97,6 +99,7 @@ public class DragonsongJobMechanicFacingTests
                 player = world.Party.Player!;
                 var npc = (SimPartyNpc)world.Party.Get(PartyRole.ShieldHealer)!;
                 healer = npc;
+                var target = GazeSource(world);
                 recorder = Inject(world, death ? "P5" : "P2", owned, manual, disabled, player, npc,
                     player.Placement().Face(target).Rotation, npc.Placement().Face(target).Rotation);
             }),
