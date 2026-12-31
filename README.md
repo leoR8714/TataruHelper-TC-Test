@@ -4,7 +4,7 @@
 
 繁中版 FF14 練習外掛，用來在旅館單人/多人練習絕龍詩與絕伊甸。 
 
-這只是Dalamud plusin，必須搭配繁中適配塔塔露幫手Console使用。 
+這只是 Dalamud plugin，必須搭配 [Releases](https://github.com/leoR8714/TataruHelper-TC-Test/releases) 內的繁中適配塔塔露幫手 Console 使用。 
 
 ## 使用網址安裝
 
