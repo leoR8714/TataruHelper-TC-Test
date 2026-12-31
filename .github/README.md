@@ -1,90 +1,39 @@
-# 塔塔露帮手 1.0.4
+# 塔塔露幫手｜繁中版（原始碼分支）
 
-**[下载 Windows 完整包 · 1.0.4](https://github.com/florence130/Moniqi.Practice/releases/download/v1.0.4.0/Moniqi-Practice-Windows.zip)**　·　[更新说明](https://github.com/florence130/Moniqi.Practice/releases/tag/v1.0.4.0)　·　[使用手册](../Tools/PracticeConsole/首次使用.txt)　·　[反馈问题](https://github.com/florence130/Moniqi.Practice/issues)
+**[下載繁中控制台 · Releases（1.0.6.2）](https://github.com/leoR8714/TataruHelper-TC-Test/releases)**　·　[插件庫分支（`main`）](https://github.com/leoR8714/TataruHelper-TC-Test/tree/main)　·　[修改記錄](../修改記錄.md)　·　[工程驗證紀錄](../Sources/DEVELOPMENT-HANDOFF.md)
 
-如果你使用自己的橙月配置，可以在卫月中添加下方仓库，安装「塔塔露帮手」。练习时请同时打开控制台。
-https://raw.githubusercontent.com/florence130/Moniqi.Practice/updates/dalamud-repo-soil.json
+本分支存放 **塔塔露幫手｜繁中版** 的完整原始碼。編譯後的插件包與 Dalamud 自訂插件庫位於 [`main` 分支](https://github.com/leoR8714/TataruHelper-TC-Test/tree/main)，桌面控制台則提供於 [Releases](https://github.com/leoR8714/TataruHelper-TC-Test/releases)。
 
-**12 月 22 日更新**　联机可以直接创建房间，队友输入 6 位邀请码即可加入。改进了倒数同步、技能回放和重连。开战倒数可选 5～30 秒，默认 15 秒，开始时会播放提示音。
+> 目前插件版本：`1.0.6.15`　·　繁中桌面控制台版本：`1.0.6.2`
 
-手动加库时，请只启用上面的橙月仓库，停用塔塔露帮手的蓝月仓库。启动器 `3.1.1.0` 与卫月框架分开编号。如果提示官方新文件尚未适配，请先检查帮手更新。暂时没有新版时可使用蓝月登录，无需反复重装。
+## 安裝與使用方式
 
-**从旧版更新**　请先退出练习和房间。1.0.3.2 可在「消息中心」点「立即更新」。1.0.3.1 及更早版本请将 Windows 完整包解压到新目录，运行 `MoniqiConsole.exe`。原有设置和龙诗进度可保留。联机前请全队更新并重启游戏。
+1. **安裝插件**
+   - 開啟繁中 Dalamud 設定，找到「自訂插件庫／Custom Plugin Repositories」。
+   - 新增以下網址、啟用並儲存設定：
+     ```text
+     https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/pluginmaster.json
+     ```
+   - 開啟插件安裝器，搜尋並安裝 **塔塔露幫手**。
+2. **下載並執行桌面控制台**
+   - 前往 [Releases](https://github.com/leoR8714/TataruHelper-TC-Test/releases) 下載 `TataruHelper-TC-Console-1.0.6.2.zip` 並解壓至獨立資料夾（內附 `首次使用.txt`）。
+   - 執行 `MoniqiConsole.exe`（繁中適配版控制台必須搭配上述插件使用）。
+3. **開始練習**
+   - 進入遊戲內的旅館房間。
+   - 透過桌面控制台或遊戲內指令 `/tataruhelper` 選擇副本、起始階段或單一機制練習，支援單人與多人聯機房間。
+   - **絕龍詩（Lv.90）**：支援 **莫古力/子言** 與 **TUUF**。
+   - **絕伊甸（Lv.100）**：支援 **國服野隊** 與 **日野**。
+   - **木人練習場**：支援 Lv.90 / Lv.100 練習。
+   - 結束後返回旅館即可還原角色狀態。
 
-**绝伊甸**　按 MMW 攻略组和莫古力攻略调整站位与判定。P1 双竖排，P2 正六芒星顺时针 30° 起跑，白镜按 H1、D3、D4、H2 引导。P3 人群车头，P4 翻花绳 17Y，P5 人群无脑塔、近一奶左远右。修复 P1、P2.5 击退和 P3 回返火圈。
+## 注意事項
 
-**队友与职业**　调整近战预站位和追击、治疗和复活、换坦与龙诗 P2 开场挑衅。修复学者秘策接鼓舞和展开、应急战术、开战后的以太超流、占星地星引爆及四坦盾姿与退避。木人练习新增 90 级装等 605 的五种布局。
+- 本工具為非官方第三方練習工具，僅供私人測試與機制熟悉使用，請自行評估遊戲規則與帳號風險。
+- 副本機制、技能手感、時間軸與傷害數值可能與正式副本存在差異。
+- 遊戲版本更新後，請先確認插件與客戶端版本是否相符再行載入。
 
-塔塔露帮手是一款基于卫月框架和 [AnoMech](https://github.com/anomek/AnoMech) 开发的 FF14 国服副本练习工具。进了旅馆房间，就能用熟悉的游戏界面和技能栏练习**绝龙诗、绝伊甸**，也可以去**木人练习场**打循环。
+## 開源授權與致謝
 
-比如今晚开荒龙诗 P3，想提前熟悉自己的站位，直接选 **P3 尼德霍格** 就能开练。一个人可以练，喊上两三个队友也行，剩下的位置由塔塔露 AI 补齐。
-
-## 使用前请留意
-
-- 这是非官方第三方工具。使用前请了解游戏规则和账号风险。副本机制、技能手感和伤害数值可能与正式副本有差异。
-- 游戏更新后，请先检查帮手是否已适配。版本不匹配时继续使用旧插件，可能导致卫月或游戏崩溃。
-- **蓝月登录** 和 **橙月登录** 会打开对应的启动器。请在启动器里登录自己的游戏账号，无需把密码交给帮手。进入游戏可能消耗游戏时长。
-- 请避免公开直播练习过程，也请遵守各社区对第三方工具的规定。发截图反馈问题时，请遮住角色名、房间邀请码和个人配置。
-
-## 第一次使用
-
-1. 点页面顶部的 **下载 Windows 完整包**，将 `Moniqi-Practice-Windows.zip` 全部解压到一个新文件夹。打开 `MoniqiConsole.exe`，保留旁边的 `tataruhelper.zip` 和 `tataruhelper-soil.zip`，由控制台自动选择插件。
-2. 在控制台左侧点 **环境设置**，确认游戏路径指向国服安装目录下的 `game\ffxiv_dx11.exe`。更新源留空，点 **一键检查更新**。首次安装会按需下载配套卫月、运行时和国服启动器，已校验通过的组件会直接复用。
-3. 选择 **蓝月登录** 或 **橙月登录**，登录角色并进入旅馆房间。等控制台右上角显示 **已连接**。
-4. 在 **副本练习** 里选择副本，将 **入口分组** 设为 **阶段开场**，选好 **起始阶段** 后点 **进入场地**。使用塔塔露 AI 时，小队阵容建议选 **推荐**。
-5. 如果进场后显示 **准备中**，在游戏聊天框输入 `/tataruhelper`，选好起点并点 **确认起点并就位**。单人也可在桌面点 **开始练习**。就位后点 **开始倒计时**，可选 5～30 秒，默认 15 秒，木人练习直接开始。
-
-## 练机制、打循环、看战绩
-
-团灭后会自动回到你选的开场，等你重新倒计时。还没打完就想重来，可以在游戏面板里点 **返回所选开场**。
-
-- **再跑一次相同的点名**　回到桌面控制台，在 **副本练习** 里点 **锁定本轮**。跑熟了，点 **换点名** 试试另一组。
-- **练自己的职业**　绝龙诗同步到 90 级，绝伊甸同步到 100 级。帮手按副本等级模拟技能和伤害，支持手动操作 21 个标准战斗职业。AI 可选职业以控制台为准。
-- **复盘刚才那一把**　在 **战绩历史** 里选中一局，查看八人的输出。点 **战斗记录** 可以按时间查看本局事件。
-
-## 和队友一起练
-
-全队更新到相同版本，重启游戏并各自进入旅馆。打开 **联机房间**，可以自选昵称，留空会随机生成。
-
-1. **房主** 点 **创建房间**，把 6 位邀请码私发给可信队友。默认通过第三方中继转发，无需填写 IP 和端口。
-2. **队员** 输入 6 位邀请码，点 **加入房间**。房主重建房间后，请使用新码。
-3. 各自确认职业并锁定站位。房主选好副本和阶段，点 **全队入场**。到齐后由房主在游戏里选择倒数秒数并开始。
-
-需要直连时再展开 **高级选项**。直连流量未加密，直连邀请码包含房主的地址和端口。
-
-## 更新和常用设置
-
-<details>
-<summary><strong>已经装过旧版，怎么更新？</strong></summary>
-
-1.0.3.2 可在消息中心更新到 1.0.4.0。更早版本或出现「发布包文件路径无效」时请使用 **Windows 完整包**。安装后确认控制台显示 **v1.0.4**，再重启练习客户端。
-
-无需删除原有设置和龙诗进度。遇到问题可在控制台 **错误报告** 或游戏内 **最近错误** 查看错误码和处理建议，点 **复制错误报告** 后自行反馈。
-
-</details>
-
-<details>
-<summary><strong>怎么让 Cactbot 报点、显示时间轴？</strong></summary>
-
-1. 在本机 ACT 的 OverlayPlugin 中开启 WebSocket 服务，准备好 Cactbot 的 `raidboss` 悬浮窗。
-2. 回到帮手的 **环境设置**，核对 **ACT WebSocket 地址**。默认是 `ws://127.0.0.1:10501/ws`，端口以 ACT 实际显示为准。
-3. 勾选 **Cactbot 语音播报** 和 **同步时间轴**，点 **重载 cactbot**。在 `raidboss` 里开启音频和语音，进一局练习确认时间轴和声音。
-
-</details>
-
-<details>
-<summary><strong>怎么在 ACT 悬浮窗里看练习 DPS？</strong></summary>
-
-1. 在帮手的 **环境设置** 里勾选 **同步练习 DPS**，样式先选 `bars`，点 **复制地址**。
-2. 在 ACT 的 OverlayPlugin 里新建 `MiniParse` 悬浮窗，把地址粘到 URL 栏并重载。
-3. 回到帮手点 **预览测试**。看到 25 秒的示例数据，就可以进场试了。
-
-练习数据不会写入 ACT 主表。`bars` 和 `compact` 在本机显示，在线样式可能读取练习名和伤害数据。
-
-</details>
-
-## 开源与致谢
-
-副本模拟部分基于 Anomek 的 [AnoMech](https://github.com/anomek/AnoMech) 修改，原始提交为 `5d5dce2309efafae0338099e17f0fd5007eddf04`。[修改后的源码](../Native/Runtime) 以 [AGPL-3.0-or-later](../Native/Runtime/LICENSE.md) 许可发布，插件包内保留了上游许可和署名。
-
-[第三方组件声明](../Tools/PracticeConsole/THIRD-PARTY-NOTICES.txt)　·　[构建与开发文档](../README.md)　·　[验证记录](../Sources/DEVELOPMENT-HANDOFF.md)　·　[插件索引](https://raw.githubusercontent.com/florence130/Moniqi.Practice/updates/dalamud-repo.json)
+- 副本模擬核心基於 Anomek 的 [AnoMech](https://github.com/anomek/AnoMech) 修改（原始提交 `5d5dce2309efafae0338099e17f0fd5007eddf04`），[修改後原始碼](../Native/Runtime) 依 [AGPL-3.0-or-later](../Native/Runtime/LICENSE.md) 授權發布。
+- 上游移植來源：[florence130/Moniqi.Practice](https://github.com/florence130/Moniqi.Practice)。
+- [第三方組件聲明](../Tools/PracticeConsole/THIRD-PARTY-NOTICES.txt)　·　[開發與建置說明](../README.md)　·　[Sources 資料目錄說明](../Sources/README.md)
