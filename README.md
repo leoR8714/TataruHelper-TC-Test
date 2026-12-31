@@ -29,3 +29,12 @@ https://raw.githubusercontent.com/leoR8714/TataruHelper-TC-Test/main/pluginmaste
 這是非官方第三方工具。
 
 副本機制、技能手感和傷害數值可能與正式副本有差異。遊戲更新後，請先確認此外掛版本與遊戲版本相符。
+
+## 授權條款與原始碼
+
+- 插件核心（`tataruhelper.dll`）基於 AnoMech 與 Moniqi.Practice，依 **GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)** 授權（完整授權條款見 [LICENSE](LICENSE)）。
+- 繁中版完整修改後原始碼位於本倉庫的 [`source` 分支](https://github.com/leoR8714/TataruHelper-TC-Test/tree/source)（各版本變更紀錄詳見 `source` 分支之 `修改記錄.md`）。
+- 上游來源：
+  - [anomek/AnoMech](https://github.com/anomek/AnoMech)（AGPL-3.0-or-later）
+  - [florence130/Moniqi.Practice](https://github.com/florence130/Moniqi.Practice)
+- 第三方依賴授權：XIVInTheShell、NAudio.Core、NAudio.WinMM、NVorbis 為 MIT；BossModAdapter 為 BSD-3-Clause。
