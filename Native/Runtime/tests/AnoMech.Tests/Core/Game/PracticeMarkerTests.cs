@@ -527,6 +527,53 @@ public sealed class PracticeMarkerTests
     }
 
     [Test]
+    public void DisablingAutomaticMarksClearsOnlyOwnedSignsAndKeepsAssignmentAndWaymarks()
+    {
+        using var p = new Practice();
+        p.Prepare();
+        var game = p.Game;
+        var party = game.World.Party;
+        var bots = party.AllMembers().OfType<SimPartyNpc>().Take(2).ToArray();
+        var player = game.Player!;
+        var field = p.Client.Waymarks.Visible.ToDictionary();
+        var adapter = new GameRuntimeControlAdapter(game, new DutyRegistry());
+        void Set(bool enabled)
+        {
+            ControlOutcome? result = null;
+            adapter.Begin(new() { action = "setAutomaticMarks", enabled = enabled }, value => result = value);
+            Assert.That(result?.Succeeded, Is.True, result?.Message);
+            Assert.That(Plugin.Config.AutomaticMarks, Is.EqualTo(enabled));
+        }
+
+        Assert.That(Plugin.Config.AutomaticMarks, Is.True);
+        Assert.That(game.TryToggleSign(Sign.Square, player.GameObjectId.Id), Is.True);
+        party.Mark(Sign.Attack1, bots[0]);
+        Assert.That(party.TryMarkUnassigned(Sign.Attack2, bots[1], new object()), Is.True);
+        Assert.That(party.HasMark(Sign.Attack1, bots[0]), Is.True);
+        int assignments = 0;
+        new AiManager(game.World).Automarker(.1f, () =>
+        {
+            ++assignments;
+            return new() { [player.Role] = Sign.Attack7 };
+        });
+        Set(false);
+        Assert.That(party.HasMark(Sign.Attack1, bots[0]), Is.False);
+        Assert.That(party.HasMark(Sign.Attack2, bots[1]), Is.False);
+        var count = p.Client.Timeline.Rows.Count;
+        game.Events.Tick(.2f);
+        party.Mark(Sign.Circle, player);
+        Assert.That(party.TryMarkUnassigned(Sign.Attack2, bots[1], new object()), Is.False);
+        Assert.That(assignments, Is.EqualTo(1));
+        Assert.That(p.Client.Timeline.Rows.Skip(count).Any(r => r["id"] == "0x1F6"), Is.False);
+        Assert.That(party.HasMark(Sign.Square, player), Is.True);
+        Assert.That(game.TryToggleSign(Sign.Triangle, bots[0].GameObjectId.Id), Is.True);
+        Set(true);
+        Assert.That(party.TryMarkUnassigned(Sign.Attack2, bots[1], new object()), Is.True);
+        Assert.That(party.HasMark(Sign.Triangle, bots[0]), Is.True);
+        Assert.That(p.Client.Waymarks.Visible, Is.EquivalentTo(field));
+    }
+
+    [Test]
     public void TargetableTrainingDummyIsSignableButAnOldTargetCannotBeReused()
     {
         using var p = new Practice();

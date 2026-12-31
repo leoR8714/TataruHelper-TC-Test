@@ -299,7 +299,29 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 Plugin.Config.SaveAiBonuses(command.aiBonuses);
             }
             Revision++;
-            callback(new(true, $"已儲存 AI 設定，DPS +{Plugin.Config.AiDamageBonusPercent}%，治療量 +{Plugin.Config.AiHealingBonusPercent}%，治療優先級 {Plugin.Config.AiHealingPriority} 檔。"));
+            callback(new(true, $"已儲存 AI 設定，DPS +{Plugin.Config.AiDamageBonusPercent}%，治療量 +{Plugin.Config.AiHealingBonusPercent}%，全局減傷 {Plugin.Config.AiTankReductionPercent}%，治療優先級 {Plugin.Config.AiHealingPriority} 檔。"));
+            return;
+        }
+        if (command.action == "setAutomaticMarks")
+        {
+            if (Plugin.Multiplayer is { InSession: true } marksRoom && (!CanManageRooms || !marksRoom.CanSetRoomAiBonuses))
+                throw new InvalidOperationException("聯機自動標記僅限已連線的房主設定。");
+            var previous = Plugin.Config.AutomaticMarks;
+            Plugin.Config.AutomaticMarks = command.enabled;
+            try { Plugin.Config.Save(); }
+            catch
+            {
+                Plugin.Config.AutomaticMarks = previous;
+                throw;
+            }
+            if (!command.enabled) game.World.Party.ClearAutomaticMarks();
+            if (Plugin.Multiplayer is { InSession: true, IsHost: true } marksHost)
+            {
+                marksHost.Session.AutomaticMarks = command.enabled;
+                marksHost.BroadcastLobbyState();
+            }
+            Revision++;
+            callback(new(true, command.enabled ? "副本自動目標標記已開啟" : "副本自動目標標記已關閉"));
             return;
         }
         if (command.action == "setInvincible" && Plugin.Multiplayer is { InSession: true } protectionRoom)
@@ -314,7 +336,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         {
             var personal = command.action == "setPracticeOptions" ||
                 command.action == "setTeaching" && Plugin.Game.Mode == SessionMode.Host;
-            var shared = command.action == "setCasterMobileCast" && connectedRoom.CanSetRoomAiBonuses;
+            var shared = (command.action is "setCasterMobileCast" or "setAutomaticMarks") && connectedRoom.CanSetRoomAiBonuses;
             if (!personal && !shared) throw new InvalidOperationException("此操作需要房主權限或目前房間不支援。");
         }
         if (command.action is ("enter" or "start" or "jump" or "restart") && NativePetRetirementState.Capture().BlockReason is { } retirementBlock)
@@ -860,7 +882,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         bool playingCards = CardRoomActive?.Invoke() == true;
         var entryBlock = playingCards ? "請先在遊戲大廳離開鬥地主牌室，再進行練習。" :
             retirements.BlockReason ?? (game.Zone == null ? zone.StartBlockedReason(out _) ?? "" : "");
-        var capabilities = new List<string> { "command.leave", "command.setInvincible", "command.setCasterMobileCast", "command.setPracticeOptions" };
+        var capabilities = new List<string> { "command.leave", "command.setInvincible", "command.setCasterMobileCast", "command.setAutomaticMarks", "command.setPracticeOptions" };
         if (completed == null && WorldReady() && game.Mode == SessionMode.Local && (game.ActiveScenario != null || game.Opening != null)) capabilities.Add("command.reset");
         if (WorldReady() && (game.Mode == SessionMode.Local || game.Mode == SessionMode.Host)) capabilities.Add("command.setTeaching");
         if (completed == null && game.CanSetRetrySeed) capabilities.Add("command.setRetrySeed");
@@ -917,7 +939,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         if (game.CountingDown) capabilities.Add(ControlContract.CountingDown);
         else if (game.Opening != null) capabilities.Add(ControlContract.WaitingForPull);
         capabilities.AddRange([ControlContract.BriefingFeature, ControlContract.LastRunFeature, ControlContract.LimitBreakControlFeature,
-            ControlContract.DragonsongTargetsFeature, "command.setBriefing"]);
+            ControlContract.DragonsongTargetsFeature, ControlContract.PartyAssistsFeature, "command.setBriefing"]);
         var canAdjustLb = WorldReady() && game.Mode != SessionMode.Peer && (Plugin.Multiplayer?.InSession != true || Plugin.Multiplayer.IsHost)
             || Plugin.Multiplayer is { InSession: true } lbRoom && lbRoom.CanAdjustLimitBreak;
         if (canAdjustLb) capabilities.Add("command.setLimitBreak");
@@ -927,6 +949,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         if (aiBonuses != null)
         {
             capabilities.Add(ControlContract.AiBonusesFeature);
+            capabilities.Add(ControlContract.GlobalReductionFeature);
             capabilities.Add("command.setAiPresentation");
             aiBonuses.muteVoices = Plugin.Config.MuteAiVoices;
             if (Plugin.Multiplayer?.InSession != true || CanManageRooms && Plugin.Multiplayer.CanSetRoomAiBonuses)
@@ -952,7 +975,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 if (mp.CanProtectMySeat) capabilities.Add("command.setInvincible");
                 capabilities.Add("command.setAiBonuses");
                 if (mp.IsHost && WorldReady()) capabilities.Add("command.setTeaching");
-                if (mp.CanSetRoomAiBonuses) capabilities.Add("command.setCasterMobileCast");
+                if (mp.CanSetRoomAiBonuses) capabilities.AddRange(["command.setCasterMobileCast", "command.setAutomaticMarks"]);
                 if (RoomLobbyReady(mp))
                 {
                     capabilities.Add("command.roomAlias");
@@ -1017,6 +1040,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
             teachingEnabled = game.World.Teaching.Enabled, playerAiEnabled = mp?.InSession == true ? mp.DebugBotControlled : combat?.PlayerAiEnabled == true,
             playerAiStatus = mp?.InSession == true ? !mp.OwnAiConfirmed ? "同步中" : mp.DebugBotControlled ? "已開啟" : "已關閉" : combat?.PlayerAiStatus ?? "不可用",
             casterMobileCast = Plugin.Config?.CasterAiMobileCast ?? true,
+            automaticMarks = SimParty.AutomaticMarksEnabled,
             practiceOptions = new PracticeOptionsSnapshot
             {
                 suppressBgm = Plugin.Config?.SuppressBgm ?? false,

@@ -447,20 +447,29 @@ public sealed partial class SimParty : ISimObject
         foreach (var member in AllMembers()) member.ActorControl.SetInCombat(inCombat);
     }
 
+    internal static bool AutomaticMarksEnabled => Plugin.Multiplayer is { InSession: true } room
+        ? room.Session.AutomaticMarks : Plugin.Config?.AutomaticMarks != false;
+
     // Automatic assignments set a sign. Only a player's second press toggles it off.
     internal bool ToggleMark(Sign sign, IBattleCharaProxy target, uint? placedBy = null)
         => SetMark(sign, target, toggle: true, placedBy);
 
     public void Mark(Sign sign, SimCharacter target)
     {
-        if (Player != null && target.Proxy is { } proxy) SetMark(sign, proxy, toggle: false);
+        if (Player != null && target.Proxy is { } proxy) SetMark(sign, proxy, toggle: false, owner: this);
     }
 
     internal bool TryMarkUnassigned(Sign sign, SimCharacter member, object owner)
     {
-        if (!Natives.BattleCharas.LocalPlayer.Exists || !member.IsAlive() || member.Proxy is not { } target ||
+        if (!AutomaticMarksEnabled || !Natives.BattleCharas.LocalPlayer.Exists || !member.IsAlive() || member.Proxy is not { } target ||
             signs.ContainsKey(sign) || signs.Values.Any(mark => mark.Id == target.GameObjectId.Id)) return false;
         return SetMark(sign, target, false, owner: owner);
+    }
+
+    internal void ClearAutomaticMarks()
+    {
+        foreach (var sign in signs.Where(pair => pair.Value.Owner != null).Select(pair => pair.Key).ToArray())
+            ClearMark(sign);
     }
 
     internal void ClearOwnedMarks(object owner)
@@ -475,6 +484,7 @@ public sealed partial class SimParty : ISimObject
 
     private bool SetMark(Sign sign, IBattleCharaProxy target, bool toggle, uint? placedBy = null, object? owner = null)
     {
+        if (owner != null && !AutomaticMarksEnabled) return false;
         if (!Enum.IsDefined(sign) || !Natives.BattleCharas.LocalPlayer.Exists || !target.Exists ||
             target.EntityId is 0 or 0xE0000000) return false;
         var id = target.GameObjectId;

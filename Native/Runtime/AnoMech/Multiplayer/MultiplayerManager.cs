@@ -378,7 +378,11 @@ public sealed partial class MultiplayerManager : IDisposable
         RelayUrl = relayUrl;
         relayAccessToken = IsLan || Embedded.IsRunning || projectRoom ? null : Plugin.Config.TokenForRelay(relayUrl);
         localCombatClients.Clear();
-        Session = new MultiplayerSession { HostId = MyPeerId, ScenarioIndex = IsLan || Embedded.IsRunning || projectRoom ? ProjectRoomDuty.All[0].WireId : -1 };
+        Session = new MultiplayerSession
+        {
+            HostId = MyPeerId, ScenarioIndex = IsLan || Embedded.IsRunning || projectRoom ? ProjectRoomDuty.All[0].WireId : -1,
+            AiBonuses = Plugin.Config.ReadAiBonuses(), AutomaticMarks = Plugin.Config.AutomaticMarks,
+        };
         OpenStream(host: true);
         Session.Names[MyPeerId] = DisplayName;
         Session.Jobs[MyPeerId] = LocalClassJob;

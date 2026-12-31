@@ -26,6 +26,7 @@ public sealed class DragonsongP3WheelTests
             Fake.BattleCharas.Player.ClassJob = 25;
             DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => Game.Events.Elapsed));
             DalamudServices.Install(nameof(Plugin.Config), new Configuration { DragonsongRealDamage = true });
+            Plugin.Config.AiTankReductionPercent = 0; // Measure the unassisted retail baseline.
             DalamudServices.Install(nameof(Plugin.Game), Game);
             var scenario = new DragonsongP3DiveFromGraceScenario();
             Game.ZoneIn(scenario.Phase.Zone, SessionMode.Local);

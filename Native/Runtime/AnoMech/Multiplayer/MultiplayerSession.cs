@@ -24,6 +24,7 @@ public sealed class MultiplayerSession
     internal HashSet<Guid> ProtectedPlayers { get; private set; } = new();
     internal bool Protects(PartyRole role) =>
         !ClaimedBy.TryGetValue(role, out var peer) || peer == HostId ? Invincible : ProtectedPlayers.Contains(peer);
+    internal bool AutomaticMarks { get; set; } = true;
     public bool Started { get; set; }
 
     // Indices into Game.Catalog.Scenarios and that scenario's AiStrats/WaymarkPresets; -1 = the host
@@ -59,10 +60,13 @@ public sealed class MultiplayerSession
             : RoomAlias.FromPeer(kv.Value, trustedHost ? Builds.GetValueOrDefault(kv.Key) : null));
         Jobs = (msg.Jobs ?? new()).Take(NetGuard.MaxSessionPeers).ToDictionary(kv => kv.Key, kv => NetGuard.ClassJob(kv.Value));
         DebugBots = NetGuard.Cap(msg.DebugBots, NetGuard.MaxSessionPeers).ToHashSet();
+        AutomaticMarks = msg.AutomaticMarks ?? true;
         AiBonuses = msg.AiDamageBonusPercent is int damage && msg.AiHealingBonusPercent is int healing &&
             AiBonusSettings.InRange(damage) && AiBonusSettings.InRange(healing) &&
             msg.AiHealingPriority is >= 0 and <= AiBonusSettings.MaxPriority
             ? new AiBonusSettings { damagePercent = damage, healingPercent = healing,
+                tankReductionPercent = msg.AiTankReductionPercent is int reduction && AiBonusSettings.InRange(reduction)
+                    ? reduction : AiBonusSettings.DefaultTankReduction,
                 healingPriority = msg.AiHealingPriority, autoStop = msg.AiAutoStop } : null;
         Invincible = msg.Invincible;
         ProtectedPlayers = NetGuard.Cap(msg.ProtectedPlayers, NetGuard.MaxSessionPeers)
@@ -86,6 +90,8 @@ public sealed class MultiplayerSession
             LocalPreview = HostId == Guid.Empty,
             AiDamageBonusPercent = AiBonuses?.damagePercent,
             AiHealingBonusPercent = AiBonuses?.healingPercent,
+            AiTankReductionPercent = AiBonuses?.tankReductionPercent,
+            AutomaticMarks = AutomaticMarks,
             AiHealingPriority = AiBonuses?.healingPriority ?? 0,
             AiAutoStop = AiBonuses?.autoStop == true,
             Invincible = Invincible,

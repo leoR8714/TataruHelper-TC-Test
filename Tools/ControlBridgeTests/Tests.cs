@@ -128,7 +128,9 @@ public class ControlBridgeTests
         public PracticeJobSnapshot PracticeJob = new();
         public string State = "ready";
         public TeachingFrame? Lesson;
-        public bool CasterMobileCast = true; public LimitBreakSnapshot LimitBreak = new() { currentUnits = 20000, barUnits = 10000, barCount = 3, filledBars = 2, locked = false, reserveForPlayer = false, canAdjust = true };
+        public bool CasterMobileCast = true; public bool AutomaticMarks = true;
+        public AiBonusSettings AiBonuses = new() { damagePercent = 2, healingPercent = 15, tankReductionPercent = 10 };
+        public LimitBreakSnapshot LimitBreak = new() { currentUnits = 20000, barUnits = 10000, barCount = 3, filledBars = 2, locked = false, reserveForPlayer = false, canAdjust = true };
         public PracticeOptionsSnapshot PracticeOptions = new() { slidecastWindow = 0.5f, tankMitigation = true, safeMode = true, openOnInn = true, lastSeed = 2026 };
         public int Begins;
         public int Captures, Ticks;
@@ -148,7 +150,8 @@ public class ControlBridgeTests
             if (FailCapture || FailAfterBegin && Begins != 0) throw new InvalidOperationException("lost observation");
             return new() { state = State, practiceJob=PracticeJob, loggedIn = true, capabilities = Capabilities, room = Room,
                 briefingEnabled = true, lastRun = new LastRunSnapshot { rows = [new LastRunRow { damage = 5000000000L }] },
-                casterMobileCast = CasterMobileCast, limitBreak = LimitBreak.Copy(),
+                casterMobileCast = CasterMobileCast, automaticMarks = AutomaticMarks, aiBonuses = AiBonuses.Copy(),
+                limitBreak = LimitBreak.Copy(),
                 practiceOptions = PracticeOptions.Copy(),
                 teachingEnabled = Lesson != null, teaching = Lesson, duties = Lesson == null ? [] :
                     [new DutyInfo { phases = [new PhaseInfo { id = "opening", strategy = "test strategy" }] }] };
@@ -264,6 +267,51 @@ public class ControlBridgeTests
         Assert.That(updated.snapshot.casterMobileCast, Is.False);
         var legacyStatus = legacy.Process(new() { requestId = Guid.NewGuid().ToString(), operation = "status", session = legacyHello.session });
         Assert.That(legacyStatus.snapshot.casterMobileCast, Is.Null);
+    }
+
+    [Test]
+    public void PartyAssistsNegotiationHidesMarksAndReductionFromOlderConsoles()
+    {
+        adapter.Capabilities = ["command.setAutomaticMarks", "command.setAiBonuses"];
+        adapter.CompleteImmediately = true;
+        runtime.Tick();
+        var legacy = runtime.OpenConnection();
+        var legacyHello = legacy.Process(new() { requestId = Guid.NewGuid().ToString(), operation = "hello" });
+        Assert.That(legacyHello.snapshot.automaticMarks, Is.Null);
+        Assert.That(legacyHello.snapshot.aiBonuses?.tankReductionPercent, Is.Null);
+        var negotiated = connection.Process(new()
+        {
+            requestId = Guid.NewGuid().ToString(),
+            operation = "status",
+            session = hello.session,
+            queryCommandId = ControlContract.PartyAssistsFeature
+        });
+        Assert.That(negotiated.snapshot.automaticMarks, Is.True);
+        Assert.That(negotiated.snapshot.aiBonuses?.tankReductionPercent, Is.EqualTo(10));
+        var toggleId = Guid.NewGuid().ToString();
+        var queued = connection.Process(new()
+        {
+            requestId = toggleId,
+            session = hello.session,
+            operation = "command",
+            command = new()
+            {
+                action = "setAutomaticMarks",
+                enabled = false,
+                runtimeId = negotiated.snapshot.runtimeId,
+                expectedGeneration = negotiated.snapshot.generation
+            }
+        });
+        Assert.That(queued.receipt.status, Is.EqualTo("queued"));
+        adapter.AutomaticMarks = false;
+        runtime.Tick();
+        Assert.That(adapter.LastCommand!.action, Is.EqualTo("setAutomaticMarks"));
+        Assert.That(adapter.LastCommand.enabled, Is.False);
+        var updated = connection.Process(new() { requestId = Guid.NewGuid().ToString(), operation = "status", session = hello.session });
+        Assert.That(updated.snapshot.automaticMarks, Is.False);
+        var legacyStatus = legacy.Process(new() { requestId = Guid.NewGuid().ToString(), operation = "status", session = legacyHello.session });
+        Assert.That(legacyStatus.snapshot.automaticMarks, Is.Null);
+        Assert.That(legacyStatus.snapshot.aiBonuses?.tankReductionPercent, Is.Null);
     }
 
     [TestCase("dragonsong", 987654)]

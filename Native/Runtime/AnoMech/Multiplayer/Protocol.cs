@@ -184,6 +184,8 @@ public sealed record LobbyStateMessage(
     // Zero is a deliberate setting. Older hosts omit both fields.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? AiDamageBonusPercent { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? AiHealingBonusPercent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? AiTankReductionPercent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? AutomaticMarks { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int AiHealingPriority { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AiAutoStop { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Invincible { get; init; }

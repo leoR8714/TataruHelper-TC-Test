@@ -197,7 +197,8 @@ public sealed class FruEncounterMechanicsTests
             Assert.That(member.FindStatus(4372)?.RemainingTime, Is.InRange(177f, 179f));
             Assert.That(numbers.PartyDamageDivisor(member, boss, 9), Is.EqualTo(10));
             var fourShare = member is ISimPartyMember seat && seat.Role.IsTank() ? 74_050 : 117_019;
-            Assert.That(1_000_000 - member.Health, Is.InRange(fourShare * 1.25, fourShare * 1.41));
+            var reduced = 1 - Plugin.Config.AiTankReductionPercent / 100d;
+            Assert.That(1_000_000 - member.Health, Is.InRange(fourShare * 1.25 * reduced, fourShare * 1.41 * reduced));
         }
         Assert.That(party.Skip(3).Any(m => m.HasStatus(4372)), Is.False);
         Stack(0, 1, 2, 3);

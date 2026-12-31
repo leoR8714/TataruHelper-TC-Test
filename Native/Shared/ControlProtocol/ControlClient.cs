@@ -111,6 +111,7 @@ namespace Moniqi.Control.Transport
                 dutyId = s.dutyId, phaseId = s.phaseId, elapsed = s.elapsed, invincible = s.invincible, speed = s.speed, playerRoleOverride = s.playerRoleOverride,
                 raidboss = s.raidboss?.Copy(), cues = s.cues?.Copy(), teaching = s.teaching?.Copy(), teachingEnabled = s.teachingEnabled,
                 playerAiEnabled = s.playerAiEnabled, playerAiStatus = s.playerAiStatus, casterMobileCast = s.casterMobileCast,
+                automaticMarks = s.automaticMarks,
                 briefingEnabled = s.briefingEnabled, lastRun = s.lastRun?.Copy(), practiceOptions = s.practiceOptions?.Copy(),
                 capabilities = (s.capabilities ?? new string[0]).ToArray(), issues = (s.issues ?? new string[0]).ToArray(),
                 npcPresets = (s.npcPresets ?? new NpcPresetInfo[0]).Where(p => p != null).Select(p => new NpcPresetInfo {

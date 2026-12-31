@@ -113,7 +113,7 @@ public static class IncomingDamage
         if (!hit.PiercesTankProtection && active.Any(id => Invulnerable.Contains(id) || GivesHpFloor(id)) ||
             target.ResurrectionProtection is { IsActive: true } protection && protection.RemainingTime > seconds) return 0;
         var debuffs = caster.ActiveStatusSnapshot.Where(s => s.RemainingTime > seconds).Select(s => s.StatusId);
-        var amount = hit.BeforeMitigation(target, 1, seconds);
+        var amount = GlobalDamageReduction.Adjust(target, hit, hit.BeforeMitigation(target, 1, seconds));
         return MathF.Round(Through(target, active.Concat(debuffs), amount * numbers.HpScale(target) * (1 + Variance), kind, false, numbers));
     }
 
@@ -147,6 +147,8 @@ public static class IncomingDamage
         var statuses = target.ActiveStatusSnapshot.Select(s => s.StatusId).ToList();
         if (target.ResurrectionActionLocked || !hit.PiercesTankProtection && statuses.Any(id => Invulnerable.Contains(id))) return 0;
         var baseDamage = hit.BeforeMitigation(target, variance);
+        // Practice reduction cannot earn limit break gauge for a cooldown that was never used.
+        baseDamage = GlobalDamageReduction.Adjust(target, hit, baseDamage);
         if (numbers?.TracksLethalDamageForLimitBreak == true && !statuses.Any(GivesHpFloor))
         {
             beforePartyDefense = (uint)MathF.Round(MathF.Max(0, Through(target, enemyDebuffs ?? [], baseDamage, kind, false, numbers)));

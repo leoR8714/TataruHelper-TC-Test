@@ -48,6 +48,7 @@ public sealed class UwuGarudaSeatTests
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
         DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        Plugin.Config.AiTankReductionPercent = 0; // Measure the unassisted retail baseline.
         DalamudServices.Install(nameof(Plugin.Game), game);
         fake.BattleCharas.Player.ClassJob = job;
         fake.BattleCharas.Player.Level = 100;
@@ -292,6 +293,7 @@ public sealed class UwuGarudaSeatTests
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
         DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        Plugin.Config.AiTankReductionPercent = 0; // Measure the unassisted retail baseline.
         DalamudServices.Install(nameof(Plugin.Game), game);
         fake.BattleCharas.Player.ClassJob = 37;
         fake.BattleCharas.Player.MaxHealth = fake.BattleCharas.Player.Health = 26068;
@@ -398,6 +400,7 @@ public sealed class UwuGarudaSeatTests
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
         DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        Plugin.Config.AiTankReductionPercent = 0; // Measure the unassisted retail baseline.
         DalamudServices.Install(nameof(Plugin.Game), game);
         fake.BattleCharas.Player.ClassJob = 37;
         fake.BattleCharas.Player.MaxHealth = fake.BattleCharas.Player.Health = 26068;
@@ -426,6 +429,7 @@ public sealed class UwuGarudaSeatTests
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
         DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        Plugin.Config.AiTankReductionPercent = 0; // Measure the unassisted retail baseline.
         DalamudServices.Install(nameof(Plugin.Game), game);
         fake.BattleCharas.Player.ClassJob = 22;
         fake.BattleCharas.Player.MaxHealth = fake.BattleCharas.Player.Health = 19343;
@@ -481,6 +485,7 @@ public sealed class UwuGarudaSeatTests
         using var game = new Game();
         DalamudServices.Install(nameof(Plugin.Log), TraceLog.Create(() => game.Events.Elapsed));
         DalamudServices.Install(nameof(Plugin.Config), new Configuration());
+        Plugin.Config.AiTankReductionPercent = 0; // Measure the unassisted retail baseline.
         DalamudServices.Install(nameof(Plugin.Game), game);
         var duty = new UwuControlDuty(game);
         var previous = DebugBotControl.Enabled;

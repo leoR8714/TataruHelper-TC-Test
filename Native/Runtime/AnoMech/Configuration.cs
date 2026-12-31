@@ -108,9 +108,16 @@ public class Configuration : IPluginConfiguration
     // Survivable hits kill a human player whose mitigation is below the hit's threshold; off, they always survive. Gated by EnableUserActions.
     public bool EnableTankMitigation { get; set; } = true;
 
+    public bool AutomaticMarks { get; set; } = true;
     public bool CasterAiMobileCast { get; set; } = true;
     public int AiDamageBonusPercent { get; set; } = CombatAiBonusRuntime.DefaultDamagePercent;
     public int AiHealingBonusPercent { get; set; } = CombatAiBonusRuntime.DefaultHealingPercent;
+    private int aiTankReductionPercent = AiBonusSettings.DefaultTankReduction;
+    public int AiTankReductionPercent
+    {
+        get => AiBonusSettings.InRange(aiTankReductionPercent) ? aiTankReductionPercent : AiBonusSettings.DefaultTankReduction;
+        set => aiTankReductionPercent = AiBonusSettings.InRange(value) ? value : AiBonusSettings.DefaultTankReduction;
+    }
     public int AiHealingPriority { get; set; } = CombatAiBonusRuntime.DefaultHealingPriority;
     public bool AiAutoStop { get; set; } = CombatAiBonusRuntime.DefaultAutoStop;
     public bool MuteAiVoices { get; set; }
@@ -121,6 +128,7 @@ public class Configuration : IPluginConfiguration
     internal AiBonusSettings ReadAiBonuses() => new()
     {
         damagePercent = AiDamageBonusPercent, healingPercent = AiHealingBonusPercent,
+        tankReductionPercent = AiTankReductionPercent,
         healingPriority = AiHealingPriority, autoStop = AiAutoStop, model = AiModel, muteVoices = MuteAiVoices
     };
 
@@ -128,6 +136,7 @@ public class Configuration : IPluginConfiguration
     {
         AiDamageBonusPercent = settings.damagePercent;
         AiHealingBonusPercent = settings.healingPercent;
+        if (settings.tankReductionPercent is int reduction) AiTankReductionPercent = reduction;
         AiHealingPriority = settings.healingPriority;
         AiAutoStop = settings.autoStop;
         AiModel = settings.model;

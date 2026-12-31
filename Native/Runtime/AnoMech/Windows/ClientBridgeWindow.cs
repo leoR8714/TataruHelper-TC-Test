@@ -2,6 +2,7 @@ using System;
 using System.Numerics;
 using AnoMech.Control;
 using AnoMech.Core.Game;
+using AnoMech.Core.SimObjects;
 using AnoMech.Multiplayer;
 using AnoMech.Scenarios;
 using AnoMech.Scenarios.Dragonsong;
@@ -404,7 +405,7 @@ public sealed partial class ClientBridgeWindow : Window, IDisposable
         var medicine = controls.MedicineItem;
         var cooldown = CooldownLabel(controls.MedicineCooldown);
         var gap = 4 * ImGuiHelpers.GlobalScale;
-        int count = compact ? 1 : room ? 4 : 6;
+        int count = compact ? 1 : room ? 5 : 7;
         var working = Width - count * gap;
         var width = MathF.Floor((working - MathF.Min(working * .42f, 4.65f * Em)) / count);
         var medicineWidth = working - width * count;
@@ -451,8 +452,29 @@ public sealed partial class ClientBridgeWindow : Window, IDisposable
             var reserve = game.World.Party.LimitBreak.BotUsageDisabled;
             if (Tool("lb", PracticeIcon.LimitBreak, "LB", "保留 LB", "禁止 AI 自動使用極限技。", reserve)) Send("setLimitBreak", !reserve);
         }
+        var marks = SimParty.AutomaticMarksEnabled;
+        if (Tool("marks", PracticeIcon.TargetSign, "標", "自動標記（開啟科技）", "切換副本自動目標標記。聯機時由房主設定。",
+            marks, room && !mp.CanSetRoomAiBonuses)) Send("setAutomaticMarks", !marks);
+        var reduction = room ? mp.Session.AiBonuses?.tankReductionPercent ?? Plugin.Config.AiTankReductionPercent
+            : Plugin.Config.AiTankReductionPercent;
+        ImGui.BeginDisabled(room && !mp.CanSetRoomAiBonuses);
+        ImGui.SetNextItemWidth(Width);
+        if (ImGui.SliderInt("##tankReduction", ref reduction, 0, AiBonusSettings.Maximum, "AI 全局減傷  %d%%"))
+            SendReduction(reduction);
+        ImGui.EndDisabled();
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            ImGui.SetTooltip("降低隊伍受到的練習傷害。聯機時由房主設定。");
         var exit = room ? mp.IsHost ? "全隊返回旅館" : "離開房間並返回旅館" : "返回旅館";
         if (Tool("exit", PracticeIcon.Leave, "退", exit, "點選後需要再次確認。")) confirm = "leave";
+    }
+
+    private void SendReduction(int percent)
+    {
+        var current = Plugin.Multiplayer is { InSession: true } room
+            ? room.Session.AiBonuses?.Copy() ?? Plugin.Config.ReadAiBonuses()
+            : Plugin.Config.ReadAiBonuses();
+        current.tankReductionPercent = percent;
+        Send(new ControlCommand { action = "setAiBonuses", aiBonuses = current });
     }
 
     private void ConfirmAction(bool inRoom, bool owner)

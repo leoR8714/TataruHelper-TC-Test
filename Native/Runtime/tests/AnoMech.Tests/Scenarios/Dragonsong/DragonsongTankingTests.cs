@@ -323,17 +323,20 @@ public class DragonsongTankingTests
 
     // Heavenly Heel on a tank: its 173,760 unmitigated, through Rampart and a 30% (and nothing for an
     // invulnerability); the others' numbers do not apply.
-    [Test]
-    public void ATankDirectHitGoesThroughTheTanksOwnCooldowns()
+    [TestCase(0)]
+    [TestCase(10)]
+    public void ATankDirectHitGoesThroughTheTanksOwnCooldowns(int reduction)
     {
         var (fake, game, combat) = Start(new DragonsongP2StrengthOfTheWardScenario());
         using var _ = game;
         RunTo(fake, game, combat, 0.3f);
         var tank = game.World.Party.Get(PartyRole.MainTank)!;
         var heel = DragonsongNumbers.Unmitigated("P2", 25543)!.Value;
+        Plugin.Config.AiTankReductionPercent = reduction;
         Assert.That(heel.TankDirect, Is.True);
         var bare = IncomingDamage.Taken(tank, heel, DamageKind.Physical, new Rng(1), botDriven: true);
-        Assert.That(bare, Is.InRange(173_760 * 0.95, 173_760 * 1.05));
+        var expected = 173_760 * (1 - reduction / 100d);
+        Assert.That(bare, Is.InRange(expected * 0.95, expected * 1.05));
         tank.AddStatus(1191, 20f);
         tank.AddStatus(89, 15f);
         var mitigated = IncomingDamage.Taken(tank, heel, DamageKind.Physical, new Rng(1), botDriven: true);
