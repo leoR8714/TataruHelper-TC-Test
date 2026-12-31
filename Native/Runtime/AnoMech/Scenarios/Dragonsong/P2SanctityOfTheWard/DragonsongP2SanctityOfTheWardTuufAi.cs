@@ -5,6 +5,7 @@ using System.Numerics;
 using AnoMech.Core.Game.Ai;
 using AnoMech.Core.Game.Party;
 using AnoMech.Core.SimObjects;
+using AnoMech.Scenarios.Dragonsong.P2SanctityMeteors;
 using static AnoMech.Scenarios.Dragonsong.DragonsongConstants;
 using static AnoMech.Scenarios.Dragonsong.P2SanctityOfTheWard.DragonsongP2SanctityOfTheWardState;
 
@@ -42,6 +43,7 @@ public sealed class DragonsongP2SanctityOfTheWardTuufAi : IDragonsongSanctityAi
         ai.Move(9.5f, () => ByRole(role => Bearing(state.SafeBearing(east[role], firstOffset), RimSpot)), casterArrivalTime: SeverAt(0) - 1.5f);
         world.Events.Add(17.1f, () => FaceAwayFromGazes(world));
         ai.Move(moveOn, () => ByRole(role => Bearing(state.SafeBearing(east[role], 33.3f), RimSpot)), jitter: 0.2f);
+        ai.Move(SphereAt(SpheresPerKnight - 1) + .05f, () => ByRole(role => DragonsongP2SanctityMeteorsTuufAi.HomeSpot(role)), jitter: 0, precise: true);
     }
 
     // Group 2 is ST H2 D2 D4 and stands beside Zephirin. Group 1 is opposite.

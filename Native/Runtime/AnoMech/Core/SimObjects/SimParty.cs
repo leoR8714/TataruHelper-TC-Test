@@ -466,6 +466,23 @@ public sealed partial class SimParty : ISimObject
         return SetMark(sign, target, false, owner: owner);
     }
 
+    internal bool TryMarkUnassignedForAi(Sign sign, SimCharacter member, object owner)
+    {
+        if (!Natives.BattleCharas.LocalPlayer.Exists || !member.IsAlive() || member.Proxy is not { } target ||
+            signs.ContainsKey(sign) || signs.Values.Any(mark => mark.Id == target.GameObjectId.Id)) return false;
+        if (!AutomaticMarksEnabled && member is SimPlayer && !IsBotDriven(member)) return false;
+        return SetMark(sign, target, false, owner: owner, allowWhenDisabled: true);
+    }
+
+    internal Sign? CurrentMarkOf(SimCharacter member)
+    {
+        if (member.Proxy is null) return null;
+        var id = member.GameObjectId.Id;
+        foreach (var (sign, mark) in signs)
+            if (mark.Id == id && ReferenceEquals(mark.Target, member.Proxy)) return sign;
+        return null;
+    }
+
     internal void ClearAutomaticMarks()
     {
         foreach (var sign in signs.Where(pair => pair.Value.Owner != null).Select(pair => pair.Key).ToArray())
@@ -482,9 +499,9 @@ public sealed partial class SimParty : ISimObject
         signs.TryGetValue(sign, out var mark) && mark.Id == member.GameObjectId.Id &&
         ReferenceEquals(mark.Target, member.Proxy);
 
-    private bool SetMark(Sign sign, IBattleCharaProxy target, bool toggle, uint? placedBy = null, object? owner = null)
+    private bool SetMark(Sign sign, IBattleCharaProxy target, bool toggle, uint? placedBy = null, object? owner = null, bool allowWhenDisabled = false)
     {
-        if (owner != null && !AutomaticMarksEnabled) return false;
+        if (owner != null && !AutomaticMarksEnabled && !allowWhenDisabled) return false;
         if (!Enum.IsDefined(sign) || !Natives.BattleCharas.LocalPlayer.Exists || !target.Exists ||
             target.EntityId is 0 or 0xE0000000) return false;
         var id = target.GameObjectId;

@@ -165,7 +165,7 @@ public sealed class DragonsongP2SanctityMeteorsTuufAi : IDragonsongMeteorsAi
         foreach (var (role, point) in MeteorGroups(visible)) quadrant.Add(role, point);
     }
 
-    private static Vector3 HomeSpot(PartyRole role)
+    internal static Vector3 HomeSpot(PartyRole role)
     {
         var bearing = HomePoint(role) * 90;
         var side = role is PartyRole.MainTank or PartyRole.ShieldHealer or PartyRole.OffTank or PartyRole.RegenHealer ? -1.4f : 1.4f;

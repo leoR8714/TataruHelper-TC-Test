@@ -76,7 +76,7 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
         if (state.BaitsHammer(role))
         {
             bool north = HammerNorth(role);
-            return $"你引導光錘，{(north ? "北側" : "南側")}起跑。順時針內圈放四錘，第五錘外引，再去{group}分攤。";
+            return $"你引導光錘，{(north ? "1 號點（東北）" : "3 號點（西南）")}內側起跑。順時針內圈放四錘，第五錘外引，再去{group}分攤。";
         }
         int macro = MacroTower(role);
         return $"補位後踩日野塔 {macro}，分攤側跟最終塔列，去{group}。";
@@ -245,9 +245,9 @@ public sealed class FruP2LightRampantHinoAi : IScenarioAi<FruP2LightRampantState
 
     private Vector3? HammerSpot(PartyRole role, int dropped)
     {
-        float degrees = dropped == 4 ? 160 : 30 + dropped * 40;
+        float degrees = dropped == 4 ? 170f : 45f + dropped * 38f;
         float angle = degrees * MathF.PI / 180;
-        var spot = new Vector3(MathF.Sin(angle), 0, -MathF.Cos(angle)) * (dropped == 4 ? 14.5f : 6.8f);
+        var spot = new Vector3(MathF.Sin(angle), 0, -MathF.Cos(angle)) * (dropped == 4 ? 15.0f : 6.8f);
         return HammerNorth(role) ? spot : -spot;
     }
 

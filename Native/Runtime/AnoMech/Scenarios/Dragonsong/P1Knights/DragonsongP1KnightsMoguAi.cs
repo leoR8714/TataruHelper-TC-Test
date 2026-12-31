@@ -173,7 +173,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         DeadlineMove(54.9f, () => ByRole(role => !state.AdelphelAtWall ? null : Bearing(state.AdelphelBearing + 135f,
             Selected(world) && IsSteeredPlayer(world, role) ? PlayerKnockbackLean : KnockbackLean)),
             jitter: 0f, deadline: 57.8f, precise: true, originalArrival: 57.2f, playerTolerance: TearKnockbackTolerance);
-        ScheduleShiningBladeRoute(world, ai, stateParam);
+        ScheduleShiningBladeRoute(world, ai, stateParam, tuuf);
         // Native knockback can displace the player while precise navigation is still trying
         // to settle on the 2y lean. Drop that old order as soon as the landing is observable.
         foreach (var from in new[] { 59.9f, 85.8f })
@@ -231,7 +231,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
                 jitter: 0f, deadline: 85.8f, precise: true, meleeDeadline: 85f, playerTolerance: PlayerKnockbackTolerance);
         bool InterruptTank(PartyRole role) => role is PartyRole.MainTank or PartyRole.OffTank &&
             (world.Party.Get(role) is SimPartyNpc || IsSteeredPlayer(world, role));
-        ai.Move(89f, () => ByRole(role => Selected(world) && InterruptTank(role) && sword is { Targetable: true } && sword.IsAlive()
+        ai.Move(89.5f, () => ByRole(role => Selected(world) && InterruptTank(role) && sword is { Targetable: true } && sword.IsAlive()
             ? MeleeContact(Center(role, true, world.Party.SwapJobSeat(role))!.Value, sword.Position, 2f) : Center(role, Selected(world), world.Party.SwapJobSeat(role))));
         for (var at = 90.2f; at < 94f; at += .15f)
             world.Events.Add(at, () =>
@@ -243,8 +243,6 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
                     if (Vector3.DistanceSquared(tank.Position, contact) > .04f) tank.MovePreciselyTo(contact, AiManager.RunSpeed);
                 }
             });
-        if (tuuf)
-            ai.Move(87.1f, () => ByRole(role => Bearing(PlaystationBearing(role), 11f)), jitter: 0f, precise: true);
         ai.Move(94f, () => ByRole(role => Selected(world) && InterruptTank(role) ? Center(role, true, world.Party.SwapJobSeat(role)) : null), jitter: 0f);
 
         world.Teaching.Explain(99.21f, 4.8f, "戰爭狂 · 鋼鐵或月環", "看戰爭狂讀條。",
@@ -338,7 +336,7 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
             });
     }
 
-    private static void ScheduleShiningBladeRoute(SimWorld world, AiManager ai, DragonsongP1KnightsState state)
+    private static void ScheduleShiningBladeRoute(SimWorld world, AiManager ai, DragonsongP1KnightsState state, bool tuuf)
     {
         var participants = new Dictionary<PartyRole, ActionActorSnapshot>();
         var landed = new Dictionary<PartyRole, ActionActorSnapshot>();
@@ -431,17 +429,25 @@ public sealed class DragonsongP1KnightsMoguAi : IScenarioAi<DragonsongP1KnightsS
         ai.Move(61.5f, () => ByRole(role =>
         {
             if (Recovered(role)) return Waiting();
-            if (!CurrentParticipant(role) || !IsLocalMelee(world, role)) return null;
-            var player = participants[role].Actor;
-            if (new Vector2(player.Position.X, player.Position.Z).Length() <= PlayerKnockbackLean + .75f) return Waiting();
-            participants.Remove(role);
+            if (CurrentParticipant(role) && IsLocalMelee(world, role))
+            {
+                var player = participants[role].Actor;
+                if (new Vector2(player.Position.X, player.Position.Z).Length() <= PlayerKnockbackLean + .75f) return Waiting();
+                participants.Remove(role);
+                return null;
+            }
+            if (tuuf && state.AdelphelAtWall && world.Party.Get(role) is { } m && m.IsAlive() && world.Party.IsBotDriven(m)) return Waiting();
             return null;
         }), jitter: 0f, precise: true);
-        ai.Move(63.8f, () => ByRole(role => CurrentParticipant(role) || Recovered(role) ? Cover() : null), jitter: 0f, precise: true);
+        ai.Move(63.8f, () => ByRole(role =>
+            CurrentParticipant(role) || Recovered(role) ||
+            (tuuf && world.Party.Get(role) is { } m && m.IsAlive() && world.Party.IsBotDriven(m)) ? Cover() : null), jitter: 0f, precise: true);
         // The last charge snapshots at 66.30. Allow the steered tank enough travel to clear
         // the actual five-yalm buster before its 68.84 snapshot; the party holds its flare dodge.
         void SplitTank(float at, bool steered) => ai.Move(at, () => ByRole(role =>
-            role == DragonsongFight.P1ExecutionTank(world) && (CurrentParticipant(role) || Recovered(role)) && IsSteeredPlayer(world, role) == steered
+            role == DragonsongFight.P1ExecutionTank(world) &&
+            (CurrentParticipant(role) || Recovered(role) || (tuuf && world.Party.Get(role) is { } m && m.IsAlive() && world.Party.IsBotDriven(m))) &&
+            IsSteeredPlayer(world, role) == steered
                 ? Cover(true) : null), jitter: 0f, precise: true);
         SplitTank(66.65f, true);
         SplitTank(67.3f, false);

@@ -4,6 +4,7 @@ using AnoMech.Core.Native.Interfaces;
 using AnoMech.Core.SimObjects;
 using AnoMech.Scenarios.Fru;
 using AnoMech.Scenarios.Fru.Encounter;
+using AnoMech.Scenarios.Fru.P2DiamondDust;
 using AnoMech.Scenarios.Fru.P2LightRampant;
 using AnoMech.Scenarios.Fru.P3Apocalypse;
 using AnoMech.Scenarios.Fru.P3UltimateRelativity;
@@ -121,6 +122,77 @@ public sealed class FruHinoEdenMechanicFixTests
         });
         Assert.That(checkedSides, Is.True, run.ToString());
         Assert.That(run.Passed, run.ToString);
+    }
+
+    [Test]
+    public void HinoDiamondDustOpeningUsesEightWayClocks()
+    {
+        var expectedOctants = new[] { 0, 4, 6, 2, 5, 3, 7, 1 };
+        for (var i = 0; i < Seats.Length; i++)
+        {
+            var spot = FruP2DiamondDustHinoAi.SpreadSpot(Seats[i], 7.5f);
+            var expected = FruP2DiamondDustState.Point(expectedOctants[i], 7.5f);
+            Assert.That(Vector3.Distance(spot, expected), Is.LessThan(1e-3f), Seats[i].ToString());
+        }
+    }
+
+    [Test]
+    public void HinoMirrorMirrorRedMirrorPlacesInnerDpsBasedOnOtherMirrorSide()
+    {
+        var layouts = (from white in Enumerable.Range(0, 8)
+                       from distance in new[] { 1, 2, 3 }
+                       from sign in new[] { -1, 1 }
+                       select FruMirrorLayout.Relative(white, distance, sign)).Distinct().ToArray();
+        Assert.That(layouts, Has.Length.EqualTo(40));
+        foreach (var layout in layouts)
+        {
+            var origin = FruMirrorLayout.Position(layout.RedA);
+            var inward = Vector3.Normalize(-origin);
+            var left = new Vector3(inward.Z, 0, -inward.X);
+            bool otherOnLeft = (layout.RedB - layout.RedA + 8) % 8 == 2;
+            var h1 = Vector3.Normalize(FruMirrorMirror.RedSpot(layout, PartyRole.RegenHealer, hino: true) - origin);
+            var h2 = Vector3.Normalize(FruMirrorMirror.RedSpot(layout, PartyRole.ShieldHealer, hino: true) - origin);
+            var d3 = Vector3.Normalize(FruMirrorMirror.RedSpot(layout, PartyRole.PhysRangedDps, hino: true) - origin);
+            var d4 = Vector3.Normalize(FruMirrorMirror.RedSpot(layout, PartyRole.CasterDps, hino: true) - origin);
+            Assert.That(Vector3.Dot(h1, left), Is.GreaterThan(0.9f), $"{layout} H1 left");
+            Assert.That(Vector3.Dot(h2, left), Is.LessThan(-0.9f), $"{layout} H2 right");
+            if (otherOnLeft)
+            {
+                Assert.That(Vector3.Dot(d3, inward), Is.GreaterThan(0.999f), $"{layout} D3 middle when other on left");
+                Assert.That(Vector3.Dot(d4, left), Is.LessThan(-0.4f), $"{layout} D4 right when other on left");
+            }
+            else
+            {
+                Assert.That(Vector3.Dot(d4, inward), Is.GreaterThan(0.999f), $"{layout} D4 middle when other on right");
+                Assert.That(Vector3.Dot(d3, left), Is.GreaterThan(0.4f), $"{layout} D3 left when other on right");
+            }
+        }
+    }
+
+    [Test]
+    public void HinoLightRampantStartsSquarelyAtWaymarksOneAndThree([Values(1, 7, 42, 1079)] int seed)
+    {
+        var checkedStart = false;
+        var hinoOrder = new[] { 3, 4, 1, 2, 5, 6, 7, 8 };
+        var state = new FruP2LightRampantState(new AnoMech.Scenarios.Rng(seed), PartyRole.MainTank, new(), hinoChains: true);
+        var baits = state.HammerBaiters.OrderBy(r => hinoOrder[(int)r]).ToArray();
+        var ne = Vector3.Normalize(new Vector3(1, 0, -1));
+        var sw = -ne;
+        var run = ScenarioRun.Execute(typeof(FruP2LightRampantScenario), 1, seed, new()
+        {
+            StopAt = 16.5f,
+            Probe = p =>
+            {
+                if (!p.Crossed(FruP2LightRampantState.HammerAt(0) - FruHolyPuddles.SnapshotBeforeHit - 0.1f)) return;
+                var northPos = p.Member(baits[0])!.Position;
+                var southPos = p.Member(baits[1])!.Position;
+                Assert.That(Vector3.Dot(Vector3.Normalize(northPos), ne), Is.GreaterThan(0.99f), $"{baits[0]} at {northPos}");
+                Assert.That(Vector3.Dot(Vector3.Normalize(southPos), sw), Is.GreaterThan(0.99f), $"{baits[1]} at {southPos}");
+                checkedStart = true;
+            }
+        });
+        Assert.That(checkedStart, Is.True, run.ToString());
+        Assert.That(run.Passed, Is.True, run.ToString());
     }
 
     [Test]

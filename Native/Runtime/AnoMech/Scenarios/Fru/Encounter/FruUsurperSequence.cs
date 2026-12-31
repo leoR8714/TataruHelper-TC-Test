@@ -91,13 +91,23 @@ internal sealed class FruUsurperSequence : IWorldEventListener, IDisposable
             WalkTank(24.95f, 25.98f, PartyRole.OffTank, -.25f, 2.01f);
             WalkTank(31.54f, 31.92f, PartyRole.OffTank, -.29f, 1.52f);
             // Close with the original during Mirror Image before the Diamond Dust assignments.
-            actors.At(23.5f, () => movement?.Move(role => role switch
+            if (movement?.Hino == true)
             {
-                PartyRole.CasterDps => new(2.34f, 0, -.25f),
-                PartyRole.MeleeDpsA => new(4.02f, 0, 5.03f),
-                _ => new(-1.81f, 0, 2.46f)
-            }, role => role is PartyRole.CasterDps or PartyRole.MeleeDpsA or PartyRole.MeleeDpsB,
-                arriveBy: world.Events.Elapsed + 4.2f));
+                // Hino P2 opening: keep non-tanks in 8-way clocks so Mirror Image + Diamond Dust marks stay readable.
+                actors.At(0.5f, () => movement?.Move(
+                    role => FruP2DiamondDustHinoAi.SpreadSpot(role, role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB ? 6.5f : 8.5f),
+                    role => !role.IsTank(), arriveBy: world.Events.Elapsed + 4.5f));
+            }
+            else
+            {
+                actors.At(23.5f, () => movement?.Move(role => role switch
+                {
+                    PartyRole.CasterDps => new(2.34f, 0, -.25f),
+                    PartyRole.MeleeDpsA => new(4.02f, 0, 5.03f),
+                    _ => new(-1.81f, 0, 2.46f)
+                }, role => role is PartyRole.CasterDps or PartyRole.MeleeDpsA or PartyRole.MeleeDpsB,
+                    arriveBy: world.Events.Elapsed + 4.2f));
+            }
             WalkTank(28.0f, 29.06f, PartyRole.MainTank, 4.03f, -.58f);
             WalkTank(31.42f, 31.74f, PartyRole.MainTank, 4.97f, -.01f);
         }

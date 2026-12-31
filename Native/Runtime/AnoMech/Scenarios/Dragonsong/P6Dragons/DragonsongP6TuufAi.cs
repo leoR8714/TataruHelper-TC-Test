@@ -299,7 +299,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         world.Teaching.Explain(OrbBirthAt[1] - offset, AkhMornAt[0] - OrbBirthAt[1], "十字火 · 起跑點",
             "避開白龍俯衝和二火所在的半場。", _ => "白龍衝中選黑龍側。到安全象限集合，不要貼牆，等第一噴再起跑。", _ => stack[0]);
         world.Teaching.Explain(AkhMornAt[0] - offset, AkhMornAt[3] - AkhMornAt[0], "十字火 · 死亡輪迴",
-            "八人一起跑，連續分攤四次。", _ => "從角落沿 L 字直線移動，第四噴後回場中。");
+            "八人一起跑，連續分攤四次。", _ => "先沿東西直線走到場中軸線，第一個十字火判定後穿入，第四噴後轉彎回場中。");
         world.Teaching.Explain(Tail1CastAt - offset, FlamesResolveAt - Tail1CastAt, "十字火 · 分散分攤",
             state.Tail1 ? "辣尾，去對側外道。" : "辣翅，留在中間安全帶。",
             role => state.Spreading.Contains(role) ? "分散靠近尼德霍格，由左到右依攻擊標記站開。" :
@@ -345,6 +345,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
             Move(plan.Departures[k - 1], role => LocalLead(role) ? null : at, sprint: true, jitter: .2f);
         }
         var spots = plan.Flames;
+        world.Events.Add(MathF.Max(0f, OrbCastAt[2] + OrbCast + 0.05f - offset), () => ApplyManualFlameMark(world, state, spots));
         Move(OrbCastAt[2] + OrbCast + 0.1f, role => LocalLead(role) ? spots[role] : null, sprint: true, jitter: 0, precise: true);
         Move(OrbCastAt[2] + OrbCast + 0.1f, role => LocalLead(role) ? null : spots[role], jitter: 0.2f);
         // The flames snapshot at expiry. Retrace the clear lane immediately so
@@ -415,7 +416,7 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
         var safeHalf = state.WrothLane < 0 ? 1 : -1;
         var emptySide = -Math.Sign(state.Orbs[1][0].Z);
         Vector3 Point(float alongDragons, float alongEdge) => new(safeHalf * alongDragons, 0, emptySide * alongEdge);
-        List<Vector3> path = [Point(17.5f, 17.5f), Point(17.5f, 11.0f), Point(11.0f, 11.0f), Point(1.5f, 11.0f), Vector3.Zero];
+        List<Vector3> path = [Point(18.5f, 15.0f), Point(14.0f, 15.0f), Point(10.5f, 15.0f), Point(1.5f, 15.0f), Vector3.Zero];
         var departures = AkhMornAt.Select(t => t + .05f).ToList();
         departures[0] = AkhMornAt[0] + FirstStackDepartureDelay;
         departures[2] = MathF.Max(departures[2], firstCross + .05f);
@@ -433,17 +434,49 @@ public sealed class DragonsongP6TuufAi(float offset) : IScenarioAi<DragonsongP6S
             var index = 0;
             foreach (var role in roles.OrderBy(r => spots[r].X))
             {
-                if (world.Party.Get(role) is { } member) world.Party.TryMarkUnassigned(first + index++, member, owner);
+                var sign = first + index++;
+                if (world.Party.Get(role) is { } member) world.Party.TryMarkUnassignedForAi(sign, member, owner);
             }
         }
         Mark(state.Spreading, Sign.Attack1);
         var stacks = state.Entangled.OrderBy(r => spots[r].X).ToArray();
         for (var i = 0; i < stacks.Length; i++)
         {
-            if (world.Party.Get(stacks[i]) is { } holder) world.Party.TryMarkUnassigned(Sign.Bind1 + i, holder, owner);
+            if (world.Party.Get(stacks[i]) is { } holder) world.Party.TryMarkUnassignedForAi(Sign.Bind1 + i, holder, owner);
             var partner = All.First(r => state.Unmarked(r) && spots[r] == spots[stacks[i]]);
-            if (world.Party.Get(partner) is { } mate) world.Party.TryMarkUnassigned(Sign.Ignore1 + i, mate, owner);
+            if (world.Party.Get(partner) is { } mate) world.Party.TryMarkUnassignedForAi(Sign.Ignore1 + i, mate, owner);
         }
+    }
+
+    internal static void ApplyManualFlameMark(SimWorld world, DragonsongP6State state, Dictionary<PartyRole, Vector3> spots)
+    {
+        if (SimParty.AutomaticMarksEnabled) return;
+        var playerRole = world.Party.PlayerRole;
+        if (world.Party.Get(playerRole) is not { } player || world.Party.IsBotDriven(player)) return;
+        if (world.Party.CurrentMarkOf(player) is not { } mark) return;
+        Func<PartyRole, bool> sameType;
+        int slot;
+        if (state.Spreading.Contains(playerRole))
+        {
+            slot = mark switch { Sign.Attack1 => 0, Sign.Attack2 => 1, Sign.Attack3 => 2, Sign.Attack4 => 3, _ => -1 };
+            sameType = state.Spreading.Contains;
+        }
+        else if (state.Entangled.Contains(playerRole))
+        {
+            slot = mark switch { Sign.Bind1 => 0, Sign.Bind2 => 1, _ => -1 };
+            sameType = state.Entangled.Contains;
+        }
+        else
+        {
+            slot = mark switch { Sign.Ignore1 => 0, Sign.Ignore2 => 1, _ => -1 };
+            sameType = state.Unmarked;
+        }
+        if (slot < 0) return;
+        var ordered = spots.Where(p => sameType(p.Key)).OrderBy(p => p.Value.X).ToArray();
+        if (slot >= ordered.Length) return;
+        var otherRole = ordered[slot].Key;
+        if (otherRole == playerRole) return;
+        (spots[playerRole], spots[otherRole]) = (spots[otherRole], spots[playerRole]);
     }
 
     private static Dictionary<PartyRole, Vector3> FlamesSpots(DragonsongP6State state, PartyRole? local, int emptySide)

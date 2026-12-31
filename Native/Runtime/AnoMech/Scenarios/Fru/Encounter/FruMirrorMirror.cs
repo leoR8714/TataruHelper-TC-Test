@@ -133,7 +133,9 @@ internal sealed class FruMirrorMirror : IDisposable
                 (layout.Equidistant
                     ? $"兩鏡等距，背對白鏡，遠端左、近戰右。去{OctantName(Melee(role) ? layout.RedB : layout.RedA)}側紅鏡。"
                     : Melee(role) ? $"近戰組去離白鏡較遠的{OctantName(layout.RedB)}側紅鏡。" : $"遠端組去離白鏡較近的{OctantName(layout.RedA)}側紅鏡。")
-                + (Melee(role) ? "面向本鏡從左到右 MT D1 D2 ST。" : "面向本鏡從左到右 H1 D3 D4 H2。")
+                + (Melee(role) ? "面向本鏡從左到右 MT D1 D2 ST。" : movement?.Hino == true
+                    ? "面向場中從左到右 H1 D3 D4 H2；另一組在左側由 D3 站中間，在右側由 D4 站中間。"
+                    : "面向本鏡從左到右 H1 D3 D4 H2。")
                 + "靠另一面鏡的 DPS 朝場中引扇形。");
             movement?.Move(role => role == PartyRole.RegenHealer ? Vector3.Zero : RedSpot(role),
                 role => role is not (PartyRole.MeleeDpsA or PartyRole.MeleeDpsB));
@@ -205,7 +207,7 @@ internal sealed class FruMirrorMirror : IDisposable
         return source + 3.3f * new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
     }
 
-    private Vector3 RedSpot(PartyRole role) => RedSpot(layout, role);
+    private Vector3 RedSpot(PartyRole role) => RedSpot(layout, role, movement?.Hino == true);
 
     internal static Vector3 BanishSpot(FruMirrorLayout mirrors, PartyRole role, bool paired)
     {
@@ -215,10 +217,23 @@ internal sealed class FruMirrorMirror : IDisposable
         return mirrors.FromRedAxes(Spread[seat]);
     }
 
-    internal static Vector3 RedSpot(FruMirrorLayout mirrors, PartyRole role)
+    internal static Vector3 RedSpot(FruMirrorLayout mirrors, PartyRole role, bool hino = false)
     {
         var (self, other) = Melee(role) ? (mirrors.RedB, mirrors.RedA) : (mirrors.RedA, mirrors.RedB);
         var origin = FruMirrorLayout.Position(self);
+        if (hino && !Melee(role))
+        {
+            bool otherOnLeft = (other - self + 8) % 8 == 2;
+            float degrees = role switch
+            {
+                PartyRole.RegenHealer => 68f,
+                PartyRole.ShieldHealer => -68f,
+                PartyRole.PhysRangedDps => otherOnLeft ? 0f : 31f,
+                _ => otherOnLeft ? -31f : 0f,
+            };
+            float angle = MathF.Atan2(-origin.X, -origin.Z) + degrees * MathF.PI / 180f;
+            return origin + 2.7f * new Vector3(MathF.Sin(angle), 0, MathF.Cos(angle));
+        }
         bool otherOnRight = (other - self + 8) % 8 == 2;
         return BaitSpot(origin, origin, role, 68, otherOnRight ? -31 : 0, otherOnRight ? 0 : 31);
     }

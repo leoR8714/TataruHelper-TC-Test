@@ -50,6 +50,7 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
         world.Teaching.Explain(43f, 6.5f, "鑽石星塵 · 滑冰", "兩次攻擊的安全側相反。", _ =>
             $"以{FruConstants.OctantName(state.MirrorOctant)}側映象的朝向為準，" +
             (state.Stillness ? "先打身前，躲到背後，第一擊後滑到身前。" : "先打背後，留在身前，第一擊後滑到背後。"));
+        ai.Move(0.5f, () => ByRole(role => SpreadSpot(role, role.IsTank() || role is PartyRole.MeleeDpsA or PartyRole.MeleeDpsB ? 6.5f : 8.5f)), arrivalTime: 5f, precise: true);
         ai.Move(15.3f, () => ByRole(KickSpot), arrivalTime: 20.6f);
         ai.Move(20.7f, () => ByRole(StoneSpot), arrivalTime: 21.55f);
         ai.Move(23.35f, () => ByRole(KnockbackSpot), jitter: 0f, arrivalTime: 27.4f);
@@ -73,6 +74,8 @@ public sealed class FruP2DiamondDustHinoAi : IScenarioAi<FruP2DiamondDustState>
     private int MirrorOffset => (state.MirrorOctant - KnockbackOctant(PartyRole.MainTank) + 8) % 4;
     private int RunDegrees => MirrorOffset switch { 0 => 180, 1 => -135, 2 => 90, _ => 135 };
     private int FinishOctant(PartyRole role) => (KnockbackOctant(role) + RunDegrees / 45 + 8) % 8;
+
+    internal static Vector3 SpreadSpot(PartyRole role, float radius = 7.5f) => Point(Clocks[(int)role], radius);
 
     private static bool GroupOne(PartyRole role) => ((int)role & 1) == 0;
 
