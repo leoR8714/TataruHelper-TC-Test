@@ -14,10 +14,10 @@ namespace AnoMech.Tests;
 
 public sealed class TopMlmTests
 {
-    private static readonly Sign[] Clockwise =
+    private static readonly Sign[] SigmaMarks =
     [
-        Sign.Attack4, Sign.Attack3, Sign.Attack2, Sign.Attack1,
-        Sign.Bind1, Sign.Bind2, Sign.Bind3, Sign.Circle
+        Sign.Bind1, Sign.Bind2, Sign.Bind3, Sign.Circle,
+        Sign.Attack4, Sign.Attack3, Sign.Attack2, Sign.Attack1
     ];
 
     private static SimCharacter Marked(SimParty party, Sign sign) =>
@@ -169,13 +169,13 @@ public sealed class TopMlmTests
                     }
                     if (probe.Crossed(30.75f))
                     {
-                        spread = Clockwise.Select(sign => Marked(party, sign)).ToArray();
+                        spread = SigmaMarks.Select(sign => Marked(party, sign)).ToArray();
                         Assert.That(spread.Distinct().Count(), Is.EqualTo(8));
                         var a = state.FirstMissing / 2;
                         var b = state.SecondMissing / 2;
                         layouts.Add((Math.Min(a, b), Math.Max(a, b), far, state.TowerNorthFlipped));
                         norths.Add(state.NewNorthA.Index());
-                        CheckBaits(probe.World, Sign.Circle, Sign.Attack4, seed);
+                        CheckBaits(probe.World, Sign.Bind1, Sign.Attack1, seed);
                         for (var slot = 0; slot < 8; ++slot)
                         {
                             var role = ((ISimPartyMember)spread[slot]).Role;
@@ -193,14 +193,14 @@ public sealed class TopMlmTests
                         for (var slot = 0; slot < 8; ++slot)
                         {
                             var member = spread[slot];
-                            Assert.That(party.HasMark(Clockwise[slot], member), Is.True);
+                            Assert.That(party.HasMark(SigmaMarks[slot], member), Is.True);
                             var tower = state.Towers[expected[(slot + (state.TowerNorthFlipped ? 4 : 0)) % 8]]!;
                             if (probe.Time < 40)
                                 Assert.That(Vector3.Dot(Vector3.Normalize(member.Position), Vector3.Normalize(tower.Position)),
-                                    Is.GreaterThan(.995f), $"knockback {Clockwise[slot]}, seed {seed}");
+                                    Is.GreaterThan(.995f), $"knockback {SigmaMarks[slot]}, seed {seed}");
                             else
                                 Assert.That(Vector3.Distance(member.Position, tower.Position), Is.LessThan(Geometry.TowerRadius),
-                                    $"tower {Clockwise[slot]}, seed {seed}");
+                                    $"tower {SigmaMarks[slot]}, seed {seed}");
                         }
                         ++checks;
                     }

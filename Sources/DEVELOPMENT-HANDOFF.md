@@ -8,6 +8,15 @@
 
 ---
 
+## Traditional Chinese unreleased 1.1.0.0 port: Batch D TOP (2026-12-31 HKT)
+
+**Scope.**
+- Ported selected Omega Protocol 1.1.0 logic without checking out `7225a73` trees: P2 NA/LPDU columns AI, P5 Delta MLM marks and continuous movement, P5 Sigma MLM sign order, P6 Unlimited start `-1.5f`, MeteorFlare lockon `346`, Delta inner/outer green-line teaching in Traditional Chinese, and `PiercesTankProtection` on `AtomicRay` / `IonEfflux`.
+- Replaced monolithic `TopPartySupportAi.cs` with `Support/*` plus `CombatDefensiveActions`. Recovery timing uses local `CombatPartyRecovery.Critical`. Did not add `TopRegistration`, `IControlDuty.Launch`, or a separate `TopP2PartySynergyColumnsAi.cs`.
+- Adapted `TopSupportReleaseTests` to the local `ScenarioRun` API, which has a const `FrameSeconds` and no per-run option. `TopMlmTests` now expects the 1.1.0 Sigma MLM marks.
+
+**Build.** Working-tree plugin DLL SHA-256 `5D32548DA732EC07275183E68F18F38EBDB1567563C534B41CF119D719E37A0D`. Test DLL SHA-256 `9BF970B4E28D34CAD611DA13CD7286E7AB3E31FD82A6E2E85DC086427E3F7047`. Filter covering TOP P2/P4/P5/P6, MLM, Support release, and related scenario tests (`batch-d-top-rerun.trx`, SHA-256 `C4E07CD5C9E2DEBB1218C6F5BA82C9F21309D1954D28B74DE4201A7F650AAFCA`): executed 259, passed 255, failed 4, skipped 0. The four failures already reproduced on Batch C HEAD `0423cc0` and receipt-fix HEAD `5e139ae`: `KillingBlowDuringIonEffluxKeepsTheActorAndRetiresTheOldWindow`, `FourTransfersKeepTheBossAndUseTheActualRecipients(False/True)`, and `LostStackCannotBeReplacedByTheNextAssignment(3)`. `TopEntryIntegrationTests` and `TopTargetingTests` also already failed on Batch C HEAD and were left out of this gate. API 13 still excludes `TopDeltaTimingTests` and the other API 15 TOP files. Console stays `1.0.6.2`. TEA is not ported yet. This candidate is not published.
+
 ## Traditional Chinese unreleased 1.1.0.0 port: room protection and peer combat feedback (2026-12-31 HKT)
 
 **Scope.**

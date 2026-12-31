@@ -39,6 +39,12 @@ internal sealed class TopP2PartySynergyMoogleAi : TopP2PartySynergyColumnsAi
 
     protected override void OrderSymbols(IAiRoles roles) => roles.Reorder([2, 3, 6, 7, 0, 1, 4, 5]);
 
+    protected override void ScheduleOpening(AiManager ai, TopP2PartySynergyState state, SimWorld world)
+    {
+        ai.Move(.3f, LightPartyColumns, jitter: 0, precise: true);
+        ai.Move(11f, () => NearestDodge(state, world.Party), jitter: 0, precise: true);
+    }
+
     internal static IAiMove NearestDodge(TopP2PartySynergyState state, SimParty party)
     {
         
@@ -61,11 +67,10 @@ internal sealed class TopP2PartySynergyMoogleAi : TopP2PartySynergyColumnsAi
         return AiMove.Create(seats).NaturalOrder();
     }
 
-    internal void MarkRows(SimParty party, object owner, TopP2PartySynergyState? assignment = null)
+    internal void MarkRows(SimParty party, object owner, TopP2PartySynergyState assignment)
     {
-        if (assignment != null) BindRows(assignment);
         Sign[] signs = [Sign.Circle, Sign.Attack1, Sign.Cross, Sign.Attack2, Sign.Triangle, Sign.Attack3, Sign.Square, Sign.Attack4];
-        AssignedRows(AiMove.Create()).ApplySwaps(roles =>
+        AssignedRows(AiMove.Create(), assignment).ApplySwaps(roles =>
         {
             for (var i = 0; i < signs.Length; ++i)
                 if (party.Get(roles.RoleAt(i)) is { } member)
@@ -78,173 +83,95 @@ public abstract class TopP2PartySynergyColumnsAi : IScenarioAi<TopP2PartySynergy
 {
     public abstract string Name { get; }
     protected abstract int WestPriority(PartyRole role);
+    protected virtual bool CrossInnerRows => true;
     protected virtual void OrderSymbols(IAiRoles roles) { }
+    protected virtual int StackToMove(int first, int second) => Math.Max(first, second);
 
-    private TopP2PartySynergyState state = null!;
-    protected void BindRows(TopP2PartySynergyState assignment) => state = assignment;
-
-    public void Run(TopP2PartySynergyState s, SimWorld world)
+    public void Run(TopP2PartySynergyState state, SimWorld world)
     {
-        state = s;
         var ai = new AiManager(world);
-        if (this is TopP2PartySynergyMoogleAi)
+        ScheduleOpening(ai, state, world);
+        ai.Move(16f, () => SpreadPositions(state), arrivalTime: 21.5f);
+        ai.Move(23f, () => PairedPositions(state, 2), arrivalTime: 28.4f);
+        ai.Move(30f, () => PairedPositions(state, 15), arrivalTime: 33f);
+    }
+
+    protected virtual void ScheduleOpening(AiManager ai, TopP2PartySynergyState state, SimWorld world)
+    {
+        ai.Move(1f, LightPartyColumns, jitter: .7f);
+        ai.Move(11f, () => AttackDodge(state), arrivalTime: 14.8f);
+    }
+
+    protected virtual IAiMove LightPartyColumns() => AiMove.Create(
+        new(-4, -3.6f), new(4, -3.6f), new(-4, -1.2f), new(4, -1.2f),
+        new(-4, 1.2f), new(4, 1.2f), new(-4, 3.6f), new(4, 3.6f)).NaturalOrder();
+
+    private static IAiMove AttackDodge(TopP2PartySynergyState state)
+    {
+        var distance = (state.AttackF == OmegaAttack.Legs, state.AttackM == OmegaAttack.Sword) switch
         {
-            ai.Move(.3f, LightPartyColumns, jitter: 0, precise: true);
-            ai.Move(11f, () => TopP2PartySynergyMoogleAi.NearestDodge(s, world.Party), jitter: 0, precise: true);
-        }
-        else
+            (true, true) => 2.5f,
+            (true, false) => -2.5f,
+            (false, true) => -17f,
+            _ => -10f
+        };
+        return AiMove.All(new(0, -1f)).ApplyPositions(state.AttackDir.Rotate(1).Apply, move => move.Multiply(distance));
+    }
+
+    protected ISwapStep AssignedRows(IAssignStep positions, TopP2PartySynergyState state) =>
+        positions.Assignments(state.Order.List).ApplySwaps(SortRows, OrderSymbols, roles =>
         {
-            ai.Move(1f, LightPartyColumns, jitter: .7f);
-            ai.Move(11f, AttackDodge, arrivalTime: 14.8f);
-        }
-        ai.Move(16f, SpreadPositions, arrivalTime: 21.5f);
-        ai.Move(23f, KnockbackPositions, arrivalTime: 28.4f);
-        ai.Move(30f, StackPositions, arrivalTime: 33f);
+            if (state.Glitch != GlitchType.Far) return;
+            roles.ByPosition(1, 7);
+            if (CrossInnerRows) roles.ByPosition(3, 5);
+        });
+
+    private void SortRows(IAiRoles roles)
+    {
+        for (var west = 0; west < 8; west += 2)
+            if (WestPriority(roles.RoleAt(west)) > WestPriority(roles.RoleAt(west + 1)))
+                roles.ByPosition(west, west + 1);
     }
 
-    protected virtual IAiMove LightPartyColumns()
+    private IAiMove SpreadPositions(TopP2PartySynergyState state)
     {
-        return AiMove.Create(
-            new(-4, -3.6f),
-            new(4, -3.6f),
-            new(-4, -1.2f),
-            new(4, -1.2f),
-            new(-4, 1.2f),
-            new(4, 1.2f),
-            new(-4, 3.6f),
-            new(4, 3.6f)
-        ).NaturalOrder();
-    }
-
-    private IAiMove AttackDodge()
-    {
-        return AiMove.All(new(0, -1f))
-                     .ApplyPositions(
-                         AttackSafeCardinal,
-                         AttackSafeSpot
-                     );
-    }
-
-    protected ISwapStep AssignedRows(IAssignStep positions) => positions.Assignments(state.Order.List)
-        .ApplySwaps(SwapForWestPriority, OrderSymbols, FullCrossOnFarGlitch);
-
-    private IAiMove SpreadPositions()
-    {
-        return AssignedRows(AiMove.Create(
-                         new(-11, -16),
-                         new(11, -16),
-                         new(-11, -5.5f),
-                         new(11, -5.5f),
-                         new(-11, 5.5f),
-                         new(11, 5.5f),
-                         new(-11, 16),
-                         new(11, 16)
-                     ))
-                     .ApplyPositions(GlitchGeometry, state.NewNorthA.Apply);
-    }
-
-    private IAiMove KnockbackPositions()
-    {
-        return AiMove.Create(
-                         new(-2, 0),
-                         new(2, 0),
-                         new(-2, 0),
-                         new(2, 0),
-                         new(-2, 0),
-                         new(2, 0),
-                         new(-2, 0),
-                         new(2, 0)
-                     )
-                     .Assignments(state.Order.List)
-                     .ApplySwaps(SwapForWestPriority, OrderSymbols, FullCrossOnFarGlitch, SplitSameSideStacks)
-                     .ApplyPositions(AdjustKbForFarGlitch, state.NewNorthB.Apply);
-    }
-
-    private IAiMove StackPositions()
-    {
-        return AiMove.Create(
-                         new(-15, 0),
-                         new(15, 0),
-                         new(-15, 0),
-                         new(15, 0),
-                         new(-15, 0),
-                         new(15, 0),
-                         new(-15, 0),
-                         new(15, 0)
-                     )
-                     .Assignments(state.Order.List)
-                     .ApplySwaps(SwapForWestPriority, OrderSymbols, FullCrossOnFarGlitch, SplitSameSideStacks)
-                     .ApplyPositions(AdjustKbForFarGlitch, state.NewNorthB.Apply);
-    }
-
-    private void AttackSafeCardinal(IAiPositions move)
-    {
-        state.AttackDir.Rotate(1).Apply(move);
-    }
-
-    private void AttackSafeSpot(IAiPositions move)
-    {
-        float mul;
-        if (state.AttackF == OmegaAttack.Legs)
-            mul = state.AttackM == OmegaAttack.Sword ? 2.5f : -2.5f;
-        else
-            mul = state.AttackM == OmegaAttack.Sword ? -17f : -10f;
-        move.Multiply(mul);
-    }
-
-    private void SwapForWestPriority(IAiRoles s)
-    {
-        for (int i = 0; i < 4; i++)
+        var rows = AiMove.Create(
+            new(-11, -16), new(11, -16), new(-11, -5.5f), new(11, -5.5f),
+            new(-11, 5.5f), new(11, 5.5f), new(-11, 16), new(11, 16));
+        return AssignedRows(rows, state).ApplyPositions(move =>
         {
-            if (WestPriority(s.RoleAt(2 * i)) > WestPriority(s.RoleAt(2 * i + 1)))
-            {
-                s.ByPosition(2 * i, 2 * i + 1);
-            }
-        }
+            if (state.Glitch != GlitchType.Far) return;
+            for (var i = 2; i <= 5; i++) move.MultiplyX(i, 18f / 11);
+        }, state.NewNorthA.Apply);
     }
 
-    private void FullCrossOnFarGlitch(IAiRoles s)
+    private IAiMove PairedPositions(TopP2PartySynergyState state, float offset)
     {
-        if (state.Glitch == GlitchType.Far)
+        var pairs = AiMove.Create(
+            new(-offset, 0), new(offset, 0), new(-offset, 0), new(offset, 0),
+            new(-offset, 0), new(offset, 0), new(-offset, 0), new(offset, 0));
+        return AssignedRows(pairs, state)
+            .ApplySwaps(roles => SplitSameSideStacks(roles, state))
+            .ApplyPositions(move => AdjustKnockback(move, state.Glitch), state.NewNorthB.Apply);
+    }
+
+    private void SplitSameSideStacks(IAiRoles roles, TopP2PartySynergyState state)
+    {
+        var first = roles.PositionOf(state.Stacks[0]);
+        var second = roles.PositionOf(state.Stacks[1]);
+        if ((first + second) % 2 != 0) return;
+        var moved = StackToMove(first, second);
+        var crossed = state.Glitch == GlitchType.Far && (CrossInnerRows || moved is < 2 or > 5);
+        roles.ByPosition(moved, crossed ? 7 - moved : moved ^ 1);
+    }
+
+    private static void AdjustKnockback(IAiPositions move, GlitchType glitch)
+    {
+        if (glitch != GlitchType.Mid)
         {
-            s.ByPosition(1, 7);
-            s.ByPosition(3, 5);
-        }
-    }
-
-    private void GlitchGeometry(IAiPositions move)
-    {
-        if (state.Glitch == GlitchType.Far)
-        {
-            var mul = 18f / 11;
-            move.MultiplyX(2, mul);
-            move.MultiplyX(3, mul);
-            move.MultiplyX(4, mul);
-            move.MultiplyX(5, mul);
-        }
-    }
-
-    private void SplitSameSideStacks(IAiRoles s)
-    {
-        var pos0 = s.PositionOf(state.Stacks[0]);
-        var pos1 = s.PositionOf(state.Stacks[1]);
-        if ((pos0 + pos1) % 2 != 0) return;
-        var southmost = Math.Max(pos0, pos1);
-        s.ByPosition(southmost, TetherPartnerAfterCross(southmost));
-    }
-
-    private int TetherPartnerAfterCross(int position)
-    {
-        return state.Glitch == GlitchType.Far ? 7 - position : position ^ 1;
-    }
-
-    private void AdjustKbForFarGlitch(IAiPositions move)
-    {
-        if (state.Glitch == GlitchType.Mid)
-            for (var i = 0; i < 4; i++)
-                move.Rotate(i * 2 + 1, MathF.PI / 2);
-        else
             move.Multiply(19f / 15);
+            return;
+        }
+        for (var i = 1; i < 8; i += 2) move.Rotate(i, MathF.PI / 2);
     }
-
 }

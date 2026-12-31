@@ -156,7 +156,7 @@ internal sealed partial class TopP6(SimWorld world, SimEnemy boss, bool numerica
         foreach (var at in new[] { 35.34f, 149.04f })
             Call(at, "宇宙龍炎", role => role.IsTank() ? "雙坦靠近，分開引導" : "遠離雙坦，六人分攤");
         foreach (var at in new[] { FirstUnlimited, SecondUnlimited })
-            Call(at, "限制解除", _ => "看轉向，集合放脚下圈");
+            Call(at, "限制解除", _ => "從第一炮逆著轉向退一個半標點，集合放腳下圈");
         foreach (var at in new[] { 77.47f, 111.14f })
         {
             Call(at, "波動炮", _ => "八方分散，引導波動炮");
