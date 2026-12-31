@@ -31,7 +31,8 @@ public sealed partial class OwnedWorldCombatTransport
         };
         ConfirmIncomingDamageCore(confirmation.ExecutionId, source!, target!, confirmation.ActionId,
             confirmation.GlobalSequence, confirmation.TargetIndex, confirmation.HealthBefore, confirmation.HealthAfter,
-            confirmation.NominalHealthDamage, 0, confirmation.Protected, kind, false, confirmation.PeriodicApplication.HasValue ? PeriodicHealthDamageBasis : EncounterHealthDamageBasis, permittedAlly);
+            confirmation.NominalHealthDamage, 0, confirmation.Protected, kind, false, confirmation.PeriodicApplication.HasValue ? PeriodicHealthDamageBasis : EncounterHealthDamageBasis, permittedAlly,
+            confirmation.PeriodicApplication.HasValue ? null : confirmation.ResolvedAt);
         return true;
     }
 }

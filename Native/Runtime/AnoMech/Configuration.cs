@@ -109,6 +109,8 @@ public class Configuration : IPluginConfiguration
     public bool EnableTankMitigation { get; set; } = true;
 
     public bool AutomaticMarks { get; set; } = true;
+    // Default stays in the arena after a clear. Optional 8-second return is off until chosen.
+    public bool ReturnAfterVictory { get; set; }
     public bool CasterAiMobileCast { get; set; } = true;
     public int AiDamageBonusPercent { get; set; } = CombatAiBonusRuntime.DefaultDamagePercent;
     public int AiHealingBonusPercent { get; set; } = CombatAiBonusRuntime.DefaultHealingPercent;

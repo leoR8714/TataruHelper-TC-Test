@@ -264,6 +264,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
 
     private void Resolve(EnemyAction action, SimCharacter? target, Vector3? location, Delivery delivery, float releaseDelay)
     {
+        delivery.ResolvedAt = world.Events.Elapsed;
         var party = world.Party;
         var origin = target is not null && target != caster && IsDirectional(action)
             ? caster.Placement().Face(target.Position)
@@ -558,7 +559,8 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
                 var receipt = new EnemyDamageConfirmation(delivery.ExecutionId, delivery.ActionId,
                     delivery.Sequence, index, context, health.WorldTime, source, sourceProxy, delivery.SourceLifeRevision,
                     health.Target, health.Proxy, health.LifeRevision, health.Before, health.After, health.Maximum,
-                    health.Nominal, health.Protected, health.Kind, delivery.SourcePermit, damage?.BeforePartyDefense ?? 0);
+                    health.Nominal, health.Protected, health.Kind, delivery.SourcePermit, damage?.BeforePartyDefense ?? 0,
+                    ResolvedAt: delivery.ResolvedAt);
                 if (!receipt.IsCurrent(world)) continue;
                 if (damage?.Immune != true) confirmed.Add(receipt);
             }
@@ -569,6 +571,7 @@ internal sealed class EnemyActionHandler(SimCharacter caster, SimCast cast, SimW
     private sealed class Delivery
     {
         public readonly Guid ExecutionId = Guid.NewGuid();
+        public double ResolvedAt;
         public uint ActionId;
         public DamageEventContext? Context;
         public DamageActorIdentity? SourceIdentity;

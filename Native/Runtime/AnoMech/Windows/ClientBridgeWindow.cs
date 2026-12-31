@@ -464,6 +464,11 @@ public sealed partial class ClientBridgeWindow : Window, IDisposable
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip("降低隊伍受到的練習傷害。聯機時由房主設定。");
+        var returnAfterVictory = Plugin.Config.ReturnAfterVictory;
+        if (Tool("returnAfterVictory", PracticeIcon.Leave, "返", "通關後 8 秒返回旅館",
+            "關閉時通關後留在場內。開啟後，單人全流程通關約 8 秒自動返回旅館。",
+            returnAfterVictory, room))
+            SendReturnAfterVictory(!returnAfterVictory);
         var exit = room ? mp.IsHost ? "全隊返回旅館" : "離開房間並返回旅館" : "返回旅館";
         if (Tool("exit", PracticeIcon.Leave, "退", exit, "點選後需要再次確認。")) confirm = "leave";
     }
@@ -475,6 +480,30 @@ public sealed partial class ClientBridgeWindow : Window, IDisposable
             : Plugin.Config.ReadAiBonuses();
         current.tankReductionPercent = percent;
         Send(new ControlCommand { action = "setAiBonuses", aiBonuses = current });
+    }
+
+    private void SendReturnAfterVictory(bool enabled)
+    {
+        Send(new ControlCommand
+        {
+            action = "setPracticeOptions",
+            practiceOptions = new PracticeOptionsSnapshot
+            {
+                suppressBgm = Plugin.Config.SuppressBgm,
+                mechanicMarks = Plugin.Config.EnableMechanicResultMarks,
+                tankMitigation = Plugin.Config.EnableTankMitigation,
+                slidecastWindow = Plugin.Config.CastInterruptThreshold,
+                spectatorCamera = Plugin.Config.SpectatorCamera,
+                spectatorDistance = Plugin.Config.SpectatorDistance,
+                spectatorPitch = Plugin.Config.SpectatorPitch,
+                safeMode = Plugin.Config.SafeMode,
+                openOnInn = Plugin.Config.OpenSimMenuOnInn,
+                eventLogging = Plugin.Config.EnableEventLogging,
+                edenFullPractice = Plugin.Config.EnableEdenDevelopmentPractice,
+                lastSeed = 0,
+                returnAfterVictory = enabled
+            }
+        });
     }
 
     private void ConfirmAction(bool inRoom, bool owner)

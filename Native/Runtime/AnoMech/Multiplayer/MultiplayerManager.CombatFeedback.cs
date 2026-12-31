@@ -12,6 +12,7 @@ public sealed partial class MultiplayerManager
     private readonly List<RoomPartyAction> pendingPartyActions = [];
     private readonly List<RoomIncomingHit> pendingIncomingHits = [];
     private readonly Queue<RoomCombatFeedbackMessage> pendingFeedback = [];
+    private readonly Queue<(RoomIncomingHit Hit, long Generation, long Deadline)> waitingHits = [];
     private readonly HashSet<Guid> receivedPartyActions = [];
     private readonly HashSet<(Guid Execution, PartyRole Target)> receivedIncomingHits = [];
     internal FruRoomPlan? EdenPlan { get; private set; }
@@ -22,6 +23,7 @@ public sealed partial class MultiplayerManager
         pendingPartyActions.Clear();
         pendingIncomingHits.Clear();
         pendingFeedback.Clear();
+        waitingHits.Clear();
         receivedPartyActions.Clear();
         receivedIncomingHits.Clear();
         ResetRoomProtection();
@@ -85,7 +87,12 @@ public sealed partial class MultiplayerManager
             pendingIncomingHits.Add(new(hit.ReceiptId, hit.ExecutionId, hit.Source.EntityId, role, target.LifeRevision,
                 hit.ActionId, hit.GlobalSequence, hit.TargetIndex, hit.HealthBefore, hit.HealthAfter, hit.MaxHealth,
                 hit.NominalHealthDamage, hit.ShieldAbsorbed, hit.DamageType, hit.ShieldAbsorbedKnown,
-                hit.DamageBasis == OwnedWorldCombatTransport.PeriodicHealthDamageBasis));
+                hit.DamageBasis == OwnedWorldCombatTransport.PeriodicHealthDamageBasis)
+            {
+                ResolvedAt = hit.DamageBasis == OwnedWorldCombatTransport.EncounterHealthDamageBasis &&
+                    hit.ResolvedAt is { } resolved && double.IsFinite(resolved) && resolved >= 0 && resolved <= hit.WorldTime
+                    ? resolved : null
+            });
             break;
         }
     }
@@ -109,7 +116,8 @@ public sealed partial class MultiplayerManager
 
     private void ReceiveRoomFeedback(RoomCombatFeedbackMessage feedback)
     {
-        if (!running || feedback.Pull == Guid.Empty || feedback.Pull != Session.PullId || PeerCombatRuntime == null ||
+        if (!running || feedback.Pull == Guid.Empty || feedback.Pull != Session.PullId ||
+            PeerCombatRuntime == null && !(IsLan && localSeatReserved) ||
             feedback.Actions is not { Count: <= 256 } || feedback.Hits is not { Count: <= 256 } ||
             feedback.Protection is { Count: > 256 }) return;
         if (pendingFeedback.Count < NetGuard.MaxQueuedMessages) pendingFeedback.Enqueue(feedback);
@@ -118,8 +126,15 @@ public sealed partial class MultiplayerManager
 
     private void TickRoomFeedback()
     {
-        if (pendingFeedback.Count == 0 || !peerRunStarted || peerRunStartPending || !PeerOwnsLocalCombat ||
+        if (pendingFeedback.Count == 0 && waitingHits.Count == 0 || !peerRunStarted || peerRunStartPending || !PeerOwnsLocalCombat ||
             replay == null || ActiveRoomTransport() is not { } transport) return;
+        for (var left = waitingHits.Count; left > 0; --left)
+        {
+            var queued = waitingHits.Dequeue();
+            if (queued.Deadline < NowMs || replay.GenerationOf(queued.Hit.Enemy) != queued.Generation) continue;
+            if (replay.AwaitingActor(queued.Hit.Enemy)) waitingHits.Enqueue(queued);
+            else ApplyIncomingHit(queued.Hit, transport);
+        }
         while (pendingFeedback.TryDequeue(out var feedback))
             if (feedback.Pull == Session.PullId) ApplyRoomFeedback(feedback, transport);
     }
@@ -146,21 +161,36 @@ public sealed partial class MultiplayerManager
                 if (receipt != null) ReceiveRoomProtection(receipt, transport);
         foreach (var hit in feedback.Hits)
         {
-            if (hit == null || hit.Receipt == Guid.Empty || hit.Execution == Guid.Empty || hit.Action == 0 ||
-                hit.Sequence == 0 || hit.Index >= 32 || hit.Type is { } type && !Enum.IsDefined(type) ||
-                hit.After == 0 || hit.After >= hit.Before || hit.Before > hit.Maximum || hit.Before - hit.After > hit.Nominal ||
-                !Enum.IsDefined(hit.Target) || world.Party.Get(hit.Target) is not { } recipient ||
-                recipient.LifeRevision != hit.Life || !recipient.IsAlive() || !transport.TryBind(recipient, out var target) ||
-                RoomEnemy(hit.Enemy) is not { } enemy || !transport.TryBind(enemy, out var source) ||
-                !receivedIncomingHits.Add((hit.Execution, hit.Target))) continue;
-            // The ordered game packets own HP. Deliver only a reaction at the
-            // owner's current clock. Never deal damage or run retaliation twice.
-            var receipt = new CombatConfirmedIncomingDamage(hit.Receipt, hit.Execution, source!, target!, hit.Action,
-                hit.Sequence, hit.Index, hit.Before, hit.After, hit.Nominal, hit.Absorbed, false, world.Events.Elapsed,
-                hit.Maximum, hit.Type, hit.AbsorptionKnown, hit.Periodic ? OwnedWorldCombatTransport.PeriodicHealthDamageBasis :
-                    OwnedWorldCombatTransport.EncounterHealthDamageBasis);
-            if (currentRoomRun is RoomDragonsongCombatRun) PeerCombatRuntime?.ReceiveRoomHit(receipt);
-            else Plugin.Game.PartyCombat?.ObserveIncomingHit(receipt);
+            if (hit == null) continue;
+            if (IsLan && replay != null && replay.AwaitingActor(hit.Enemy) && replay.GenerationOf(hit.Enemy) is > 0 and var generation)
+            {
+                if (waitingHits.Count < 256) waitingHits.Enqueue((hit, generation, NowMs + 5000));
+                continue;
+            }
+            ApplyIncomingHit(hit, transport);
         }
+    }
+
+    private void ApplyIncomingHit(RoomIncomingHit hit, OwnedWorldCombatTransport transport)
+    {
+        var world = Plugin.Game.World;
+        // Keep the host's pull timestamp through replay waits. The receiving
+        // model maps it from world seconds into its own clock at observation.
+        var now = world.Events.Elapsed;
+        if (hit.Receipt == Guid.Empty || hit.Execution == Guid.Empty || hit.Action == 0 ||
+            hit.ResolvedAt is { } resolved && (hit.Periodic || !double.IsFinite(resolved) || resolved < 0 || resolved > now) ||
+            hit.Sequence == 0 || hit.Index >= 32 || hit.Type is { } type && !Enum.IsDefined(type) ||
+            hit.After == 0 || hit.After >= hit.Before || hit.Before > hit.Maximum || hit.Before - hit.After > hit.Nominal ||
+            !Enum.IsDefined(hit.Target) || world.Party.Get(hit.Target) is not { } recipient ||
+            recipient.LifeRevision != hit.Life || !recipient.IsAlive() || !transport.TryBind(recipient, out var target) ||
+            RoomEnemy(hit.Enemy) is not { } enemy || !transport.TryBind(enemy, out var source) ||
+            !receivedIncomingHits.Add((hit.Execution, hit.Target))) return;
+        // Only the reaction belongs here. The ordered event already owns the HP change.
+        var receipt = new CombatConfirmedIncomingDamage(hit.Receipt, hit.Execution, source!, target!, hit.Action,
+            hit.Sequence, hit.Index, hit.Before, hit.After, hit.Nominal, hit.Absorbed, false, now,
+            hit.Maximum, hit.Type, hit.AbsorptionKnown, hit.Periodic ? OwnedWorldCombatTransport.PeriodicHealthDamageBasis :
+                OwnedWorldCombatTransport.EncounterHealthDamageBasis) { ResolvedAt = hit.ResolvedAt };
+        if (currentRoomRun is RoomDragonsongCombatRun) PeerCombatRuntime?.ReceiveRoomHit(receipt);
+        else Plugin.Game.PartyCombat?.ObserveIncomingHit(receipt);
     }
 }

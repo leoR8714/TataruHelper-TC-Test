@@ -120,7 +120,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
         ObserveIdentity();
         var run = game.ActiveScenario == null ? null : game.LastRun;
         var victory = run?.Status == SessionStatus.Succeeded && DutyComplete(game.ActiveScenario, run.Status);
-        if (victoryReturn.Due(run, game.Mode, victory, victory && game.EncounterScenePlaying?.Invoke() == true,
+        if (victoryReturn.Due(run, game.Mode, victory && Plugin.Config.ReturnAfterVictory, victory && game.EncounterScenePlaying?.Invoke() == true,
                 completed != null, Environment.TickCount64))
             game.Leave();
         if (completed == null) return;
@@ -518,6 +518,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 Plugin.Config.OpenSimMenuOnInn = opts.openOnInn;
                 Plugin.Config.EnableEventLogging = opts.eventLogging;
                 Plugin.Config.EnableEdenDevelopmentPractice = opts.edenFullPractice;
+                Plugin.Config.ReturnAfterVictory = opts.returnAfterVictory;
                 Plugin.Config.Save();
                 if (wasLogging != opts.eventLogging && Plugin.LogManager != null)
                 {
@@ -1055,6 +1056,7 @@ public sealed partial class GameRuntimeControlAdapter : IRuntimeControlAdapter
                 eventLogging = Plugin.Config?.EnableEventLogging ?? false,
                 edenFullPractice = (Plugin.Config?.EnableEdenDevelopmentPractice ?? false) || Environment.GetEnvironmentVariable("MONIQI_FRU_DEVELOPMENT") == "1",
                 lastSeed = game.Opening?.Parameters.Seed ?? game.LastRun?.ActiveSeed ?? 0,
+                returnAfterVictory = Plugin.Config?.ReturnAfterVictory ?? false,
             },
             partySetup = capabilities.Contains("command.setPartySetup") ? NpcControlService.For(game).PartySetup() : null,
             dancePartnerSeat = NpcControlService.For(game).ConfiguredDancePartner,

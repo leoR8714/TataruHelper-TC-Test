@@ -417,8 +417,12 @@ public sealed partial class Game : IDisposable
             Resolve(() => StartScenarioNow(staged.Run), staged.Resolved);
         }
         instance?.Tick(deltaSeconds);
-        if (instance?.CatchFall() == true && run is not null)
-            World.Party.Player?.Die(SimCharacterDeathExtensions.Environment, "跌落場外");
+        if (instance?.CatchFall() == true && run is not null && World.Party.Player is { } fallen)
+        {
+            if (Mode == SessionMode.Peer && Plugin.Multiplayer is { InSession: true } room)
+                room.ReportPlatformFall(fallen);
+            else ResolvePlatformFall(fallen);
+        }
         if (Opening != null)
         {
             World.Tick(deltaSeconds);
@@ -452,6 +456,9 @@ public sealed partial class Game : IDisposable
     // Reports the death even in godmode, so the user learns what would have killed them; only the
     // actual kill is skipped. Returns false if nothing died (already dead or godmode), so callers
     // gate their own on-death logic on it.
+    internal bool ResolvePlatformFall(ISimPartyMember member) =>
+        Kill(member, "跌落場外", SimCharacterDeathExtensions.Environment);
+
     public bool Kill(ISimPartyMember target, string cause, uint? actionId = null, ushort? statusId = null, bool requiredSacrifice = false)
     {
         if (target == null) return false;

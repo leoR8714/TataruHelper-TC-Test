@@ -74,7 +74,8 @@ public sealed partial class ClientCombatRuntime
         support = null;
         var world = game.World;
         CombatJobActionMetadata? Metadata(uint id) => NpcModelActionMetadata(source, id);
-        if (fight?.ActiveRescue?.ForecastRescue() is { } forecast)
+        var rescue = fight?.ActiveRescue?.ForecastRescue();
+        if (rescue is { } forecast)
             foreach (var action in RescueActions(source, model, forecast, Metadata))
                 if (BuildModelPlan(source, forecast.Ally, model, action, true, out var rescuePlan, rescueDeficit: true))
                 {
@@ -116,7 +117,7 @@ public sealed partial class ClientCombatRuntime
             }
             else return false;
         }
-        foreach (var (action, target) in RecoveryActions(source, model, patients, reason, false, Metadata))
+        foreach (var (action, target) in RecoveryActions(source, model, patients, reason, rescue?.ReserveBenediction == true, Metadata))
             if (BuildModelPlan(source, target, model, action, true, out var plan, observedGroupRecovery: true, rescueDeficit: true))
             {
                 support = ModelSupport(plan!);

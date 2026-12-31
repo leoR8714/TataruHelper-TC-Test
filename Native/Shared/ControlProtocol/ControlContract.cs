@@ -312,6 +312,7 @@ namespace Moniqi.Control.Protocol
         public bool eventLogging;
         public bool edenFullPractice;
         public int lastSeed;
+        public bool returnAfterVictory;
         public PracticeOptionsSnapshot Copy() => (PracticeOptionsSnapshot)MemberwiseClone();
     }
 

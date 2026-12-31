@@ -13,7 +13,7 @@ public class ProtocolTests
     private static readonly string[] PeerTypes = ["hello", "claim", "release", "pose", "pong", "startCheckResponse", "startAbort", "entered",
         "sessionEnded", "resetRequest", "leaveRequest", "peerAppliedEnemyStatus", "peerAppliedRoleStatus", "streamGap", "streamLost",
         "acted", "peerCombatResult", "peerCombatOwnership", "peerStatusResult", "seatChoices", "signRequest", "waymarkRequest",
-        "roomKeepalive"];
+        "roomKeepalive", "platformFall", "peerEmotes"];
 
     // Host messages are only typed by RelayWire; the rest falls to deserialization.
     [Test]

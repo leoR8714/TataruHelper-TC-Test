@@ -365,6 +365,9 @@ public sealed partial class MultiplayerManager
             case PeerCombatResultMessage settled when IsHost:
                 ApplyPeerCombatResult(settled);
                 break;
+            case PeerPlatformFallMessage fall when IsHost && !isFromHost:
+                ReceivePlatformFall(fall);
+                break;
             case PeerCombatOwnershipMessage ownership when IsHost:
                 ApplyPeerCombatOwnership(ownership);
                 break;

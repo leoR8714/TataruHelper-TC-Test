@@ -303,6 +303,9 @@ public abstract class SimCharacter : ISimObject, IPositioned
     // The local client receives the attract entry on the action; bots also need their simulated trajectory.
     internal void ApplyAttract(Vector3 destination, float speed) => Force(new ForcedMove.Attract(destination, speed));
 
+    internal void ForceMarchTo(Vector3 destination, float durationSeconds)
+        => Force(new ForcedMove.March(destination, durationSeconds) { KeepInPractice = true });
+
     // Replay (FRU P2 Frost Armor): ActorControl 0xDF on every sliding player, p1/p2 the quantized
     // destination and the slide's heading, p4 ActionTimeline icefloor_short.
     // Sim: 0xDF for player and bot alike; no ActorMove while it plays.
